@@ -234,12 +234,12 @@ export function CrmComercialPanel() {
         setImportacao("Escolha uma planilha .xlsx de até 2 MB.");
         return;
       }
-      const { readSheet } = await import("read-excel-file/browser");
-      setPreview(lerLinhasComerciais(await readSheet(arquivo)));
+      const { lerExcelCrm } = await import("@/lib/oricse-crm-xlsx");
+      setPreview(await lerExcelCrm(arquivo));
       setFase("revisao");
     } catch (error) {
       setFase(null);
-      setImportacao(error instanceof Error && /cabeçalho|Use as colunas|A planilha/.test(error.message)
+      setImportacao(error instanceof Error && /cabeçalho|A planilha|O arquivo|demorou demais|iniciar a leitura/.test(error.message)
         ? error.message : "Não foi possível ler a planilha. Ela continua sem alterações.");
     } finally {
       setOcupado(false);
