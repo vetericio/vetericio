@@ -47,3 +47,19 @@ test("Troca simulada recusa acesso ampliado ou token permanente ausente",async()
  await assert.rejects(trocarCodigoGmailCrm(config,dados,fetchFalso),/leitura esperado/);
  await assert.rejects(trocarCodigoGmailCrm(config,dados,(async()=>Response.json({access_token:"fixture",scope:ESCOPO_GMAIL_CRM})) as typeof fetch),/leitura esperado/);
 });
+
+test("diagnóstico do Google só divulga categorias conhecidas, nunca a descrição", async()=>{
+ const {verifier}=await novoDesafioGmailCrm();
+ const casos=[
+  [{error:"invalid_client",error_description:"valor confidencial"},401,"google_cliente"],
+  [{error:"invalid_grant",error_description:"valor confidencial"},400,"google_codigo"],
+  [{error:"invalid_scope"},400,"google_escopo"],
+  [{error:"mensagem não reconhecida"},400,"google_resposta"],
+  [{error:"backend_error"},503,"google_rede"],
+  [{access_token:"curto",scope:ESCOPO_GMAIL_CRM},200,"google_renovacao"],
+ ] as const;
+ for(const [body,status,etapa] of casos){
+  await assert.rejects(trocarCodigoGmailCrm(config,{code:"fixture",verifier},async()=>Response.json(body,{status})),
+    {etapa});
+ }
+});
