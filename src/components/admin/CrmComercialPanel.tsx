@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { BriefcaseBusiness, CalendarDays, FileUp, ListFilter, Mail, MailCheck, Clock3, ClipboardList, RefreshCw, Search, ShieldOff } from "lucide-react";
+import { AdminProgress } from "@/components/admin/AdminProgress";
 import { supabaseBanco } from "@/integrations/supabase/client";
 import { ESTADOS, ETAPAS, STATUS_EMAIL, lerEmailsColados, lerLinhasComerciais, type Etapa, type LinhaContato, type StatusEmail } from "@/lib/oricse-crm-comercial";
 
@@ -76,6 +77,7 @@ function EditarContato({ contato, aoSalvar }: { contato: Contato; aoSalvar: () =
       <label className="flex min-h-10 items-center gap-2 text-sm">
         <input type="checkbox" checked={naoContatar} onChange={(e) => setNaoContatar(e.target.checked)} /> Não contatar
       </label>
+      {salvando && <AdminProgress label="Salvando contato…" />}
       <button type="submit" className={principal + " justify-self-start"} disabled={salvando}>{salvando ? "Salvando…" : "Salvar contato"}</button>
     </form>
   );
@@ -104,6 +106,7 @@ export function CrmComercialPanel() {
   const [preview, setPreview] = useState<ReturnType<typeof lerLinhasComerciais> | null>(null);
   const [importacao, setImportacao] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [fase, setFase] = useState<"lendo" | "revisao" | "importando" | "concluida" | null>(null);
 
   useEffect(() => {
     let cancelado = false;
@@ -166,15 +169,19 @@ export function CrmComercialPanel() {
     setPreview(null);
     setImportacao(null);
     setColados("");
+    setFase("lendo");
     setOcupado(true);
     try {
       if (!/\.xlsx$/i.test(arquivo.name) || arquivo.size > 2_000_000) {
+        setFase(null);
         setImportacao("Escolha uma planilha .xlsx de até 2 MB.");
         return;
       }
       const { readSheet } = await import("read-excel-file/browser");
       setPreview(lerLinhasComerciais(await readSheet(arquivo)));
+      setFase("revisao");
     } catch (error) {
+      setFase(null);
       setImportacao(error instanceof Error && /cabeçalho|Use as colunas|A planilha/.test(error.message)
         ? error.message : "Não foi possível ler a planilha. Ela continua sem alterações.");
     } finally {
@@ -184,16 +191,20 @@ export function CrmComercialPanel() {
 
   async function importar() {
     if (ocupado || !preview?.validos.length) return;
+    setImportacao(null);
+    setFase("importando");
     setOcupado(true);
     try {
       const { data, error } = await (supabaseBanco as any).rpc("oricse_crm_comercial_importar", { p_linhas: preview.validos });
       if (error || typeof data !== "number") throw new Error("Importação não confirmada.");
       setImportacao(`${data} importado(s). ${preview.validos.length - data} já no CRM. Nenhum e-mail enviado.`);
       setPreview(null);
+      setFase("concluida");
       setColados("");
       setPagina(0);
       setRevisao((n) => n + 1);
     } catch {
+      setFase(null);
       setImportacao("Não foi possível confirmar a importação. Atualize a lista antes de tentar novamente.");
     } finally {
       setOcupado(false);
@@ -238,7 +249,7 @@ export function CrmComercialPanel() {
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={botao} disabled={ocupado} onClick={() => escolherArquivo.current?.click()}><FileUp size={16} aria-hidden="true" className="mr-2" /> Escolher planilha</button>
-            <button type="button" className={botao} aria-expanded={mostrarColar} onClick={() => setMostrarColar((valor) => !valor)}>Colar e-mails</button>
+            <button type="button" className={botao} disabled={ocupado} aria-expanded={mostrarColar} onClick={() => setMostrarColar((valor) => !valor)}>Colar e-mails</button>
           </div>
         </div>
         <input ref={escolherArquivo} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -253,23 +264,27 @@ export function CrmComercialPanel() {
           setPreview(null);
           setArquivoNome("");
           setImportacao(null);
-          try { setPreview(lerEmailsColados(colados)); }
+          setFase(null);
+          try { setPreview(lerEmailsColados(colados)); setFase("revisao"); }
           catch { setImportacao("Cole de 1 a 1.500 e-mails, um por linha ou separados por vírgula."); }
         }}>
           <label className="grid gap-1 text-sm">Cole os endereços de e-mail
             <textarea className={campo + " min-h-20 py-2"} disabled={ocupado} value={colados}
-              onChange={(e) => { setColados(e.target.value); setPreview(null); setImportacao(null); }} maxLength={400000} />
+              onChange={(e) => { setColados(e.target.value); setPreview(null); setImportacao(null); setFase(null); }} maxLength={400000} />
           </label>
           <button className={botao + " justify-self-start"} type="submit" disabled={ocupado || !colados.trim()}>Conferir lista</button>
         </form>}
+        {fase === "lendo" && <AdminProgress label="Lendo e conferindo a planilha…" detalhe="Aguarde. Ainda não estamos salvando contatos." />}
+        {fase === "revisao" && <AdminProgress label="Conferência concluída" value={100} detalhe="Revise os totais antes de salvar." />}
+        {fase === "importando" && <AdminProgress label="Salvando contatos no CRM…" detalhe="Aguarde a confirmação. Não feche esta tela." />}
+        {fase === "concluida" && <AdminProgress label="Importação concluída" value={100} />}
         {preview && <div className="grid gap-2 text-sm">
           <p>{preview.validos.length} prontos, {preview.invalidos} inválidos e {preview.duplicados} repetidos na planilha.</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={principal} onClick={() => void importar()} disabled={ocupado || !preview.validos.length}>Confirmar importação</button>
-            <button type="button" className={botao} onClick={() => setPreview(null)} disabled={ocupado}>Cancelar</button>
+            <button type="button" className={botao} onClick={() => { setPreview(null); setFase(null); setArquivoNome(""); }} disabled={ocupado}>Cancelar</button>
           </div>
         </div>}
-        {ocupado && <p role="status" className="text-sm">Processando…</p>}
         {importacao && <p role="status" className="text-sm">{importacao}</p>}
         <p className="text-xs text-muted-foreground">A importação não envia mensagens.</p>
       </section>
@@ -327,7 +342,7 @@ export function CrmComercialPanel() {
         </div>
         <p className="text-xs text-muted-foreground">Status de e-mail manual. Gmail ainda não conectado.</p>
         {falha ? <div role="alert" className="text-sm">Não foi possível carregar os contatos. <button type="button" className="underline" onClick={() => setRevisao((n) => n + 1)}>Tentar novamente</button></div>
-          : carregando ? <p role="status" className="text-sm">Carregando contatos…</p>
+          : carregando ? <AdminProgress label="Carregando contatos…" />
           : contatos.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum contato encontrado.</p>
           : <ul className="grid gap-2">{contatos.map((contato) => <li key={contato.id} className="rounded-lg border p-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
