@@ -1,7 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { BriefcaseBusiness, CalendarDays, FileUp, ListFilter, Mail, MailCheck, Clock3, ClipboardList, RefreshCw, Search, ShieldOff } from "lucide-react";
+import { BriefcaseBusiness, CalendarDays, FileUp, ListFilter, Mail, MailCheck, Clock3, ClipboardList, RefreshCw, Search, ShieldOff, Trash2, RotateCcw } from "lucide-react";
+import { CrmWhatsAppContato } from "@/components/admin/CrmWhatsAppContato";
+import { STATUS_WHATSAPP, type StatusWhatsApp } from "@/lib/oricse-crm-whatsapp";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AdminProgress } from "@/components/admin/AdminProgress";
 import { supabaseBanco } from "@/integrations/supabase/client";
 import { ESTADOS, ETAPAS, STATUS_EMAIL, lerEmailsColados, lerLinhasComerciais, type Etapa, type LinhaContato, type StatusEmail } from "@/lib/oricse-crm-comercial";
@@ -10,11 +13,13 @@ type Contato = LinhaContato & {
   id: string;
   status: Etapa;
   status_email: StatusEmail;
+  status_whatsapp: StatusWhatsApp;
   nao_contatar: boolean;
   observacao: string;
   atualizado_em: string;
+  excluido_em: string | null;
 };
-const campos = "id,nome,cidade,uf,email,whatsapp,status,status_email,nao_contatar,observacao,atualizado_em";
+const campos = "id,nome,cidade,uf,email,whatsapp,status,status_email,status_whatsapp,nao_contatar,observacao,atualizado_em,excluido_em";
 const porPagina = 25;
 const campo = "min-h-10 rounded-lg border bg-background px-3";
 const botao = "inline-flex min-h-10 items-center justify-center rounded-lg border bg-background px-4 text-sm font-semibold disabled:opacity-50";
@@ -89,6 +94,11 @@ export function CrmComercialPanel() {
   const [total, setTotal] = useState(0);
   const [etapa, setEtapa] = useState("");
   const [filtroEmail, setFiltroEmail] = useState("");
+  const [lixeira, setLixeira] = useState(false);
+  const [exclusao, setExclusao] = useState<Contato | null>(null);
+  const [movendo, setMovendo] = useState<string | null>(null);
+  const [filtroWhatsApp, setFiltroWhatsApp] = useState("");
+  const [whatsAberto, setWhatsAberto] = useState<string | null>(null);
   const [colados, setColados] = useState("");
   const [mostrarColar, setMostrarColar] = useState(false);
   const [arquivoNome, setArquivoNome] = useState("");
@@ -115,8 +125,10 @@ export function CrmComercialPanel() {
     void (async () => {
       try {
         let q = tabela().select(campos, { count: "exact" });
+        q = lixeira ? q.not("excluido_em", "is", null) : q.is("excluido_em", null);
         if (etapa) q = q.eq("status", etapa);
         if (filtroEmail) q = q.eq("status_email", filtroEmail);
+        if (filtroWhatsApp) q = q.eq("status_whatsapp", filtroWhatsApp);
         if (filtroUf) q = q.eq("uf", filtroUf);
         if (filtroBloqueio) q = q.eq("nao_contatar", filtroBloqueio === "bloqueado");
         if (filtro) q = q.or(`nome.ilike.%${filtro}%,cidade.ilike.%${filtro}%,email.ilike.%${filtro}%`);
@@ -137,14 +149,14 @@ export function CrmComercialPanel() {
       }
     })();
     return () => { cancelado = true; };
-  }, [etapa, filtroEmail, filtroUf, filtroBloqueio, filtro, pagina, revisao]);
+  }, [etapa, filtroEmail, filtroWhatsApp, filtroUf, filtroBloqueio, filtro, pagina, revisao, lixeira]);
 
   useEffect(() => {
     let cancelado = false;
     void (async () => {
       try {
         const contagens = await Promise.all(cartoes.map(async ({ id }) => {
-          const { count, error } = await tabela().select("id", { head: true, count: "exact" }).eq("status_email", id);
+          const { count, error } = await tabela().select("id", { head: true, count: "exact" }).is("excluido_em", null).eq("status_email", id);
           if (error || count === null) throw new Error("Resumo indisponível");
           return [id, count] as const;
         }));
@@ -155,6 +167,51 @@ export function CrmComercialPanel() {
     })();
     return () => { cancelado = true; };
   }, [revisao]);
+
+  async function moverContato(contato: Contato, excluir: boolean) {
+    if (movendo) return;
+    setMovendo(contato.id);
+    try {
+      let operacao = tabela().update({ excluido_em: excluir ? new Date().toISOString() : null })
+        .eq("id", contato.id).eq("atualizado_em", contato.atualizado_em);
+      operacao = excluir ? operacao.is("excluido_em", null) : operacao.not("excluido_em", "is", null);
+      const { data, error } = await operacao.select("id");
+      if (error) throw error;
+      if (!data?.length) toast.error("O contato mudou. Confira a lista atualizada.");
+      else toast.success(excluir ? "Contato movido para a Lixeira." : "Contato restaurado.");
+      setExclusao(null);
+      setAberto(null);
+      setWhatsAberto(null);
+      setPagina(0);
+      setRevisao((n) => n + 1);
+    } catch {
+      toast.error(excluir ? "Não foi possível excluir o contato." : "Não foi possível restaurar o contato.");
+    } finally { setMovendo(null); }
+  }
+
+  function mudarLista(excluidos: boolean) {
+    if (movendo) return;
+    setLixeira(excluidos);
+    setWhatsAberto(null); setAberto(null); setFiltroEmail("");
+    setFiltroWhatsApp(""); setFiltroUf(""); setFiltroBloqueio(""); setEtapa(""); setFiltro(""); setBusca("");
+    setPagina(0);
+  }
+
+  async function salvarStatusWhatsApp(contato: Contato, status: StatusWhatsApp) {
+    try {
+      const { data, error } = await tabela().update({ status_whatsapp: status })
+        .eq("id", contato.id).eq("atualizado_em", contato.atualizado_em).select("id");
+      if (error) throw error;
+      if (!data?.length) {
+        toast.error("Este contato mudou. Confira o status atualizado.");
+      } else {
+        toast.success("Status do WhatsApp atualizado.");
+      }
+      setRevisao((n) => n + 1);
+    } catch {
+      toast.error("Não foi possível salvar o status do WhatsApp.");
+    }
+  }
 
   function selecionarStatus(status: string) {
     setAberto(null);
@@ -298,8 +355,15 @@ export function CrmComercialPanel() {
       </div>
 
       <div className="grid gap-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
+        <div className="flex flex-wrap gap-2" aria-label="Listas de contatos">
+          <button type="button" aria-pressed={!lixeira} className={!lixeira ? principal : botao} onClick={() => mudarLista(false)}>Contatos ativos</button>
+          <button type="button" aria-pressed={lixeira} className={lixeira ? principal : botao} onClick={() => mudarLista(true)}>
+            <Trash2 size={16} className="mr-2" aria-hidden="true" /> Lixeira
+          </button>
+        </div>
+        {movendo && <AdminProgress label="Atualizando a Lixeira…" />}
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h3 className="flex items-center gap-2 font-bold"><ListFilter size={17} aria-hidden="true" /> Contatos ({total.toLocaleString("pt-BR")})</h3>
+          <h3 className="flex items-center gap-2 font-bold"><ListFilter size={17} aria-hidden="true" /> {lixeira ? "Contatos na Lixeira" : "Contatos"} ({total.toLocaleString("pt-BR")})</h3>
           <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => {
             e.preventDefault();
             setAberto(null);
@@ -319,6 +383,12 @@ export function CrmComercialPanel() {
           </label>
         </div>
         <div className="flex flex-wrap items-end justify-between gap-3 border-t pt-3">
+          <label className="grid gap-1 text-sm">Status do WhatsApp
+            <select className={campo} value={filtroWhatsApp} onChange={(e) => { setWhatsAberto(null); setAberto(null); setPagina(0); setFiltroWhatsApp(e.target.value); }}>
+              <option value="">Todos</option>
+              {Object.entries(STATUS_WHATSAPP).map(([id,titulo]) => <option key={id} value={id}>{titulo}</option>)}
+            </select>
+          </label>
           <label className="grid gap-1 text-sm">Estado
             <select className={campo} value={filtroUf} onChange={(e) => { setAberto(null); setPagina(0); setFiltroUf(e.target.value); }}>
               <option value="">Todos os estados</option>
@@ -332,8 +402,8 @@ export function CrmComercialPanel() {
             </select>
           </label>
           <div className="flex flex-wrap items-center gap-2">
-            {(filtroEmail || filtroUf || filtroBloqueio || etapa || filtro) && <button type="button" className={botao} onClick={() => {
-              selecionarStatus(""); setFiltroUf(""); setFiltroBloqueio(""); setEtapa(""); setFiltro(""); setBusca("");
+            {(filtroEmail || filtroWhatsApp || filtroUf || filtroBloqueio || etapa || filtro) && <button type="button" className={botao} onClick={() => {
+              selecionarStatus(""); setFiltroWhatsApp(""); setWhatsAberto(null); setFiltroUf(""); setFiltroBloqueio(""); setEtapa(""); setFiltro(""); setBusca("");
             }}>Limpar filtros</button>}
             <button type="button" className={botao} disabled={carregando} onClick={() => setRevisao((n) => n + 1)}>
               <RefreshCw size={16} aria-hidden="true" className="mr-2" /> Atualizar
@@ -349,13 +419,27 @@ export function CrmComercialPanel() {
               <div className="min-w-0">
                 <p className="font-semibold break-words">{contato.nome}{contato.cidade || contato.uf ? " · " + [contato.cidade, contato.uf].filter(Boolean).join("/") : ""}</p>
                 <p className="break-all text-sm text-muted-foreground">{contato.email}{contato.whatsapp ? " · +" + contato.whatsapp : ""}</p>
-                <p className="text-sm">{STATUS_EMAIL[contato.status_email]} · {ETAPAS[contato.status]}{contato.nao_contatar && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-800"><ShieldOff size={12} aria-hidden="true" /> Não contatar</span>}</p>
+                <p className="text-sm">E-mail: {STATUS_EMAIL[contato.status_email]} · {ETAPAS[contato.status]}{contato.nao_contatar && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-800"><ShieldOff size={12} aria-hidden="true" /> Não contatar</span>}</p>
               </div>
-              <button type="button" className={botao} aria-expanded={aberto === contato.id}
-                aria-label={`Editar contato de ${contato.nome}`}
-                onClick={() => setAberto((id) => id === contato.id ? null : contato.id)}>Editar</button>
+              <div className="flex flex-wrap gap-2">
+                {lixeira ? <button type="button" className={botao} disabled={!!movendo} aria-label={`Restaurar contato de ${contato.nome}`}
+                  onClick={() => void moverContato(contato, false)}><RotateCcw size={16} className="mr-2" aria-hidden="true" /> Restaurar</button> : <>
+                {contato.whatsapp && <button type="button" className={botao} aria-expanded={whatsAberto === contato.id}
+                  aria-label={`WhatsApp de ${contato.nome}`} onClick={() => { setAberto(null); setWhatsAberto((id) => id === contato.id ? null : contato.id); }}>
+                  WhatsApp: {STATUS_WHATSAPP[contato.status_whatsapp]}
+                </button>}
+                <button type="button" className={botao} aria-expanded={aberto === contato.id}
+                  aria-label={`Editar contato de ${contato.nome}`}
+                  onClick={() => { setWhatsAberto(null); setAberto((id) => id === contato.id ? null : contato.id); }}>Editar</button>
+                <button type="button" className={botao + " border-rose-200 text-rose-800"} disabled={!!movendo}
+                  aria-label={`Excluir contato de ${contato.nome}`}
+                  onClick={() => setExclusao(contato)}><Trash2 size={16} className="mr-2" aria-hidden="true" /> Excluir</button>
+                </>}
+              </div>
             </div>
-            {aberto === contato.id && <EditarContato key={contato.atualizado_em} contato={contato}
+            {!lixeira && whatsAberto === contato.id && <CrmWhatsAppContato key={contato.id} numero={contato.whatsapp}
+              bloqueado={contato.nao_contatar} status={contato.status_whatsapp} salvar={(proximo) => salvarStatusWhatsApp(contato, proximo)} />}
+            {!lixeira && aberto === contato.id && <EditarContato key={contato.atualizado_em} contato={contato}
               aoSalvar={() => { setAberto(null); setRevisao((n) => n + 1); }} />}
           </li>)}</ul>}
         {total > porPagina && <nav aria-label="Páginas dos contatos" className="flex flex-wrap items-center gap-3">
@@ -364,6 +448,20 @@ export function CrmComercialPanel() {
           <button type="button" className={botao} disabled={(pagina + 1) * porPagina >= total || carregando} onClick={() => setPagina((n) => n + 1)}>Próxima</button>
         </nav>}
       </div>
+      <Dialog open={!!exclusao} onOpenChange={(aberto) => { if (!aberto && !movendo) setExclusao(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Excluir contato?</DialogTitle>
+            <DialogDescription>{exclusao?.nome} vai para a Lixeira e poderá ser restaurado.</DialogDescription>
+          </DialogHeader>
+          {movendo && <AdminProgress label="Movendo contato para a Lixeira…" />}
+          <div className="flex flex-wrap justify-end gap-2">
+            <button type="button" className={botao} disabled={!!movendo} onClick={() => setExclusao(null)}>Cancelar</button>
+            <button type="button" className={botao + " border-rose-300 text-rose-800"} disabled={!!movendo}
+              onClick={() => { if (exclusao) void moverContato(exclusao,true); }}>Excluir contato</button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
