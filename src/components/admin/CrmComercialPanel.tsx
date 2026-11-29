@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { BriefcaseBusiness, CalendarDays, FileUp, ListFilter, Mail, MailCheck, Clock3, ClipboardList, RefreshCw, Search, ShieldOff } from "lucide-react";
 import { supabaseBanco } from "@/integrations/supabase/client";
-import { ETAPAS, STATUS_EMAIL, lerEmailsColados, lerLinhasComerciais, type Etapa, type LinhaContato, type StatusEmail } from "@/lib/oricse-crm-comercial";
+import { ESTADOS, ETAPAS, STATUS_EMAIL, lerEmailsColados, lerLinhasComerciais, type Etapa, type LinhaContato, type StatusEmail } from "@/lib/oricse-crm-comercial";
 
 type Contato = LinhaContato & {
   id: string;
@@ -16,7 +17,13 @@ const campos = "id,nome,cidade,uf,email,whatsapp,status,status_email,nao_contata
 const porPagina = 25;
 const campo = "min-h-10 rounded-lg border bg-background px-3";
 const botao = "inline-flex min-h-10 items-center justify-center rounded-lg border bg-background px-4 text-sm font-semibold disabled:opacity-50";
-const principal = botao + " bg-primary text-primary-foreground";
+const principal = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground shadow-sm disabled:opacity-50";
+const cartoes = [
+  { id: "nao_enviado", Icone: ClipboardList, dica: "Contatos ainda sem envio", cor: "bg-slate-100 text-slate-700" },
+  { id: "enviado", Icone: Mail, dica: "Envios em acompanhamento", cor: "bg-blue-50 text-blue-700" },
+  { id: "nao_respondido", Icone: Clock3, dica: "Contatos sem retorno", cor: "bg-amber-50 text-amber-800" },
+  { id: "respondido", Icone: MailCheck, dica: "Contatos que responderam", cor: "bg-emerald-50 text-emerald-800" },
+] as const;
 const tabela = () => (supabaseBanco as any).from("oricse_crm_comercial_contatos");
 
 function EditarContato({ contato, aoSalvar }: { contato: Contato; aoSalvar: () => void }) {
@@ -81,6 +88,13 @@ export function CrmComercialPanel() {
   const [etapa, setEtapa] = useState("");
   const [filtroEmail, setFiltroEmail] = useState("");
   const [colados, setColados] = useState("");
+  const [mostrarColar, setMostrarColar] = useState(false);
+  const [arquivoNome, setArquivoNome] = useState("");
+  const [filtroUf, setFiltroUf] = useState("");
+  const [filtroBloqueio, setFiltroBloqueio] = useState("");
+  const [resumo, setResumo] = useState<Partial<Record<StatusEmail, number>> | null>(null);
+  const escolherArquivo = useRef<HTMLInputElement>(null);
+  const areaImportacao = useRef<HTMLElement>(null);
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState("");
   const [revisao, setRevisao] = useState(0);
@@ -100,6 +114,8 @@ export function CrmComercialPanel() {
         let q = tabela().select(campos, { count: "exact" });
         if (etapa) q = q.eq("status", etapa);
         if (filtroEmail) q = q.eq("status_email", filtroEmail);
+        if (filtroUf) q = q.eq("uf", filtroUf);
+        if (filtroBloqueio) q = q.eq("nao_contatar", filtroBloqueio === "bloqueado");
         if (filtro) q = q.or(`nome.ilike.%${filtro}%,cidade.ilike.%${filtro}%,email.ilike.%${filtro}%`);
         const { data, count, error } = await q.order("criado_em", { ascending: false })
           .order("id", { ascending: false }).range(pagina * porPagina, (pagina + 1) * porPagina - 1);
@@ -118,9 +134,35 @@ export function CrmComercialPanel() {
       }
     })();
     return () => { cancelado = true; };
-  }, [etapa, filtroEmail, filtro, pagina, revisao]);
+  }, [etapa, filtroEmail, filtroUf, filtroBloqueio, filtro, pagina, revisao]);
+
+  useEffect(() => {
+    let cancelado = false;
+    void (async () => {
+      try {
+        const contagens = await Promise.all(cartoes.map(async ({ id }) => {
+          const { count, error } = await tabela().select("id", { head: true, count: "exact" }).eq("status_email", id);
+          if (error || count === null) throw new Error("Resumo indisponível");
+          return [id, count] as const;
+        }));
+        if (!cancelado) setResumo(Object.fromEntries(contagens));
+      } catch {
+        if (!cancelado) setResumo(null);
+      }
+    })();
+    return () => { cancelado = true; };
+  }, [revisao]);
+
+  function selecionarStatus(status: string) {
+    setAberto(null);
+    setPagina(0);
+    setFiltroEmail(status);
+  }
 
   async function preparar(arquivo: File) {
+    setMostrarColar(false);
+    setArquivoNome(arquivo.name);
+    areaImportacao.current?.scrollIntoView({ block: "nearest" });
     setPreview(null);
     setImportacao(null);
     setColados("");
@@ -159,38 +201,67 @@ export function CrmComercialPanel() {
   }
 
   return (
-    <section className="grid gap-5" aria-labelledby="oricse-crm-comercial">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-2xl font-bold" id="oricse-crm-comercial">CRM Comercial</h2>
-          <p className="text-sm text-muted-foreground">Prospecção do Oricse. Área exclusiva do Admin Geral.</p>
+    <section className="grid gap-5 pb-6" aria-labelledby="oricse-crm-comercial">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
+        <div className="flex items-start gap-3">
+          <span className="rounded-xl bg-primary/10 p-3 text-primary"><BriefcaseBusiness size={21} aria-hidden="true" /></span>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wide text-primary">Admin Geral · Marketing</p>
+            <h2 className="text-2xl font-black tracking-tight sm:text-3xl" id="oricse-crm-comercial">CRM Comercial</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Acompanhe contatos, respostas e oportunidades do Oricse.</p>
+          </div>
         </div>
-        <Link className={botao} to="/admin-solicitacoes-demonstracao">Solicitações de demonstração</Link>
+        <button type="button" className={principal} disabled={ocupado} onClick={() => escolherArquivo.current?.click()}>
+          <FileUp size={18} aria-hidden="true" /> Importar Excel
+        </button>
       </header>
 
-      <div className="grid gap-3 rounded-xl border bg-card p-4">
-        <h3 className="font-semibold">Importar contatos</h3>
-        <label className="grid gap-2 text-sm">
-          Planilha Excel com coluna E-mail. Nome, cidade, estado e WhatsApp são opcionais.
-          <input type="file" accept=".xlsx" disabled={ocupado} onChange={(e) => {
+      <div className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-2 xl:grid-cols-4" aria-label="Resumo comercial por status">
+        {cartoes.map(({ id, Icone, dica, cor }) => (
+          <button key={id} type="button" aria-pressed={filtroEmail === id} onClick={() => selecionarStatus(filtroEmail === id ? "" : id)}
+            className={"flex items-center gap-3 rounded-2xl border bg-card p-3 text-left shadow-sm sm:p-4 " + (filtroEmail === id ? "ring-2 ring-primary" : "hover:border-primary/40")}>
+            <span className={"rounded-xl p-2.5 " + cor}><Icone aria-hidden="true" size={19} /></span>
+            <span className="min-w-0">
+              <span className="block text-xs font-bold text-muted-foreground">{STATUS_EMAIL[id]}</span>
+              <span className="block text-2xl font-black tabular-nums">{resumo?.[id]?.toLocaleString("pt-BR") ?? "—"}</span>
+              <span className="block text-xs text-muted-foreground">{dica}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+
+      <section ref={areaImportacao} aria-label="Importar contatos" className="grid gap-3 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 className="flex items-center gap-2 font-bold"><FileUp size={17} aria-hidden="true" /> Adicionar contatos</h3>
+            <p className="mt-1 text-sm text-muted-foreground">Escolha um arquivo .xlsx com coluna E-mail. As outras colunas são opcionais.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className={botao} disabled={ocupado} onClick={() => escolherArquivo.current?.click()}><FileUp size={16} aria-hidden="true" className="mr-2" /> Escolher planilha</button>
+            <button type="button" className={botao} aria-expanded={mostrarColar} onClick={() => setMostrarColar((valor) => !valor)}>Colar e-mails</button>
+          </div>
+        </div>
+        <input ref={escolherArquivo} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          aria-label="Planilha Excel de contatos" className="hidden" disabled={ocupado} onChange={(e) => {
             const arquivo = e.currentTarget.files?.[0];
             e.currentTarget.value = "";
             if (arquivo) void preparar(arquivo);
           }} />
-        </label>
-        <form className="grid gap-2" onSubmit={(e) => {
+        {arquivoNome && <p className="break-all text-sm font-medium">Arquivo escolhido: {arquivoNome}</p>}
+        {mostrarColar && <form className="grid gap-2" onSubmit={(e) => {
           e.preventDefault();
           setPreview(null);
+          setArquivoNome("");
           setImportacao(null);
           try { setPreview(lerEmailsColados(colados)); }
           catch { setImportacao("Cole de 1 a 1.500 e-mails, um por linha ou separados por vírgula."); }
         }}>
-          <label className="grid gap-1 text-sm">Ou cole os endereços de e-mail
+          <label className="grid gap-1 text-sm">Cole os endereços de e-mail
             <textarea className={campo + " min-h-20 py-2"} disabled={ocupado} value={colados}
               onChange={(e) => { setColados(e.target.value); setPreview(null); setImportacao(null); }} maxLength={400000} />
           </label>
           <button className={botao + " justify-self-start"} type="submit" disabled={ocupado || !colados.trim()}>Conferir lista</button>
-        </form>
+        </form>}
         {preview && <div className="grid gap-2 text-sm">
           <p>{preview.validos.length} prontos, {preview.invalidos} inválidos e {preview.duplicados} repetidos na planilha.</p>
           <div className="flex flex-wrap gap-2">
@@ -200,12 +271,20 @@ export function CrmComercialPanel() {
         </div>}
         {ocupado && <p role="status" className="text-sm">Processando…</p>}
         {importacao && <p role="status" className="text-sm">{importacao}</p>}
-        <p className="text-xs text-muted-foreground">A importação não envia mensagens e não autoriza envio comercial.</p>
+        <p className="text-xs text-muted-foreground">A importação não envia mensagens.</p>
+      </section>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-sm">
+        <div>
+          <h3 className="flex items-center gap-2 text-sm font-bold"><CalendarDays size={17} aria-hidden="true" /> Demonstrações do site</h3>
+          <p className="text-xs text-muted-foreground">Acompanhe quem pediu para conhecer o Oricse.</p>
+        </div>
+        <Link className={botao} to="/admin-solicitacoes-demonstracao">Ver solicitações</Link>
       </div>
 
-      <div className="grid gap-4 rounded-xl border bg-card p-4">
+      <div className="grid gap-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h3 className="font-semibold">Contatos ({total})</h3>
+          <h3 className="flex items-center gap-2 font-bold"><ListFilter size={17} aria-hidden="true" /> Contatos ({total.toLocaleString("pt-BR")})</h3>
           <form className="flex flex-wrap items-end gap-2" onSubmit={(e) => {
             e.preventDefault();
             setAberto(null);
@@ -215,7 +294,7 @@ export function CrmComercialPanel() {
             <label className="grid gap-1 text-sm">Buscar nome, cidade ou e-mail
               <input className={campo} value={busca} maxLength={120} onChange={(e) => setBusca(e.target.value)} />
             </label>
-            <button type="submit" className={botao}>Buscar</button>
+            <button type="submit" className={botao}><Search size={16} aria-hidden="true" className="mr-2" /> Buscar</button>
           </form>
           <label className="grid gap-1 text-sm">Etapa
             <select className={campo} value={etapa} onChange={(e) => { setAberto(null); setPagina(0); setEtapa(e.target.value); }}>
@@ -224,13 +303,29 @@ export function CrmComercialPanel() {
             </select>
           </label>
         </div>
-        <div className="flex flex-wrap gap-2" aria-label="Filtrar pelo status do e-mail">
-          {[["", "Todos os e-mails"], ...Object.entries(STATUS_EMAIL)].map(([id, titulo]) => (
-            <button type="button" key={id} aria-pressed={filtroEmail === id} className={filtroEmail === id ? principal : botao}
-              onClick={() => { setAberto(null); setPagina(0); setFiltroEmail(id); }}>{titulo}</button>
-          ))}
+        <div className="flex flex-wrap items-end justify-between gap-3 border-t pt-3">
+          <label className="grid gap-1 text-sm">Estado
+            <select className={campo} value={filtroUf} onChange={(e) => { setAberto(null); setPagina(0); setFiltroUf(e.target.value); }}>
+              <option value="">Todos os estados</option>
+              {ESTADOS.map((uf) => <option key={uf} value={uf}>{uf}</option>)}
+            </select>
+          </label>
+          <label className="grid gap-1 text-sm">Preferência de contato
+            <select className={campo} value={filtroBloqueio} onChange={(e) => { setAberto(null); setPagina(0); setFiltroBloqueio(e.target.value); }}>
+              <option value="">Todos os contatos</option>
+              <option value="bloqueado">Não contatar</option>
+            </select>
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            {(filtroEmail || filtroUf || filtroBloqueio || etapa || filtro) && <button type="button" className={botao} onClick={() => {
+              selecionarStatus(""); setFiltroUf(""); setFiltroBloqueio(""); setEtapa(""); setFiltro(""); setBusca("");
+            }}>Limpar filtros</button>}
+            <button type="button" className={botao} disabled={carregando} onClick={() => setRevisao((n) => n + 1)}>
+              <RefreshCw size={16} aria-hidden="true" className="mr-2" /> Atualizar
+            </button>
+          </div>
         </div>
-        <p className="text-xs text-muted-foreground">O status do e-mail é atualizado manualmente nesta versão.</p>
+        <p className="text-xs text-muted-foreground">Status de e-mail manual. Gmail ainda não conectado.</p>
         {falha ? <div role="alert" className="text-sm">Não foi possível carregar os contatos. <button type="button" className="underline" onClick={() => setRevisao((n) => n + 1)}>Tentar novamente</button></div>
           : carregando ? <p role="status" className="text-sm">Carregando contatos…</p>
           : contatos.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum contato encontrado.</p>
@@ -239,7 +334,7 @@ export function CrmComercialPanel() {
               <div className="min-w-0">
                 <p className="font-semibold break-words">{contato.nome}{contato.cidade || contato.uf ? " · " + [contato.cidade, contato.uf].filter(Boolean).join("/") : ""}</p>
                 <p className="break-all text-sm text-muted-foreground">{contato.email}{contato.whatsapp ? " · +" + contato.whatsapp : ""}</p>
-                <p className="text-sm">{STATUS_EMAIL[contato.status_email]} · {ETAPAS[contato.status]}{contato.nao_contatar ? " · Não contatar" : ""}</p>
+                <p className="text-sm">{STATUS_EMAIL[contato.status_email]} · {ETAPAS[contato.status]}{contato.nao_contatar && <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-rose-50 px-2 py-0.5 text-xs font-bold text-rose-800"><ShieldOff size={12} aria-hidden="true" /> Não contatar</span>}</p>
               </div>
               <button type="button" className={botao} aria-expanded={aberto === contato.id}
                 aria-label={`Editar contato de ${contato.nome}`}

@@ -16,7 +16,8 @@ export const STATUS_EMAIL = {
 } as const;
 export type StatusEmail = keyof typeof STATUS_EMAIL;
 export type LinhaContato = { nome: string; cidade: string | null; uf: string | null; email: string; whatsapp: string | null };
-const UFS = new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
+export const ESTADOS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
+const UFS = new Set(ESTADOS);
 const texto = (value: unknown) =>
   typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
 export const chave = (value: unknown) =>
