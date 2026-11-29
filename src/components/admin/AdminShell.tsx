@@ -3,12 +3,12 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import {
   BadgeDollarSign, Building2, ClipboardCheck, CreditCard, Gauge, Globe2,
   ImageUp, LayoutDashboard, Menu, PanelsTopLeft, Settings, ShieldCheck,
-  Presentation, Trash2, X, FileText,
+  Presentation, Trash2, X, FileText, BriefcaseBusiness,
 } from "lucide-react";
 
 export type AdminAba =
   | "dashboard" | "novas" | "lixeira" | "clinicas" | "planos"
-  | "site" | "sistema" | "paginas" | "pagamentos" | "auditoria";
+  | "site" | "sistema" | "paginas" | "pagamentos" | "auditoria" | "crm-comercial";
 
 type Grupo = "Operação" | "Produto e conteúdo" | "Controle";
 type Item = {
@@ -23,6 +23,7 @@ type Item = {
 const ITENS: Item[] = [
   { id: "dashboard", nome: "Visão geral", Icone: Gauge, grupo: "Operação", aba: "dashboard" },
   { id: "novas", nome: "Clínicas novas", Icone: ClipboardCheck, grupo: "Operação", aba: "novas" },
+  { id: "crm-comercial", nome: "CRM Comercial", Icone: BriefcaseBusiness, grupo: "Operação", aba: "crm-comercial" },
   { id: "demonstracoes", nome: "Solicitações de demonstração", Icone: Presentation, grupo: "Operação", rota: "/admin-solicitacoes-demonstracao" },
   { id: "contratos", nome: "Contratos", Icone: FileText, grupo: "Operação", rota: "/admin-contratos" },
   { id: "lixeira", nome: "Lixeira · 360 dias", Icone: Trash2, grupo: "Operação", aba: "lixeira" },

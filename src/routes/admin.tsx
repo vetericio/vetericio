@@ -26,7 +26,7 @@ import {
   Trash2,
   Users,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase, supabaseBanco } from "@/integrations/supabase/client";
 import { extrairDriveFolderId } from "@/lib/drive-storage";
@@ -49,9 +49,13 @@ import { Button } from "@/components/ui/button";
 import { useAdminNavigation } from "@/components/admin/AdminShell";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
+const CrmComercialPanel = lazy(async () => ({
+  default: (await import("@/components/admin/CrmComercialPanel")).CrmComercialPanel,
+}));
+
 export const Route = createFileRoute("/admin")({ component: Admin });
 
-type Aba = "dashboard" | "novas" | "lixeira" | "clinicas" | "planos" | "site" | "sistema" | "paginas" | "pagamentos" | "auditoria";
+type Aba = "dashboard" | "novas" | "lixeira" | "clinicas" | "planos" | "site" | "sistema" | "paginas" | "pagamentos" | "auditoria" | "crm-comercial";
 type AbaClinica = "cadastro" | "dados" | "situacao" | "usuarios" | "drive" | "site" | "autorizacoes";
 type PapelClinica = "rt" | "veterinario" | "auxiliar_estagiario" | "recepcao";
 type StatusFinanceiro = "em_dia" | "pendente" | "atrasado" | "isento" | "teste";
@@ -2587,6 +2591,11 @@ function Admin() {
         <div className="mt-3">
           <section className="min-w-0">
             {aba === "dashboard" && renderDashboard()}
+            {aba === "crm-comercial" && (
+              <Suspense fallback={<p role="status">Carregando CRM Comercial…</p>}>
+                <CrmComercialPanel />
+              </Suspense>
+            )}
             {aba === "novas" && renderClinicasNovas()}
             {aba === "lixeira" && renderLixeira()}
             {aba === "clinicas" && renderClinicas()}
