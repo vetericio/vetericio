@@ -36,14 +36,19 @@ function securityHeaders(response: Response, pathname?: string): Response {
   // Prévias do editor são sempre no mesmo domínio; sites externos continuam bloqueados.
   headers.set("x-frame-options", "SAMEORIGIN");
   headers.set("x-content-type-options", "nosniff");
-  headers.set("referrer-policy", "strict-origin-when-cross-origin");
+  // O retorno do Google tem um código de uso único na URL. O redirecionamento
+  // para o Admin não deve reenviá-lo no cabeçalho Referer nem reutilizar o retorno.
+  const retornoGmailCrm = pathname === "/api/admin/crm-gmail/callback";
+  headers.set("referrer-policy", retornoGmailCrm ? "no-referrer" : "strict-origin-when-cross-origin");
   // A câmera só pode ser solicitada em páginas da própria origem (PDV/leitor).
   // O navegador continua obrigado a pedir consentimento ao usuário.
   headers.set("permissions-policy", "camera=(self), microphone=(), geolocation=()");
   // O HTML aponta para chunks com hash. Mantê-lo em cache depois de um deploy
   // faz o navegador pedir chunks que já não existem e quebra a navegação.
   const contentType = headers.get("content-type") ?? "";
-  if (pathname === "/sw.js") {
+  if (retornoGmailCrm) {
+    headers.set("cache-control", "no-store");
+  } else if (pathname === "/sw.js") {
     headers.set("cache-control", "no-store, max-age=0");
   } else if (contentType.includes("text/html")) {
     headers.set("cache-control", "no-store, max-age=0, must-revalidate");

@@ -21,7 +21,7 @@ type Contato = LinhaContato & {
   excluido_em: string | null;
 };
 const campos = "id,nome,cidade,uf,email,whatsapp,status,status_email,status_whatsapp,nao_contatar,observacao,atualizado_em,excluido_em";
-const porPagina = 25;
+const tamanhosPagina = [40, 80, 120] as const;
 const campo = "min-h-10 rounded-lg border bg-background px-3";
 const botao = "inline-flex min-h-10 items-center justify-center rounded-lg border bg-background px-4 text-sm font-semibold disabled:opacity-50";
 const principal = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground shadow-sm disabled:opacity-50";
@@ -92,6 +92,7 @@ function EditarContato({ contato, aoSalvar }: { contato: Contato; aoSalvar: () =
 export function CrmComercialPanel() {
   const [contatos, setContatos] = useState<Contato[]>([]);
   const [pagina, setPagina] = useState(0);
+  const [porPagina, setPorPagina] = useState<(typeof tamanhosPagina)[number]>(40);
   const [total, setTotal] = useState(0);
   const [etapa, setEtapa] = useState("");
   const [filtroEmail, setFiltroEmail] = useState("");
@@ -150,7 +151,7 @@ export function CrmComercialPanel() {
       }
     })();
     return () => { cancelado = true; };
-  }, [etapa, filtroEmail, filtroWhatsApp, filtroUf, filtroBloqueio, filtro, pagina, revisao, lixeira]);
+  }, [etapa, filtroEmail, filtroWhatsApp, filtroUf, filtroBloqueio, filtro, pagina, porPagina, revisao, lixeira]);
 
   useEffect(() => {
     let cancelado = false;
@@ -413,7 +414,22 @@ export function CrmComercialPanel() {
             </button>
           </div>
         </div>
-        <p className="text-xs text-muted-foreground">Status de e-mail manual nesta versão.</p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-xs text-muted-foreground">O status de e-mail também pode ser editado manualmente.</p>
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            Contatos por página
+            <select className={campo} value={porPagina} onChange={(e) => {
+              const tamanho = tamanhosPagina.find((opcao) => String(opcao) === e.target.value);
+              if (!tamanho) return;
+              setAberto(null);
+              setWhatsAberto(null);
+              setPagina(0);
+              setPorPagina(tamanho);
+            }}>
+              {tamanhosPagina.map((tamanho) => <option key={tamanho} value={tamanho}>{tamanho}</option>)}
+            </select>
+          </label>
+        </div>
         {falha ? <div role="alert" className="text-sm">Não foi possível carregar os contatos. <button type="button" className="underline" onClick={() => setRevisao((n) => n + 1)}>Tentar novamente</button></div>
           : carregando ? <AdminProgress label="Carregando contatos…" />
           : contatos.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum contato encontrado.</p>
