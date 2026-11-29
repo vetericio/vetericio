@@ -5,6 +5,7 @@ import { BriefcaseBusiness, CalendarDays, FileUp, ListFilter, Mail, MailCheck, C
 import { CrmWhatsAppContato } from "@/components/admin/CrmWhatsAppContato";
 import { STATUS_WHATSAPP, type StatusWhatsApp } from "@/lib/oricse-crm-whatsapp";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { CrmGmailConexao } from "@/components/admin/CrmGmailConexao";
 import { AdminProgress } from "@/components/admin/AdminProgress";
 import { supabaseBanco } from "@/integrations/supabase/client";
 import { ESTADOS, ETAPAS, STATUS_EMAIL, lerEmailsColados, lerLinhasComerciais, type Etapa, type LinhaContato, type StatusEmail } from "@/lib/oricse-crm-comercial";
@@ -298,7 +299,9 @@ export function CrmComercialPanel() {
         ))}
       </div>
 
-      <section ref={areaImportacao} aria-label="Importar contatos" className="grid gap-3 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
+      <CrmGmailConexao aoAtualizar={() => setRevisao(n=>n+1)} />
+
+    <section ref={areaImportacao} aria-label="Importar contatos" className="grid gap-3 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h3 className="flex items-center gap-2 font-bold"><FileUp size={17} aria-hidden="true" /> Adicionar contatos</h3>
@@ -410,7 +413,7 @@ export function CrmComercialPanel() {
             </button>
           </div>
         </div>
-        <p className="text-xs text-muted-foreground">Status de e-mail manual. Gmail ainda não conectado.</p>
+        <p className="text-xs text-muted-foreground">Status de e-mail manual nesta versão.</p>
         {falha ? <div role="alert" className="text-sm">Não foi possível carregar os contatos. <button type="button" className="underline" onClick={() => setRevisao((n) => n + 1)}>Tentar novamente</button></div>
           : carregando ? <AdminProgress label="Carregando contatos…" />
           : contatos.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum contato encontrado.</p>
