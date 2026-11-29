@@ -1,7 +1,17 @@
 import { useEffect, useState } from "react";
 import { AdminProgress } from "@/components/admin/AdminProgress";
 import { supabaseBanco } from "@/integrations/supabase/client";
-import { atualizarStatusGmailCrm, consultarStatusGmailCrm, iniciarAutorizacaoGmailCrm } from "@/lib/oricse-crm-gmail.functions";
+import { atualizarStatusGmailCrm, consultarStatusGmailCrm } from "@/lib/oricse-crm-gmail.functions";
+
+const mensagensRetorno: Readonly<Record<string,string>> = {
+  navegador:"O navegador não confirmou a sessão desta tentativa. Use a mesma janela em que abriu o CRM.",
+  sessao:"A sessão da autorização venceu. Clique em Conectar Gmail para começar de novo.",
+  conta:"O Google não confirmou a conta comercial. Escolha o Gmail configurado para o CRM.",
+  google:"O Google não concluiu a autorização. A conexão não foi salva.",
+  resposta:"O Google não devolveu uma autorização completa.",
+  validacao:"O Oricse não conseguiu confirmar a caixa comercial pelo Google.",
+  salvar:"O Oricse confirmou a conta, mas não conseguiu salvar a conexão.",
+};
 
 async function tokenAdmin() {
   const {data,error}=await supabaseBanco.auth.getSession();
@@ -11,8 +21,9 @@ async function tokenAdmin() {
 
 export function CrmGmailConexao({aoAtualizar}:{aoAtualizar:()=>void}) {
   const [status,setStatus]=useState<"carregando"|"indisponivel"|"pronto"|"autorizado"|"erro">("carregando");
+  const [pendencias,setPendencias]=useState<Array<{campo:string;motivo:string}>>([]);
   const [abrindo,setAbrindo]=useState(false);
-  const [falha,setFalha]=useState(false);
+  const [falha,setFalha]=useState<string|null>(null);
   const [rever,setRever]=useState(0);
   const [foraDaOrigem,setForaDaOrigem]=useState(false);
   const [sincronizando,setSincronizando]=useState(false);
@@ -22,12 +33,19 @@ export function CrmGmailConexao({aoAtualizar}:{aoAtualizar:()=>void}) {
   useEffect(()=>{
     let ativo=true;
     setForaDaOrigem(location.origin!=="https://oricse.com.br");
-    setFalha(new URLSearchParams(location.search).get("gmail-crm")==="erro");
+    const retorno=new URLSearchParams(location.search);
+    const etapa=retorno.get("gmail-etapa") ?? "";
+    setFalha(retorno.get("gmail-crm")==="erro"
+      ? (Object.hasOwn(mensagensRetorno,etapa) ? mensagensRetorno[etapa] : "Não foi possível autorizar.")
+      : null);
     void (async()=>{
       setStatus("carregando");
       try {
         const r=await consultarStatusGmailCrm({data:{accessToken:await tokenAdmin()}});
-        if(ativo) setStatus(r.autorizado?"autorizado":r.configurado?"pronto":"indisponivel");
+        if(ativo) {
+          setPendencias(r.pendencias ?? []);
+          setStatus(r.autorizado?"autorizado":r.configurado?"pronto":"indisponivel");
+        }
       } catch { if(ativo) setStatus("erro"); }
     })();
     return ()=>{ativo=false;};
@@ -35,13 +53,18 @@ export function CrmGmailConexao({aoAtualizar}:{aoAtualizar:()=>void}) {
 
   async function conectar() {
     if (abrindo || sincronizando || !["pronto","autorizado"].includes(status) || foraDaOrigem) return;
-    setAbrindo(true);setFalha(false);
+    setAbrindo(true);setFalha(null);
     try {
-      const r=await iniciarAutorizacaoGmailCrm({data:{accessToken:await tokenAdmin()}});
+      const resp=await fetch("/api/admin/crm-gmail/iniciar",{
+        method:"POST",credentials:"same-origin",redirect:"error",cache:"no-store",
+        headers:{authorization:`Bearer ${await tokenAdmin()}`},
+      });
+      if(!resp.ok) throw new Error("Início da autorização indisponível.");
+      const r=await resp.json() as {url:string};
       const u=new URL(r.url);
       if (u.origin!=="https://accounts.google.com" || u.pathname!=="/o/oauth2/v2/auth") throw new Error("Destino inválido.");
       location.assign(u.toString());
-    } catch { setFalha(true);setAbrindo(false); }
+    } catch { setFalha("Não foi possível abrir a autorização do Google.");setAbrindo(false); }
   }
 
   async function sincronizar(continuar=false) {
@@ -82,10 +105,17 @@ export function CrmGmailConexao({aoAtualizar}:{aoAtualizar:()=>void}) {
     {status==="carregando" && <AdminProgress label="Conferindo conexão com o Gmail…" />}
     {abrindo && <AdminProgress label="Abrindo autorização no Google…" />}
     {sincronizando && <AdminProgress label={`Consultando Gmail… ${progresso} etapas concluídas`} />}
-    {falha && <p role="alert" className="text-sm text-destructive">Não foi possível autorizar. Tente novamente com o Gmail comercial.</p>}
+    {falha && <p role="alert" className="text-sm text-destructive">{falha}</p>}
     {status==="erro" && <button type="button" className="justify-self-start rounded-lg border px-3 py-2 text-sm font-semibold"
       onClick={()=>setRever(n=>n+1)}>Tentar consultar novamente</button>}
-    {status==="indisponivel" && <p role="status" className="text-sm">A conexão ainda está aguardando a configuração do Google.</p>}
+    {status==="indisponivel" && <div className="grid gap-2">
+      <p role="status" className="text-sm">Confira estas configurações no Worker oricse, em Variables and Secrets.</p>
+      <ul className="list-inside list-disc text-sm">
+        {pendencias.map(({campo,motivo})=><li key={campo} className="break-words"><code>{campo}</code>: {motivo}</li>)}
+      </ul>
+      <button type="button" className="justify-self-start rounded-lg border px-3 py-2 text-sm font-semibold"
+        onClick={()=>setRever(n=>n+1)}>Verificar configuração</button>
+    </div>}
     {status==="autorizado" && <>
       <p role="status" className="text-sm">Gmail conectado. Aplique o marcador <strong>Oricse CRM</strong> no Gmail aos e-mails que quer acompanhar.</p>
       {sincronizacao && <p role="status" className="text-sm">{sincronizacao}</p>}

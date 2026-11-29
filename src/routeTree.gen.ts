@@ -99,6 +99,7 @@ import { Route as ApiMercadopagoCallbackRouteImport } from './routes/api/mercado
 import { Route as ApiOricstudioMidiaRouteImport } from './routes/api/oricstudio/midia'
 import { Route as PetSlugPortalRouteImport } from './routes/pet/$slug/portal'
 import { Route as ApiAdminCrmGmailCallbackRouteImport } from './routes/api/admin/crm-gmail/callback'
+import { Route as ApiAdminCrmGmailIniciarRouteImport } from './routes/api/admin/crm-gmail/iniciar'
 import { Route as ApiOricstudioInstagramCallbackRouteImport } from './routes/api/oricstudio/instagram/callback'
 import { Route as ApiOricstudioJobsColetarRouteImport } from './routes/api/oricstudio/jobs/coletar'
 import { Route as ApiOricstudioJobsPublicarRouteImport } from './routes/api/oricstudio/jobs/publicar'
@@ -557,6 +558,11 @@ const ApiAdminCrmGmailCallbackRoute =
     path: '/api/admin/crm-gmail/callback',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAdminCrmGmailIniciarRoute = ApiAdminCrmGmailIniciarRouteImport.update({
+  id: '/api/admin/crm-gmail/iniciar',
+  path: '/api/admin/crm-gmail/iniciar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiOricstudioInstagramCallbackRoute =
   ApiOricstudioInstagramCallbackRouteImport.update({
     id: '/api/oricstudio/instagram/callback',
@@ -679,6 +685,7 @@ export interface FileRoutesByFullPath {
   '/api/oricstudio/midia': typeof ApiOricstudioMidiaRoute
   '/pet/$slug/portal': typeof PetSlugPortalRoute
   '/api/admin/crm-gmail/callback': typeof ApiAdminCrmGmailCallbackRoute
+  '/api/admin/crm-gmail/iniciar': typeof ApiAdminCrmGmailIniciarRoute
   '/api/oricstudio/instagram/callback': typeof ApiOricstudioInstagramCallbackRoute
   '/api/oricstudio/jobs/coletar': typeof ApiOricstudioJobsColetarRoute
   '/api/oricstudio/jobs/publicar': typeof ApiOricstudioJobsPublicarRoute
@@ -776,6 +783,7 @@ export interface FileRoutesByTo {
   '/api/oricstudio/midia': typeof ApiOricstudioMidiaRoute
   '/pet/$slug/portal': typeof PetSlugPortalRoute
   '/api/admin/crm-gmail/callback': typeof ApiAdminCrmGmailCallbackRoute
+  '/api/admin/crm-gmail/iniciar': typeof ApiAdminCrmGmailIniciarRoute
   '/api/oricstudio/instagram/callback': typeof ApiOricstudioInstagramCallbackRoute
   '/api/oricstudio/jobs/coletar': typeof ApiOricstudioJobsColetarRoute
   '/api/oricstudio/jobs/publicar': typeof ApiOricstudioJobsPublicarRoute
@@ -874,6 +882,7 @@ export interface FileRoutesById {
   '/api/oricstudio/midia': typeof ApiOricstudioMidiaRoute
   '/pet/$slug/portal': typeof PetSlugPortalRoute
   '/api/admin/crm-gmail/callback': typeof ApiAdminCrmGmailCallbackRoute
+  '/api/admin/crm-gmail/iniciar': typeof ApiAdminCrmGmailIniciarRoute
   '/api/oricstudio/instagram/callback': typeof ApiOricstudioInstagramCallbackRoute
   '/api/oricstudio/jobs/coletar': typeof ApiOricstudioJobsColetarRoute
   '/api/oricstudio/jobs/publicar': typeof ApiOricstudioJobsPublicarRoute
@@ -973,6 +982,7 @@ export interface FileRouteTypes {
     | '/api/oricstudio/midia'
     | '/pet/$slug/portal'
     | '/api/admin/crm-gmail/callback'
+    | '/api/admin/crm-gmail/iniciar'
     | '/api/oricstudio/instagram/callback'
     | '/api/oricstudio/jobs/coletar'
     | '/api/oricstudio/jobs/publicar'
@@ -1070,6 +1080,7 @@ export interface FileRouteTypes {
     | '/api/oricstudio/midia'
     | '/pet/$slug/portal'
     | '/api/admin/crm-gmail/callback'
+    | '/api/admin/crm-gmail/iniciar'
     | '/api/oricstudio/instagram/callback'
     | '/api/oricstudio/jobs/coletar'
     | '/api/oricstudio/jobs/publicar'
@@ -1167,6 +1178,7 @@ export interface FileRouteTypes {
     | '/api/oricstudio/midia'
     | '/pet/$slug/portal'
     | '/api/admin/crm-gmail/callback'
+    | '/api/admin/crm-gmail/iniciar'
     | '/api/oricstudio/instagram/callback'
     | '/api/oricstudio/jobs/coletar'
     | '/api/oricstudio/jobs/publicar'
@@ -1265,6 +1277,7 @@ export interface RootRouteChildren {
   ApiOricstudioMidiaRoute: typeof ApiOricstudioMidiaRoute
   PetSlugPortalRoute: typeof PetSlugPortalRoute
   ApiAdminCrmGmailCallbackRoute: typeof ApiAdminCrmGmailCallbackRoute
+  ApiAdminCrmGmailIniciarRoute: typeof ApiAdminCrmGmailIniciarRoute
   ApiOricstudioInstagramCallbackRoute: typeof ApiOricstudioInstagramCallbackRoute
   ApiOricstudioJobsColetarRoute: typeof ApiOricstudioJobsColetarRoute
   ApiOricstudioJobsPublicarRoute: typeof ApiOricstudioJobsPublicarRoute
@@ -1904,6 +1917,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminCrmGmailCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/crm-gmail/iniciar': {
+      id: '/api/admin/crm-gmail/iniciar'
+      path: '/api/admin/crm-gmail/iniciar'
+      fullPath: '/api/admin/crm-gmail/iniciar'
+      preLoaderRoute: typeof ApiAdminCrmGmailIniciarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/oricstudio/instagram/callback': {
       id: '/api/oricstudio/instagram/callback'
       path: '/api/oricstudio/instagram/callback'
@@ -2033,6 +2053,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiOricstudioMidiaRoute: ApiOricstudioMidiaRoute,
   PetSlugPortalRoute: PetSlugPortalRoute,
   ApiAdminCrmGmailCallbackRoute: ApiAdminCrmGmailCallbackRoute,
+  ApiAdminCrmGmailIniciarRoute: ApiAdminCrmGmailIniciarRoute,
   ApiOricstudioInstagramCallbackRoute: ApiOricstudioInstagramCallbackRoute,
   ApiOricstudioJobsColetarRoute: ApiOricstudioJobsColetarRoute,
   ApiOricstudioJobsPublicarRoute: ApiOricstudioJobsPublicarRoute,

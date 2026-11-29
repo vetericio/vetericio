@@ -38,7 +38,7 @@ function securityHeaders(response: Response, pathname?: string): Response {
   headers.set("x-content-type-options", "nosniff");
   // O retorno do Google tem um código de uso único na URL. O redirecionamento
   // para o Admin não deve reenviá-lo no cabeçalho Referer nem reutilizar o retorno.
-  const retornoGmailCrm = pathname === "/api/admin/crm-gmail/callback";
+  const retornoGmailCrm = pathname === "/api/admin/crm-gmail/callback" || pathname === "/api/admin/crm-gmail/iniciar";
   headers.set("referrer-policy", retornoGmailCrm ? "no-referrer" : "strict-origin-when-cross-origin");
   // A câmera só pode ser solicitada em páginas da própria origem (PDV/leitor).
   // O navegador continua obrigado a pedir consentimento ao usuário.

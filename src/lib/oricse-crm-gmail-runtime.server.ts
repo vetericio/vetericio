@@ -1,20 +1,12 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { criarConexaoGmailCrm, obterAcessoGmailCrm, type CofreGmailCrm } from "./oricse-crm-gmail-conexao.server.ts";
 import { acompanharConversasEtiquetadas } from "./oricse-crm-gmail-metadata.server.ts";
+import { diagnosticarConfiguracaoGmailCrm } from "./oricse-crm-gmail-config.server.ts";
 
-export const COOKIE_GMAIL_CRM = "__Secure-oricse-crm-gmail-state";
-export const CAMINHO_GMAIL_CRM = "/api/admin/crm-gmail/callback";
+export const COOKIE_GMAIL_CRM = "__Host-oricse-crm-gmail-state";
 export const ORIGEM_GMAIL_CRM = "https://oricse.com.br";
 
-function configuracao() {
-  const clientId = process.env["ORICSE_GMAIL_CRM_CLIENT_ID"]?.trim() ?? "";
-  const clientSecret = process.env["ORICSE_GMAIL_CRM_CLIENT_SECRET"]?.trim() ?? "";
-  const conta = process.env["ORICSE_GMAIL_CRM_CONTA"]?.trim().toLowerCase() ?? "";
-  const chaveCifrar = process.env["ORICSE_GMAIL_CRM_CHAVE"]?.trim() ?? "";
-  if (!clientId.endsWith(".apps.googleusercontent.com") || !clientSecret ||
-      !/^[^@\s]+@gmail[.]com$/.test(conta) || !/^[A-Za-z0-9_-]{43}$/.test(chaveCifrar)) return null;
-  return {clientId,clientSecret,conta,chaveCifrar};
-}
+const configuracao = () => diagnosticarConfiguracaoGmailCrm().config;
 
 async function papelAdmin(id: string) {
   const {data,error} = await supabaseAdmin.from("app_users").select("role").eq("user_id",id).maybeSingle();
@@ -60,12 +52,12 @@ export function vinculoGmailCrm() {
 }
 
 export async function lerStatusGmailCrm() {
-  const config=configuracao();
-  if (!config) return { configurado:false, autorizado:false };
+  const {config,pendencias}=diagnosticarConfiguracaoGmailCrm();
+  if (!config) return { configurado:false, autorizado:false, pendencias };
   const {data,error}=await supabaseAdmin.from("oricse_crm_gmail_conexao").select("conta")
     .eq("principal",true).maybeSingle();
   if (error) throw new Error("Não foi possível consultar a conexão.");
-  return { configurado:true, autorizado:data?.conta===config.conta };
+  return { configurado:true, autorizado:data?.conta===config.conta, pendencias:[] };
 }
 
 export async function sincronizarConversasGmailCrm(pagina?: string) {
