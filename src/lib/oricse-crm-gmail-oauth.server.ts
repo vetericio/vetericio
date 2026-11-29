@@ -7,6 +7,12 @@ const chave = /^[A-Za-z0-9_-]{43}$/;
 const base64url = (b: Uint8Array) => btoa(Array.from(b, (x) => String.fromCharCode(x)).join("")).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const codificar = (s: string) => new TextEncoder().encode(s);
 
+export type EtapaTrocaGmailCrm = "google_cliente" | "google_codigo" | "google_escopo" | "google_renovacao" | "google_rede" | "google_resposta";
+export class ErroTrocaGmailCrm extends Error {
+  readonly etapa: EtapaTrocaGmailCrm;
+  constructor(etapa: EtapaTrocaGmailCrm, mensagem: string) { super(mensagem); this.etapa=etapa; }
+}
+
 export async function novoDesafioGmailCrm() {
   const nonce = () => base64url(crypto.getRandomValues(new Uint8Array(32)));
   const state = nonce();
@@ -53,14 +59,26 @@ export async function trocarCodigoGmailCrm(
       code:dados.code, code_verifier:dados.verifier, grant_type:"authorization_code",
       redirect_uri:RETORNO_GMAIL_CRM,
     }),
-  });
-  if (!res.ok) throw new Error("A autorização não foi concluída. Tente conectar outra vez.");
-  const token = await res.json() as { access_token?: string; refresh_token?: string; scope?: string };
-  if (token.scope?.trim() !== ESCOPO_GMAIL_CRM || !token.access_token || !token.refresh_token) {
-    throw new Error("A autorização não retornou o acesso de leitura esperado.");
+  }).catch(()=>{throw new ErroTrocaGmailCrm("google_rede","Não foi possível alcançar o Google.");});
+  const resposta: unknown = await res.json().catch(()=>null);
+  const campos = resposta && typeof resposta==="object" ? resposta as Record<string,unknown> : {};
+  if (!res.ok) {
+    const erro=campos.error;
+    const etapa = erro==="invalid_client" || erro==="unauthorized_client" ? "google_cliente"
+      : erro==="invalid_grant" || erro==="redirect_uri_mismatch" ? "google_codigo"
+      : erro==="invalid_scope" ? "google_escopo"
+      : res.status===429 || res.status>=500 ? "google_rede" : "google_resposta";
+    throw new ErroTrocaGmailCrm(etapa,"O Google não aceitou a troca da autorização.");
   }
+  const escopos = typeof campos.scope==="string" ? [...new Set(campos.scope.trim().split(/\s+/))] : [];
+  if(escopos.length!==1 || escopos[0]!==ESCOPO_GMAIL_CRM)
+    throw new ErroTrocaGmailCrm("google_escopo","A autorização não retornou o acesso de leitura esperado.");
+  if(typeof campos.access_token!=="string" || !campos.access_token)
+    throw new ErroTrocaGmailCrm("google_resposta","A autorização não retornou o acesso de leitura esperado.");
+  if(typeof campos.refresh_token!=="string" || !campos.refresh_token)
+    throw new ErroTrocaGmailCrm("google_renovacao","A autorização não retornou o acesso de leitura esperado.");
   // Nunca devolva estes valores ao navegador. Valide o endereço antes de guardar o refresh token.
-  return { accessToken:token.access_token, refreshToken:token.refresh_token };
+  return { accessToken:campos.access_token, refreshToken:campos.refresh_token };
 }
 
 export async function renovarAcessoGmailCrm(

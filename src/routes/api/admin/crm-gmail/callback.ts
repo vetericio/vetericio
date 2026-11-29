@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { COOKIE_GMAIL_CRM, ORIGEM_GMAIL_CRM, vinculoGmailCrm } from "@/lib/oricse-crm-gmail-runtime.server";
 import { ErroRetornoGmailCrm } from "@/lib/oricse-crm-gmail-conexao.server";
+import { ErroTrocaGmailCrm, type EtapaTrocaGmailCrm } from "@/lib/oricse-crm-gmail-oauth.server";
 
-type Etapa = "google" | "conta" | "sessao" | "navegador" | "resposta" | "validacao" | "salvar";
+type Etapa = "google" | "conta" | "sessao" | "navegador" | "resposta" | "validacao" | "salvar" | EtapaTrocaGmailCrm;
 
 export const Route = createFileRoute("/api/admin/crm-gmail/callback")({
   server: { handlers: { GET: async ({request}) => {
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/api/admin/crm-gmail/callback")({
       return voltar("autorizado");
     } catch (erro) {
       // Não logar URL, cookies, códigos, respostas OAuth ou tokens.
-      return voltar("erro",erro instanceof ErroRetornoGmailCrm ? erro.etapa : "validacao");
+      return voltar("erro",erro instanceof ErroRetornoGmailCrm || erro instanceof ErroTrocaGmailCrm ? erro.etapa : "validacao");
     }
   } } },
 });

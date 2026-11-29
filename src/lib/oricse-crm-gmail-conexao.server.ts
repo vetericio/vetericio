@@ -1,5 +1,5 @@
 import { verificarCaixaGmail } from "./oricse-crm-gmail-metadata.server.ts";
-import { novoDesafioGmailCrm, renovarAcessoGmailCrm, trocarCodigoGmailCrm, urlConsentimentoGmailCrm } from "./oricse-crm-gmail-oauth.server.ts";
+import { ErroTrocaGmailCrm, novoDesafioGmailCrm, renovarAcessoGmailCrm, trocarCodigoGmailCrm, urlConsentimentoGmailCrm } from "./oricse-crm-gmail-oauth.server.ts";
 
 type DesafioSalvo = { hash: string; adminId: string; expira: number; verifierCifrado: string };
 /** Implementação futura por serviço interno. Consumir deve remover e retornar numa só transação. */
@@ -73,7 +73,8 @@ export function criarConexaoGmailCrm(config: Config, cofre: CofreGmailCrm, admin
       }
       const verifier=await decifrar(desafio.verifierCifrado,`desafio:${desafioHash}:${desafio.adminId}`,config.chaveCifrar);
       const tokens=await trocarCodigoGmailCrm(config,{code:dados.code,verifier},requisicao)
-        .catch(()=>{throw new ErroRetornoGmailCrm("google","O Google não concluiu a troca da autorização.");});
+        .catch(erro=>{if(erro instanceof ErroTrocaGmailCrm) throw erro;
+          throw new ErroRetornoGmailCrm("google","O Google não concluiu a troca da autorização.");});
       const conta=await verificarCaixaGmail(tokens.accessToken,config.conta,requisicao)
         .catch(erro=>{
           if(erro instanceof Error && erro.message==="Autorize somente a conta comercial cadastrada.") {
