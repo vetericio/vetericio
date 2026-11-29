@@ -11,6 +11,7 @@ async function tokenAdmin() {
 
 export function CrmGmailConexao({aoAtualizar}:{aoAtualizar:()=>void}) {
   const [status,setStatus]=useState<"carregando"|"indisponivel"|"pronto"|"autorizado"|"erro">("carregando");
+  const [pendencias,setPendencias]=useState<Array<{campo:string;motivo:string}>>([]);
   const [abrindo,setAbrindo]=useState(false);
   const [falha,setFalha]=useState(false);
   const [rever,setRever]=useState(0);
@@ -27,7 +28,10 @@ export function CrmGmailConexao({aoAtualizar}:{aoAtualizar:()=>void}) {
       setStatus("carregando");
       try {
         const r=await consultarStatusGmailCrm({data:{accessToken:await tokenAdmin()}});
-        if(ativo) setStatus(r.autorizado?"autorizado":r.configurado?"pronto":"indisponivel");
+        if(ativo) {
+          setPendencias(r.pendencias ?? []);
+          setStatus(r.autorizado?"autorizado":r.configurado?"pronto":"indisponivel");
+        }
       } catch { if(ativo) setStatus("erro"); }
     })();
     return ()=>{ativo=false;};
@@ -85,7 +89,14 @@ export function CrmGmailConexao({aoAtualizar}:{aoAtualizar:()=>void}) {
     {falha && <p role="alert" className="text-sm text-destructive">Não foi possível autorizar. Tente novamente com o Gmail comercial.</p>}
     {status==="erro" && <button type="button" className="justify-self-start rounded-lg border px-3 py-2 text-sm font-semibold"
       onClick={()=>setRever(n=>n+1)}>Tentar consultar novamente</button>}
-    {status==="indisponivel" && <p role="status" className="text-sm">A conexão ainda está aguardando a configuração do Google.</p>}
+    {status==="indisponivel" && <div className="grid gap-2">
+      <p role="status" className="text-sm">Confira estas configurações no Worker oricse, em Variables and Secrets.</p>
+      <ul className="list-inside list-disc text-sm">
+        {pendencias.map(({campo,motivo})=><li key={campo} className="break-words"><code>{campo}</code>: {motivo}</li>)}
+      </ul>
+      <button type="button" className="justify-self-start rounded-lg border px-3 py-2 text-sm font-semibold"
+        onClick={()=>setRever(n=>n+1)}>Verificar configuração</button>
+    </div>}
     {status==="autorizado" && <>
       <p role="status" className="text-sm">Gmail conectado. Aplique o marcador <strong>Oricse CRM</strong> no Gmail aos e-mails que quer acompanhar.</p>
       {sincronizacao && <p role="status" className="text-sm">{sincronizacao}</p>}
