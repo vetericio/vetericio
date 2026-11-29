@@ -66,6 +66,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
     setMenuAberto(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (location.pathname!=="/admin") return;
+    const estado = new URLSearchParams(location.searchStr).get("gmail-crm");
+    if (estado==="autorizado" || estado==="erro" || estado==="continuar") setAba("crm-comercial");
+  }, [location.pathname, location.searchStr]);
+
   function abrir(item: Item) {
     setMenuAberto(false);
     if (item.aba) {

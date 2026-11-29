@@ -1,0 +1,74 @@
+import { verificarCaixaGmail } from "./oricse-crm-gmail-metadata.server.ts";
+import { novoDesafioGmailCrm, renovarAcessoGmailCrm, trocarCodigoGmailCrm, urlConsentimentoGmailCrm } from "./oricse-crm-gmail-oauth.server.ts";
+
+type DesafioSalvo = { hash: string; adminId: string; expira: number; verifierCifrado: string };
+/** Implementação futura por serviço interno. Consumir deve remover e retornar numa só transação. */
+export interface CofreGmailCrm {
+  guardarDesafio(dados: DesafioSalvo): Promise<void>;
+  consumirDesafio(hash: string): Promise<DesafioSalvo | null>;
+  guardarConexao(dados: { conta: string; autorizadoPor: string; refreshCifrado: string }): Promise<void>;
+}
+type Config = { clientId: string; clientSecret: string; conta: string; chaveCifrar: string };
+const cod = (s: string) => new TextEncoder().encode(s);
+const decoder = new TextDecoder();
+const base64url = (b: Uint8Array) => btoa(Array.from(b, (x) => String.fromCharCode(x)).join("")).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const bytes = (s: string) => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")), c=>c.charCodeAt(0));
+const hash = async (s: string) => base64url(new Uint8Array(await crypto.subtle.digest("SHA-256",cod(s))));
+async function chave(s: string) {
+  if (!/^[A-Za-z0-9_-]{43}$/.test(s)) throw new Error("Gmail: armazenamento seguro não configurado.");
+  const b=bytes(s);
+  if (b.length !== 32) throw new Error("Gmail: armazenamento seguro não configurado.");
+  return crypto.subtle.importKey("raw", b, {name:"AES-GCM"}, false, ["encrypt","decrypt"]);
+}
+async function cifrar(valor: string, ad: string, segredo: string) {
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const resultado=await crypto.subtle.encrypt({name:"AES-GCM",iv,additionalData:cod(ad)},await chave(segredo),cod(valor));
+  return `v1.${base64url(iv)}.${base64url(new Uint8Array(resultado))}`;
+}
+async function decifrar(valor: string, ad: string, segredo: string) {
+  const [versao,iv,cipher,...resto]=valor.split(".");
+  if(versao!=="v1" || !iv || !cipher || resto.length || bytes(iv).length !== 12) throw new Error("Autorização inválida.");
+  return decoder.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:bytes(iv),additionalData:cod(ad)},await chave(segredo),bytes(cipher)));
+}
+
+export async function obterAcessoGmailCrm(config: Config, refreshCifrado: string, requisicao: typeof fetch = fetch) {
+  const ad=`gmail-crm:${config.conta}`;
+  const atual=await decifrar(refreshCifrado,ad,config.chaveCifrar);
+  const renovado=await renovarAcessoGmailCrm(config,atual,requisicao);
+  return {accessToken:renovado.accessToken,
+    novoRefreshCifrado:renovado.refreshToken && renovado.refreshToken!==atual
+      ? await cifrar(renovado.refreshToken,ad,config.chaveCifrar) : null};
+}
+
+export function criarConexaoGmailCrm(config: Config, cofre: CofreGmailCrm, adminAtivo: (adminId: string)=>Promise<boolean>,
+  requisicao: typeof fetch = fetch, agora = Date.now) {
+  // Voltar a validar a sessão/role na entrada HTTP. Nunca confie em um ID apresentado pelo navegador.
+  return {
+    async iniciar(adminId: string) {
+      if (!await adminAtivo(adminId)) throw new Error("Acesso restrito ao Admin Geral.");
+      const d=await novoDesafioGmailCrm();
+      const desafioHash=await hash(d.state);
+      const url=urlConsentimentoGmailCrm(config,d);
+      await cofre.guardarDesafio({
+        hash:desafioHash, adminId, expira:agora()+600_000,
+        verifierCifrado:await cifrar(d.verifier,`desafio:${desafioHash}:${adminId}`,config.chaveCifrar),
+      });
+      // A camada HTTP grava browserState em cookie HttpOnly, SameSite=Lax, Secure, com validade de 10 minutos.
+      return {url,browserState:d.state};
+    },
+    async concluir(dados: {state: string; browserState: string | undefined; code: string}) {
+      if (!/^[A-Za-z0-9_-]{43}$/.test(dados.state) || dados.browserState !== dados.state ||
+          !dados.code || dados.code.length>2048) throw new Error("Autorização inválida.");
+      const desafioHash=await hash(dados.state);
+      const desafio=await cofre.consumirDesafio(desafioHash);
+      if (!desafio || desafio.hash!==desafioHash || !Number.isFinite(desafio.expira) || desafio.expira<=agora() || !await adminAtivo(desafio.adminId)) {
+        throw new Error("Autorização vencida. Abra o CRM e tente novamente.");
+      }
+      const verifier=await decifrar(desafio.verifierCifrado,`desafio:${desafioHash}:${desafio.adminId}`,config.chaveCifrar);
+      const tokens=await trocarCodigoGmailCrm(config,{code:dados.code,verifier},requisicao);
+      const conta=await verificarCaixaGmail(tokens.accessToken,config.conta,requisicao);
+      await cofre.guardarConexao({conta,autorizadoPor:desafio.adminId,refreshCifrado:await cifrar(tokens.refreshToken,`gmail-crm:${conta}`,config.chaveCifrar)});
+      return {conta};
+    },
+  };
+}
