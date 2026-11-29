@@ -9,6 +9,13 @@ export interface CofreGmailCrm {
   guardarConexao(dados: { conta: string; autorizadoPor: string; refreshCifrado: string }): Promise<void>;
 }
 type Config = { clientId: string; clientSecret: string; conta: string; chaveCifrar: string };
+export class ErroRetornoGmailCrm extends Error {
+  readonly etapa: "sessao" | "validacao" | "google" | "conta" | "salvar";
+  constructor(etapa: ErroRetornoGmailCrm["etapa"], mensagem: string) {
+    super(mensagem);
+    this.etapa = etapa;
+  }
+}
 const cod = (s: string) => new TextEncoder().encode(s);
 const decoder = new TextDecoder();
 const base64url = (b: Uint8Array) => btoa(Array.from(b, (x) => String.fromCharCode(x)).join("")).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -62,12 +69,21 @@ export function criarConexaoGmailCrm(config: Config, cofre: CofreGmailCrm, admin
       const desafioHash=await hash(dados.state);
       const desafio=await cofre.consumirDesafio(desafioHash);
       if (!desafio || desafio.hash!==desafioHash || !Number.isFinite(desafio.expira) || desafio.expira<=agora() || !await adminAtivo(desafio.adminId)) {
-        throw new Error("Autorização vencida. Abra o CRM e tente novamente.");
+        throw new ErroRetornoGmailCrm("sessao","Autorização vencida. Abra o CRM e tente novamente.");
       }
       const verifier=await decifrar(desafio.verifierCifrado,`desafio:${desafioHash}:${desafio.adminId}`,config.chaveCifrar);
-      const tokens=await trocarCodigoGmailCrm(config,{code:dados.code,verifier},requisicao);
-      const conta=await verificarCaixaGmail(tokens.accessToken,config.conta,requisicao);
-      await cofre.guardarConexao({conta,autorizadoPor:desafio.adminId,refreshCifrado:await cifrar(tokens.refreshToken,`gmail-crm:${conta}`,config.chaveCifrar)});
+      const tokens=await trocarCodigoGmailCrm(config,{code:dados.code,verifier},requisicao)
+        .catch(()=>{throw new ErroRetornoGmailCrm("google","O Google não concluiu a troca da autorização.");});
+      const conta=await verificarCaixaGmail(tokens.accessToken,config.conta,requisicao)
+        .catch(erro=>{
+          if(erro instanceof Error && erro.message==="Autorize somente a conta comercial cadastrada.") {
+            throw new ErroRetornoGmailCrm("conta","Autorize somente a conta comercial cadastrada.");
+          }
+          throw new ErroRetornoGmailCrm("validacao","A caixa comercial não pôde ser confirmada.");
+        });
+      const refreshCifrado=await cifrar(tokens.refreshToken,`gmail-crm:${conta}`,config.chaveCifrar);
+      await cofre.guardarConexao({conta,autorizadoPor:desafio.adminId,refreshCifrado})
+        .catch(()=>{throw new ErroRetornoGmailCrm("salvar","A conexão não pôde ser salva.");});
       return {conta};
     },
   };

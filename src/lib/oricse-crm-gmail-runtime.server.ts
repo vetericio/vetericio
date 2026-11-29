@@ -3,8 +3,7 @@ import { criarConexaoGmailCrm, obterAcessoGmailCrm, type CofreGmailCrm } from ".
 import { acompanharConversasEtiquetadas } from "./oricse-crm-gmail-metadata.server.ts";
 import { diagnosticarConfiguracaoGmailCrm } from "./oricse-crm-gmail-config.server.ts";
 
-export const COOKIE_GMAIL_CRM = "__Secure-oricse-crm-gmail-state";
-export const CAMINHO_GMAIL_CRM = "/api/admin/crm-gmail/callback";
+export const COOKIE_GMAIL_CRM = "__Host-oricse-crm-gmail-state";
 export const ORIGEM_GMAIL_CRM = "https://oricse.com.br";
 
 const configuracao = () => diagnosticarConfiguracaoGmailCrm().config;
