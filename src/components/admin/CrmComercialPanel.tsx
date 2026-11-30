@@ -190,6 +190,7 @@ export function CrmComercialPanel() {
   useEffect(()=>{
     const p=new URLSearchParams(window.location.search);
     if(p.get("crm")==="campanhas")setSecao("campanhas");
+    if(p.get("crm")==="consultar-campanha")setSecao("consultar-campanha");
     else if(p.get("gmail-crm"))setSecao("canais");
   },[]);
 
@@ -323,7 +324,8 @@ export function CrmComercialPanel() {
         </section>
       </div>}
       {secao==="descadastros" && <CrmDescadastros resolverPagina={listarDescadastros} recadastrarEmail={recadastrarEmailDescadastro} />}
-      {secao==="campanhas" && <CrmCampanhas revisao={revisao} canalInicial={canal} emailInicial={campanhaEmail} />}
+      {secao==="campanhas" && <CrmCampanhas key="criar" revisao={revisao} canalInicial={canal} emailInicial={campanhaEmail} irParaConsulta={()=>setSecao("consultar-campanha")} />}
+      {secao==="consultar-campanha" && <CrmCampanhas key="consultar" revisao={revisao} consulta />}
       {secao==="contatos" && <>
     <section ref={areaImportacao} aria-label="Importar contatos" className="grid gap-3 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">

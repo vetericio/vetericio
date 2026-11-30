@@ -44,15 +44,16 @@ export function identificarContatosGmail(
 
 export function detectarStatusGmail(
   conversa: Conversa,
-  vinculo: { conversaId: string; mensagemEnviadaId: string; conta: string; contato: string },
+  vinculo: { conversaId: string; mensagemEnviadaId: string; conta: string; contato: string; remetentes?: readonly string[] },
 ): "enviado" | "respondido" | null {
   const conta = endereco(vinculo.conta);
   const contato = endereco(vinculo.contato);
-  if (!conta || !contato || conta === contato || conversa.id !== vinculo.conversaId) return null;
+  const remetentes = [conta, ...(vinculo.remetentes ?? []).map(endereco)];
+  if (!conta || !contato || remetentes.includes(contato) || conversa.id !== vinculo.conversaId) return null;
   const mensagens = conversa.messages ?? [];
   const enviada = mensagens.find((item) => item.id === vinculo.mensagemEnviadaId);
   if (!enviada || enviada.threadId !== conversa.id || !enviada.labelIds?.includes("SENT") ||
-      enviada.labelIds.includes("DRAFT") || endereco(cabecalho(enviada, "From")) !== conta ||
+      enviada.labelIds.includes("DRAFT") || !remetentes.includes(endereco(cabecalho(enviada, "From")) ?? "") ||
       endereco(cabecalho(enviada, "To")) !== contato) return null;
   const original = idCorreio(cabecalho(enviada, "Message-ID"));
   const data = Number(enviada.internalDate);
@@ -130,8 +131,13 @@ export async function acompanharConversaGmail(
   token: string, vinculo: Parameters<typeof detectarStatusGmail>[1], requisicao: Leitor = fetch,
 ) {
   if (!idSeguro.test(vinculo.mensagemEnviadaId)) throw new Error("Conversa inválida.");
-  const conversa = await lerConversaGmail(token,vinculo.conversaId,requisicao);
-  return detectarStatusGmail(conversa,vinculo);
+  try {
+    const conversa = await lerConversaGmail(token,vinculo.conversaId,requisicao);
+    return detectarStatusGmail(conversa,vinculo);
+  } catch (e) {
+    if (e instanceof GmailRegistroAusente) return null;
+    throw e;
+  }
 }
 
 export async function acompanharConversasEtiquetadas(

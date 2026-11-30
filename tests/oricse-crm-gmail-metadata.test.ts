@@ -84,3 +84,13 @@ test("consulta de perfil não segue redirecionamento do Gmail",async()=>{
  }),/consultar/);
  assert.equal(chamadas,1);
 });
+
+test("uma campanha reconhece seu próprio envio pelo alias e não mistura respostas de outra campanha",()=>{
+ const anterior={...original,payload:headers({From:"atendimento@example.test",To:vinculo.contato,"Message-ID":"<outra@example.test>"})};
+ const campanha={...original,id:"M_3",internalDate:"1500",payload:headers({From:"atendimento@example.test",To:vinculo.contato,"Message-ID":"<x@example.test>"})};
+ const c={id:"T_1",messages:[anterior,campanha,resposta]};
+ const exato={...vinculo,remetentes:["atendimento@example.test"]};
+ assert.equal(detectarStatusGmail(c,{...exato,mensagemEnviadaId:"M_3"}),"respondido");
+ assert.equal(detectarStatusGmail(c,exato),"enviado");
+ assert.equal(detectarStatusGmail(c,{...vinculo,mensagemEnviadaId:"M_3"}),null);
+});
