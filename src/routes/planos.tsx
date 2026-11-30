@@ -37,6 +37,8 @@ const LIMITE_ANIMAIS: Record<string, string> = {
   "master-2026": "Animais ilimitados",
 };
 
+const BENEFICIOS_DA_PROMO_2026 = new Set(["Acesso básico ao portal", "Site da clínica"]);
+
 const PERGUNTAS_FREQUENTES = [
   {
     pergunta: "O que acontece ao atingir o limite de animais?",
@@ -283,8 +285,9 @@ function Planos() {
               <label className="relative flex w-full max-w-sm items-center"><Search className="absolute left-3 text-[#946b77]" size={17}/><input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Pesquisar benefícios..." aria-label="Pesquisar benefícios" className="min-h-11 w-full rounded-xl border border-[#e5d3d0] bg-[#fffaf8] pl-10 pr-3 text-sm outline-none focus:border-[#7c364c]"/></label>
             </div>
             <div className="mt-5 max-w-full overflow-x-auto rounded-2xl border border-[#eaded8]">
-              <table className="w-full min-w-[700px] border-collapse text-left text-sm"><thead className="sticky top-0 z-10 bg-[#f9efec]"><tr><th scope="col" className="sticky left-0 z-20 min-w-[270px] bg-[#f9efec] px-4 py-3">Benefício</th>{planos.map((p) => <th scope="col" key={p.id} className="min-w-[100px] px-3 py-3 text-center">{p.nome}</th>)}</tr></thead><tbody>{grupos.map(([grupo, beneficios]) => <FragmentoGrupo key={grupo} grupo={grupo} beneficios={beneficios} planos={planos} autorizado={autorizado}/>)}{grupos.length === 0 && <tr><td className="p-5 text-[#765c66]" colSpan={planos.length + 1}>Nenhum benefício encontrado.</td></tr>}</tbody></table>
+              <table className="w-full min-w-[700px] border-collapse text-left text-sm"><thead className="sticky top-0 z-10 bg-[#f9efec]"><tr><th scope="col" className="sticky left-0 z-20 min-w-[270px] bg-[#f9efec] px-4 py-3">Benefício</th>{planos.map((p) => <th scope="col" key={p.id} className="min-w-[100px] px-3 py-3 text-center">{p.nome}</th>)}</tr></thead><tbody>{grupos.map(([grupo, beneficios]) => <FragmentoGrupo key={grupo} grupo={grupo} beneficios={beneficios} planos={planos} autorizado={autorizado} promo2026={promo2026}/>)}{grupos.length === 0 && <tr><td className="p-5 text-[#765c66]" colSpan={planos.length + 1}>Nenhum benefício encontrado.</td></tr>}</tbody></table>
             </div>
+            {promo2026 && <p className="mt-4 rounded-xl bg-[#fff0c9] px-3 py-2 text-sm leading-5 text-[#654614]">A promoção inclui o acesso básico ao Portal do Tutor e o site no endereço Oricse. Domínio próprio, agendamento e pagamento online seguem as condições do plano.</p>}
             <p className="mt-4 text-xs leading-5 text-[#846873]">As condições refletem a configuração comercial global do Admin. Permissões individuais e exceções privadas de cada clínica podem ser diferentes.</p>
           </section>}
 
@@ -315,11 +318,12 @@ function Planos() {
   );
 }
 
-function FragmentoGrupo({grupo,beneficios,planos,autorizado}:{
+function FragmentoGrupo({grupo,beneficios,planos,autorizado,promo2026}:{
   grupo: string;
   beneficios: typeof BENEFICIOS_ORICSE;
   planos: Plano[];
   autorizado: (p: Plano, codigo: string) => boolean;
+  promo2026: boolean;
 }) {
   return <>
     <tr><th scope="rowgroup" colSpan={planos.length + 1} className="bg-[#F5F2EE] px-4 py-3 font-black">{grupo} · {beneficios.length}</th></tr>
@@ -327,6 +331,11 @@ function FragmentoGrupo({grupo,beneficios,planos,autorizado}:{
       <th scope="row" className="sticky left-0 bg-white px-4 py-3 font-medium">{b.nome}</th>
       {planos.map((p) => {
         const sim = autorizado(p,b.codigo);
+        if (!sim && promo2026 && BENEFICIOS_DA_PROMO_2026.has(b.nome)) {
+          return <td key={p.id} className="px-3 py-3 text-center">
+            <span className="inline-block rounded-lg bg-[#fff0c9] px-2 py-1 text-xs font-bold leading-4 text-[#654614]">Incluído na promoção</span>
+          </td>;
+        }
         return <td key={p.id} className="px-3 py-3 text-center" aria-label={p.nome+": "+(sim?"Incluído":"Não incluído")}>
           {sim ? <Check className="mx-auto text-emerald-700" size={18}/> : <X className="mx-auto text-muted-foreground" size={17}/>}
           <span className="sr-only">{sim ? "Incluído" : "Não incluído"}</span>
