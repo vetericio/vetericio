@@ -38,6 +38,16 @@ async function listarDescadastros({pagina,busca,motivo}: ConsultaDescadastroCrm)
   return {total:r.total,registros:r.registros};
 }
 
+async function recadastrarEmailDescadastro(email:string) {
+  const {data,error}=await (supabaseBanco as any).rpc("oricse_crm_recadastrar_email",{
+    p_email:email,p_confirmou:true,
+  });
+  if(error)throw new Error("Recadastro não confirmado.");
+  if(data==="reativado")return "reativado" as const;
+  if(data==="restricao_contato")return "restricao_contato" as const;
+  return "invalido" as const;
+}
+
 function EditarContato({ contato, aoSalvar }: { contato: Contato; aoSalvar: () => void }) {
   const [status, setStatus] = useState(contato.status);
   const [statusEmail, setStatusEmail] = useState(contato.status_email);
@@ -312,7 +322,7 @@ export function CrmComercialPanel() {
           <button type="button" className={botao+" mt-3"} onClick={()=>abrirCampanha("whatsapp")}>Preparar mensagens</button>
         </section>
       </div>}
-      {secao==="descadastros" && <CrmDescadastros resolverPagina={listarDescadastros} />}
+      {secao==="descadastros" && <CrmDescadastros resolverPagina={listarDescadastros} recadastrarEmail={recadastrarEmailDescadastro} />}
       {secao==="campanhas" && <CrmCampanhas revisao={revisao} canalInicial={canal} emailInicial={campanhaEmail} />}
       {secao==="contatos" && <>
     <section ref={areaImportacao} aria-label="Importar contatos" className="grid gap-3 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">

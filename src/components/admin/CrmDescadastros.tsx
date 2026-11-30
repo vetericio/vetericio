@@ -21,6 +21,7 @@ export type RegistroDescadastroCrm = {
   motivo: string | null;
   detalhe: string | null;
   descadastrado_em: string;
+  reativado_em?: string | null;
 };
 export type ConsultaDescadastroCrm = {
   /** Página começa em 1. A integração adapta para offsets internos. */
@@ -30,6 +31,7 @@ export type ConsultaDescadastroCrm = {
   motivo: MotivoDescadastroCrm | "";
 };
 export type PropsCrmDescadastros = {
+  recadastrarEmail(email:string):Promise<"reativado"|"restricao_contato"|"invalido">;
   resolverPagina(consulta: ConsultaDescadastroCrm): Promise<{ registros: RegistroDescadastroCrm[]; total: number }>;
 };
 
@@ -58,11 +60,14 @@ function exibirData(valor: string) {
   return Number.isFinite(tempo) ? { data: new Date(tempo).toISOString(), texto: dataHoraBrasilia.format(tempo) } : null;
 }
 
-export function CrmDescadastros({ resolverPagina }: PropsCrmDescadastros) {
+export function CrmDescadastros({ resolverPagina, recadastrarEmail }: PropsCrmDescadastros) {
   const id = useId();
   const [entrada, setEntrada] = useState<Filtros>(vazios);
   const [visao, setVisao] = useState<Visao>({ pagina: 1, filtros: vazios, revisao: 0 });
   const [carga, setCarga] = useState<Carga | null>(null);
+  const [recadastro,setRecadastro]=useState<string|null>(null);
+  const [salvando,setSalvando]=useState(false);
+  const [retorno,setRetorno]=useState("");
   const lista = useRef<HTMLElement>(null);
   const atual = carga && carga.pagina === visao.pagina && carga.revisao === visao.revisao &&
     carga.filtros.busca === visao.filtros.busca && carga.filtros.motivo === visao.filtros.motivo ? carga : null;
@@ -110,6 +115,20 @@ export function CrmDescadastros({ resolverPagina }: PropsCrmDescadastros) {
     setVisao(v => ({ ...v, revisao: v.revisao + 1 }));
   }
 
+  async function confirmarRecadastro(email:string) {
+    if(salvando)return;
+    setSalvando(true);setRetorno("");
+    try {
+      const r=await recadastrarEmail(email);
+      if(r==="restricao_contato") {
+        setRetorno("O contato está na Lixeira ou marcado como Não contatar. Confira em Contatos.");
+      } else if(r==="reativado") {
+        setRetorno("E-mail recadastrado. O histórico foi mantido.");
+        setRecadastro(null);atualizar();
+      } else {setRetorno("Não foi possível confirmar o recadastro. Atualize a lista.");}
+    } catch {setRetorno("Não foi possível confirmar o recadastro. Tente novamente.");}
+    finally {setSalvando(false);}
+  }
   return <section className="grid min-w-0 gap-4" aria-labelledby={id + "-titulo"}>
     <header className="relative isolate overflow-hidden rounded-[1.5rem] bg-[#3c162c] px-5 py-6 text-[#fff9ef] shadow-lg sm:px-7">
       <span className="pointer-events-none absolute -right-12 -top-24 -z-10 size-64 rounded-full border-[32px] border-[#93415a]/45" aria-hidden="true" />
@@ -162,10 +181,12 @@ export function CrmDescadastros({ resolverPagina }: PropsCrmDescadastros) {
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <h4 id={id + "-registros"} className="text-sm font-extrabold">Histórico de descadastros</h4>
-          <p className="mt-1 text-xs text-muted-foreground">O bloqueio de campanhas por e-mail é permanente. Esta lista é somente para consulta.</p>
+          <p className="mt-1 text-xs text-muted-foreground">O e-mail fica bloqueado até você registrar uma nova autorização.</p>
         </div>
         <button className={acao} type="button" onClick={atualizar} disabled={!atual}><RefreshCw size={15} aria-hidden="true" /> Atualizar</button>
       </div>
+      {retorno && <p role="status" className="rounded-lg border p-2 text-sm">{retorno}</p>}
+      {salvando && <AdminProgress label="Recadastrando e-mail…" />}
       {!atual && <AdminProgress label="Carregando descadastros…" />}
       {atual && !atual.resultado && <p role="alert" className="rounded-xl border border-destructive/25 bg-destructive/5 p-3 text-sm text-destructive">Não foi possível carregar os descadastros. Clique em Atualizar para tentar novamente.</p>}
       {atual?.resultado && !registros.length && <p className="rounded-xl border border-dashed bg-muted/30 p-4 text-sm text-muted-foreground">
@@ -195,6 +216,15 @@ export function CrmDescadastros({ resolverPagina }: PropsCrmDescadastros) {
                 {data ? <time dateTime={data.data} className="break-words text-sm">{data.texto}</time>
                   : <p className="text-sm">Data não disponível</p>}
               </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 border-t pt-2 text-sm md:col-span-3">
+              {registro.reativado_em ? <p className="font-semibold text-emerald-700">Recadastrado</p>
+                : <p className="font-semibold text-muted-foreground">E-mail bloqueado</p>}
+              {!registro.reativado_em && registro.email && (recadastro===registro.email
+                ? <><p className="basis-full">O contato autorizou voltar a receber e-mails do Oricse?</p>
+                  <button type="button" className={principal} disabled={salvando} onClick={()=>void confirmarRecadastro(registro.email!)}>Confirmar nova autorização</button>
+                  <button type="button" className={acao} disabled={salvando} onClick={()=>setRecadastro(null)}>Cancelar</button></>
+                : <button type="button" className={acao} disabled={salvando} onClick={()=>{setRetorno("");setRecadastro(registro.email);}}>Recadastrar e-mail</button>)}
             </div>
             {detalhe && <details className="min-w-0 border-t border-border/65 pt-2 md:col-span-3">
               <summary className="w-fit cursor-pointer rounded text-xs font-bold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/75">Ver detalhe informado</summary>

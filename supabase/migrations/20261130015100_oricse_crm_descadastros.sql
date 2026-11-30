@@ -6,17 +6,33 @@ create table public.oricse_crm_descadastros_email (
   motivo text check (motivo is null or motivo in ('nao_interessa','frequencia','conteudo','nao_solicitei','ja_uso_outro','nao_uso_mais','destinatario_errado','momento','preco','preferencia_canal','outros')),
   detalhe text check (detalhe is null or (motivo='outros' and char_length(detalhe) between 1 and 300)),
   campanha_id uuid not null,
-  descadastrado_em timestamptz not null default clock_timestamp()
+  descadastrado_em timestamptz not null default clock_timestamp(),
+  reativado_em timestamptz,
+  reativado_por uuid
 );
 create index oricse_crm_descadastros_ordem on public.oricse_crm_descadastros_email(descadastrado_em desc,hash_email);
 alter table public.oricse_crm_descadastros_email enable row level security;
 alter table public.oricse_crm_descadastros_email force row level security;
 revoke all on public.oricse_crm_descadastros_email from public,anon,authenticated,service_role;
 
+create table public.oricse_crm_descadastros_historico (
+  id uuid primary key default gen_random_uuid(),
+  hash_email bytea not null check(octet_length(hash_email)=32),
+  evento text not null check(evento in ('descadastro','recadastro')),
+  instante timestamptz not null default clock_timestamp(),
+  campanha_id uuid,
+  responsavel uuid,
+  motivo text,
+  detalhe text
+);
+alter table public.oricse_crm_descadastros_historico enable row level security;
+alter table public.oricse_crm_descadastros_historico force row level security;
+revoke all on public.oricse_crm_descadastros_historico from public,anon,authenticated,service_role;
+
 create function public.oricse_crm_email_ja_descadastrado(p_email text)
 returns boolean language sql stable set search_path='' as $$
  select exists(select 1 from public.oricse_crm_descadastros_email d
-   where d.hash_email=sha256(convert_to(p_email,'UTF8')));
+   where d.hash_email=sha256(convert_to(p_email,'UTF8')) and d.reativado_em is null);
 $$;
 
 create function public.oricse_crm_campanha_descadastro_contexto(p_campanha uuid,p_contato uuid)
@@ -35,6 +51,7 @@ create function public.oricse_crm_campanha_descadastrar_v2(
 ) returns boolean language plpgsql security definer set search_path='' as $$
 declare
   v_hash bytea;
+  v_primeiro boolean;
   v_email text;
   v_motivo text:=nullif(btrim(p_motivo),'');
   v_detalhe text:=case when v_motivo='outros' then nullif(btrim(left(p_detalhe,300)),'') else null end;
@@ -51,10 +68,20 @@ begin
   perform 1 from public.oricse_crm_campanhas_portao p where p.principal for update;
   select c.email into v_email from public.oricse_crm_comercial_contatos c
   where sha256(convert_to(c.email,'UTF8'))=v_hash and c.id=p_contato for update;
+  select not exists(select 1 from public.oricse_crm_descadastros_email b where b.hash_email=v_hash and b.reativado_em is null)
+    into v_primeiro;
   insert into public.oricse_crm_descadastros_email as b (hash_email,email,motivo,detalhe,campanha_id)
     values(v_hash,v_email,v_motivo,v_detalhe,p_campanha) on conflict (hash_email) do update
-    set email=coalesce(b.email,excluded.email),motivo=coalesce(b.motivo,excluded.motivo),
-      detalhe=case when b.motivo is null then excluded.detalhe else b.detalhe end;
+    set email=coalesce(b.email,excluded.email),
+      motivo=case when b.reativado_em is not null then excluded.motivo else coalesce(b.motivo,excluded.motivo) end,
+      detalhe=case when b.reativado_em is not null or b.motivo is null then excluded.detalhe else b.detalhe end,
+      campanha_id=case when b.reativado_em is not null then excluded.campanha_id else b.campanha_id end,
+      descadastrado_em=case when b.reativado_em is not null then excluded.descadastrado_em else b.descadastrado_em end,
+      reativado_em=null,reativado_por=null;
+  if v_primeiro then
+    insert into public.oricse_crm_descadastros_historico(hash_email,evento,campanha_id,motivo,detalhe)
+      values(v_hash,'descadastro',p_campanha,v_motivo,v_detalhe);
+  end if;
   return true;
 end;
 $$;
@@ -77,18 +104,58 @@ begin
   end if;
   if p_pagina is null or p_pagina not between 0 and 2000 then raise exception 'Página inválida.' using errcode='22023'; end if;
   return query with a as materialized (
-    select b.hash_email,b.email,b.motivo,b.detalhe,b.descadastrado_em from public.oricse_crm_descadastros_email b
+    select b.hash_email,b.email,b.motivo,b.detalhe,b.descadastrado_em,b.reativado_em from public.oricse_crm_descadastros_email b
     where (coalesce(p_busca,'')='' or strpos(coalesce(b.email,''),lower(btrim(left(p_busca,254))))>0)
       and (coalesce(p_motivo,'')='' or b.motivo=p_motivo)
   )
   select (select count(*)::integer from a),coalesce((
     select jsonb_agg(to_jsonb(x) order by x.descadastrado_em desc,x.email) from (
-      select a.email,a.motivo,a.detalhe,a.descadastrado_em from a
+      select a.email,a.motivo,a.detalhe,a.descadastrado_em,a.reativado_em from a
       order by a.descadastrado_em desc,a.hash_email offset (p_pagina*50) limit 50
     ) x
   ),'[]'::jsonb);
 end;
 $$;
+
+create function public.oricse_crm_recadastrar_email(p_email text,p_confirmou boolean)
+returns text language plpgsql security definer set search_path='' as $$
+declare
+  v_admin uuid:=(select auth.uid());
+  v_hash bytea;
+  v_bloqueio public.oricse_crm_descadastros_email%rowtype;
+  v_contato public.oricse_crm_comercial_contatos%rowtype;
+  v_agora timestamptz:=clock_timestamp();
+begin
+  if v_admin is null or (select public.oricse_is_platform_admin()) is not true then
+    raise exception 'Acesso restrito ao Admin Geral.' using errcode='42501';
+  end if;
+  if p_confirmou is not true or public.oricse_crm_campanha_email_valido(p_email) is not true then return 'invalido'; end if;
+  v_hash:=sha256(convert_to(p_email,'UTF8'));
+  perform 1 from public.oricse_crm_campanhas_portao p where p.principal for update;
+  select * into v_bloqueio from public.oricse_crm_descadastros_email b where b.hash_email=v_hash for update;
+  if not found or v_bloqueio.reativado_em is not null then return 'invalido'; end if;
+  v_agora:=clock_timestamp();
+  select * into v_contato from public.oricse_crm_comercial_contatos c where c.email=p_email for update;
+  if found and (v_contato.nao_contatar or v_contato.excluido_em is not null) then return 'restricao_contato'; end if;
+  if not found then
+    insert into public.oricse_crm_comercial_contatos(nome,email,criado_por,autorizacao_email_em,autorizacao_email_fonte)
+      values (p_email,p_email,v_admin,v_agora,'Nova autorização confirmada no recadastro do CRM.')
+      on conflict (email) do nothing;
+    if not found then return 'invalido'; end if;
+  else
+    update public.oricse_crm_comercial_contatos c
+      set autorizacao_email_em=v_agora,autorizacao_email_fonte='Nova autorização confirmada no recadastro do CRM.'
+      where c.id=v_contato.id;
+  end if;
+  update public.oricse_crm_descadastros_email b
+    set email=coalesce(b.email,p_email),reativado_em=v_agora,reativado_por=v_admin where b.hash_email=v_hash;
+  insert into public.oricse_crm_descadastros_historico(hash_email,evento,responsavel)
+    values(v_hash,'recadastro',v_admin);
+  return 'reativado';
+end;
+$$;
+revoke all on function public.oricse_crm_recadastrar_email(text,boolean) from public,anon,authenticated,service_role;
+grant execute on function public.oricse_crm_recadastrar_email(text,boolean) to authenticated;
 
 revoke all on function public.oricse_crm_email_ja_descadastrado(text),
   public.oricse_crm_campanha_descadastro_contexto(uuid,uuid),
