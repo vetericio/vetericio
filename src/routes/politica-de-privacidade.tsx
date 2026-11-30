@@ -180,6 +180,7 @@ const SECOES = [
     "items": [
       "Recursos estritamente necessários podem viabilizar autenticação, segurança, continuidade da sessão e configuração de funcionalidades.",
       "Caso sejam adotadas tecnologias analíticas ou publicitárias não essenciais, elas deverão ser informadas de maneira adequada e submetidas aos mecanismos de escolha exigidos pelas regras aplicáveis.",
+      "Nas páginas públicas de oricse.com.br, usamos contagens agrupadas por horário, canal de origem e cidade aproximada para entender o alcance do site. A medição não cria cookies nem guarda endereço IP, identificador de visitante ou URLs de origem. As sinalizações Não Rastrear (DNT) e Controle Global de Privacidade (GPC) são respeitadas.",
       "O titular também pode administrar determinadas preferências no navegador, observando que a desativação de recursos necessários pode prejudicar o uso do sistema.",
       "Cookies essenciais e tecnologias facultativas de análise, publicidade ou personalização possuem finalidades diferentes. Quando exigido, deverão existir informações adequadas e meios apropriados de escolha, sem induzir o usuário à aceitação de recursos não necessários.",
       "A escolha sobre cookies facultativos, quando disponibilizada, deverá ser respeitada nas visitas posteriores conforme as capacidades técnicas e as exigências legais. A retirada da autorização não altera a legitimidade de tratamentos já realizados anteriormente."

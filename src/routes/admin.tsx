@@ -53,7 +53,16 @@ const CrmComercialPanel = lazy(async () => ({
   default: (await import("@/components/admin/CrmComercialPanel")).CrmComercialPanel,
 }));
 
-export const Route = createFileRoute("/admin")({ component: Admin });
+const VisualizacaoSitePanel = lazy(async () => ({
+  default: (await import("@/components/admin/VisualizacaoSitePanel")).VisualizacaoSitePanel,
+}));
+
+export const Route = createFileRoute("/admin")({
+  component: Admin,
+  validateSearch: (search: Record<string, unknown>): { visualizacao?: "site" } => ({
+    visualizacao: search.visualizacao === "site" ? "site" as const : undefined,
+  }),
+});
 
 type Aba = "dashboard" | "novas" | "lixeira" | "clinicas" | "planos" | "site" | "sistema" | "paginas" | "pagamentos" | "auditoria" | "crm-comercial";
 type AbaClinica = "cadastro" | "dados" | "situacao" | "usuarios" | "drive" | "site" | "autorizacoes";
@@ -2605,6 +2614,11 @@ function Admin() {
             {aba === "paginas" && renderSite()}
             {aba === "pagamentos" && renderPagamentos()}
             {aba === "auditoria" && renderAuditoria()}
+            {aba === "visualizacao-site" && (
+              <Suspense fallback={<div role="status">Carregando visualizações… <progress aria-label="Carregando visualizações do site" /></div>}>
+                <VisualizacaoSitePanel />
+              </Suspense>
+            )}
           </section>
         </div>
       </div>

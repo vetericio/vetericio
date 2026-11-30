@@ -34,6 +34,7 @@ import {
 } from "@/lib/tenant-context";
 import { ClinicasAtivasContext } from "@/lib/clinicas-ativas-context";
 import { semClinicasNaLixeira } from "@/lib/clinicas-visiveis";
+import { registrarVistaDaVitrine } from "@/lib/oricse-visualizacoes-cliente";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { isPlatformHostname } from "@/lib/public-clinic-site";
 import { slugPortalDoTutor } from "@/lib/portal-tutor-url";
@@ -236,6 +237,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const location = useLocation();
+  useEffect(() => registrarVistaDaVitrine(location.pathname), [location.pathname]);
   const navigate = useNavigate();
   // Uma clínica em seu subdomínio é uma página pública, mesmo que o visitante
   // tenha sessão aberta no sistema administrativo da ORICSE.

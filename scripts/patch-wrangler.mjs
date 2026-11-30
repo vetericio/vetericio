@@ -33,6 +33,8 @@ if (existsSync(file)) {
   writeFileSync(wrapperPath, [
     'import worker from ' + JSON.stringify(importMain) + ';',
     'import { executarFilaCampanhasOricse } from "../../src/lib/oricse-crm-campanha-worker.server.ts";',
+    'import { registrarVisualizacaoSite, responderVisualizacoesSite } from "../../src/lib/oricse-visualizacoes.server.ts";',
+    'import { ROTA_LER_VISUALIZACOES, ROTA_REGISTRAR_VISUALIZACAO } from "../../src/lib/oricse-visualizacoes.ts";',
     'export { OricseWriteCoordinator } from ' + JSON.stringify(importCoordinator) + ';',
     'const buildId = ' + JSON.stringify(buildId) + ';',
     'export default {',
@@ -49,6 +51,8 @@ if (existsSync(file)) {
     '        }',
     '        return new Response(null, { status: 404, headers: { "cache-control": "no-store" } });',
     '      }',
+    '      if (pathname === ROTA_REGISTRAR_VISUALIZACAO) return registrarVisualizacaoSite(request, ctx, env?.ORICSE_VITRINE_RATE_LIMIT);',
+    '      if (pathname === ROTA_LER_VISUALIZACOES) return responderVisualizacoesSite(request);',
     '      return worker.fetch(request, env, ctx);',
     '    }',
     '    const headers = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" };',
@@ -66,6 +70,10 @@ if (existsSync(file)) {
   config.triggers.crons = [...new Set([...(config.triggers.crons ?? []), "* * * * *"])];
   // Nitro usually emits no_bundle; the TypeScript wrapper needs Wrangler bundling.
   config.no_bundle = false;
+  config.ratelimits ||= [];
+  if (!config.ratelimits.some((r) => r.name === "ORICSE_VITRINE_RATE_LIMIT")) {
+    config.ratelimits.push({ name: "ORICSE_VITRINE_RATE_LIMIT", namespace_id: "23113012", simple: { limit: 75, period: 60 } });
+  }
   // Durable Object is a coordinator only: all business data remains on Drive.
   config.durable_objects ||= {};
   config.durable_objects.bindings ||= [];
