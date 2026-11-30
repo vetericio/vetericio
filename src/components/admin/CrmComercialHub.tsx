@@ -5,7 +5,8 @@ import { ETAPAS, STATUS_EMAIL, type Etapa, type StatusEmail } from "@/lib/oricse
 export const SECOES_CRM = [
   { id:"visao", titulo:"Visão geral", Icone:LayoutGrid },
   { id:"contatos", titulo:"Contatos", Icone:UsersRound },
-  { id:"campanhas", titulo:"Campanhas", Icone:Mail },
+  { id:"campanhas", titulo:"Criar campanha", Icone:Mail },
+  { id:"consultar-campanha", titulo:"Consultar campanha", Icone:BarChart3 },
   { id:"canais", titulo:"Canais", Icone:Network },
   { id:"descadastros", titulo:"Descadastros", Icone:ShieldOff },
 ] as const;
@@ -13,7 +14,7 @@ export type SecaoCrm = typeof SECOES_CRM[number]["id"];
 const f = (n:number|null|undefined)=>n == null ? "—" : n.toLocaleString("pt-BR");
 
 export function NavegacaoCrm({ atual, trocar }:{atual:SecaoCrm; trocar:(s:SecaoCrm)=>void}) {
-  return <nav aria-label="Áreas do CRM" className="grid grid-cols-2 gap-1.5 rounded-2xl border bg-card p-1.5 shadow-sm sm:grid-cols-5">
+  return <nav aria-label="Áreas do CRM" className="grid grid-cols-2 gap-1.5 rounded-2xl border bg-card p-1.5 shadow-sm sm:grid-cols-3 lg:grid-cols-6">
     {SECOES_CRM.map(({id,titulo,Icone})=><button key={id} type="button" aria-current={id===atual?"page":undefined}
       className={"inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 "+
         (atual===id?"bg-primary text-primary-foreground shadow-sm":"text-muted-foreground hover:bg-muted hover:text-foreground")}
