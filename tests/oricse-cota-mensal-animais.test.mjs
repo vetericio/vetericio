@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import test from "node:test";
+import { filtrarHistoricoCotaAnimaisDrive } from "../src/lib/cota-animais-drive.ts";
 
 const pglite = await import(process.env.ORICSE_PGLITE_MODULE
   ? pathToFileURL(process.env.ORICSE_PGLITE_MODULE).href : "@electric-sql/pglite").catch(() => null);
@@ -11,6 +12,7 @@ test("cota mensal: competência da assinatura e cadastro único compartilhado po
   t.after(() => db.close());
   const c = "00000000-0000-4000-8000-000000000101";
   const b = "00000000-0000-4000-8000-000000000102";
+  const longa = "00000000-0000-4000-8000-000000000103";
   const a = "00000000-0000-4000-8000-000000000201";
   const j = "00000000-0000-4000-8000-000000000202";
   const livre = "00000000-0000-4000-8000-000000000203";
@@ -26,7 +28,9 @@ test("cota mensal: competência da assinatura e cadastro único compartilhado po
   create function public.relogio_teste() returns timestamptz language sql as $$ select current_setting('teste.agora')::timestamptz $$;
   select set_config('teste.agora','2026-11-30 10:00:00-03',false);
   insert into public.clinicas values('${c}','solo-2026','2026-08-15 03:00Z'),('${b}','master-2026','2026-08-15 03:00Z');
-  insert into public.oricse_assinaturas values('${c}','2026-08-15',15,false,'mensal','2026-12-15',4);
+  insert into public.clinicas values('${longa}','solo-2026','2026-08-15 03:00Z');
+  insert into public.oricse_assinaturas values('${c}','2026-08-15',15,false,'mensal','2026-12-15',4),
+    ('${longa}','2026-08-15',15,false,'mensal','2026-09-27',1);
   insert into public.oricse_planos_limites values ('solo-2026','Solo',25,now()),('master-2026','Master',null,now()),('profissional-2026','Profissional',1000,now()),('essencial-2026','Essencial',200,now());
   insert into public.oricse_animais values('${a}','${c}','2026-11-15 02:59:59Z');
   insert into public.oricse_animais select gen_random_uuid(),'${c}','2026-11-15 03:00:00Z' from generate_series(1,18);
@@ -88,4 +92,27 @@ test("cota mensal: competência da assinatura e cadastro único compartilhado po
   const permitido=await db.query("select has_function_privilege('authenticated','public.oricse_reservar_cota_animais_drive(jsonb)','execute') p");
   assert.equal(permitido.rows[0].p,false);
   await db.query("insert into public.oricse_animais select gen_random_uuid(),$1,'2000-01-01' from generate_series(1,21)",[b]);
+
+  // Primeiro vencimento em 27/09: dia 26/09 ainda usa o histórico desde 15/08,
+  // inclusive os cadastros que o corte fixo de 35 dias deixava de fora.
+  await db.query("select set_config('teste.agora',$1,false)",["2026-09-26T15:00:00Z"]);
+  const acessoInicio=await db.query("select has_function_privilege('authenticated','public.oricse_inicio_cota_animais_drive(uuid[])','execute') p");
+  assert.equal(acessoInicio.rows[0].p,false);
+  await db.exec("set role service_role");
+  const inicios=await db.query("select clinica_id,inicio_em::text from public.oricse_inicio_cota_animais_drive($1)",[[longa]]);
+  assert.deepEqual(inicios.rows,[{clinica_id:longa,inicio_em:"2026-08-15 03:00:00+00"}]);
+  const animaisDrive=Array.from({length:20},(_,i)=>({id:`antigo-${i}`,clinica_id:longa,criadoEm:"2026-08-15T03:00:00Z"}));
+  animaisDrive.push({id:"antes-do-ciclo",clinica_id:longa,criadoEm:"2026-08-15T02:59:59Z"},
+    {id:"outra-clinica",clinica_id:c,criadoEm:"2026-08-15T03:00:00Z"},
+    {id:"editado",clinica_id:longa,criadoEm:""});
+  const loteLongo={...inicios.rows[0],novos:["editado","novo"],existentes:filtrarHistoricoCotaAnimaisDrive(
+    animaisDrive,longa,["editado","novo"],inicios.rows[0].inicio_em)};
+  assert.equal(loteLongo.existentes.length,21);
+  assert.equal(loteLongo.existentes.at(-1).id,"editado");
+  await assert.rejects(db.query("select public.oricse_reservar_cota_animais_drive($1)",[JSON.stringify([loteLongo])]),
+    /Limite de 20/);
+  await assert.rejects(db.query("select public.oricse_reservar_cota_animais_drive($1)",[
+    JSON.stringify([{...loteLongo,inicio_em:"2026-08-23T03:00:00Z"}]),
+  ]),/O período do plano mudou/);
+  await db.exec("reset role");
 });

@@ -47,7 +47,17 @@ function PlanoClinica() {
       if (!data?.clinica?.id) throw new Error("Não foi possível identificar a clínica.");
       const { data: cota } = await (supabaseBanco as any).rpc("oricse_cota_perfis_clinica", { p_clinica_id: data.clinica.id });
       setCotaPerfis(typeof cota?.ilimitado === "boolean" ? cota : null);
-      setResumo(data as Resumo);
+      const resumoBase = data as Resumo;
+      if (cota?.ilimitado === true || Number(cota?.bonus_perfis) > 0) {
+        const codigos = new Set(["portal_tutor.acesso", "administracao.site", "acao.portal_tutor.gerenciar", "acao.administracao.site"]);
+        const atualizados = await Promise.all(resumoBase.recursos.map(async r => {
+          if (!codigos.has(r.codigo)) return r;
+          const { data: liberado, error: erro } = await (supabaseBanco as any).rpc("oricse_tem_funcionalidade",
+            { p_clinica: data.clinica.id, p_funcionalidade: r.codigo });
+          return !erro && typeof liberado === "boolean" ? { ...r, permitido: liberado } : r;
+        }));
+        setResumo({ ...resumoBase, recursos: atualizados });
+      } else setResumo(resumoBase);
     } catch (e) {
       setResumo(null);
       setCotaPerfis(null);

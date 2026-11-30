@@ -424,7 +424,8 @@ export async function executarDriveDbInterno(q: z.infer<typeof querySchema>, coo
     const alvo = new Set(filtros(visiveis)); afetados = rows.filter((r) => alvo.has(r)); rows = rows.filter((r) => !alvo.has(r)); for (const row of afetados) changes.push({ kind: "remove", id: String(row.id) });
   }
   if (q.table === "oricse_animais" && changes.some((change) => change.kind === "put")) {
-    const { reservarCotaAnimaisDrive } = await import("@/lib/cota-animais.server");
+    const { buscarInicioCotaAnimaisDrive, reservarCotaAnimaisDrive } = await import("@/lib/cota-animais.server");
+    const { filtrarHistoricoCotaAnimaisDrive } = await import("@/lib/cota-animais-drive");
     const novosPorClinica = new Map<string, string[]>();
     for (const change of changes) {
       if (change.kind !== "put") continue;
@@ -436,15 +437,13 @@ export async function executarDriveDbInterno(q: z.infer<typeof querySchema>, coo
     }
     // No journal legado, a confirmação pode se perder após o Drive gravar.
     // A reserva idempotente não é revertida automaticamente nessa situação.
-    const inicioBuscaHistorica = Date.now() - 35 * 86400_000;
+    const inicios = await buscarInicioCotaAnimaisDrive([...novosPorClinica.keys()]);
     await reservarCotaAnimaisDrive([...novosPorClinica].map(([clinica_id, novos]) => {
-      const idsAfetados = new Set(novos);
+      const inicio_em = inicios.get(clinica_id);
+      if (!inicio_em) throw new Error("Não foi possível conferir o período mensal de animais.");
       return {
-        clinica_id, novos,
-        existentes: animaisAntes
-          .filter((a) => a.clinica_id === clinica_id &&
-            (idsAfetados.has(a.id) || Date.parse(a.criadoEm) >= inicioBuscaHistorica))
-          .map(({id, criadoEm}) => ({id, criadoEm})),
+        clinica_id, novos, inicio_em,
+        existentes: filtrarHistoricoCotaAnimaisDrive(animaisAntes, clinica_id, novos, inicio_em),
       };
     }));
   }

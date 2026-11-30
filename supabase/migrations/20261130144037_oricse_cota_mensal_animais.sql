@@ -110,7 +110,21 @@ begin
 end;
 $$;
 
-create function oricse_cota_privada.registrar(p_clinica uuid,p_novos text[],p_drive jsonb default '[]'::jsonb)
+-- Consulta única para as duas entradas: histórico do Drive e gravação.
+create function oricse_cota_privada.janela_da_clinica(p_clinica uuid,p_instante timestamptz)
+returns daterange language sql stable set search_path='' as $$
+  select oricse_cota_privada.periodo(
+    (p_instante at time zone 'America/Sao_Paulo')::date,
+    coalesce(a.inicio_em,(c.created_at at time zone 'America/Sao_Paulo')::date,
+      (p_instante at time zone 'America/Sao_Paulo')::date),
+    a.dia_ancora,coalesce(a.dia_primeiro_permanente,false),a.ciclo,
+    a.proximo_vencimento_em,a.ciclos_cobrados)
+  from public.clinicas c left join public.oricse_assinaturas a on a.clinica_id=c.id
+  where c.id=p_clinica;
+$$;
+
+create function oricse_cota_privada.registrar(p_clinica uuid,p_novos text[],
+  p_drive jsonb default '[]'::jsonb,p_inicio_drive timestamptz default null)
 returns void language plpgsql set search_path='' as $$
 declare
   plano_atual text;
@@ -118,30 +132,27 @@ declare
   quantidade bigint;
   candidatos text[];
   instante timestamptz;
-  criada_clinica timestamptz;
-  assinatura record;
   janela daterange;
-  hoje date;
   inicio_mes timestamptz;
   fim_mes timestamptz;
 begin
   if coalesce(cardinality(p_novos),0)=0 then return; end if;
   -- A mesma trava serializa SQL, JSON legado e reservas feitas para o Drive.
   -- NO KEY UPDATE é compatível com o KEY SHARE das fks da clínica.
-  select c.plano,c.created_at into plano_atual,criada_clinica from public.clinicas c
+  select c.plano into plano_atual from public.clinicas c
     where c.id=p_clinica for no key update;
   if not found then raise exception 'Clínica não encontrada para o cadastro do animal'; end if;
 
   instante:=clock_timestamp();
-  hoje:=(instante at time zone 'America/Sao_Paulo')::date;
-  select a.inicio_em,a.dia_ancora,a.dia_primeiro_permanente,a.ciclo,a.proximo_vencimento_em,a.ciclos_cobrados
-    into assinatura from public.oricse_assinaturas a where a.clinica_id=p_clinica;
-  janela:=oricse_cota_privada.periodo(hoje,
-    coalesce(assinatura.inicio_em,(criada_clinica at time zone 'America/Sao_Paulo')::date,hoje),
-    assinatura.dia_ancora,coalesce(assinatura.dia_primeiro_permanente,false),assinatura.ciclo,
-    assinatura.proximo_vencimento_em,assinatura.ciclos_cobrados);
+  janela:=oricse_cota_privada.janela_da_clinica(p_clinica,instante);
   inicio_mes:=lower(janela)::timestamp at time zone 'America/Sao_Paulo';
   fim_mes:=upper(janela)::timestamp at time zone 'America/Sao_Paulo';
+  -- Um ajuste retroativo concomitante pode exigir dados mais antigos do Drive.
+  -- Não prossegue com inventário incompleto; o cliente pode tentar de novo.
+  if p_inicio_drive>inicio_mes then
+    raise exception 'O período do plano mudou durante o cadastro. Tente novamente.'
+      using errcode='P0001';
+  end if;
 
   select p.limite_animais into capacidade from public.oricse_planos_limites p
     where p.plano_codigo=plano_atual or p.plano_nome=plano_atual
@@ -218,7 +229,18 @@ after insert or update of dados,clinica_id,chave on public.oricse_dados_modulos
 for each row execute function oricse_cota_privada.validar_estado();
 
 -- Somente o cliente service role, após autenticação/escopo do fluxo Drive,
--- pode reservar os eventos antes de gravar um journal em um sistema externo.
+-- consulta o início real das clínicas afetadas, sem expor dados de assinatura.
+create function public.oricse_inicio_cota_animais_drive(p_clinicas uuid[])
+returns table(clinica_id uuid,inicio_em timestamptz)
+language sql stable security definer set search_path='' as $$
+  select distinct c.id, lower(oricse_cota_privada.janela_da_clinica(c.id,statement_timestamp()))::timestamp
+    at time zone 'America/Sao_Paulo'
+  from unnest(p_clinicas) entradas(id) join public.clinicas c on c.id=entradas.id;
+$$;
+revoke all on function public.oricse_inicio_cota_animais_drive(uuid[]) from public, anon, authenticated, service_role;
+grant execute on function public.oricse_inicio_cota_animais_drive(uuid[]) to service_role;
+
+-- Reserva os eventos antes de gravar um journal em um sistema externo.
 create function public.oricse_reservar_cota_animais_drive(p_lotes jsonb)
 returns void language plpgsql security definer set search_path='' as $$
 declare lote jsonb;
@@ -226,7 +248,8 @@ begin
   if jsonb_typeof(p_lotes) is distinct from 'array' then raise exception 'Lote de animais inválido.'; end if;
   for lote in select value from jsonb_array_elements(p_lotes) order by value->>'clinica_id' loop
     perform oricse_cota_privada.registrar((lote->>'clinica_id')::uuid,
-      array(select jsonb_array_elements_text(lote->'novos')),coalesce(lote->'existentes','[]'::jsonb));
+      array(select jsonb_array_elements_text(lote->'novos')),coalesce(lote->'existentes','[]'::jsonb),
+      (lote->>'inicio_em')::timestamptz);
   end loop;
 end;
 $$;
