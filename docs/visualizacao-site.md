@@ -4,7 +4,7 @@ Admin Geral → Controle → Visualização do site. A aba carrega só quando ab
 
 ## Escopo dos dados
 
-A medição conta páginas institucionais do domínio canônico, inclusive a navegação interna do site. Não mede visitantes únicos, cliques em anúncios, clínicas, Admin, Portal do Tutor ou acessos que optam por DNT/GPC. Não salva identificadores, cookies, IP, URL, parâmetros ou referenciador original. Uma limitação efêmera de volume na borda reduz abusos; escaneadores conhecidos são descartados. Cidade é a estimativa da Cloudflare. Origens desconhecidas não são atribuídas à força. Para atribuir e-mail ou WhatsApp com mais consistência, marque os links enviados com `utm_medium=email` ou `utm_source=whatsapp`.
+A medição conta páginas institucionais dos endereços `oricse.com.br` e `www.oricse.com.br`, inclusive a navegação interna do site. Não mede visitantes únicos, cliques em anúncios, clínicas, Admin, Portal do Tutor ou acessos que optam por DNT/GPC. Não salva identificadores, cookies, IP, URL, parâmetros ou referenciador original. Uma limitação efêmera de volume na borda reduz abusos; escaneadores conhecidos são descartados. Cidade é a estimativa da Cloudflare. Origens desconhecidas não são atribuídas à força. Para atribuir e-mail ou WhatsApp com mais consistência, marque os links enviados com `utm_medium=email` ou `utm_source=whatsapp`.
 
 O início indica a primeira visualização registrada, não o lançamento histórico. Não preencher dias anteriores com zero. Melhor e pior dia excluem a primeira data parcial e a data de hoje. Cidades exibe as 30 primeiras. Semanas começam na segunda, fuso de Brasília.
 

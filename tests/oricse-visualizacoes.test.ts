@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { classificarOrigem, fonteValida, paginaVitrine } from "../src/lib/oricse-visualizacoes";
+import { classificarOrigem, fonteValida, origemPublicaOricse, paginaVitrine } from "../src/lib/oricse-visualizacoes";
 
 test("inclui apenas páginas institucionais públicas, sem admin ou rotas de clínicas", () => {
+  assert.equal(origemPublicaOricse("https://oricse.com.br"), true);
+  assert.equal(origemPublicaOricse("https://www.oricse.com.br"), true);
+  assert.equal(origemPublicaOricse("https://alvorada.oricse.com.br"), false);
   for (const path of ["/", "/planos", "/solucoes/", "/contratar", "/demonstracao"]) assert.equal(paginaVitrine(path), true);
   for (const path of ["/admin", "/inicio", "/clinic-site/alvorada", "/alvorada/portaldotutor", "/contrato/token", "/contratacao-recebida", "/api/public/visualizacao-site", "//planos"]) {
     assert.equal(paginaVitrine(path), false);
@@ -28,8 +31,8 @@ test("coleta rejeita origem externa, dados inválidos e excesso; leitura exige s
   const endpoint = "/api/public/visualizacao-site";
   const ctx = { waitUntil: () => assert.fail("requisição rejeitada não pode gravar no banco") };
   const limit = { limit: async () => ({ success: false }) };
-  const coleta = (body: unknown = { pagina: "/", fonte: "Google" }, headers: Record<string, string> = {}) =>
-    Object.assign(new Request(origem + endpoint, {
+  const coleta = (body: unknown = { pagina: "/", fonte: "Google" }, headers: Record<string, string> = {}, destino = origem) =>
+    Object.assign(new Request(destino + endpoint, {
       method: "POST",
       headers: { origin: origem, "sec-fetch-site": "same-origin", "user-agent": "Mozilla/5.0", "cf-connecting-ip": "192.0.2.1", "content-type": "application/json", ...headers },
       body: JSON.stringify(body),
@@ -42,5 +45,8 @@ test("coleta rejeita origem externa, dados inválidos e excesso; leitura exige s
   assert.equal((await registrarVisualizacaoSite(coleta(undefined, { "sec-gpc": "1" }), ctx, limit)).status, 204);
   assert.equal((await registrarVisualizacaoSite(coleta(undefined, { "user-agent": "Googlebot" }), ctx, limit)).status, 204);
   assert.equal((await registrarVisualizacaoSite(coleta(), ctx, limit)).status, 429);
+  const www = "https://www.oricse.com.br";
+  assert.equal((await registrarVisualizacaoSite(coleta(undefined, { origin: www }, www), ctx, limit)).status, 429);
+  assert.equal((await registrarVisualizacaoSite(coleta(undefined, { origin: origem }, www), ctx, limit)).status, 403);
   assert.equal((await responderVisualizacoesSite(new Request(origem + "/api/admin/visualizacoes-site", { method: "POST", headers: { origin: origem } }))).status, 401);
 });
