@@ -47,6 +47,7 @@ export type PublicoCrmCampanha =
   | { modo: "todos" };
 
 type AmostraContato = {
+  novo_cadastro?: boolean;
   id?: string;
   email: string;
   whatsapp?: string | null;
@@ -556,7 +557,9 @@ export function CrmPublicoCampanha({
               />
               {whatsapp
                 ? "Só entram contatos com WhatsApp autorizado."
-                : "Só entram contatos com autorização para receber campanhas."}{" "}
+                : valor?.modo === "individuais"
+                  ? "Digite apenas e-mails autorizados. Endereços novos serão cadastrados ao confirmar o agendamento."
+                  : "Só entram contatos com autorização para receber campanhas."}{" "}
               Contatos bloqueados ficam de fora.
             </p>
             <button
@@ -619,6 +622,7 @@ export function CrmPublicoCampanha({
                           <span className="block font-semibold">{contato.nome}</span>
                         )}
                         <span>{contato.email}</span>
+                        {contato.novo_cadastro && <span className="ml-2 rounded-full bg-primary/10 px-2 py-1 text-xs font-semibold text-primary">Novo cadastro</span>}
                         {whatsapp && contato.whatsapp && (
                           <span className="ml-2 text-xs text-muted-foreground">
                             {contato.whatsapp}
