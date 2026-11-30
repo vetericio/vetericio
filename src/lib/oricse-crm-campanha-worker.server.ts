@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "../integrations/supabase/client.server";
 import { acessoComercialGoogleCrm } from "./oricse-crm-gmail-runtime.server";
 import { diagnosticarConfiguracaoGmailCrm } from "./oricse-crm-gmail-config.server";
+import { obterChaveDescadastroCrm } from "./oricse-crm-campanha-descadastro-cofre.server";
 import { gerarUrlDescadastroCrm } from "./oricse-crm-campanha-descadastro.server";
 import { enviarEmailCampanhaGmail, marcarEmailCampanhaGmail, prepararMarcadorCampanhaGmail } from "./oricse-crm-campanha-gmail.server";
 import { processarProximoEmailCampanhaGmail, processarProximoMarcadorCampanhaGmail } from "./oricse-crm-campanha-processar.server";
@@ -56,11 +57,12 @@ export async function executarFilaCampanhasOricse() {
   if(!cred)return;
   const comum={contaComercial:config.conta,obterCredencial:async()=>cred};
   // Uma única mensagem por disparo. Recibo e marcador são duas filas independentes.
-  if(trabalho.envio && await prepararMarcadorCampanhaGmail(cred.token,requisicao)){
+  const chaveDescadastro=trabalho.envio ? await obterChaveDescadastroCrm().catch(()=>null) : null;
+  if(trabalho.envio && chaveDescadastro && await prepararMarcadorCampanhaGmail(cred.token,requisicao)){
     await processarProximoEmailCampanhaGmail({...comum,origemDescadastro:"https://oricse.com.br",
       reservar:async()=> (await rpc("oricse_crm_campanha_reservar"))?.[0]??null,
       confirmarReserva:async p_reserva=>await rpc("oricse_crm_campanha_confirmar_reserva",{p_reserva})===true,
-      obterLinkDescadastro:({campanhaId,contatoId})=>gerarUrlDescadastroCrm(campanhaId,contatoId,config.chaveCifrar),
+      obterLinkDescadastro:({campanhaId,contatoId})=>gerarUrlDescadastroCrm(campanhaId,contatoId,chaveDescadastro),
       enviar:(token,msg)=>enviarEmailCampanhaGmail(token,msg,requisicao),
       concluir:async dados=>await rpc("oricse_crm_campanha_concluir",{...dados})===true,
     });

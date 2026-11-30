@@ -121,3 +121,23 @@ test("cria apenas o marcador comercial se estiver ausente", async () => {
   assert.equal(id,"Label_17");
   assert.deepEqual(methods,["GET","POST"]);
 });
+
+test("rodapé clicável leva ao descadastro e vem depois da assinatura, também em texto puro",async()=>{
+  const link="https://oricse.com.br/api/comercial/descadastrar?token=v1."+"a".repeat(16)+"."+"b".repeat(119);
+  const rotulo="Não receber mais email da Oricse";
+  let visto=false;
+  const r=await enviarEmailCampanhaGmail(token,{...base,corpo:"Olá <teste>",linkDescadastro:link},async (_req,init)=>{
+    const mime=decoded(JSON.parse(String(init?.body)).raw);
+    const blocos=[...mime.matchAll(/Content-Type: text\/(plain|html); charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n([A-Za-z0-9+/=\r\n]+)\r\n--oricse-/g)];
+    assert.equal(blocos.length,2);
+    const [plain,html]=blocos.map(b=>decoded(b[2]));
+    assert.ok(plain.endsWith(rotulo+": "+link));
+    assert.match(html,/Olá &lt;teste&gt;/);
+    assert.ok(html.indexOf("Equipe Oricse")<html.indexOf(rotulo));
+    assert.ok(html.includes('<a href="'+link+'">'+rotulo+'</a>'));
+    visto=true;
+    return Response.json({id:"M_01",threadId:"T_01"});
+  });
+  assert.equal(visto,true);assert.equal(r.tipo,"enviado");
+  assert.deepEqual(await enviarEmailCampanhaGmail(token,{...base,linkDescadastro:link.replace("oricse.com.br","externo.example.test")},async()=>assert.fail("não enviar")), {tipo:"recusado",motivo:"dados"});
+});

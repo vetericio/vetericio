@@ -202,12 +202,9 @@ export async function processarProximoEmailCampanhaGmail(
   }
   if (!link) return { tipo: "bloqueado", motivo: "descadastro" };
 
-  const corpo = [
-    reserva.mensagem.trim(), reserva.assinatura.trim(), "Se não quiser receber mais e-mails do Oricse, cancele a inscrição: " + link,
-  ].filter(Boolean).join("\n\n");
   const mensagem = {
     remetente: conta.conta, destinatario: reserva.destinatario, assunto: reserva.assunto,
-    corpo, anexos,
+    corpo:reserva.mensagem.trim(), assinatura:reserva.assinatura.trim(), linkDescadastro:link, anexos,
   };
   if (!reservaDura(reserva.reserva_expira_em, agora, reservaMinimaEnvioMs))
     return { tipo: "bloqueado", motivo: "reserva_expirada" };
