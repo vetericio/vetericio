@@ -1,3 +1,4 @@
+import { REMETENTE_CAMPANHAS_ORICSE } from "@/lib/oricse-crm-remetente";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarClock, Check, FileText, Mail, MessageCircle, UsersRound } from "lucide-react";
 import { supabaseBanco } from "@/integrations/supabase/client";
@@ -39,6 +40,7 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial }: { 
   const revisaoFinal=useRef<{id:string;hash:string;total:number}|null>(null);
   const total=previaPublico?.total??0;
   const [autorizadas,setAutorizadas]=useState(false);
+  const [remetentePronto,setRemetentePronto]=useState(false);
   const [espelhos,setEspelhos]=useState<Record<string,string>>({});
   const [campanhas,setCampanhas]=useState<Campanha[]>([]);
   const [cancelarId,setCancelarId]=useState<string|null>(null);
@@ -66,7 +68,7 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial }: { 
             ? consultarStatusGmailCrm({data:{accessToken:data.session.access_token}}).catch(()=>null) : null),
         ]);
         if(d.error||c.error) throw new Error();
-        if(ativo){setLinhas(d.data??[]);setCampanhas(c.data??[]);setEspelhos(Object.fromEntries((g.data??[]).map((x:{campanha_id:string;google_estado:string})=>[x.campanha_id,x.google_estado])));setAutorizadas(auth?.campanhas===true);}
+        if(ativo){setLinhas(d.data??[]);setCampanhas(c.data??[]);setEspelhos(Object.fromEntries((g.data??[]).map((x:{campanha_id:string;google_estado:string})=>[x.campanha_id,x.google_estado])));setAutorizadas(auth?.campanhas===true);setRemetentePronto(auth?.remetentePronto===true);}
       } catch {if(ativo)setErro("Não foi possível carregar as campanhas.");}
       finally {if(ativo)setCarregando(false);}
     })();
@@ -149,7 +151,7 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial }: { 
   }
   async function agendar(dados: DadosCrmCampanhaEditor) {
     const r=revisaoFinal.current;
-    if(!autorizadas||!dados.agendadoPara||!r||r.total!==total)throw new Error("Revise novamente antes de agendar.");
+    if(!autorizadas||!remetentePronto||!dados.agendadoPara||!r||r.total!==total)throw new Error("Revise novamente antes de agendar.");
     const final=await chama("oricse_crm_campanha_agendar",{p_rascunho:r.id,p_assinatura_revisao:r.hash,p_total:r.total});
     if(final.error||typeof final.data!=="string")throw new Error("Agendamento não confirmado. Confira a lista antes de tentar de novo.");
     setAberto(null);alterarPublico(null);setPainel("agenda");
@@ -232,10 +234,14 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial }: { 
         <span className="font-bold">{total.toLocaleString("pt-BR")} {total===1?"contato conferido":"contatos conferidos"}</span>
         <button type="button" className="inline-flex items-center gap-1 font-bold text-primary" onClick={()=>{setMensagemLiberada(false);revisaoFinal.current=null;}}><ArrowLeft size={15} aria-hidden="true"/> Alterar público</button>
       </div>}
+      {canal==="email" && <p className="rounded-xl border bg-card px-4 py-3 text-sm">
+        <strong>De:</strong> {REMETENTE_CAMPANHAS_ORICSE}
+        {!carregando && autorizadas && !remetentePronto && <span className="mt-1 block text-destructive">O Gmail ainda não confirmou este remetente. Confira “Enviar e-mail como” no Gmail e atualize esta tela.</span>}
+      </p>}
       <div hidden={!mensagemLiberada || canal!=="email"}>
         <CrmCampanhaEditor key={chaveEditor} abrirDireto rascunhoInicial={aberto?.dados} totalElegiveis={total}
           onSalvarRascunho={async d=>{await salvar(d)}} onImportarAssinatura={importarAssinatura} onPrepararRevisao={prepararRevisao}
-          onAgendar={agendar} podeAgendar={autorizadas && !carregando && mensagemLiberada} />
+          onAgendar={agendar} podeAgendar={autorizadas && remetentePronto && !carregando && mensagemLiberada} />
       </div>
       {mensagemLiberada && canal==="whatsapp" && <CrmCampanhaWhatsApp chavePublico={JSON.stringify(publico)}
         totalElegiveis={total} resolverPagina={resolverWhatsApp} marcarComoEnviado={registrarWhatsApp} />}

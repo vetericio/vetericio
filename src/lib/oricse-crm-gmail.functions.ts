@@ -8,7 +8,12 @@ export const consultarStatusGmailCrm = createServerFn({method:"POST"})
     const {exigirAdminGmailCrm,lerStatusGmailCrm}=await import("./oricse-crm-gmail-runtime.server");
     await exigirAdminGmailCrm(data.accessToken);
     setResponseHeader("Cache-Control","no-store");
-    return lerStatusGmailCrm();
+    const status=await lerStatusGmailCrm();
+    if(!status.campanhas)return {...status,remetentePronto:false};
+    const {acessoComercialGoogleCrm}=await import("./oricse-crm-gmail-runtime.server");
+    const {confirmarRemetenteCampanhaGmail}=await import("./oricse-crm-campanha-assinatura.server");
+    const remetentePronto=await acessoComercialGoogleCrm(true).then(c=>confirmarRemetenteCampanhaGmail(c.token)).catch(()=>false);
+    return {...status,remetentePronto};
   });
 
 export const atualizarStatusGmailCrm = createServerFn({method:"POST"})
@@ -36,5 +41,5 @@ export const importarAssinaturaGoogleCrm = createServerFn({method:"POST"})
     setResponseHeader("Cache-Control","no-store");
     const {token,conta}=await acessoComercialGoogleCrm(true);
     const {importarAssinaturaCampanhaGmail}=await import("./oricse-crm-campanha-assinatura.server");
-    return importarAssinaturaCampanhaGmail(token,conta);
+    return importarAssinaturaCampanhaGmail(token,conta,undefined,true);
   });

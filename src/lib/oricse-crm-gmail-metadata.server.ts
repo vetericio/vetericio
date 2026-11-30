@@ -135,7 +135,7 @@ export async function acompanharConversaGmail(
 }
 
 export async function acompanharConversasEtiquetadas(
-  token: string, conta: string, pagina?: string, requisicao: Leitor = fetch,
+  token: string, conta: string, pagina?: string, requisicao: Leitor = fetch, remetentes:readonly string[]=[],
 ) {
   const etiqueta = await verificarMarcadorComercial(token,requisicao);
   if (!etiqueta) return { faltaMarcador:true, resultados:new Map<string,"enviado"|"respondido">(), proxima:null };
@@ -146,7 +146,15 @@ export async function acompanharConversasEtiquetadas(
     const grupo=await Promise.all(ids.slice(i,i+5).map(async id=>{
       try {
         const conversa=await lerConversaGmail(token,id,requisicao);
-        return conversa.id===id ? identificarContatosGmail(conversa,conta,etiqueta) : null;
+        if(conversa.id!==id)return null;
+        const estados=identificarContatosGmail(conversa,conta,etiqueta);
+        for(const alias of new Set(remetentes)) {
+          if(alias===conta)continue;
+          for(const [contato,status] of identificarContatosGmail(conversa,alias,etiqueta)) {
+            if(estados.get(contato)!=="respondido")estados.set(contato,status);
+          }
+        }
+        return estados;
       } catch (e) { if (e instanceof GmailRegistroAusente) return null; throw e; }
     }));
     for(const r of grupo) for(const [contato,status] of r ?? []) {

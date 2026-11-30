@@ -72,3 +72,19 @@ test("o limite de 2000 unidades preserva caracteres Unicode inteiros", {skip: !r
  }));
  assert.deepEqual(resultado,{tipo:"importada",assinatura:"a".repeat(1999),truncada:true});
 });
+
+test("só libera o remetente comercial exato se estiver verificado no Gmail",async()=>{
+ const {confirmarRemetenteCampanhaGmail}=await import("../src/lib/oricse-crm-campanha-assinatura.server.ts");
+ const email="atendimento@oricse.com.br";
+ const consulta=(d:object):typeof fetch=>async(url,init)=>{
+   const parsed=new URL(String(url));
+   assert.equal(decodeURIComponent(parsed.pathname.split("/").at(-1)!),email);
+   assert.equal(parsed.searchParams.get("fields"),"sendAsEmail,verificationStatus");
+   assert.equal(init?.redirect,"manual");
+   return Response.json(d);
+ };
+ assert.equal(await confirmarRemetenteCampanhaGmail(token,consulta({sendAsEmail:email,verificationStatus:"accepted"})),true);
+ assert.equal(await confirmarRemetenteCampanhaGmail(token,consulta({sendAsEmail:email,verificationStatus:"pending"})),false);
+ assert.equal(await confirmarRemetenteCampanhaGmail(token,consulta({sendAsEmail:conta,verificationStatus:"accepted"})),false);
+ assert.equal(await confirmarRemetenteCampanhaGmail(token,async()=>new Response(null,{status:403})),false);
+});
