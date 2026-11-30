@@ -12,6 +12,7 @@ test("só renderiza formatação enumerada e imagens conhecidas",()=>{
  assert.match(exibirHtmlMensagem(lerMensagem(val())!,()=>({src:"cid:foto",alt:"Foto"})),/font-family:Georgia;font-size:25px"><b>Antes &amp; &lt;literal&gt;<\/b>.*cid:foto.*Depois/);
  assert.equal(linkMensagem("javascript:alert(1)"),null);
  assert.equal(linkMensagem("https://usuario@host.example"),null);
+ assert.equal(linkMensagem("mailto:pessoa%0A@host.example"),null);
  assert.equal(linkMensagem("https://oricse.com.br/demo"),"https://oricse.com.br/demo");
  assert.throws(()=>lerMensagem(salvarMensagem([{t:"script",n:["x"]}])));
  assert.equal(exibirHtmlMensagem(lerMensagem(salvarMensagem([{t:"font",f:"\" onclick=\"x",z:"99",n:["texto"]}]))!,()=>undefined),'<span style="">texto</span>');

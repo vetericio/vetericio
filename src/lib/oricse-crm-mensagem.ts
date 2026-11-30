@@ -13,7 +13,7 @@ export function linkMensagem(s:string){
  try{
   const u=new URL(s);
   if(u.protocol==="https:"&&u.hostname&&!u.username&&!u.password)return u.href;
-  if(u.protocol==="mailto:"&&!u.search&&!u.hash&&/^[^@/]+@[^@/]+\.[^@/]+$/.test(u.pathname))return u.href;
+  if(u.protocol==="mailto:"&&!u.search&&!u.hash&&/^[A-Za-z0-9._+\-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,63}$/.test(u.pathname))return u.href;
  }catch{}
  return null;
 }
