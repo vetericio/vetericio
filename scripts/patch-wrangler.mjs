@@ -7,6 +7,9 @@ if (existsSync(file)) {
   // Mantém as variáveis/secrets cadastrados no painel da Cloudflare a cada deploy.
   config.keep_vars = true;
   config.name = "oricse";
+  // Workers Builds publica a branch para validar o pacote, sem acesso ao app real.
+  // Não copiar bindings, rotas, variáveis ou segredos de produção para a prévia.
+  config.previews = { vars: { ORICSE_VALIDACAO_ISOLADA: "1" } };
   // Arquivos versionados devem passar pelo Worker antes de qualquer fallback HTML.
   // Assim um chunk removido em outro deploy nunca vira uma página HTML inválida.
   config.assets ||= {};
@@ -25,7 +28,7 @@ if (existsSync(file)) {
   const importCoordinator = "../../src/lib/drive-write-coordinator.server.ts";
   // Bake the same SHA supplied to Vite into the outer Worker, not the runtime
   // environment or a static asset that may be absent or fall back to HTML.
-  const suppliedBuildId = process.env.VITE_ORICSE_BUILD_ID ?? "";
+  const suppliedBuildId = process.env.VITE_ORICSE_BUILD_ID ?? process.env.WORKERS_CI_COMMIT_SHA ?? "";
   const buildId = /^[0-9a-f]{40}$/.test(suppliedBuildId) ? suppliedBuildId : null;
   writeFileSync(wrapperPath, [
     'import worker from ' + JSON.stringify(importMain) + ';',
@@ -34,9 +37,20 @@ if (existsSync(file)) {
     'const buildId = ' + JSON.stringify(buildId) + ';',
     'export default {',
     '  ...worker,',
-    '  scheduled(_event, _env, ctx) { ctx.waitUntil(executarFilaCampanhasOricse()); },',
+    '  scheduled(_event, env, ctx) {',
+    '    if (env?.ORICSE_VALIDACAO_ISOLADA !== "1") ctx.waitUntil(executarFilaCampanhasOricse());',
+    '  },',
     '  fetch(request, env, ctx) {',
-    '    if (new URL(request.url).pathname !== "/oricse-build.json") return worker.fetch(request, env, ctx);',
+    '    const pathname = new URL(request.url).pathname;',
+    '    if (pathname !== "/oricse-build.json") {',
+    '      if (env?.ORICSE_VALIDACAO_ISOLADA === "1") {',
+    '        if ((request.method === "GET" || request.method === "HEAD") && pathname.startsWith("/assets/") && env.ASSETS) {',
+    '          return env.ASSETS.fetch(request);',
+    '        }',
+    '        return new Response(null, { status: 404, headers: { "cache-control": "no-store" } });',
+    '      }',
+    '      return worker.fetch(request, env, ctx);',
+    '    }',
     '    const headers = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" };',
     '    if (request.method !== "GET" && request.method !== "HEAD") {',
     '      return new Response(null, { status: 405, headers: { ...headers, allow: "GET, HEAD" } });',
