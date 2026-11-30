@@ -58,7 +58,7 @@ test("usa metadados e consulta por etiqueta e ID, sem q, corpo nem envio",async(
  const fetchFalso = (async (req: string | URL | Request, options?: RequestInit) => {
    const url=new URL(String(req)); calls.push(url);
    assert.equal(options?.method,undefined);
-   assert.equal(options?.redirect,"error");
+   assert.equal(options?.redirect,"manual");
    if(url.pathname.endsWith("/profile")) return Response.json({emailAddress:"conta@example.test"});
    if(url.pathname.endsWith("/threads")) return Response.json({threads:[{id:"T_1"}]});
    return Response.json({id:"T_1",messages:[original,resposta]});
@@ -72,4 +72,15 @@ test("usa metadados e consulta por etiqueta e ID, sem q, corpo nem envio",async(
  assert.equal(calls[2].searchParams.has("q"),false);
  assert.equal(calls[3].searchParams.get("format"),"metadata");
  assert.equal(calls[3].searchParams.get("fields")?.includes("body"),false);
+});
+
+test("consulta de perfil não segue redirecionamento do Gmail",async()=>{
+ let chamadas=0;
+ await assert.rejects(verificarCaixaGmail("ficticio","conta@example.test",async (url, init)=>{
+  chamadas++;
+  assert.equal(new URL(String(url)).origin,"https://gmail.googleapis.com");
+  assert.equal(init?.redirect,"manual");
+  return new Response(null,{status:302,headers:{Location:"https://externo.example.test/"}});
+ }),/consultar/);
+ assert.equal(chamadas,1);
 });

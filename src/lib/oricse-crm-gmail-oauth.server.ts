@@ -51,8 +51,9 @@ export async function trocarCodigoGmailCrm(
       !chave.test(dados.verifier) || !dados.code || dados.code.length > 2048) {
     throw new Error("Não foi possível concluir a autorização.");
   }
+  // Workers de produção não implementam redirect:error. Não siga nem leia respostas de redirecionamento.
   const res = await requisicao(TOKEN, {
-    method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
+    method: "POST", redirect: "manual", signal: AbortSignal.timeout(8000),
     headers: {"content-type":"application/x-www-form-urlencoded"},
     body: new URLSearchParams({
       client_id:config.clientId, client_secret:config.clientSecret,
@@ -60,6 +61,9 @@ export async function trocarCodigoGmailCrm(
       redirect_uri:RETORNO_GMAIL_CRM,
     }),
   }).catch(()=>{throw new ErroTrocaGmailCrm("google_rede","Não foi possível alcançar o Google.");});
+  if (res.type === "opaqueredirect" || (res.status >= 300 && res.status < 400)) {
+    throw new ErroTrocaGmailCrm("google_resposta","O Google retornou um redirecionamento inesperado.");
+  }
   const resposta: unknown = await res.json().catch(()=>null);
   const campos = resposta && typeof resposta==="object" ? resposta as Record<string,unknown> : {};
   if (!res.ok) {
@@ -86,7 +90,7 @@ export async function renovarAcessoGmailCrm(
 ) {
   if (!refreshToken || refreshToken.length>2048) throw new Error("Reconecte o Gmail comercial.");
   const resp = await requisicao(TOKEN,{
-    method:"POST",redirect:"error",cache:"no-store",signal:AbortSignal.timeout(8000),
+    method:"POST",redirect:"manual",cache:"no-store",signal:AbortSignal.timeout(8000),
     headers:{"content-type":"application/x-www-form-urlencoded"},
     body:new URLSearchParams({client_id:config.clientId,client_secret:config.clientSecret,
       refresh_token:refreshToken,grant_type:"refresh_token"}),
