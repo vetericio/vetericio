@@ -2,6 +2,21 @@ import { ESCOPO_GMAIL_CRM } from "./oricse-crm-gmail-metadata.server.ts";
 
 const AUTH = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN = "https://oauth2.googleapis.com/token";
+export type ModoGmailCrm = "leitura" | "campanhas" | "campanhas_agenda";
+export const ESCOPO_GOOGLE_AGENDA_CRM = "https://www.googleapis.com/auth/calendar.app.created";
+export const ESCOPO_GMAIL_CAMPANHAS = "https://www.googleapis.com/auth/gmail.modify";
+export function modoGmailCrmSalvo(valor: unknown): ModoGmailCrm {
+  return valor === "campanhas_agenda" || valor === "campanhas" ? valor : "leitura";
+}
+const escoposDoModo = (modo: ModoGmailCrm) => modo === "campanhas_agenda"
+  ? [ESCOPO_GMAIL_CAMPANHAS, ESCOPO_GOOGLE_AGENDA_CRM]
+  : modo === "campanhas" ? [ESCOPO_GMAIL_CAMPANHAS] : [ESCOPO_GMAIL_CRM];
+function escoposConferem(valor: string, modo: ModoGmailCrm) {
+  const necessarios = escoposDoModo(modo);
+  const escopos = new Set(valor.trim().split(/\s+/));
+  return necessarios.every(x=>escopos.has(x)) &&
+    [...escopos].every(x => necessarios.includes(x) || (modo !== "leitura" && x === ESCOPO_GMAIL_CRM));
+}
 export const RETORNO_GMAIL_CRM = "https://oricse.com.br/api/admin/crm-gmail/callback";
 const chave = /^[A-Za-z0-9_-]{43}$/;
 const base64url = (b: Uint8Array) => btoa(Array.from(b, (x) => String.fromCharCode(x)).join("")).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
@@ -21,7 +36,7 @@ export async function novoDesafioGmailCrm() {
   return { state, verifier, challenge };
 }
 
-export function urlConsentimentoGmailCrm(config: { clientId: string; conta: string }, desafio: { state: string; challenge: string }) {
+export function urlConsentimentoGmailCrm(config: { clientId: string; conta: string }, desafio: { state: string; challenge: string }, modo: ModoGmailCrm = "leitura") {
   if (!config.clientId.endsWith(".apps.googleusercontent.com") || !chave.test(desafio.state) || !chave.test(desafio.challenge)) {
     throw new Error("Configuração do Gmail comercial incompleta.");
   }
@@ -30,7 +45,7 @@ export function urlConsentimentoGmailCrm(config: { clientId: string; conta: stri
     client_id: config.clientId,
     redirect_uri: RETORNO_GMAIL_CRM,
     response_type: "code",
-    scope: ESCOPO_GMAIL_CRM,
+    scope: escoposDoModo(modo).join(" "),
     access_type: "offline",
     prompt: "consent",
     login_hint: config.conta,
@@ -45,7 +60,7 @@ export function urlConsentimentoGmailCrm(config: { clientId: string; conta: stri
 export async function trocarCodigoGmailCrm(
   config: { clientId: string; clientSecret: string },
   dados: { code: string; verifier: string },
-  requisicao: typeof fetch = fetch,
+  requisicao: typeof fetch = fetch, modo: ModoGmailCrm = "leitura",
 ) {
   if (!config.clientSecret || !config.clientId.endsWith(".apps.googleusercontent.com") ||
       !chave.test(dados.verifier) || !dados.code || dados.code.length > 2048) {
@@ -74,8 +89,7 @@ export async function trocarCodigoGmailCrm(
       : res.status===429 || res.status>=500 ? "google_rede" : "google_resposta";
     throw new ErroTrocaGmailCrm(etapa,"O Google não aceitou a troca da autorização.");
   }
-  const escopos = typeof campos.scope==="string" ? [...new Set(campos.scope.trim().split(/\s+/))] : [];
-  if(escopos.length!==1 || escopos[0]!==ESCOPO_GMAIL_CRM)
+  if(typeof campos.scope!=="string" || !escoposConferem(campos.scope,modo))
     throw new ErroTrocaGmailCrm("google_escopo","A autorização não retornou o acesso de leitura esperado.");
   if(typeof campos.access_token!=="string" || !campos.access_token)
     throw new ErroTrocaGmailCrm("google_resposta","A autorização não retornou o acesso de leitura esperado.");
@@ -86,7 +100,7 @@ export async function trocarCodigoGmailCrm(
 }
 
 export async function renovarAcessoGmailCrm(
-  config: {clientId:string; clientSecret:string}, refreshToken: string, requisicao: typeof fetch = fetch,
+  config: {clientId:string; clientSecret:string}, refreshToken: string, requisicao: typeof fetch = fetch, modo: ModoGmailCrm = "leitura",
 ) {
   if (!refreshToken || refreshToken.length>2048) throw new Error("Reconecte o Gmail comercial.");
   const resp = await requisicao(TOKEN,{
@@ -97,6 +111,6 @@ export async function renovarAcessoGmailCrm(
   });
   if(!resp.ok) throw new Error("Não foi possível renovar o acesso. Confira a conexão do Gmail.");
   const d=await resp.json() as {access_token?:string; refresh_token?:string; scope?:string};
-  if (!d.access_token || (d.scope && d.scope.trim()!==ESCOPO_GMAIL_CRM)) throw new Error("Reconecte o Gmail comercial.");
+  if (!d.access_token || (d.scope && !escoposConferem(d.scope,modo))) throw new Error("Reconecte o Gmail comercial.");
   return {accessToken:d.access_token, refreshToken:d.refresh_token};
 }

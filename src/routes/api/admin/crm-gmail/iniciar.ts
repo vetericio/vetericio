@@ -12,8 +12,10 @@ export const Route = createFileRoute("/api/admin/crm-gmail/iniciar")({
     let admin: string;
     try { admin=await exigirAdminGmailCrm(authorization.slice(7)); }
     catch { return Response.json({erro:"sessao"},{status:403,headers}); }
+    const modo = new URL(request.url).searchParams.get("modo");
+    if(modo!==null && modo!=="campanhas" && modo!=="leitura" && modo!=="campanhas_agenda") return Response.json({erro:"modo"},{status:400,headers});
     try {
-      const {url,browserState}=await vinculoGmailCrm().iniciar(admin);
+      const {url,browserState}=await vinculoGmailCrm().iniciar(admin,modo??"leitura");
       // Emite Set-Cookie diretamente da rota HTTP, sem depender da serialização
       // de uma função remota. __Host protege a sessão dos subdomínios.
       return Response.json({url},{headers:{...headers,

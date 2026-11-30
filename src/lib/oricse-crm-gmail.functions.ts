@@ -23,3 +23,18 @@ export const atualizarStatusGmailCrm = createServerFn({method:"POST"})
     setResponseHeader("Cache-Control","no-store");
     return sincronizarConversasGmailCrm(data.pagina);
   });
+
+export const importarAssinaturaGoogleCrm = createServerFn({method:"POST"})
+  .validator((i:unknown)=>schema.parse(i)).handler(async ({data})=>{
+    const {exigirAdminGmailCrm,acessoComercialGoogleCrm,ORIGEM_GMAIL_CRM}
+      =await import("./oricse-crm-gmail-runtime.server");
+    const request=getRequest();
+    if (new URL(request.url).origin!==ORIGEM_GMAIL_CRM || request.headers.get("origin")!==ORIGEM_GMAIL_CRM) {
+      throw new Error("Abra o Admin Geral em oricse.com.br para importar.");
+    }
+    await exigirAdminGmailCrm(data.accessToken);
+    setResponseHeader("Cache-Control","no-store");
+    const {token,conta}=await acessoComercialGoogleCrm(true);
+    const {importarAssinaturaCampanhaGmail}=await import("./oricse-crm-campanha-assinatura.server");
+    return importarAssinaturaCampanhaGmail(token,conta);
+  });

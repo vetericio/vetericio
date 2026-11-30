@@ -10,7 +10,7 @@ const mensagensRetorno: Readonly<Record<string,string>> = {
   google:"O Google não concluiu a autorização. A conexão não foi salva.",
   google_cliente:"O Google recusou a identificação do aplicativo. Confira se o ID e o segredo são do mesmo cliente do Google.",
   google_codigo:"O Google recusou o código de autorização ou o endereço de retorno. A conexão não foi salva.",
-  google_escopo:"O Google não devolveu a permissão de leitura esperada. A conexão não foi salva.",
+  google_escopo:"O Google não devolveu a permissão solicitada. A conexão não foi salva.",
   google_renovacao:"O Google não liberou a autorização contínua. A conexão não foi salva.",
   google_rede:"O Oricse não conseguiu falar com o Google nesta tentativa.",
   google_resposta:"O Google retornou uma resposta inesperada. A conexão não foi salva.",
@@ -27,6 +27,8 @@ async function tokenAdmin() {
 
 export function CrmGmailConexao({aoAtualizar}:{aoAtualizar:()=>void}) {
   const [status,setStatus]=useState<"carregando"|"indisponivel"|"pronto"|"autorizado"|"erro">("carregando");
+  const [agenda,setAgenda]=useState(false);
+  const [campanhas,setCampanhas]=useState(false);
   const [pendencias,setPendencias]=useState<Array<{campo:string;motivo:string}>>([]);
   const [abrindo,setAbrindo]=useState(false);
   const [falha,setFalha]=useState<string|null>(null);
@@ -50,6 +52,8 @@ export function CrmGmailConexao({aoAtualizar}:{aoAtualizar:()=>void}) {
         const r=await consultarStatusGmailCrm({data:{accessToken:await tokenAdmin()}});
         if(ativo) {
           setPendencias(r.pendencias ?? []);
+          setCampanhas(r.campanhas===true);
+          setAgenda(r.agenda===true);
           setStatus(r.autorizado?"autorizado":r.configurado?"pronto":"indisponivel");
         }
       } catch { if(ativo) setStatus("erro"); }
@@ -57,11 +61,11 @@ export function CrmGmailConexao({aoAtualizar}:{aoAtualizar:()=>void}) {
     return ()=>{ativo=false;};
   },[rever]);
 
-  async function conectar() {
+  async function conectar(modo: "leitura" | "campanhas" | "campanhas_agenda" = "leitura") {
     if (abrindo || sincronizando || !["pronto","autorizado"].includes(status) || foraDaOrigem) return;
     setAbrindo(true);setFalha(null);
     try {
-      const resp=await fetch("/api/admin/crm-gmail/iniciar",{
+      const resp=await fetch("/api/admin/crm-gmail/iniciar?modo="+modo,{
         method:"POST",credentials:"same-origin",redirect:"error",cache:"no-store",
         headers:{authorization:`Bearer ${await tokenAdmin()}`},
       });
@@ -106,7 +110,7 @@ export function CrmGmailConexao({aoAtualizar}:{aoAtualizar:()=>void}) {
   return <section className="grid gap-3 rounded-2xl border bg-card p-4 shadow-sm sm:p-5" aria-label="Gmail comercial">
     <div>
       <h3 className="font-bold">Gmail comercial</h3>
-      <p className="text-sm text-muted-foreground">Autorize a conta comercial para acompanhar os e-mails. O Oricse não ganha permissão de enviar e-mails.</p>
+      <p className="text-sm text-muted-foreground">Conecte somente a conta comercial para acompanhar os e-mails e, se desejar, autorizar campanhas.</p>
     </div>
     {status==="carregando" && <AdminProgress label="Conferindo conexão com o Gmail…" />}
     {abrindo && <AdminProgress label="Abrindo autorização no Google…" />}
@@ -123,13 +127,18 @@ export function CrmGmailConexao({aoAtualizar}:{aoAtualizar:()=>void}) {
         onClick={()=>setRever(n=>n+1)}>Verificar configuração</button>
     </div>}
     {status==="autorizado" && <>
-      <p role="status" className="text-sm">Gmail conectado. Aplique o marcador <strong>Oricse CRM</strong> no Gmail aos e-mails que quer acompanhar.</p>
+      <p role="status" className="text-sm">{agenda ? "Gmail e Google Calendário autorizados para campanhas." : campanhas ? "Permissão para campanhas autorizada no Google." : "Gmail conectado para leitura."} Use o marcador <strong>Oricse CRM</strong> para acompanhar os e-mails.</p>
       {sincronizacao && <p role="status" className="text-sm">{sincronizacao}</p>}
       {!foraDaOrigem && <div className="flex flex-wrap items-center gap-3">
         <button type="button" disabled={sincronizando||abrindo} className="rounded-lg border px-3 py-2 text-sm font-semibold"
           onClick={()=>void sincronizar(Boolean(pagina))}>{pagina?"Continuar atualização":"Atualizar status do Gmail"}</button>
         <button type="button" disabled={sincronizando||abrindo} className="text-sm font-semibold underline"
-          onClick={()=>void conectar()}>Reconectar Gmail</button>
+          onClick={()=>void conectar(agenda?"campanhas_agenda":campanhas?"campanhas":"leitura")}>Reconectar Gmail</button>
+      </div>}
+      {!agenda && !foraDaOrigem && <div className="grid gap-2 rounded-xl border p-3">
+        <p className="text-sm">O Google pede uma permissão mais ampla para enviar e-mails, aplicar o marcador e importar a assinatura. No Calendário, o Oricse só pode mexer na agenda de campanhas que ele criar. Não lê seus compromissos pessoais nem exclui e-mails.</p>
+        <button type="button" disabled={sincronizando||abrindo} className="justify-self-start rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-50"
+          onClick={()=>void conectar("campanhas_agenda")}>Autorizar Gmail e Google Calendário</button>
       </div>}
       {foraDaOrigem && <a className="text-sm font-semibold underline" href="https://oricse.com.br/admin?gmail-crm=continuar">Abrir Admin Geral para atualizar</a>}
     </>}
