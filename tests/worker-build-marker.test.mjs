@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const patchWrangler = fileURLToPath(new URL("../scripts/patch-wrangler.mjs", import.meta.url));
 const sha = "8f29c6a71c586eea6013cb61f9c85d13a1fdb365";
 
-async function gerar(t, build) {
+async function gerar(t, build, cloudflareBuild) {
   const dir = await mkdtemp(join(tmpdir(), "oricse-marker-"));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const output = join(dir, ".output/server");
@@ -21,8 +21,11 @@ async function gerar(t, build) {
     scheduled() { return "mantido"; },
   };`);
   await writeFile(join(dir, "src/lib/drive-write-coordinator.server.ts"), "export class OricseWriteCoordinator {}");
+  await writeFile(join(dir, "src/lib/oricse-crm-campanha-worker.server.ts"), 'export async function executarFilaCampanhasOricse() { return "fila"; }');
   const env = { ...process.env };
   delete env.VITE_ORICSE_BUILD_ID;
+  delete env.WORKERS_CI_COMMIT_SHA;
+  if (cloudflareBuild !== undefined) env.WORKERS_CI_COMMIT_SHA = cloudflareBuild;
   if (build !== undefined) env.VITE_ORICSE_BUILD_ID = build;
   const processo = spawnSync(process.execPath, [patchWrangler], { cwd: dir, env, encoding: "utf8" });
   assert.equal(processo.status, 0, processo.stderr);
@@ -35,7 +38,9 @@ test("Worker serve SHA imutável antes de ASSETS/Nitro e preserva as demais rota
   const { config, worker, coordinator } = await gerar(t, sha);
   assert.deepEqual(config.assets.run_worker_first, ["/assets/*", "/", "/oricse-build.json"]);
   assert.equal(typeof coordinator, "function");
-  assert.equal(worker.scheduled(), "mantido");
+  let schedule;
+  worker.scheduled(null, {}, { waitUntil: (job) => { schedule = job; } });
+  assert.equal(await schedule, "fila");
   const env = { fixture: "env", VITE_ORICSE_BUILD_ID: "a".repeat(40) };
   const ctx = { fixture: "ctx" };
   for (const host of ["oricse.com.br", "app.oricse.com.br", "alvorada.oricse.com.br"]) {
@@ -67,4 +72,24 @@ test("Worker não declara build ativo sem SHA válido, mesmo se ambiente runtime
     assert.equal(resposta.headers.get("cache-control"), "no-store");
     assert.deepEqual(await resposta.json(), { error: "build_identifier_unavailable" });
   }
+});
+
+test("prévia do Cloudflare valida SHA e assets sem executar rotas dinâmicas ou campanhas", async (t) => {
+  const { config, worker } = await gerar(t, undefined, sha);
+  assert.deepEqual(config.previews, { vars: { ORICSE_VALIDACAO_ISOLADA: "1" } });
+  assert.deepEqual(config.triggers.crons, ["* * * * *"]);
+  assert.equal(config.vars?.ORICSE_VALIDACAO_ISOLADA, undefined);
+  let assetsCalled = 0;
+  const env = { ...config.previews.vars, ASSETS: {
+    fetch: () => { assetsCalled++; return new Response("arquivo fictício"); },
+  } };
+  const url = (path) => new URL(path, "https://preview-oricse.workers.dev");
+  assert.deepEqual(await (await worker.fetch(new Request(url("/oricse-build.json")), env)).json(), { build: sha });
+  for (const [path, method] of [["/", "GET"], ["/admin", "GET"], ["/_serverFn/enviar", "POST"], ["/assets/app.js", "POST"]]) {
+    assert.equal((await worker.fetch(new Request(url(path), { method }), env)).status, 404);
+  }
+  assert.equal(assetsCalled, 0);
+  assert.equal(await (await worker.fetch(new Request(url("/assets/app.js")), env)).text(), "arquivo fictício");
+  assert.equal(assetsCalled, 1);
+  worker.scheduled(null, env, { waitUntil: () => { assert.fail("a prévia não pode disparar campanhas"); } });
 });

@@ -1,4 +1,6 @@
-import { LIMITE_ARQUIVOS_CAMPANHA, LIMITE_IMAGENS_ASSINATURA, TIPOS_IMAGENS_ASSINATURA, tamanhoBase64, lerArquivoCampanha, imagemAssinaturaVisivel, type ArquivoCampanhaBase64 } from "@/lib/oricse-crm-campanha-arquivos";
+import {CrmMensagemRica,htmlComImagensMensagem,type ImagemMensagem} from "./CrmMensagemRica";
+import {lerMensagem,referenciasMensagem} from "@/lib/oricse-crm-mensagem";
+import { LIMITE_ARQUIVOS_CAMPANHA, LIMITE_IMAGENS_ASSINATURA, TIPOS_ANEXOS_CAMPANHA,nomeArquivoSeguro,tipoAnexoCampanha, TIPOS_IMAGENS_ASSINATURA, tamanhoBase64, lerArquivoCampanha, imagemAssinaturaVisivel, type ArquivoCampanhaBase64 } from "@/lib/oricse-crm-campanha-arquivos";
 import { CalendarClock, Eye, FilePlus2, Mail, Paperclip, Trash2 } from "lucide-react";
 import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { AdminProgress } from "@/components/admin/AdminProgress";
@@ -13,12 +15,6 @@ import {
 const ZONA = "America/Sao_Paulo";
 const MAX_ANEXOS = 5;
 const MAX_BYTES = LIMITE_ARQUIVOS_CAMPANHA;
-const TIPOS_ANEXO = ["application/pdf", "image/jpeg", "image/png"];
-const EXTENSAO_ANEXO: Record<string, RegExp> = {
-  "application/pdf": /\.pdf$/i,
-  "image/jpeg": /\.jpe?g$/i,
-  "image/png": /\.png$/i,
-};
 const campo = "min-h-11 w-full rounded-lg border bg-background px-3 text-sm disabled:opacity-60";
 const botao =
   "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border bg-background px-3 py-2 text-sm font-semibold disabled:opacity-50";
@@ -29,6 +25,7 @@ export type DadosCrmCampanhaEditor = {
   assunto: string;
   mensagem: string;
   assinatura: string;
+  imagensMensagem?:ImagemMensagem[];
   assinaturaImagens?:ArquivoCampanhaBase64[];
   anexos: File[];
   /** ISO UTC, convertido da data e hora de Brasília, ou null em rascunho. */
@@ -117,6 +114,12 @@ export function CrmCampanhaEditor({
   const [abrir, setAbrir] = useState(abrirDireto || Boolean(rascunhoInicial));
   const [assunto, setAssunto] = useState(rascunhoInicial?.assunto ?? "");
   const [mensagem, setMensagem] = useState(rascunhoInicial?.mensagem ?? "");
+  const [imagensMensagem,setImagensMensagem]=useState(rascunhoInicial?.imagensMensagem??[]);
+  const [mensagemValida,setMensagemValida]=useState(true);
+  const nosAtuais=(()=>{try{return lerMensagem(mensagem)}catch{return null;}})();
+  const refsAtuais=nosAtuais?referenciasMensagem(nosAtuais):new Set<string>();
+  const imagensUsadas=imagensMensagem.filter(x=>refsAtuais.has(x.imagemCorpo));
+  const bytesCorpo=imagensUsadas.reduce((n,a)=>n+tamanhoBase64(a.base64),0);
   const [assinaturaImagens,setAssinaturaImagens]=useState<ArquivoCampanhaBase64[]>(rascunhoInicial?.assinaturaImagens??[]);
   const [assinatura, setAssinatura] = useState(rascunhoInicial?.assinatura ?? assinaturaInicial);
   const [data, setData] = useState(() => horarioLocal(rascunhoInicial?.agendadoPara));
@@ -139,6 +142,7 @@ export function CrmCampanhaEditor({
     return {
       assunto: assunto.trim(),
       mensagem: mensagem.trim(),
+      imagensMensagem:imagensUsadas,
       assinatura: campoAssinatura,
       assinaturaImagens:[...assinaturaImagens],
       anexos: [...anexos],
@@ -147,7 +151,10 @@ export function CrmCampanhaEditor({
   }
 
   function escolherAnexos(evento: ChangeEvent<HTMLInputElement>) {
-    const novos = Array.from(evento.currentTarget.files || []);
+    if(ocupado||!mensagemValida)return;
+    const novos = Array.from(evento.currentTarget.files || []).map(f=>{
+      const tipo=tipoAnexoCampanha(f.name);return tipo?new File([f],f.name,{type:tipo}):f;
+    });
     evento.currentTarget.value = "";
     if (!novos.length) return;
     const mesclados = [...anexos, ...novos];
@@ -155,18 +162,16 @@ export function CrmCampanhaEditor({
       novos.some(
         (a) =>
           a.size <= 0 ||
-          a.name.length > 80 ||
-          !TIPOS_ANEXO.includes(a.type) ||
-          !EXTENSAO_ANEXO[a.type]?.test(a.name),
+          !nomeArquivoSeguro(a.name) || tipoAnexoCampanha(a.name)!==a.type,
       )
     ) {
       setFalhaAnexo(
-        "Escolha arquivos PDF, JPEG ou PNG que não estejam vazios, com nomes de até 80 caracteres.",
+        "Use arquivos nos formatos permitidos, não vazios, com nomes de até 80 caracteres.",
       );
       return;
     }
-    if (mesclados.length > MAX_ANEXOS || mesclados.reduce((n, a) => n + a.size, 0) + assinaturaImagens.reduce((n,a)=>n+tamanhoBase64(a.base64),0) > MAX_BYTES) {
-      setFalhaAnexo("Use até 5 anexos. Os arquivos e as imagens da assinatura juntos não podem passar de 25 MB.");
+    if (mesclados.length > MAX_ANEXOS || mesclados.reduce((n, a) => n + a.size, 0) + assinaturaImagens.reduce((n,a)=>n+tamanhoBase64(a.base64),0) + bytesCorpo > MAX_BYTES) {
+      setFalhaAnexo("Use até 5 anexos. Anexos e imagens da mensagem e da assinatura juntos não podem passar de 25 MB.");
       return;
     }
     setFalhaAnexo("");
@@ -178,8 +183,8 @@ export function CrmCampanhaEditor({
     if(emAndamento.current)return;
     const dados = dadosAtuais();
     setRetorno("");
-    if (!dados.assunto || !dados.mensagem) {
-      setFalha("Preencha o assunto e a mensagem para revisar.");
+    if (!dados.assunto || !dados.mensagem || !mensagemValida) {
+      setFalha("Preencha o assunto e confira a mensagem para revisar.");
       return;
     }
     if (data && !dados.agendadoPara) {
@@ -205,7 +210,7 @@ export function CrmCampanhaEditor({
     const callback = acao === "salvar" ? onSalvarRascunho : onAgendar;
     if (!callback || emAndamento.current) return;
     const dados = acao === "salvar" ? dadosAtuais() : previa?.dados;
-    if (!dados) return;
+    if (!dados || (acao==="salvar"&&!mensagemValida)) return;
     if (
       acao === "agendar" &&
       (!liberado ||
@@ -231,7 +236,7 @@ export function CrmCampanhaEditor({
         setPrevia(null);
         setRevisado(false);
         setAssunto("");
-        setMensagem("");
+        setMensagem("");setImagensMensagem([]);
         setAssinaturaImagens([]);
         setData("");
         setAnexos([]);
@@ -259,7 +264,7 @@ export function CrmCampanhaEditor({
       const retorno=await onImportarAssinatura();
       if("aviso" in retorno){setFalha(retorno.aviso);return;}
       const imagens=retorno.imagens??[];
-      if(anexos.reduce((n,a)=>n+a.size,0)+imagens.reduce((n,a)=>n+tamanhoBase64(a.base64),0)>MAX_BYTES) {
+      if(bytesCorpo+anexos.reduce((n,a)=>n+a.size,0)+imagens.reduce((n,a)=>n+tamanhoBase64(a.base64),0)>MAX_BYTES) {
         setFalha("Os anexos e a assinatura juntos passam de 25 MB. Reduza os arquivos e importe de novo.");return;
       }
       setAssinatura(retorno.assinatura);
@@ -279,7 +284,7 @@ export function CrmCampanhaEditor({
     if(!file||ocupado||emAndamento.current)return;
     const tamanho=assinaturaImagens.reduce((n,a)=>n+tamanhoBase64(a.base64),0)+file.size;
     if(!TIPOS_IMAGENS_ASSINATURA.some(t=>t===file.type)||!file.size||file.size>256*1024||
-      assinaturaImagens.length>=3||tamanho>LIMITE_IMAGENS_ASSINATURA||anexos.reduce((n,a)=>n+a.size,0)+tamanho>MAX_BYTES){
+      assinaturaImagens.length>=3||tamanho>LIMITE_IMAGENS_ASSINATURA||bytesCorpo+anexos.reduce((n,a)=>n+a.size,0)+tamanho>MAX_BYTES){
       setFalha("Use até 3 imagens PNG, JPEG ou GIF, de até 256 KB cada e 512 KB no total da assinatura.");return;
     }
     emAndamento.current=true;setOperacao("assinatura");
@@ -348,16 +353,9 @@ export function CrmCampanhaEditor({
                 onChange={(e) => setAssunto(e.target.value)}
               />
             </label>
-            <label className="grid gap-1 text-sm font-semibold">
-              Mensagem
-              <textarea
-                className={campo + " min-h-36 py-2"}
-                value={mensagem}
-                maxLength={15000}
-                required
-                onChange={(e) => setMensagem(e.target.value)}
-              />
-            </label>
+            <CrmMensagemRica valor={mensagem} imagens={imagensMensagem} ocupado={ocupado}
+              limiteBytes={MAX_BYTES-bytesCorpo-anexos.reduce((n,f)=>n+f.size,0)-assinaturaImagens.reduce((n,f)=>n+tamanhoBase64(f.base64),0)}
+              onChange={(valor,imagens,valida)=>{setMensagem(valor);setImagensMensagem(imagens);setMensagemValida(valida);}} />
             <label className="grid gap-1 text-sm font-semibold">
               Assinatura
               <textarea
@@ -392,7 +390,7 @@ export function CrmCampanhaEditor({
                 <input
                   type="file"
                   multiple
-                  accept={TIPOS_ANEXO.join(",")}
+                  accept={Object.keys(TIPOS_ANEXOS_CAMPANHA).map(x=>"."+x).join(",")}
                   aria-describedby={id + "-anexos"}
                   className={
                     campo +
@@ -402,7 +400,7 @@ export function CrmCampanhaEditor({
                 />
               </label>
               <p id={id + "-anexos"} className="text-xs text-muted-foreground">
-                Até 5 arquivos (PDF, JPEG ou PNG). Limite total do Gmail: 25 MB, incluindo imagens da assinatura.
+                Até 5 anexos: PDF, imagens, Word, Excel, PowerPoint, TXT, CSV, MP3 e MP4. Limite total de 25 MB, incluindo as imagens no corpo e na assinatura.
               </p>
               {falhaAnexo && (
                 <p role="alert" className="text-sm text-destructive">
@@ -459,7 +457,7 @@ export function CrmCampanhaEditor({
             </button>
             <button
               type="button"
-              disabled={!onSalvarRascunho || ocupado || !assunto.trim() || !mensagem.trim()}
+              disabled={!onSalvarRascunho || ocupado || !assunto.trim() || !mensagem.trim() || !mensagemValida}
               className={botao}
               onClick={() => void salvarOuAgendar("salvar")}
             >
@@ -515,7 +513,7 @@ export function CrmCampanhaEditor({
               </ul>
             </details>}
             <div className="max-h-64 overflow-y-auto rounded-lg border p-3 text-sm">
-              <p className="whitespace-pre-wrap break-words">{previa.dados.mensagem}</p>
+              <div className="min-w-0 break-words [&_a]:underline [&_li]:ml-6 [&_ul]:list-disc [&_ol]:list-decimal" dangerouslySetInnerHTML={{__html:htmlComImagensMensagem(previa.dados.mensagem,previa.dados.imagensMensagem??[])}} />
               {previa.dados.assinatura && (
                 <p className="mt-4 whitespace-pre-wrap break-words">{previa.dados.assinatura}</p>
               )}
