@@ -35,6 +35,8 @@ export type DadosCrmCampanhaEditor = {
 
 type Props = {
   totalElegiveis: number;
+  abrirDireto?: boolean;
+  onPrepararRevisao?: (dados: DadosCrmCampanhaEditor) => Promise<{total:number;amostra:readonly {email:string;nome?:string|null}[]}>;
   assinaturaInicial?: string;
   rascunhoInicial?: DadosCrmCampanhaEditor;
   podeAgendar?: boolean;
@@ -101,7 +103,7 @@ function ChamadaAgendar({ total }: { total: number }) {
 }
 
 export function CrmCampanhaEditor({
-  totalElegiveis,
+  totalElegiveis, abrirDireto=false, onPrepararRevisao,
   assinaturaInicial = "",
   rascunhoInicial,
   podeAgendar = false,
@@ -110,20 +112,20 @@ export function CrmCampanhaEditor({
   onAgendar,
 }: Props) {
   const id = useId();
-  const [abrir, setAbrir] = useState(Boolean(rascunhoInicial));
+  const [abrir, setAbrir] = useState(abrirDireto || Boolean(rascunhoInicial));
   const [assunto, setAssunto] = useState(rascunhoInicial?.assunto ?? "");
   const [mensagem, setMensagem] = useState(rascunhoInicial?.mensagem ?? "");
   const [assinatura, setAssinatura] = useState(rascunhoInicial?.assinatura ?? assinaturaInicial);
   const [data, setData] = useState(() => horarioLocal(rascunhoInicial?.agendadoPara));
   const [anexos, setAnexos] = useState<File[]>(() => [...(rascunhoInicial?.anexos ?? [])]);
-  const [previa, setPrevia] = useState<{ dados: DadosCrmCampanhaEditor; total: number } | null>(
+  const [previa, setPrevia] = useState<{ dados: DadosCrmCampanhaEditor; total: number; amostra?:readonly {email:string;nome?:string|null}[] } | null>(
     null,
   );
   const [revisado, setRevisado] = useState(false);
   const [falhaAnexo, setFalhaAnexo] = useState("");
   const [falha, setFalha] = useState("");
   const [retorno, setRetorno] = useState("");
-  const [operacao, setOperacao] = useState<"salvar" | "agendar" | "assinatura" | null>(null);
+  const [operacao, setOperacao] = useState<"salvar" | "agendar" | "assinatura" | "revisao" | null>(null);
   const emAndamento = useRef(false);
   const total = Number.isFinite(totalElegiveis) ? Math.max(0, Math.floor(totalElegiveis)) : 0;
   const liberado = Boolean(podeAgendar && onAgendar);
@@ -167,8 +169,9 @@ export function CrmCampanhaEditor({
     setAnexos(mesclados);
   }
 
-  function abrirPrevia(evento: FormEvent<HTMLFormElement>) {
+  async function abrirPrevia(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
+    if(emAndamento.current)return;
     const dados = dadosAtuais();
     setRetorno("");
     if (!dados.assunto || !dados.mensagem) {
@@ -181,7 +184,17 @@ export function CrmCampanhaEditor({
     }
     setFalha("");
     setRevisado(false);
-    setPrevia({ dados, total });
+    if(!onPrepararRevisao){setPrevia({ dados, total });return;}
+    emAndamento.current=true;
+    setOperacao("revisao");
+    try {
+      const conferido=await onPrepararRevisao(dados);
+      setPrevia({dados,total:conferido.total,amostra:conferido.amostra});
+    } catch {
+      setFalha("O público ou o rascunho mudou. Confira os destinatários e tente revisar novamente.");
+    } finally {
+      emAndamento.current=false;setOperacao(null);
+    }
   }
 
   async function salvarOuAgendar(acao: "salvar" | "agendar") {
@@ -254,7 +267,7 @@ export function CrmCampanhaEditor({
     previa?.dados.agendadoPara && Date.parse(previa.dados.agendadoPara) > Date.now(),
   );
   const publicoMudou = previa ? previa.total !== total : false;
-  const progresso = operacao === "agendar" ? "Confirmando o agendamento…" : operacao === "assinatura" ? "Buscando assinatura do Gmail…" : "Salvando o rascunho…";
+  const progresso = operacao === "agendar" ? "Confirmando o agendamento…" : operacao === "assinatura" ? "Buscando assinatura do Gmail…" : operacao === "revisao" ? "Conferindo a lista final de destinatários…" : "Salvando o rascunho…";
 
   return (
     <section
@@ -403,7 +416,7 @@ export function CrmCampanhaEditor({
               {falha}
             </p>
           )}
-          {operacao === "salvar" && <AdminProgress label={progresso} />}
+          {operacao && operacao !== "agendar" && <AdminProgress label={progresso} />}
           <div className="flex flex-wrap items-center gap-2">
             <button type="submit" disabled={ocupado} className={primario}>
               <Eye aria-hidden="true" size={16} /> Revisar campanha
@@ -459,6 +472,12 @@ export function CrmCampanhaEditor({
                 <dd>{previa.total.toLocaleString("pt-BR")} contatos com autorização</dd>
               </div>
             </dl>
+            {!!previa.amostra?.length && <details className="rounded-lg border p-3 text-sm" open={previa.total<=10}>
+              <summary className="cursor-pointer font-semibold">{previa.total>10?"Amostra dos destinatários":"Destinatários conferidos"}</summary>
+              <ul className="mt-2 grid gap-1 text-xs text-muted-foreground">
+                {previa.amostra.slice(0,10).map(c=><li key={c.email} className="break-all">{c.nome?c.nome+" · ":""}{c.email}</li>)}
+              </ul>
+            </details>}
             <div className="max-h-64 overflow-y-auto rounded-lg border p-3 text-sm">
               <p className="whitespace-pre-wrap break-words">{previa.dados.mensagem}</p>
               {previa.dados.assinatura && (
@@ -522,7 +541,7 @@ export function CrmCampanhaEditor({
                 }
                 onClick={() => void salvarOuAgendar("agendar")}
               >
-                <CalendarClock aria-hidden="true" size={16} /> Agendar envio
+                <CalendarClock aria-hidden="true" size={16} /> Agendar para {previa.total.toLocaleString("pt-BR")}
               </button>
             </div>
           </DialogContent>

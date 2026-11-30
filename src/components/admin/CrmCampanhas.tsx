@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, CalendarClock, Check, FileText, Mail, MessageCircle, UsersRound } from "lucide-react";
 import { supabaseBanco } from "@/integrations/supabase/client";
 import { consultarStatusGmailCrm, importarAssinaturaGoogleCrm } from "@/lib/oricse-crm-gmail.functions";
 import { AdminProgress } from "@/components/admin/AdminProgress";
 import { CrmCampanhaEditor, type DadosCrmCampanhaEditor } from "./CrmCampanhaEditor";
+import { CrmPublicoCampanha, type PreviaPublicoCrmCampanha, type PublicoCrmCampanha } from "./CrmPublicoCampanha";
+import { CrmCampanhaWhatsApp } from "./CrmCampanhaWhatsApp";
 
 const rascunhos = () => (supabaseBanco as any).from("oricse_crm_campanhas_rascunhos");
 const contatos = () => (supabaseBanco as any).from("oricse_crm_comercial_contatos");
@@ -23,14 +26,23 @@ async function arquivoParaRascunho(file: File) {
   return { nome:file.name.slice(0,180), tipo:file.type, base64:btoa(binario) };
 }
 
-// Não há envio nem ação Gmail nesta etapa. O horário gravado é apenas uma intenção.
-export function CrmCampanhas({ revisao }: { revisao: number }) {
+type CanalCampanha="email"|"whatsapp";
+export function CrmCampanhas({ revisao, canalInicial="email", emailInicial }: { revisao: number; canalInicial?:CanalCampanha; emailInicial?:string|null }) {
+  const [canal,setCanal]=useState<CanalCampanha>(canalInicial);
+  const [painel,setPainel]=useState<"montar"|"agenda"|"rascunhos">("montar");
+  const [publico,setPublico]=useState<PublicoCrmCampanha|null>(()=>emailInicial?{modo:"individuais",emails:[emailInicial]}:null);
+  const [previaPublico,setPreviaPublico]=useState<PreviaPublicoCrmCampanha|null>(null);
+  const [consultaPublico,setConsultaPublico]=useState(false);
+  const [erroPublico,setErroPublico]=useState("");
+  const [mensagemLiberada,setMensagemLiberada]=useState(false);
+  const versaoConsulta=useRef(0);
+  const revisaoFinal=useRef<{id:string;hash:string;total:number}|null>(null);
+  const total=previaPublico?.total??0;
   const [autorizadas,setAutorizadas]=useState(false);
   const [espelhos,setEspelhos]=useState<Record<string,string>>({});
   const [campanhas,setCampanhas]=useState<Campanha[]>([]);
   const [cancelarId,setCancelarId]=useState<string|null>(null);
   const [cancelando,setCancelando]=useState(false);
-  const [total, setTotal] = useState(0);
   const [linhas, setLinhas] = useState<Linha[]>([]);
   const [atualizacao, setAtualizacao] = useState(0);
   const [carregando, setCarregando] = useState(true);
@@ -46,22 +58,55 @@ export function CrmCampanhas({ revisao }: { revisao: number }) {
     setErro("");
     void (async ()=>{
       try {
-        const [d,e,c,g,auth]=await Promise.all([
+        const [d,c,g,auth]=await Promise.all([
           rascunhos().select("id,assunto,criado_em").order("criado_em",{ ascending:false }).order("id",{ ascending:false }).limit(20),
-          contatos().select("id",{ count:"exact",head:true }).not("autorizacao_email_em","is",null).eq("nao_contatar",false).is("excluido_em",null).neq("email",""),
           chama("oricse_crm_campanha_listar"),
           chama("oricse_crm_campanha_espelhos"),
           supabaseBanco.auth.getSession().then(({data})=>data.session?.access_token
             ? consultarStatusGmailCrm({data:{accessToken:data.session.access_token}}).catch(()=>null) : null),
         ]);
-        if(d.error||e.error||c.error) throw new Error();
-        if(ativo){setLinhas(d.data??[]);setTotal(e.count??0);setCampanhas(c.data??[]);setEspelhos(Object.fromEntries((g.data??[]).map((x:{campanha_id:string;google_estado:string})=>[x.campanha_id,x.google_estado])));setAutorizadas(auth?.campanhas===true);}
+        if(d.error||c.error) throw new Error();
+        if(ativo){setLinhas(d.data??[]);setCampanhas(c.data??[]);setEspelhos(Object.fromEntries((g.data??[]).map((x:{campanha_id:string;google_estado:string})=>[x.campanha_id,x.google_estado])));setAutorizadas(auth?.campanhas===true);}
       } catch {if(ativo)setErro("Não foi possível carregar as campanhas.");}
       finally {if(ativo)setCarregando(false);}
     })();
     return ()=>{ativo=false};
   },[revisao,atualizacao]);
 
+  function alterarPublico(valor:PublicoCrmCampanha|null) {
+    versaoConsulta.current+=1;
+    setPublico(valor);setPreviaPublico(null);setErroPublico("");setConsultaPublico(false);setMensagemLiberada(false);revisaoFinal.current=null;
+  }
+  async function consultarPublico(aConsultar:PublicoCrmCampanha) {
+    const versao=++versaoConsulta.current;
+    setConsultaPublico(true);setErroPublico("");setPreviaPublico(null);revisaoFinal.current=null;
+    try {
+      const r=await chama(canal==="whatsapp"?"oricse_crm_campanha_prever_whatsapp":"oricse_crm_campanha_prever_publico",
+        canal==="whatsapp"?{p_publico:aConsultar,p_pagina:0}:{p_publico:aConsultar});
+      if(versao!==versaoConsulta.current)return;
+      const p=r.data?.[0];
+      if(r.error||!p||typeof p.total!=="number") throw new Error();
+      setPreviaPublico({total:p.total,amostra:Array.isArray(p.amostra)?p.amostra:[]});
+      if(aConsultar.modo==="individuais" && p.total!==aConsultar.emails.length)
+        setErroPublico("Algum dos e-mails escolhidos não está apto neste canal. Confira a lista antes de continuar.");
+    } catch {if(versao===versaoConsulta.current)setErroPublico("Não foi possível conferir esse público. Revise os filtros e tente de novo.");}
+    finally {if(versao===versaoConsulta.current)setConsultaPublico(false);}
+  }
+  function escolherCanal(valor:CanalCampanha) {
+    if(canal===valor)return;
+    setCanal(valor);alterarPublico(publico);
+  }
+  async function resolverWhatsApp({pagina,limite}:{pagina:number;limite:number}) {
+    if(!mensagemLiberada||!publico||limite!==50)throw new Error();
+    const {data,error}=await chama("oricse_crm_campanha_prever_whatsapp",{p_publico:publico,p_pagina:pagina-1});
+    if(error||!data?.[0])throw new Error();
+    return {contatos:data[0].amostra??[],total:data[0].total??0};
+  }
+  async function registrarWhatsApp(id:string) {
+    const {data,error}=await contatos().update({status_whatsapp:"enviado"}).eq("id",id)
+      .eq("nao_contatar",false).is("excluido_em",null).not("autorizacao_email_em","is",null).select("id").single();
+    if(error||data?.id!==id)throw new Error("Contato não disponível para WhatsApp.");
+  }
   async function importarAssinatura() {
     const {data,error}=await supabaseBanco.auth.getSession();
     if(error||!data.session?.access_token) throw new Error("Entre novamente no Admin Geral.");
@@ -82,7 +127,7 @@ export function CrmCampanhas({ revisao }: { revisao: number }) {
     }
     const campos={assunto:dados.assunto.trim(),mensagem:dados.mensagem.trim(),
       assinatura:dados.assinatura.trim(),anexos:await Promise.all(anexos.map(arquivoParaRascunho)),
-      horario_desejado:dados.agendadoPara};
+      horario_desejado:dados.agendadoPara,publico};
     const query=aberto ? rascunhos().update(campos).eq("id",aberto.id) : rascunhos().insert(campos);
     const {data,error}=await query.select("id").single();
     if(error||!data?.id) throw new Error("Não foi possível salvar o rascunho.");
@@ -90,15 +135,22 @@ export function CrmCampanhas({ revisao }: { revisao: number }) {
     setAtualizacao(n=>n+1);
     return data.id as string;
   }
-  async function agendar(dados: DadosCrmCampanhaEditor) {
-    if(!autorizadas||!dados.agendadoPara||!total)throw new Error("Autorize o Gmail e confira quem vai receber.");
+  async function prepararRevisao(dados:DadosCrmCampanhaEditor) {
+    revisaoFinal.current=null;
+    if(!publico||!mensagemLiberada||!total)throw new Error();
     const id=await salvar(dados);
-    const {data,error}=await chama("oricse_crm_campanha_revisar",{p_rascunho:id});
+    const {data,error}=await chama("oricse_crm_campanha_revisar_publico",{p_rascunho:id});
     const previa=data?.[0];
-    if(error||!previa||previa.total!==total)throw new Error("A lista de destinatários mudou. Revise antes de agendar.");
-    const final=await chama("oricse_crm_campanha_agendar",{p_rascunho:id,p_assinatura_revisao:previa.assinatura_revisao,p_total:previa.total});
+    if(error||!previa||previa.total!==total||typeof previa.assinatura_revisao!=="string")throw new Error();
+    revisaoFinal.current={id,hash:previa.assinatura_revisao,total:previa.total};
+    return {total:previa.total,amostra:Array.isArray(previa.amostra)?previa.amostra:[]};
+  }
+  async function agendar(dados: DadosCrmCampanhaEditor) {
+    const r=revisaoFinal.current;
+    if(!autorizadas||!dados.agendadoPara||!r||r.total!==total)throw new Error("Revise novamente antes de agendar.");
+    const final=await chama("oricse_crm_campanha_agendar",{p_rascunho:r.id,p_assinatura_revisao:r.hash,p_total:r.total});
     if(final.error||typeof final.data!=="string")throw new Error("Agendamento não confirmado. Confira a lista antes de tentar de novo.");
-    setAberto(null);
+    setAberto(null);alterarPublico(null);setPainel("agenda");
     setAtualizacao(n=>n+1);
   }
   async function cancelar(campanhaId:string) {
@@ -116,11 +168,11 @@ export function CrmCampanhas({ revisao }: { revisao: number }) {
     setAbrindo(true);
     setErro("");
     try {
-      const {data,error}=await rascunhos().select("id,assunto,mensagem,assinatura,anexos,horario_desejado").eq("id",id).single();
+      const {data,error}=await rascunhos().select("id,assunto,mensagem,assinatura,anexos,horario_desejado,publico").eq("id",id).single();
       if(error||!data)throw new Error();
       const anexos=(data.anexos as Array<{nome:string;tipo:string;base64:string}>).map(a=>
         new File([Uint8Array.from(atob(a.base64),c=>c.charCodeAt(0))],a.nome,{type:a.tipo}));
-      setChaveEditor(n=>n+1);
+      setChaveEditor(n=>n+1);setPainel("montar");setCanal("email");alterarPublico(data.publico??null);
       setAberto({id,dados:{assunto:data.assunto,mensagem:data.mensagem,assinatura:data.assinatura,anexos,agendadoPara:data.horario_desejado}});
     } catch {setErro("Não foi possível abrir o rascunho.");}
     finally {setAbrindo(false);}
@@ -137,14 +189,59 @@ export function CrmCampanhas({ revisao }: { revisao: number }) {
     } catch {setErro("Não foi possível excluir o rascunho.");}
     finally {setRemovendo(false);}
   }
-  return <section className="grid gap-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-5" aria-label="Campanhas de e-mail">
-    {aberto && <button type="button" className="justify-self-start rounded-lg border px-3 py-2 text-sm"
-      onClick={()=>{setAberto(null);setChaveEditor(n=>n+1);}}>Novo rascunho</button>}
-    <CrmCampanhaEditor key={chaveEditor} rascunhoInicial={aberto?.dados} totalElegiveis={total} onSalvarRascunho={async d=>{await salvar(d)}} onImportarAssinatura={importarAssinatura} onAgendar={agendar} podeAgendar={autorizadas && !carregando} />
+  return <section className="grid gap-4" aria-label="Estúdio de campanhas">
+    <header className="rounded-[1.5rem] border bg-card px-5 py-5 shadow-sm sm:px-6">
+      <p className="text-[11px] font-black uppercase tracking-[0.22em] text-primary">Estúdio comercial</p>
+      <h3 className="mt-1 text-2xl font-black tracking-tight sm:text-3xl">Estúdio de campanhas</h3>
+      <p className="mt-1 text-sm text-muted-foreground">Escolha com quem quer conversar. O Oricse cuida da revisão e do acompanhamento.</p>
+      <nav className="mt-4 flex flex-wrap gap-1.5" aria-label="Telas de campanha">
+        {([{id:"montar",label:"Montar campanha",Icone:UsersRound},{id:"agenda",label:"Agendamentos",Icone:CalendarClock},{id:"rascunhos",label:"Rascunhos",Icone:FileText}] as const).map(({id,label,Icone})=>
+          <button key={id} type="button" aria-current={id===painel?"page":undefined} onClick={()=>setPainel(id)}
+            className={"inline-flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-bold "+(id===painel?"bg-primary/10 text-primary":"text-muted-foreground hover:bg-muted")}><Icone size={16} aria-hidden="true"/>{label}</button>)}
+      </nav>
+    </header>
+    {painel==="montar" && <div className="grid gap-4">
+      <div className="grid gap-2 sm:grid-cols-2" aria-label="Canal da campanha">
+        {([{id:"email",titulo:"E-mail",texto:"Programe e acompanhe o envio individual",Icone:Mail},{id:"whatsapp",titulo:"WhatsApp",texto:"Prepare as mensagens e envie por lá",Icone:MessageCircle}] as const).map(({id,titulo,texto,Icone})=>
+          <button key={id} type="button" aria-pressed={canal===id} onClick={()=>escolherCanal(id)}
+            className={"flex min-h-16 items-center gap-3 rounded-2xl border bg-card p-3 text-left shadow-sm "+(canal===id?"border-primary/70 ring-2 ring-primary/15":"hover:border-primary/50")}>
+            <span className="rounded-xl bg-primary/10 p-2.5 text-primary"><Icone size={19} aria-hidden="true"/></span>
+            <span><span className="block font-black">{titulo}</span><span className="block text-xs text-muted-foreground">{texto}</span></span>
+          </button>)}
+      </div>
+      <ol className="grid grid-cols-3 gap-1.5 rounded-xl border bg-card p-1.5 text-xs font-bold sm:text-sm" aria-label="Etapas">
+        {["Público","Mensagem","Revisão"].map((titulo,i)=><li key={titulo} className={"rounded-lg px-2 py-2 text-center "+((mensagemLiberada?1:0)===i?"bg-primary/10 text-primary":"text-muted-foreground")}>
+          {i===0&&mensagemLiberada?<Check className="mr-1 inline" size={13} aria-hidden="true"/>:i+1+". "}{titulo}</li>)}
+      </ol>
+      {!mensagemLiberada && <>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="font-semibold">Públicos rápidos</span>
+          <button type="button" className="rounded-full border bg-card px-3 py-1.5 hover:border-primary" onClick={()=>alterarPublico({modo:"segmento",assinatura:"ativa"})}>Assinantes ativos</button>
+          <button type="button" className="rounded-full border bg-card px-3 py-1.5 hover:border-primary" onClick={()=>alterarPublico({modo:"segmento",assinatura:"cancelada"})}>Ex-assinantes</button>
+          <button type="button" className="rounded-full border bg-card px-3 py-1.5 hover:border-primary" onClick={()=>alterarPublico({modo:"segmento",resposta:"sem_resposta"})}>Sem resposta por e-mail</button>
+        </div>
+        <CrmPublicoCampanha canal={canal} valor={publico} onChange={alterarPublico} onConsultar={consultarPublico} aConsultar={consultaPublico} previa={previaPublico} erro={erroPublico} />
+        <button type="button" disabled={!total||!!erroPublico||consultaPublico} onClick={()=>setMensagemLiberada(true)}
+          className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-xl bg-primary px-4 text-sm font-black text-primary-foreground disabled:opacity-45">
+          Continuar com {total.toLocaleString("pt-BR")} {total===1?"contato":"contatos"} <ArrowRight size={17} aria-hidden="true"/>
+        </button>
+      </>}
+      {mensagemLiberada && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-card px-4 py-3 text-sm">
+        <span className="font-bold">{total.toLocaleString("pt-BR")} {total===1?"contato conferido":"contatos conferidos"}</span>
+        <button type="button" className="inline-flex items-center gap-1 font-bold text-primary" onClick={()=>{setMensagemLiberada(false);revisaoFinal.current=null;}}><ArrowLeft size={15} aria-hidden="true"/> Alterar público</button>
+      </div>}
+      <div hidden={!mensagemLiberada || canal!=="email"}>
+        <CrmCampanhaEditor key={chaveEditor} abrirDireto rascunhoInicial={aberto?.dados} totalElegiveis={total}
+          onSalvarRascunho={async d=>{await salvar(d)}} onImportarAssinatura={importarAssinatura} onPrepararRevisao={prepararRevisao}
+          onAgendar={agendar} podeAgendar={autorizadas && !carregando && mensagemLiberada} />
+      </div>
+      {mensagemLiberada && canal==="whatsapp" && <CrmCampanhaWhatsApp chavePublico={JSON.stringify(publico)}
+        totalElegiveis={total} resolverPagina={resolverWhatsApp} marcarComoEnviado={registrarWhatsApp} />}
+    </div>}
     {abrindo && <AdminProgress label="Abrindo rascunho…" />}
     {carregando && <AdminProgress label="Carregando rascunhos e contatos autorizados…" />}
     {erro && <p role="alert" className="text-sm text-destructive">{erro}</p>}
-    <div className="grid gap-2 border-t pt-3">
+    {painel==="agenda" && <div className="grid gap-2 rounded-2xl border bg-card p-4">
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-semibold">Campanhas agendadas</h4>
         <button type="button" disabled={carregando} className="text-sm font-semibold underline" onClick={()=>setAtualizacao(n=>n+1)}>Atualizar lista</button>
@@ -171,9 +268,11 @@ export function CrmCampanhas({ revisao }: { revisao: number }) {
             : <button type="button" className="justify-self-start text-destructive underline" onClick={()=>setCancelarId(c.campanha_id)}>Cancelar campanha</button>)}
         </div>;
       })}
-    </div>
-    {linhas.length>0 && <div className="grid gap-2 border-t pt-3">
+    </div>}
+    {painel==="rascunhos" && <div className="grid gap-2 rounded-2xl border bg-card p-4">
       <h4 className="font-semibold">Últimos rascunhos</h4>
+      {!linhas.length && !carregando && <p className="text-sm text-muted-foreground">Nenhum rascunho por aqui ainda.</p>}
+      <button type="button" className="justify-self-start text-sm font-bold text-primary" onClick={()=>{setAberto(null);alterarPublico(null);setChaveEditor(n=>n+1);setPainel("montar");}}>Nova campanha</button>
       {linhas.map(l=><div key={l.id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <button type="button" className="break-all text-left font-medium underline underline-offset-2" disabled={abrindo} onClick={()=>void abrir(l.id)}>{l.assunto}</button>
         {remover===l.id ? <span className="flex flex-wrap gap-2">
