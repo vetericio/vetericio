@@ -1,12 +1,22 @@
 import { MARCADOR_GMAIL_CRM, verificarMarcadorComercial } from "./oricse-crm-gmail-metadata.server.ts";
+import { LIMITE_ARQUIVOS_CAMPANHA, LIMITE_IMAGENS_ASSINATURA } from "./oricse-crm-campanha-arquivos.ts";
 
 const api = "https://gmail.googleapis.com/gmail/v1/users/me/messages";
+const apiUpload = "https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media&fields=id,threadId";
 const idSeguro = /^[A-Za-z0-9_-]{1,128}(?![\s\S])/;
 const emailSimples = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
 const tiposPermitidos: Readonly<Record<string, string>> = Object.freeze({
   pdf: "application/pdf", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg",
 });
-export const LIMITE_ANEXOS_CAMPANHA_GMAIL = 2 * 1024 * 1024;
+// Limite de anexos de uma conta Gmail pessoal. O MIME codificado tem um teto separado.
+export const LIMITE_ANEXOS_CAMPANHA_GMAIL = LIMITE_ARQUIVOS_CAMPANHA;
+export const LIMITE_MIME_CAMPANHA_GMAIL = 36_700_160;
+const limiteImagemAssinatura = 256 * 1024;
+export const LIMITE_MIME_JSON_CAMPANHA_GMAIL = 2 * 1024 * 1024;
+const fragmentoMimeBytes = 57 * 512; // 512 linhas inteiras de base64 sem padding intermediário.
+const tiposImagemAssinatura: Readonly<Record<string, string>> = Object.freeze({
+  png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif",
+});
 const encoder = new TextEncoder();
 const quebra = "\r\n";
 const textoDescadastro = "Não receber mais email da Oricse";
@@ -27,6 +37,7 @@ export type EmailCampanhaGmail = {
   assunto: string;
   corpo: string;
   assinatura?: string;
+  assinaturaImagens?: readonly AnexoCampanhaGmail[];
   linkDescadastro?: string;
   anexos?: readonly AnexoCampanhaGmail[];
 };
@@ -47,6 +58,8 @@ function credencialValida(token: string) {
   return /^[A-Za-z0-9._~+/-]{1,4096}={0,2}(?![\s\S])/.test(token);
 }
 function b64(dados: Uint8Array) {
+  const nativo = (dados as Uint8Array & { toBase64?(): string }).toBase64;
+  if (nativo) return nativo.call(dados);
   // Chamadas curtas evitam exceder o limite de argumentos com anexos.
   let binario = "";
   for (let i = 0; i < dados.length; i += 8192) {
@@ -55,7 +68,7 @@ function b64(dados: Uint8Array) {
   return btoa(binario);
 }
 function mime64(dados: Uint8Array) {
-  return b64(dados).match(/.{1,76}/g)?.join(quebra) ?? "";
+  return b64(dados).replace(/.{76}(?=.)/g, "$&" + quebra);
 }
 function codificarAssunto(assunto: string) {
   const partes: string[] = [];
@@ -79,64 +92,142 @@ function assinaturaArquivoConfere(tipo: string, conteudo: Uint8Array) {
     "image/png": [137, 80, 78, 71, 13, 10, 26, 10],
     "image/jpeg": [255, 216, 255],
   };
+  if (tipo === "image/gif")
+    return conteudo.length >= 6 && conteudo[0] === 71 && conteudo[1] === 73 && conteudo[2] === 70 &&
+      conteudo[3] === 56 && (conteudo[4] === 55 || conteudo[4] === 57) && conteudo[5] === 97;
   const bytes = prefixo[tipo];
   return !!bytes && bytes.every((byte, i) => conteudo[i] === byte);
 }
-function montarMime(dados: EmailCampanhaGmail) {
-  const { remetente, destinatario, assunto, corpo, assinatura = "", anexos = [] } = dados;
+
+/** Strings são bordas/cabeçalhos pequenos; Uint8Array é codificado sob demanda. */
+type PecaMime = string | Uint8Array;
+function parteBase64(cabecalhos: string[], dados: Uint8Array): PecaMime[] {
+  return [[...cabecalhos, "Content-Transfer-Encoding: base64", "", ""].join(quebra), dados];
+}
+function compostoMime(subtipo: "alternative" | "mixed" | "related", partes: PecaMime[][]): PecaMime[] {
+  const prefixo = subtipo === "mixed" ? "oricse-" : subtipo === "alternative" ? "oricse-alt-" : "oricse-cid-";
+  const borda = prefixo + crypto.randomUUID();
+  const tipoRaiz = subtipo === "related" ? '; type="text/html"' : "";
+  return [
+    'Content-Type: multipart/' + subtipo + '; boundary="' + borda + '"' + tipoRaiz + quebra + quebra,
+    ...partes.flatMap(parte => ["--" + borda + quebra, ...parte, quebra]),
+    "--" + borda + "--",
+  ];
+}
+function parteAnexo(anexo: AnexoCampanhaGmail, cid?: string): PecaMime[] {
+  const { nome, tipo, dados } = anexo;
+  const permitidos = cid ? tiposImagemAssinatura : tiposPermitidos;
+  const extensao = /\.([a-z0-9]{2,5})$/i.exec(nome)?.[1]?.toLowerCase();
+  if (!nome.trim() || nome.length > 80 || /[\p{Cc}\p{Zl}\p{Zp}/\\]/u.test(nome) ||
+      !extensao || !Object.hasOwn(permitidos, extensao) || permitidos[extensao] !== tipo ||
+      !(dados instanceof Uint8Array) || !assinaturaArquivoConfere(tipo, dados)) throw new Error("Anexo inválido.");
+  const reserva = nome.normalize("NFKD").replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 80);
+  const utf8 = encodeURIComponent(nome).replace(/['()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
+  return parteBase64([
+    "Content-Type: " + tipo,
+    'Content-Disposition: ' + (cid ? "inline" : "attachment") + '; filename="' + reserva + '";' + quebra +
+      " filename*=UTF-8''" + utf8,
+    ...(cid ? ["Content-ID: <" + cid + ">"] : []),
+  ], dados);
+}
+function montarMime(dados: EmailCampanhaGmail): PecaMime[] {
+  const { remetente, destinatario, assunto, corpo, assinatura = "", anexos = [], assinaturaImagens = [] } = dados;
   if (!emailValido(remetente) || !emailValido(destinatario) ||
       !assunto.trim() || assunto.length > 180 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(assunto) ||
       !corpo.trim() || corpo.length > 50_000 || assinatura.length > 4_000 ||
       /[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/.test(corpo + assinatura) ||
-      anexos.length > 5) throw new Error("Dados de e-mail inválidos.");
+      !Array.isArray(anexos) || anexos.length > 5 || !Array.isArray(assinaturaImagens) || assinaturaImagens.length > 3)
+    throw new Error("Dados de e-mail inválidos.");
 
-  let tamanho = 0;
-  const anexosMime = anexos.map((anexo) => {
-    const { nome, tipo, dados: conteudo } = anexo;
-    const extensao = /\.([a-z0-9]{2,5})$/i.exec(nome)?.[1]?.toLowerCase();
-    if (!nome.trim() || nome.length > 80 || /[\p{Cc}\p{Zl}\p{Zp}/\\]/u.test(nome) ||
-        !extensao || !Object.hasOwn(tiposPermitidos, extensao) || tiposPermitidos[extensao] !== tipo ||
-        !(conteudo instanceof Uint8Array) || !assinaturaArquivoConfere(tipo, conteudo)) throw new Error("Anexo inválido.");
-    tamanho += conteudo.byteLength;
-    if (tamanho > LIMITE_ANEXOS_CAMPANHA_GMAIL) throw new Error("Anexos excedem o limite.");
-    const reserva = nome.normalize("NFKD").replace(/[^A-Za-z0-9._-]/g, "_").slice(0, 80);
-    const utf8 = encodeURIComponent(nome).replace(/['()*]/g, (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase());
-    return [
-      "Content-Type: " + tipo,
-      "Content-Transfer-Encoding: base64",
-      'Content-Disposition: attachment; filename="' + reserva + '";',
-      " filename*=UTF-8''" + utf8,
-      "",
-      mime64(conteudo),
-    ].join(quebra);
+  let total = 0;
+  let totalAssinatura = 0;
+  const anexosMime = anexos.map(anexo => {
+    const parte = parteAnexo(anexo);
+    total += anexo.dados.byteLength;
+    if (total > LIMITE_ANEXOS_CAMPANHA_GMAIL) throw new Error("Anexos excedem o limite.");
+    return parte;
   });
+  const imagens = assinaturaImagens.map((imagem, i) => {
+    const cid = "assinatura-" + i + "-" + crypto.randomUUID() + "@oricse.com.br";
+    const parte = parteAnexo(imagem, cid);
+    total += imagem.dados.byteLength;
+    totalAssinatura += imagem.dados.byteLength;
+    if (total > LIMITE_ANEXOS_CAMPANHA_GMAIL || imagem.dados.byteLength > limiteImagemAssinatura || totalAssinatura > LIMITE_IMAGENS_ASSINATURA)
+      throw new Error("Imagens de assinatura excedem o limite.");
+    return { cid, parte, nome: imagem.nome };
+  });
+
   const principal = corpo + (assinatura.trim() ? "\n\n" + assinatura : "");
-  const rodape= dados.linkDescadastro ? urlRodape(dados.linkDescadastro) : null;
-  const textoMime = [
-    "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "",
-    mime64(encoder.encode(normalizarTexto(principal+(rodape?"\n\n"+textoDescadastro+": "+rodape:"")))),
-  ].join(quebra);
-  let corpoMime=textoMime;
-  if (rodape) {
-    const alt="oricse-alt-"+crypto.randomUUID();
-    const html='<div style="font-family:Arial,sans-serif;white-space:pre-wrap">'+escapeHtml(principal)+'</div>'
-       +'<p style="margin-top:24px"><a href="'+escapeHtml(rodape)+'">'+textoDescadastro+'</a></p>';
-    corpoMime=[
-      'Content-Type: multipart/alternative; boundary="'+alt+'"',"","--"+alt,textoMime,
-      "--"+alt,"Content-Type: text/html; charset=UTF-8","Content-Transfer-Encoding: base64","",
-      mime64(encoder.encode(html)),"--"+alt+"--",
-    ].join(quebra);
+  const rodape = dados.linkDescadastro ? urlRodape(dados.linkDescadastro) : null;
+  const textoMime = parteBase64(["Content-Type: text/plain; charset=UTF-8"],
+    encoder.encode(normalizarTexto(principal + (rodape ? "\n\n" + textoDescadastro + ": " + rodape : ""))));
+  let corpoMime = textoMime;
+  if (rodape || imagens.length) {
+    const html = '<div style="font-family:Arial,sans-serif;white-space:pre-wrap">' + escapeHtml(principal) + '</div>'
+      + imagens.map(({ cid, nome }) => '<div><img src="cid:' + cid + '" alt="' + escapeHtml(nome) +
+        '" style="max-width:100%;height:auto"></div>').join("")
+      + (rodape ? '<p style="margin-top:24px"><a href="' + escapeHtml(rodape) + '">' + textoDescadastro + '</a></p>' : "");
+    const htmlMime = parteBase64(["Content-Type: text/html; charset=UTF-8"], encoder.encode(html));
+    const opcaoHtml = imagens.length ? compostoMime("related", [htmlMime, ...imagens.map(x => x.parte)]) : htmlMime;
+    corpoMime = compostoMime("alternative", [textoMime, opcaoHtml]);
   }
   const cabecalhos = [
     "Date: " + new Date().toUTCString().replace(/GMT$/, "+0000"),
-    "From: " + remetente, "To: " + destinatario, "Subject: " + codificarAssunto(assunto.trim()), "MIME-Version: 1.0",
-  ];
-  if (!anexosMime.length) return [...cabecalhos, corpoMime, ""].join(quebra);
-  const divisoria = "oricse-" + crypto.randomUUID();
-  return [
-    ...cabecalhos, 'Content-Type: multipart/mixed; boundary="' + divisoria + '"', "",
-    ...[corpoMime, ...anexosMime].flatMap((parte) => ["--" + divisoria, parte]), "--" + divisoria + "--", "",
+    "From: " + remetente, "To: " + destinatario, "Subject: " + codificarAssunto(assunto.trim()), "MIME-Version: 1.0", "",
   ].join(quebra);
+  return [cabecalhos, ...(anexosMime.length ? compostoMime("mixed", [corpoMime, ...anexosMime]) : corpoMime), quebra];
+}
+function tamanhoMime(partes: PecaMime[]) {
+  return partes.reduce((total, parte) => {
+    if (typeof parte === "string") return total + encoder.encode(parte).byteLength;
+    const digitos = 4 * Math.ceil(parte.byteLength / 3);
+    return total + digitos + (digitos ? 2 * Math.floor((digitos - 1) / 76) : 0);
+  }, 0);
+}
+function* fragmentosMime(partes: PecaMime[]): Generator<Uint8Array> {
+  for (const parte of partes) {
+    if (typeof parte === "string") {
+      if (parte) yield encoder.encode(parte);
+      continue;
+    }
+    for (let inicio = 0; inicio < parte.byteLength; inicio += fragmentoMimeBytes) {
+      const fragmento = parte.subarray(inicio, inicio + fragmentoMimeBytes);
+      yield encoder.encode((inicio ? quebra : "") + mime64(fragmento));
+    }
+  }
+}
+function fluxoMime(partes: PecaMime[]) {
+  const fragmentos = fragmentosMime(partes);
+  return new ReadableStream<Uint8Array>({
+    pull(destino) {
+      const atual = fragmentos.next();
+      if (atual.done) destino.close();
+      else destino.enqueue(atual.value);
+    },
+    cancel() { fragmentos.return(undefined); },
+  });
+}
+async function lerJsonGmail(resp: Response): Promise<unknown> {
+  const limite = 32 * 1024;
+  if (!resp.body) return null;
+  const leitor = resp.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let bytes = 0;
+  let s = "";
+  try {
+    for (;;) {
+      const valor = await leitor.read();
+      if (valor.done) return JSON.parse(s + decoder.decode());
+      bytes += valor.value.byteLength;
+      if (bytes > limite) throw new Error("Resposta do Gmail extensa demais.");
+      s += decoder.decode(valor.value, { stream: true });
+    }
+  } catch {
+    void leitor.cancel().catch(() => {});
+    return null;
+  } finally {
+    leitor.releaseLock();
+  }
 }
 function aguardarLimite(valor: string | null) {
   if (!valor) return 300;
@@ -148,26 +239,39 @@ export async function enviarEmailCampanhaGmail(
   token: string, dados: EmailCampanhaGmail, requisicao: Requisicao = fetchDireto,
 ): Promise<ResultadoEnvioCampanhaGmail> {
   if (!credencialValida(token)) return { tipo: "recusado", motivo: "autorizacao" };
-  let raw: string;
+  let corpoHttp: string | ReadableStream<Uint8Array>;
+  let media = false;
   try {
-    raw = b64(encoder.encode(montarMime(dados))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    const partes = montarMime(dados);
+    const tamanho = tamanhoMime(partes);
+    if (tamanho > LIMITE_MIME_CAMPANHA_GMAIL) throw new Error("MIME acima do limite do Gmail.");
+    media = tamanho > LIMITE_MIME_JSON_CAMPANHA_GMAIL;
+    if (media) corpoHttp = fluxoMime(partes);
+    else {
+      const mime = partes.map(parte => typeof parte === "string" ? parte : mime64(parte)).join("");
+      const raw = b64(encoder.encode(mime)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      corpoHttp = JSON.stringify({ raw });
+    }
   } catch {
     return { tipo: "recusado", motivo: "dados" };
   }
   let resp: Response;
   try {
-    resp = await requisicao(api + "/send?fields=id,threadId", {
+    // A API do Gmail aceita transferência chunked no upload simples. Não há fallback;
+    // depois que começamos a transmitir, uma falha não prova que o e-mail não foi aceito.
+    const init: RequestInit & { duplex?: "half" } = {
       method: "POST", redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(15_000),
-      headers: { authorization: "Bearer " + token, "content-type": "application/json" },
-      body: JSON.stringify({ raw }),
-    });
+      headers: { authorization: "Bearer " + token, "content-type": media ? "message/rfc822" : "application/json" },
+      body: corpoHttp, ...(media ? { duplex: "half" as const } : {}),
+    };
+    resp = await requisicao(media ? apiUpload : api + "/send?fields=id,threadId", init);
   } catch {
     // Uma falha sem resposta pode acontecer depois da aceitação. Não reexecute o envio.
     return { tipo: "incerto", motivo: "rede" };
   }
   if (resp.status === 429 || resp.status === 403) {
     if (resp.status === 429) return { tipo: "temporario", motivo: "limite", tentarAposSegundos: aguardarLimite(resp.headers.get("retry-after")) };
-    const d = await resp.json().catch(() => null) as { error?: { errors?: { reason?: string }[] } } | null;
+    const d = await lerJsonGmail(resp) as { error?: { errors?: { reason?: string }[] } } | null;
     const erros = d?.error?.errors;
     if (Array.isArray(erros) && erros.some((e) => e?.reason === "rateLimitExceeded" || e?.reason === "userRateLimitExceeded")) {
       return { tipo: "temporario", motivo: "limite", tentarAposSegundos: aguardarLimite(resp.headers.get("retry-after")) };
@@ -180,7 +284,7 @@ export async function enviarEmailCampanhaGmail(
   }
   // 5xx, 408, redirecionamento e resposta inválida não comprovam que o Gmail não enviou.
   if (!resp.ok) return { tipo: "incerto", motivo: "resposta" };
-  const out = await resp.json().catch(() => null) as { id?: unknown; threadId?: unknown } | null;
+  const out = await lerJsonGmail(resp) as { id?: unknown; threadId?: unknown } | null;
   if (typeof out?.id !== "string" || !idSeguro.test(out.id) ||
       typeof out.threadId !== "string" || !idSeguro.test(out.threadId)) return { tipo: "incerto", motivo: "resposta" };
   return { tipo: "enviado", mensagemId: out.id, conversaId: out.threadId };

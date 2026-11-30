@@ -1,3 +1,4 @@
+import {decodificarArquivoCampanha,tamanhoBase64,LIMITE_IMAGENS_ASSINATURA, type ArquivoCampanhaPersistido} from "./oricse-crm-campanha-arquivos.ts";
 import { LIMITE_ANEXOS_CAMPANHA_GMAIL, type AnexoCampanhaGmail, type EmailCampanhaGmail, type ResultadoEnvioCampanhaGmail, type marcarEmailCampanhaGmail } from "./oricse-crm-campanha-gmail.server.ts";
 
 type CredencialCampanha = {
@@ -22,7 +23,7 @@ export type ReservaEmailCampanhaGmail = {
   assunto: string;
   mensagem: string;
   assinatura: string;
-  anexos: readonly { nome: string; tipo: string; base64: string }[];
+  anexos: readonly ArquivoCampanhaPersistido[];
 };
 export type ConcluirReservaEmailCampanhaGmail = {
   p_reserva: string;
@@ -71,7 +72,6 @@ export type ResultadoProcessarMarcadorCampanhaGmail = ResultadoBase
 
 const tokenSeguro = /^[A-Za-z0-9._~+/-]{1,4096}={0,2}(?![\s\S])/;
 const idGmailSeguro = /^[A-Za-z0-9_-]{1,128}(?![\s\S])/;
-const limiteBase64 = 4 * Math.ceil(LIMITE_ANEXOS_CAMPANHA_GMAIL / 3);
 const reservaMinimaEnvioMs = 15_000;
 const reservaMinimaMarcacaoMs = 16_000;
 const tokenDescadastro = /^v1\.[A-Za-z0-9_-]{16}\.[A-Za-z0-9_-]{119}(?![\s\S])/;
@@ -91,28 +91,25 @@ async function credencial(deps: BaseGmailCampanha) {
 function reservaDura(expira: string, agora: () => number, duracao: number) {
   return Date.parse(expira) - agora() > duracao;
 }
-function anexosDaReserva(anexos: ReservaEmailCampanhaGmail["anexos"]): AnexoCampanhaGmail[] | null {
-  if (!Array.isArray(anexos) || anexos.length > 5) return null;
-  let total = 0;
-  const resultado: AnexoCampanhaGmail[] = [];
-  for (const a of anexos) {
-    if (!a || typeof a.nome !== "string" || typeof a.tipo !== "string" || typeof a.base64 !== "string" ||
-        !a.base64.length || a.base64.length > limiteBase64 || a.base64.length % 4 ||
-        !/^[A-Za-z0-9+/]+={0,2}(?![\s\S])/.test(a.base64)) return null;
-    const bytesEsperados = a.base64.length / 4 * 3 - (a.base64.endsWith("==") ? 2 : a.base64.endsWith("=") ? 1 : 0);
-    total += bytesEsperados;
-    if (total > LIMITE_ANEXOS_CAMPANHA_GMAIL) return null;
+function anexosDaReserva(arquivos: ReservaEmailCampanhaGmail["anexos"]) {
+  if(!Array.isArray(arquivos)||arquivos.length>8)return null;
+  let total=0, inline=0;
+  const anexos:AnexoCampanhaGmail[]=[],assinaturaImagens:AnexoCampanhaGmail[]=[];
+  for(const a of arquivos){
+    if(!a||typeof a.nome!=="string"||typeof a.tipo!=="string"||typeof a.base64!=="string"||
+       (a.inline!==undefined&&a.inline!==true))return null;
+    const tamanho=tamanhoBase64(a.base64);
+    total+=tamanho;
+    if(total>LIMITE_ANEXOS_CAMPANHA_GMAIL)return null;
+    const lista=a.inline?assinaturaImagens:anexos;
+    if(a.inline)inline+=tamanho;
+    if(lista.length>=(a.inline?3:5)||inline>LIMITE_IMAGENS_ASSINATURA)return null;
     try {
-      const binario = atob(a.base64);
-      if (binario.length !== bytesEsperados) return null;
-      const dados = new Uint8Array(binario.length);
-      for (let i = 0; i < binario.length; i++) dados[i] = binario.charCodeAt(i);
-      resultado.push({ nome: a.nome, tipo: a.tipo, dados });
-    } catch {
-      return null;
-    }
+      const dados=decodificarArquivoCampanha(a.base64,a.inline?256*1024:LIMITE_ANEXOS_CAMPANHA_GMAIL);
+      lista.push({nome:a.nome,tipo:a.tipo,dados});
+    } catch{return null;}
   }
-  return resultado;
+  return {anexos,assinaturaImagens};
 }
 function conferirLinkDescadastro(candidato: string | null, origem: string, reserva: ReservaEmailCampanhaGmail) {
   if (typeof candidato !== "string" || !candidato || candidato.length > 1_500 ||
@@ -189,8 +186,8 @@ export async function processarProximoEmailCampanhaGmail(
       typeof reserva.assinatura !== "string" || typeof reserva.destinatario !== "string" ||
       typeof reserva.contato_id !== "string" || typeof reserva.campanha_id !== "string")
     return { tipo: "bloqueado", motivo: "conteudo" };
-  const anexos = anexosDaReserva(reserva.anexos);
-  if (!anexos) return { tipo: "bloqueado", motivo: "conteudo" };
+  const arquivos = anexosDaReserva(reserva.anexos);
+  if (!arquivos) return { tipo: "bloqueado", motivo: "conteudo" };
 
   let link: string | null = null;
   try {
@@ -204,7 +201,7 @@ export async function processarProximoEmailCampanhaGmail(
 
   const mensagem = {
     remetente: conta.conta, destinatario: reserva.destinatario, assunto: reserva.assunto,
-    corpo:reserva.mensagem.trim(), assinatura:reserva.assinatura.trim(), linkDescadastro:link, anexos,
+    corpo:reserva.mensagem.trim(), assinatura:reserva.assinatura.trim(), linkDescadastro:link, ...arquivos,
   };
   if (!reservaDura(reserva.reserva_expira_em, agora, reservaMinimaEnvioMs))
     return { tipo: "bloqueado", motivo: "reserva_expirada" };
