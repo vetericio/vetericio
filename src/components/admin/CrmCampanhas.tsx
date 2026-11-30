@@ -1,3 +1,4 @@
+import {LIMITE_ARQUIVOS_CAMPANHA, LIMITE_IMAGENS_ASSINATURA, TIPOS_IMAGENS_ASSINATURA, lerArquivoCampanha, decodificarArquivoCampanha, tamanhoBase64, type ArquivoCampanhaPersistido} from "@/lib/oricse-crm-campanha-arquivos";
 import { REMETENTE_CAMPANHAS_ORICSE } from "@/lib/oricse-crm-remetente";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarClock, Check, FileText, Mail, MessageCircle, UsersRound } from "lucide-react";
@@ -11,7 +12,7 @@ import { CrmCampanhaWhatsApp } from "./CrmCampanhaWhatsApp";
 const rascunhos = () => (supabaseBanco as any).from("oricse_crm_campanhas_rascunhos");
 const contatos = () => (supabaseBanco as any).from("oricse_crm_comercial_contatos");
 const tipos = new Set(["application/pdf","image/jpeg","image/png"]);
-const maxAnexos = 2 * 1024 * 1024;
+const maxAnexos = LIMITE_ARQUIVOS_CAMPANHA;
 type Linha = { id: string; assunto: string; criado_em: string };
 type Campanha = {campanha_id:string; assunto:string; horario:string; estado:string; total:number; enviados:number;
   pendentes:number; excluidos:number; cancelados:number; recusados:number; incertos:number; marcados:number; marcacao_falhou:number;
@@ -19,13 +20,6 @@ type Campanha = {campanha_id:string; assunto:string; horario:string; estado:stri
 const rotulosCampanha:Record<string,string>={agendada:"Agendada",pausada:"Pausada",concluida:"Concluída",cancelada:"Cancelada"};
 const exibirHorario=(valor:string)=>new Date(valor).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short",timeZone:"America/Sao_Paulo"});
 const chama = (rpc:string,args?:Record<string,unknown>) => (supabaseBanco as any).rpc(rpc,args);
-
-async function arquivoParaRascunho(file: File) {
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  let binario = "";
-  for (let i=0; i<bytes.length; i+=8192) binario+=String.fromCharCode(...bytes.subarray(i,i+8192));
-  return { nome:file.name.slice(0,180), tipo:file.type, base64:btoa(binario) };
-}
 
 type CanalCampanha="email"|"whatsapp";
 export function CrmCampanhas({ revisao, canalInicial="email", emailInicial }: { revisao: number; canalInicial?:CanalCampanha; emailInicial?:string|null }) {
@@ -115,9 +109,9 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial }: { 
     const {data,error}=await supabaseBanco.auth.getSession();
     if(error||!data.session?.access_token) throw new Error("Entre novamente no Admin Geral.");
     const r=await importarAssinaturaGoogleCrm({data:{accessToken:data.session.access_token}});
-    if(r.tipo==="importada")return {assinatura:r.assinatura};
+    if(r.tipo==="importada")return {assinatura:r.assinatura,imagens:r.imagens,imagensOmitidas:r.imagensOmitidas};
     if(r.tipo==="sem_assinatura")return {aviso:r.motivo==="sem_texto"
-      ? "O Gmail devolveu a assinatura sem texto copiável. Se for uma imagem, ela não é importada neste campo."
+      ? "Não consegui copiar a imagem que o Gmail usa nessa assinatura. Adicione o arquivo da imagem no campo de assinatura."
       : "O Gmail não devolveu a assinatura padrão de novos e-mails. Confira o campo Para novos e-mails nas configurações do Gmail."};
     return {aviso:r.motivo==="autorizacao"
       ? "O Gmail recusou a leitura da assinatura. Você pode colar a assinatura no CRM sem mexer na original."
@@ -125,12 +119,17 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial }: { 
   }
   async function salvar(dados: DadosCrmCampanhaEditor) {
     const { anexos } = dados;
+    const imagens=dados.assinaturaImagens??[];
+    const bytesAssinatura=imagens.reduce((n,a)=>n+tamanhoBase64(a.base64),0);
+    if(imagens.length>3||bytesAssinatura>LIMITE_IMAGENS_ASSINATURA||imagens.some(a=>
+      !TIPOS_IMAGENS_ASSINATURA.some(t=>t===a.tipo)||!tamanhoBase64(a.base64)||tamanhoBase64(a.base64)>256*1024))
+      throw new Error("Confira as imagens da assinatura.");
     if(anexos.length>5 || anexos.some(f=>f.size===0||!tipos.has(f.type)) ||
-        anexos.reduce((n,f)=>n+f.size,0)>maxAnexos) {
-      throw new Error("Anexe até 5 arquivos PDF ou imagens JPG/PNG, com até 2 MB no total.");
+        anexos.reduce((n,f)=>n+f.size,0)+bytesAssinatura>maxAnexos) {
+      throw new Error("Os anexos e as imagens da assinatura juntos não podem passar de 25 MB.");
     }
     const campos={assunto:dados.assunto.trim(),mensagem:dados.mensagem.trim(),
-      assinatura:dados.assinatura.trim(),anexos:await Promise.all(anexos.map(arquivoParaRascunho)),
+      assinatura:dados.assinatura.trim(),anexos:[...await Promise.all(anexos.map(lerArquivoCampanha)),...imagens.map(a=>({...a,inline:true as const}))],
       horario_desejado:dados.agendadoPara,publico};
     const query=aberto ? rascunhos().update(campos).eq("id",aberto.id) : rascunhos().insert(campos);
     const {data,error}=await query.select("id").single();
@@ -174,10 +173,12 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial }: { 
     try {
       const {data,error}=await rascunhos().select("id,assunto,mensagem,assinatura,anexos,horario_desejado,publico").eq("id",id).single();
       if(error||!data)throw new Error();
-      const anexos=(data.anexos as Array<{nome:string;tipo:string;base64:string}>).map(a=>
-        new File([Uint8Array.from(atob(a.base64),c=>c.charCodeAt(0))],a.nome,{type:a.tipo}));
+      const arquivos=data.anexos as ArquivoCampanhaPersistido[];
+      const assinaturaImagens=arquivos.filter(a=>a.inline).map(({nome,tipo,base64})=>({nome,tipo,base64}));
+      const anexos=arquivos.filter(a=>!a.inline).map(a=>
+        new File([decodificarArquivoCampanha(a.base64,maxAnexos)],a.nome,{type:a.tipo}));
       setChaveEditor(n=>n+1);setPainel("montar");setCanal("email");alterarPublico(data.publico??null);
-      setAberto({id,dados:{assunto:data.assunto,mensagem:data.mensagem,assinatura:data.assinatura,anexos,agendadoPara:data.horario_desejado}});
+      setAberto({id,dados:{assunto:data.assunto,mensagem:data.mensagem,assinatura:data.assinatura,assinaturaImagens,anexos,agendadoPara:data.horario_desejado}});
     } catch {setErro("Não foi possível abrir o rascunho.");}
     finally {setAbrindo(false);}
   }

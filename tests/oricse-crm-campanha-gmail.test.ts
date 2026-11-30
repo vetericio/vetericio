@@ -141,3 +141,117 @@ test("rodapé clicável leva ao descadastro e vem depois da assinatura, também 
   assert.equal(visto,true);assert.equal(r.tipo,"enviado");
   assert.deepEqual(await enviarEmailCampanhaGmail(token,{...base,linkDescadastro:link.replace("oricse.com.br","externo.example.test")},async()=>assert.fail("não enviar")), {tipo:"recusado",motivo:"dados"});
 });
+
+const criarPdf = (bytes: number) => {
+  const dados = new Uint8Array(bytes);
+  dados.set([37,80,68,70,45]);
+  return {nome:"folheto.pdf",tipo:"application/pdf",dados};
+};
+
+test("usa MIME em fluxo no limite de 25 MB e não acumula o upload em uma string",async()=>{
+  const {LIMITE_MIME_CAMPANHA_GMAIL}=await import("../src/lib/oricse-crm-campanha-gmail.server.ts");
+  assert.equal(LIMITE_ANEXOS_CAMPANHA_GMAIL,25_000_000);
+  const grande=criarPdf(LIMITE_ANEXOS_CAMPANHA_GMAIL);
+  let chamadas=0; let bytes=0; let primeiro=""; let ultimo="";
+  const r=await enviarEmailCampanhaGmail(token,{...base,anexos:[grande]},async (req,init)=>{
+    chamadas++;
+    const url=new URL(String(req));
+    const headers=new Headers(init?.headers);
+    assert.equal(url.origin,"https://gmail.googleapis.com");
+    assert.equal(url.pathname,"/upload/gmail/v1/users/me/messages/send");
+    assert.equal(url.searchParams.get("uploadType"),"media");
+    assert.equal(url.searchParams.get("fields"),"id,threadId");
+    assert.equal(init?.method,"POST");
+    assert.equal(init?.redirect,"manual");
+    assert.equal(headers.get("Content-Type"),"message/rfc822");
+    assert.equal(headers.get("Content-Length"),null);
+    assert.ok(init?.body instanceof ReadableStream);
+    const leitor=init.body.getReader();
+    for(;;){
+      const bloco=await leitor.read();
+      if(bloco.done)break;
+      assert.ok(bloco.value.byteLength<=40_000,"roda em partes pequenas e com contrapressão");
+      bytes+=bloco.value.byteLength;
+      const texto=new TextDecoder().decode(bloco.value);
+      if(primeiro.length<700)primeiro=(primeiro+texto).slice(0,700);
+      ultimo=(ultimo+texto).slice(-255);
+    }
+    return Response.json({id:"M_25MB",threadId:"T_25MB"});
+  });
+  assert.equal(chamadas,1);
+  assert.deepEqual(r,{tipo:"enviado",mensagemId:"M_25MB",conversaId:"T_25MB"});
+  assert.ok(bytes>=34_000_000&&bytes<LIMITE_MIME_CAMPANHA_GMAIL, "overhead MIME está dentro do teto do Google");
+  assert.match(primeiro,/^Date: [^\r\n]+\r\nFrom: comercial@example\.test\r\nTo: contato@example\.test\r\n/);
+  assert.match(primeiro,/Content-Type: application\/pdf/);
+  assert.match(primeiro,/JVBER/);
+  assert.match(ultimo,/\r\n--oricse-[a-f\d-]+--\r\n$/);
+});
+
+test("acima do transporte JSON, continua íntegro em MIME cru sem seguir redirecionamento nem repetir",async()=>{
+  const grande=criarPdf(1_600_000);
+  const fim=Uint8Array.of(1,2,3,4,5,6,7);
+  grande.dados.set(fim,grande.dados.length-fim.length);
+  let chamadas=0;
+  const r=await enviarEmailCampanhaGmail(token,{...base,anexos:[grande]},async (req,init)=>{
+    chamadas++;
+    assert.match(String(req),/\/upload\//);
+    assert.ok(init?.body instanceof ReadableStream);
+    const request=new Request(String(req),init);
+    assert.equal(request.redirect,"manual");
+    const documento=await request.text();
+    const b64=documento.split("Content-Type: application/pdf\r\n")[1]?.split("\r\n\r\n")[1]?.split("\r\n--oricse-")[0];
+    assert.ok(b64);
+    const conteudo=Buffer.from(b64,"base64");
+    assert.equal(conteudo.length,grande.dados.length);
+    assert.deepEqual(conteudo.slice(-fim.length),Buffer.from(fim));
+    assert.equal(b64.split("\r\n").slice(0,-1).every(s=>s.length===76), true);
+    // Redirecionamento após bytes enviados é ambíguo, nunca autoriza outra chamada.
+    return new Response(null,{status:307,headers:{Location:"https://externo.example.test"}});
+  });
+  assert.deepEqual(r,{tipo:"incerto",motivo:"resposta"});
+  assert.equal(chamadas,1);
+});
+
+test("assinatura CID fica entre o texto e o descadastro, com alternativa em texto e sem URL de imagem externa",async()=>{
+  const imagem={nome:'Marca "Oricse".png',tipo:"image/png",dados:Uint8Array.of(137,80,78,71,13,10,26,10)};
+  const gif={nome:"pixel.gif",tipo:"image/gif",dados:Uint8Array.of(71,73,70,56,57,97)};
+  const link="https://oricse.com.br/api/comercial/descadastrar?token=v1."+"a".repeat(16)+"."+"b".repeat(119);
+  const r=await enviarEmailCampanhaGmail(token,{...base,assinaturaImagens:[imagem,gif],linkDescadastro:link},async(_req,init)=>{
+    const mime=decoded(JSON.parse(String(init?.body)).raw);
+    const partes=[...mime.matchAll(/Content-Type: text\/(plain|html); charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n([A-Za-z0-9+/=\r\n]+)\r\n--oricse-/g)];
+    const [plain,html]=partes.map(item=>decoded(item[2]));
+    const cids=[...mime.matchAll(/Content-ID: <([^>]+)>/g)].map(item=>item[1]);
+    assert.equal(partes.length,2);assert.equal(cids.length,2);
+    assert.match(mime,/Content-Type: multipart\/related;.*type="text\/html"/);
+    assert.match(mime,/Content-Disposition: inline;/);
+    assert.match(mime,/Content-Type: image\/gif/);
+    assert.ok(plain.endsWith("Não receber mais email da Oricse: "+link));
+    assert.doesNotMatch(plain,/cid:/);
+    assert.ok(html.indexOf("Equipe Oricse")<html.indexOf("cid:"+cids[0]));
+    assert.ok(html.indexOf("cid:"+cids[1])<html.indexOf("Não receber mais email da Oricse"));
+    assert.ok(html.includes("cid:"+cids[0])&&html.includes("cid:"+cids[1]));
+    assert.doesNotMatch(html,/<img [^>]+https?:/);
+    assert.match(html,/alt="Marca &quot;Oricse&quot;\.png"/);
+    return Response.json({id:"M_CID",threadId:"T_CID"});
+  });
+  assert.equal(r.tipo,"enviado");
+  const naoEnviar: typeof fetch=async()=>assert.fail("assinatura inválida não envia");
+  const grande=new Uint8Array(256*1024+1);grande.set(imagem.dados);
+  const cheia=new Uint8Array(256*1024);cheia.set(imagem.dados);
+  for(const inline of [
+    [{...imagem,dados:grande}],
+    [{...imagem,dados:cheia},{...imagem,dados:cheia},imagem],
+    [imagem,gif,imagem,gif],
+    [{nome:"svg.svg",tipo:"image/svg+xml",dados:imagem.dados}],
+    [{nome:"errado.gif",tipo:"image/gif",dados:imagem.dados}],
+  ]){
+    assert.deepEqual(await enviarEmailCampanhaGmail(token,{...base,assinaturaImagens:inline},naoEnviar),{tipo:"recusado",motivo:"dados"});
+  }
+  assert.deepEqual(await enviarEmailCampanhaGmail(token,{...base,assinaturaImagens:[imagem],
+    anexos:[criarPdf(LIMITE_ANEXOS_CAMPANHA_GMAIL)]},naoEnviar),{tipo:"recusado",motivo:"dados"});
+});
+
+test("recibo digitado acima do tamanho permitido não é considerado sucesso",async()=>{
+  const r=await enviarEmailCampanhaGmail(token,base,async()=>Response.json({id:"abc",threadId:"xyz",raw:"a".repeat(64*1024)}));
+  assert.deepEqual(r,{tipo:"incerto",motivo:"resposta"});
+});
