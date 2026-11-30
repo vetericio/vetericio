@@ -1,12 +1,12 @@
 import { verificarCaixaGmail } from "./oricse-crm-gmail-metadata.server.ts";
-import { ErroTrocaGmailCrm, novoDesafioGmailCrm, renovarAcessoGmailCrm, trocarCodigoGmailCrm, urlConsentimentoGmailCrm } from "./oricse-crm-gmail-oauth.server.ts";
+import { ErroTrocaGmailCrm, novoDesafioGmailCrm, renovarAcessoGmailCrm, trocarCodigoGmailCrm, urlConsentimentoGmailCrm, type ModoGmailCrm } from "./oricse-crm-gmail-oauth.server.ts";
 
-type DesafioSalvo = { hash: string; adminId: string; expira: number; verifierCifrado: string };
+type DesafioSalvo = { hash: string; adminId: string; expira: number; verifierCifrado: string; modo: ModoGmailCrm };
 /** Implementação futura por serviço interno. Consumir deve remover e retornar numa só transação. */
 export interface CofreGmailCrm {
   guardarDesafio(dados: DesafioSalvo): Promise<void>;
   consumirDesafio(hash: string): Promise<DesafioSalvo | null>;
-  guardarConexao(dados: { conta: string; autorizadoPor: string; refreshCifrado: string }): Promise<void>;
+  guardarConexao(dados: { conta: string; autorizadoPor: string; refreshCifrado: string; modo: ModoGmailCrm }): Promise<void>;
 }
 type Config = { clientId: string; clientSecret: string; conta: string; chaveCifrar: string };
 export class ErroRetornoGmailCrm extends Error {
@@ -21,6 +21,8 @@ const decoder = new TextDecoder();
 const base64url = (b: Uint8Array) => btoa(Array.from(b, (x) => String.fromCharCode(x)).join("")).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
 const bytes = (s: string) => Uint8Array.from(atob(s.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(s.length/4)*4,"=")), c=>c.charCodeAt(0));
 const hash = async (s: string) => base64url(new Uint8Array(await crypto.subtle.digest("SHA-256",cod(s))));
+const adConexao=(conta: string, modo: ModoGmailCrm)=>modo==="leitura"?`gmail-crm:${conta}`:`gmail-crm:${conta}:${modo}`;
+const adDesafio=(hash: string, adminId: string, modo: ModoGmailCrm)=>modo==="leitura"?`desafio:${hash}:${adminId}`:`desafio:${hash}:${adminId}:${modo}`;
 async function chave(s: string) {
   if (!/^[A-Za-z0-9_-]{43}$/.test(s)) throw new Error("Gmail: armazenamento seguro não configurado.");
   const b=bytes(s);
@@ -38,10 +40,10 @@ async function decifrar(valor: string, ad: string, segredo: string) {
   return decoder.decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:bytes(iv),additionalData:cod(ad)},await chave(segredo),bytes(cipher)));
 }
 
-export async function obterAcessoGmailCrm(config: Config, refreshCifrado: string, requisicao: typeof fetch = fetch) {
-  const ad=`gmail-crm:${config.conta}`;
+export async function obterAcessoGmailCrm(config: Config, refreshCifrado: string, requisicao: typeof fetch = fetch, modo: ModoGmailCrm = "leitura") {
+  const ad=adConexao(config.conta,modo);
   const atual=await decifrar(refreshCifrado,ad,config.chaveCifrar);
-  const renovado=await renovarAcessoGmailCrm(config,atual,requisicao);
+  const renovado=await renovarAcessoGmailCrm(config,atual,requisicao,modo);
   return {accessToken:renovado.accessToken,
     novoRefreshCifrado:renovado.refreshToken && renovado.refreshToken!==atual
       ? await cifrar(renovado.refreshToken,ad,config.chaveCifrar) : null};
@@ -51,14 +53,14 @@ export function criarConexaoGmailCrm(config: Config, cofre: CofreGmailCrm, admin
   requisicao: typeof fetch = fetch, agora = Date.now) {
   // Voltar a validar a sessão/role na entrada HTTP. Nunca confie em um ID apresentado pelo navegador.
   return {
-    async iniciar(adminId: string) {
+    async iniciar(adminId: string, modo: ModoGmailCrm = "leitura") {
       if (!await adminAtivo(adminId)) throw new Error("Acesso restrito ao Admin Geral.");
       const d=await novoDesafioGmailCrm();
       const desafioHash=await hash(d.state);
-      const url=urlConsentimentoGmailCrm(config,d);
+      const url=urlConsentimentoGmailCrm(config,d,modo);
       await cofre.guardarDesafio({
-        hash:desafioHash, adminId, expira:agora()+600_000,
-        verifierCifrado:await cifrar(d.verifier,`desafio:${desafioHash}:${adminId}`,config.chaveCifrar),
+        hash:desafioHash, adminId, modo, expira:agora()+600_000,
+        verifierCifrado:await cifrar(d.verifier,adDesafio(desafioHash,adminId,modo),config.chaveCifrar),
       });
       // A camada HTTP grava browserState em cookie HttpOnly, SameSite=Lax, Secure, com validade de 10 minutos.
       return {url,browserState:d.state};
@@ -71,8 +73,8 @@ export function criarConexaoGmailCrm(config: Config, cofre: CofreGmailCrm, admin
       if (!desafio || desafio.hash!==desafioHash || !Number.isFinite(desafio.expira) || desafio.expira<=agora() || !await adminAtivo(desafio.adminId)) {
         throw new ErroRetornoGmailCrm("sessao","Autorização vencida. Abra o CRM e tente novamente.");
       }
-      const verifier=await decifrar(desafio.verifierCifrado,`desafio:${desafioHash}:${desafio.adminId}`,config.chaveCifrar);
-      const tokens=await trocarCodigoGmailCrm(config,{code:dados.code,verifier},requisicao)
+      const verifier=await decifrar(desafio.verifierCifrado,adDesafio(desafioHash,desafio.adminId,desafio.modo),config.chaveCifrar);
+      const tokens=await trocarCodigoGmailCrm(config,{code:dados.code,verifier},requisicao,desafio.modo)
         .catch(erro=>{if(erro instanceof ErroTrocaGmailCrm) throw erro;
           throw new ErroRetornoGmailCrm("google","O Google não concluiu a troca da autorização.");});
       const conta=await verificarCaixaGmail(tokens.accessToken,config.conta,requisicao)
@@ -82,8 +84,8 @@ export function criarConexaoGmailCrm(config: Config, cofre: CofreGmailCrm, admin
           }
           throw new ErroRetornoGmailCrm("validacao","A caixa comercial não pôde ser confirmada.");
         });
-      const refreshCifrado=await cifrar(tokens.refreshToken,`gmail-crm:${conta}`,config.chaveCifrar);
-      await cofre.guardarConexao({conta,autorizadoPor:desafio.adminId,refreshCifrado})
+      const refreshCifrado=await cifrar(tokens.refreshToken,adConexao(conta,desafio.modo),config.chaveCifrar);
+      await cofre.guardarConexao({conta,autorizadoPor:desafio.adminId,refreshCifrado,modo:desafio.modo})
         .catch(()=>{throw new ErroRetornoGmailCrm("salvar","A conexão não pôde ser salva.");});
       return {conta};
     },

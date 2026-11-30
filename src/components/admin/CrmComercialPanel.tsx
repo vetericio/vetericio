@@ -5,6 +5,7 @@ import { BriefcaseBusiness, CalendarDays, FileUp, ListFilter, Mail, MailCheck, C
 import { CrmWhatsAppContato } from "@/components/admin/CrmWhatsAppContato";
 import { STATUS_WHATSAPP, type StatusWhatsApp } from "@/lib/oricse-crm-whatsapp";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { CrmCampanhas } from "@/components/admin/CrmCampanhas";
 import { CrmGmailConexao } from "@/components/admin/CrmGmailConexao";
 import { AdminProgress } from "@/components/admin/AdminProgress";
 import { supabaseBanco } from "@/integrations/supabase/client";
@@ -17,10 +18,12 @@ type Contato = LinhaContato & {
   status_whatsapp: StatusWhatsApp;
   nao_contatar: boolean;
   observacao: string;
+  autorizacao_email_em: string | null;
+  autorizacao_email_fonte: string | null;
   atualizado_em: string;
   excluido_em: string | null;
 };
-const campos = "id,nome,cidade,uf,email,whatsapp,status,status_email,status_whatsapp,nao_contatar,observacao,atualizado_em,excluido_em";
+const campos = "id,nome,cidade,uf,email,whatsapp,status,status_email,status_whatsapp,nao_contatar,observacao,autorizacao_email_em,autorizacao_email_fonte,atualizado_em,excluido_em";
 const tamanhosPagina = [40, 80, 120] as const;
 const campo = "min-h-10 rounded-lg border bg-background px-3";
 const botao = "inline-flex min-h-10 items-center justify-center rounded-lg border bg-background px-4 text-sm font-semibold disabled:opacity-50";
@@ -37,15 +40,23 @@ function EditarContato({ contato, aoSalvar }: { contato: Contato; aoSalvar: () =
   const [status, setStatus] = useState(contato.status);
   const [statusEmail, setStatusEmail] = useState(contato.status_email);
   const [naoContatar, setNaoContatar] = useState(contato.nao_contatar);
+  const [autorizado, setAutorizado] = useState(Boolean(contato.autorizacao_email_em));
+  const [fonte, setFonte] = useState(contato.autorizacao_email_fonte ?? "");
   const [observacao, setObservacao] = useState(contato.observacao);
   const [salvando, setSalvando] = useState(false);
   async function salvar(event: FormEvent) {
     event.preventDefault();
     if (salvando) return;
+    if (autorizado && !naoContatar && fonte.trim().length<3) {
+      toast.error("Indique onde ou como o contato autorizou os e-mails.");
+      return;
+    }
     setSalvando(true);
     try {
       const { data, error } = await tabela()
-        .update({ status, status_email: statusEmail, nao_contatar: naoContatar, observacao: observacao.trim() })
+        .update({ status, status_email: statusEmail, nao_contatar: naoContatar, observacao: observacao.trim(),
+          autorizacao_email_em: autorizado && !naoContatar ? (contato.autorizacao_email_em ?? new Date().toISOString()) : null,
+          autorizacao_email_fonte: autorizado && !naoContatar ? fonte.trim() : null })
         .eq("id", contato.id)
         .eq("atualizado_em", contato.atualizado_em)
         .select("id");
@@ -83,6 +94,12 @@ function EditarContato({ contato, aoSalvar }: { contato: Contato; aoSalvar: () =
       <label className="flex min-h-10 items-center gap-2 text-sm">
         <input type="checkbox" checked={naoContatar} onChange={(e) => setNaoContatar(e.target.checked)} /> Não contatar
       </label>
+      <label className="flex min-h-10 items-center gap-2 text-sm">
+        <input type="checkbox" checked={autorizado && !naoContatar} disabled={naoContatar} onChange={(e)=>setAutorizado(e.target.checked)} /> Autorizou receber campanhas por e-mail
+      </label>
+      {autorizado && !naoContatar && <label className="grid gap-1 text-sm">Onde o contato autorizou
+        <input className={campo} maxLength={300} minLength={3} required value={fonte} onChange={(e)=>setFonte(e.target.value)} placeholder="Ex.: formulário de demonstração" />
+      </label>}
       {salvando && <AdminProgress label="Salvando contato…" />}
       <button type="submit" className={principal + " justify-self-start"} disabled={salvando}>{salvando ? "Salvando…" : "Salvar contato"}</button>
     </form>
@@ -301,6 +318,7 @@ export function CrmComercialPanel() {
       </div>
 
       <CrmGmailConexao aoAtualizar={() => setRevisao(n=>n+1)} />
+      <CrmCampanhas revisao={revisao} />
 
     <section ref={areaImportacao} aria-label="Importar contatos" className="grid gap-3 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">

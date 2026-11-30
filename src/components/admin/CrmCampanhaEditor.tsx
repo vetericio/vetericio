@@ -1,0 +1,531 @@
+import { CalendarClock, Eye, FilePlus2, Mail, Paperclip, Trash2 } from "lucide-react";
+import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { AdminProgress } from "@/components/admin/AdminProgress";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+const ZONA = "America/Sao_Paulo";
+const MAX_ANEXOS = 5;
+const MAX_BYTES = 2 * 1024 * 1024;
+const TIPOS_ANEXO = ["application/pdf", "image/jpeg", "image/png"];
+const EXTENSAO_ANEXO: Record<string, RegExp> = {
+  "application/pdf": /\.pdf$/i,
+  "image/jpeg": /\.jpe?g$/i,
+  "image/png": /\.png$/i,
+};
+const campo = "min-h-11 w-full rounded-lg border bg-background px-3 text-sm disabled:opacity-60";
+const botao =
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border bg-background px-3 py-2 text-sm font-semibold disabled:opacity-50";
+const primario =
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-primary-foreground disabled:opacity-50";
+
+export type DadosCrmCampanhaEditor = {
+  assunto: string;
+  mensagem: string;
+  assinatura: string;
+  anexos: File[];
+  /** ISO UTC, convertido da data e hora de Brasília, ou null em rascunho. */
+  agendadoPara: string | null;
+};
+
+type Props = {
+  totalElegiveis: number;
+  assinaturaInicial?: string;
+  rascunhoInicial?: DadosCrmCampanhaEditor;
+  podeAgendar?: boolean;
+  onImportarAssinatura?: () => Promise<string>;
+  onSalvarRascunho?: (dados: DadosCrmCampanhaEditor) => Promise<void>;
+  onAgendar?: (dados: DadosCrmCampanhaEditor) => Promise<void>;
+};
+
+const horario = new Intl.DateTimeFormat("sv-SE", {
+  timeZone: ZONA,
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+const diaHora = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: ZONA,
+  dateStyle: "short",
+  timeStyle: "short",
+});
+
+function horarioLocal(valor?: string | null): string {
+  if (!valor) return "";
+  const instante = new Date(valor);
+  if (!Number.isFinite(instante.getTime())) return "";
+  const p = Object.fromEntries(
+    horario.formatToParts(instante).map(({ type, value }) => [type, value]),
+  );
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+
+function agendamentoCrmParaUtc(valor: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(valor)) return null;
+  const alvo = Date.parse(valor + ":00Z");
+  if (!Number.isFinite(alvo) || new Date(alvo).toISOString().slice(0, 16) !== valor) return null;
+  let candidato = alvo;
+  for (let n = 0; n < 4; n++) {
+    const local = horarioLocal(new Date(candidato).toISOString());
+    if (local === valor) return new Date(candidato).toISOString();
+    const equivalente = Date.parse(local + ":00Z");
+    if (!Number.isFinite(equivalente)) return null;
+    candidato += alvo - equivalente;
+  }
+  return null;
+}
+
+function resumirAnexo(arquivo: File): string {
+  if (arquivo.size < 1024) return `${arquivo.size} B`;
+  if (arquivo.size < 1024 * 1024) return `${Math.ceil(arquivo.size / 1024)} KB`;
+  return `${(arquivo.size / (1024 * 1024)).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} MB`;
+}
+
+function ChamadaAgendar({ total }: { total: number }) {
+  return (
+    <p className="text-sm text-muted-foreground">
+      {total === 1
+        ? "1 contato autorizou receber campanhas."
+        : `${total.toLocaleString("pt-BR")} contatos autorizaram receber campanhas.`}{" "}
+      Cada contato recebe um e-mail individual. Quem pediu para não receber fica de fora.
+    </p>
+  );
+}
+
+export function CrmCampanhaEditor({
+  totalElegiveis,
+  assinaturaInicial = "",
+  rascunhoInicial,
+  podeAgendar = false,
+  onImportarAssinatura,
+  onSalvarRascunho,
+  onAgendar,
+}: Props) {
+  const id = useId();
+  const [abrir, setAbrir] = useState(Boolean(rascunhoInicial));
+  const [assunto, setAssunto] = useState(rascunhoInicial?.assunto ?? "");
+  const [mensagem, setMensagem] = useState(rascunhoInicial?.mensagem ?? "");
+  const [assinatura, setAssinatura] = useState(rascunhoInicial?.assinatura ?? assinaturaInicial);
+  const [data, setData] = useState(() => horarioLocal(rascunhoInicial?.agendadoPara));
+  const [anexos, setAnexos] = useState<File[]>(() => [...(rascunhoInicial?.anexos ?? [])]);
+  const [previa, setPrevia] = useState<{ dados: DadosCrmCampanhaEditor; total: number } | null>(
+    null,
+  );
+  const [revisado, setRevisado] = useState(false);
+  const [falhaAnexo, setFalhaAnexo] = useState("");
+  const [falha, setFalha] = useState("");
+  const [retorno, setRetorno] = useState("");
+  const [operacao, setOperacao] = useState<"salvar" | "agendar" | "assinatura" | null>(null);
+  const emAndamento = useRef(false);
+  const total = Number.isFinite(totalElegiveis) ? Math.max(0, Math.floor(totalElegiveis)) : 0;
+  const liberado = Boolean(podeAgendar && onAgendar);
+  const ocupado = operacao !== null;
+  const campoAssinatura = assinatura.trim();
+
+  function dadosAtuais(): DadosCrmCampanhaEditor {
+    return {
+      assunto: assunto.trim(),
+      mensagem: mensagem.trim(),
+      assinatura: campoAssinatura,
+      anexos: [...anexos],
+      agendadoPara: agendamentoCrmParaUtc(data),
+    };
+  }
+
+  function escolherAnexos(evento: ChangeEvent<HTMLInputElement>) {
+    const novos = Array.from(evento.currentTarget.files || []);
+    evento.currentTarget.value = "";
+    if (!novos.length) return;
+    const mesclados = [...anexos, ...novos];
+    if (
+      novos.some(
+        (a) =>
+          a.size <= 0 ||
+          a.name.length > 80 ||
+          !TIPOS_ANEXO.includes(a.type) ||
+          !EXTENSAO_ANEXO[a.type]?.test(a.name),
+      )
+    ) {
+      setFalhaAnexo(
+        "Escolha arquivos PDF, JPEG ou PNG que não estejam vazios, com nomes de até 80 caracteres.",
+      );
+      return;
+    }
+    if (mesclados.length > MAX_ANEXOS || mesclados.reduce((n, a) => n + a.size, 0) > MAX_BYTES) {
+      setFalhaAnexo("Use até 5 anexos, somando no máximo 2 MB.");
+      return;
+    }
+    setFalhaAnexo("");
+    setAnexos(mesclados);
+  }
+
+  function abrirPrevia(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    const dados = dadosAtuais();
+    setRetorno("");
+    if (!dados.assunto || !dados.mensagem) {
+      setFalha("Preencha o assunto e a mensagem para revisar.");
+      return;
+    }
+    if (data && !dados.agendadoPara) {
+      setFalha("Confira a data e o horário de Brasília.");
+      return;
+    }
+    setFalha("");
+    setRevisado(false);
+    setPrevia({ dados, total });
+  }
+
+  async function salvarOuAgendar(acao: "salvar" | "agendar") {
+    const callback = acao === "salvar" ? onSalvarRascunho : onAgendar;
+    if (!callback || emAndamento.current) return;
+    const dados = acao === "salvar" ? dadosAtuais() : previa?.dados;
+    if (!dados) return;
+    if (
+      acao === "agendar" &&
+      (!liberado ||
+        !revisado ||
+        !total ||
+        total !== previa?.total ||
+        !dados.agendadoPara ||
+        Date.parse(dados.agendadoPara) <= Date.now())
+    )
+      return;
+    setFalha("");
+    setRetorno("");
+    emAndamento.current = true;
+    setOperacao(acao);
+    try {
+      await callback(dados);
+      setRetorno(
+        acao === "salvar"
+          ? "Rascunho salvo."
+          : "Campanha agendada. Nenhum e-mail foi enviado agora.",
+      );
+      if (acao === "agendar") {
+        setPrevia(null);
+        setRevisado(false);
+        setAssunto("");
+        setMensagem("");
+        setData("");
+        setAnexos([]);
+        setFalhaAnexo("");
+      }
+    } catch {
+      setFalha(
+        acao === "salvar"
+          ? "Não foi possível confirmar o rascunho."
+          : "Não foi possível confirmar o agendamento. Confira as campanhas já agendadas antes de tentar outra vez.",
+      );
+    } finally {
+      emAndamento.current = false;
+      setOperacao(null);
+    }
+  }
+
+  async function importarAssinatura() {
+    if (!onImportarAssinatura || emAndamento.current) return;
+    emAndamento.current = true;
+    setOperacao("assinatura");
+    setFalha("");
+    setRetorno("");
+    try {
+      setAssinatura(await onImportarAssinatura());
+      setRetorno("Assinatura importada em texto. Revise antes de salvar.");
+    } catch {
+      setFalha("Não encontrei uma assinatura. Confira a autorização comercial no Gmail ou cole a assinatura abaixo.");
+    } finally {
+      emAndamento.current = false;
+      setOperacao(null);
+    }
+  }
+
+  const previaFutura = Boolean(
+    previa?.dados.agendadoPara && Date.parse(previa.dados.agendadoPara) > Date.now(),
+  );
+  const publicoMudou = previa ? previa.total !== total : false;
+  const progresso = operacao === "agendar" ? "Confirmando o agendamento…" : operacao === "assinatura" ? "Buscando assinatura do Gmail…" : "Salvando o rascunho…";
+
+  return (
+    <section
+      aria-labelledby={id + "-titulo"}
+      className="grid gap-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-5"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex gap-3">
+          <span className="rounded-xl bg-primary/10 p-2.5 text-primary">
+            <Mail aria-hidden="true" size={20} />
+          </span>
+          <div>
+            <h3 id={id + "-titulo"} className="font-bold">
+              Campanhas por e-mail
+            </h3>
+            <p className="text-sm text-muted-foreground">
+              Escreva a campanha, revise e escolha quando enviar.
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          disabled={ocupado}
+          className={botao}
+          aria-expanded={abrir}
+          aria-controls={id + "-form"}
+          onClick={() => setAbrir(!abrir)}
+        >
+          {abrir ? "Fechar editor" : "Nova campanha"}
+        </button>
+      </div>
+      {retorno && (
+        <p role="status" className="rounded-lg bg-primary/10 p-3 text-sm font-semibold">
+          {retorno}
+        </p>
+      )}
+      {abrir && (
+        <form id={id + "-form"} onSubmit={abrirPrevia} className="grid gap-4 border-t pt-4">
+          <ChamadaAgendar total={total} />
+          {!liberado && (
+            <p className="rounded-lg border bg-muted/50 p-3 text-sm">
+              Agendamento indisponível. Você pode revisar, mas nenhum e-mail será enviado.
+            </p>
+          )}
+          <fieldset disabled={ocupado} className="grid gap-3">
+            <label className="grid gap-1 text-sm font-semibold">
+              Assunto
+              <input
+                className={campo}
+                value={assunto}
+                maxLength={160}
+                required
+                onChange={(e) => setAssunto(e.target.value)}
+              />
+            </label>
+            <label className="grid gap-1 text-sm font-semibold">
+              Mensagem
+              <textarea
+                className={campo + " min-h-36 py-2"}
+                value={mensagem}
+                maxLength={15000}
+                required
+                onChange={(e) => setMensagem(e.target.value)}
+              />
+            </label>
+            <label className="grid gap-1 text-sm font-semibold">
+              Assinatura
+              <textarea
+                className={campo + " min-h-20 py-2"}
+                value={assinatura}
+                maxLength={1500}
+                aria-describedby={id + "-assinatura"}
+                onChange={(e) => setAssinatura(e.target.value)}
+              />
+              <span id={id + "-assinatura"} className="text-xs font-normal text-muted-foreground">
+                Cole a assinatura que usa no Gmail. Ela será incluída no fim da mensagem.
+              </span>
+            </label>
+            {onImportarAssinatura && <button type="button" disabled={ocupado} className={botao + " justify-self-start"}
+              onClick={()=>void importarAssinatura()}>Importar assinatura do Gmail</button>}
+            <div className="grid gap-2">
+              <label className="grid gap-1 text-sm font-semibold">
+                <span className="inline-flex items-center gap-2">
+                  <FilePlus2 aria-hidden="true" size={16} /> Anexos
+                </span>
+                <input
+                  type="file"
+                  multiple
+                  accept={TIPOS_ANEXO.join(",")}
+                  aria-describedby={id + "-anexos"}
+                  className={
+                    campo +
+                    " py-2 file:mr-2 file:rounded-md file:border-0 file:bg-primary/10 file:px-3 file:py-1 file:font-semibold"
+                  }
+                  onChange={escolherAnexos}
+                />
+              </label>
+              <p id={id + "-anexos"} className="text-xs text-muted-foreground">
+                Até 5 arquivos, 2 MB no total. PDF, JPEG ou PNG.
+              </p>
+              {falhaAnexo && (
+                <p role="alert" className="text-sm text-destructive">
+                  {falhaAnexo}
+                </p>
+              )}
+              {anexos.length > 0 && (
+                <ul className="grid gap-2">
+                  {anexos.map((arquivo, indice) => (
+                    <li
+                      key={indice}
+                      className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2"
+                    >
+                      <span className="min-w-0 break-words text-sm">
+                        {arquivo.name}{" "}
+                        <span className="text-muted-foreground">({resumirAnexo(arquivo)})</span>
+                      </span>
+                      <button
+                        type="button"
+                        className={botao}
+                        aria-label={`Remover ${arquivo.name}`}
+                        onClick={() => {
+                          setFalhaAnexo("");
+                          setAnexos(anexos.filter((_, i) => i !== indice));
+                        }}
+                      >
+                        <Trash2 aria-hidden="true" size={16} />
+                        <span className="sr-only">Remover</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <label className="grid gap-1 text-sm font-semibold sm:max-w-xs">
+              Data e horário de Brasília
+              <input
+                type="datetime-local"
+                className={campo}
+                value={data}
+                onChange={(e) => setData(e.target.value)}
+              />
+            </label>
+          </fieldset>
+          {falha && !previa && (
+            <p role="alert" className="text-sm text-destructive">
+              {falha}
+            </p>
+          )}
+          {operacao === "salvar" && <AdminProgress label={progresso} />}
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="submit" disabled={ocupado} className={primario}>
+              <Eye aria-hidden="true" size={16} /> Revisar campanha
+            </button>
+            <button
+              type="button"
+              disabled={!onSalvarRascunho || ocupado || !assunto.trim() || !mensagem.trim()}
+              className={botao}
+              onClick={() => void salvarOuAgendar("salvar")}
+            >
+              Salvar rascunho
+            </button>
+          </div>
+          {!onSalvarRascunho && (
+            <p className="text-xs text-muted-foreground">
+              Salvar rascunho está indisponível. Fechar a página descarta o texto.
+            </p>
+          )}
+        </form>
+      )}
+      <Dialog
+        open={previa !== null}
+        onOpenChange={(aberto) => {
+          if (!aberto && !ocupado) {
+            setPrevia(null);
+            setFalha("");
+          }
+        }}
+      >
+        {previa && (
+          <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
+            <DialogHeader>
+              <DialogTitle>Revisar campanha</DialogTitle>
+              <DialogDescription>
+                Confira o e-mail e os destinatários antes de confirmar.
+              </DialogDescription>
+            </DialogHeader>
+            <dl className="grid gap-2 rounded-lg bg-muted/50 p-3 text-sm">
+              <div>
+                <dt className="font-semibold">Assunto</dt>
+                <dd className="break-words">{previa.dados.assunto}</dd>
+              </div>
+              <div>
+                <dt className="font-semibold">Horário de Brasília</dt>
+                <dd>
+                  {previa.dados.agendadoPara
+                    ? diaHora.format(new Date(previa.dados.agendadoPara))
+                    : "Não escolhido"}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-semibold">Destinatários</dt>
+                <dd>{previa.total.toLocaleString("pt-BR")} contatos com autorização</dd>
+              </div>
+            </dl>
+            <div className="max-h-64 overflow-y-auto rounded-lg border p-3 text-sm">
+              <p className="whitespace-pre-wrap break-words">{previa.dados.mensagem}</p>
+              {previa.dados.assinatura && (
+                <p className="mt-4 whitespace-pre-wrap break-words">{previa.dados.assinatura}</p>
+              )}
+            </div>
+            {previa.dados.anexos.length > 0 && (
+              <ul className="grid gap-1 text-sm">
+                {previa.dados.anexos.map((a, indice) => (
+                  <li key={indice} className="flex gap-2 break-all">
+                    <Paperclip aria-hidden="true" className="shrink-0" size={16} /> {a.name} (
+                    {resumirAnexo(a)})
+                  </li>
+                ))}
+              </ul>
+            )}
+            {liberado && (publicoMudou || !total || !previaFutura) && (
+              <p className="text-sm text-muted-foreground">
+                {publicoMudou
+                  ? "O público mudou. Volte e revise novamente."
+                  : !total
+                    ? "Não há contatos com autorização para receber."
+                    : "Volte e escolha um horário futuro."}
+              </p>
+            )}
+            {liberado && total > 0 && !publicoMudou && previaFutura && (
+              <label className="flex items-start gap-2 text-sm">
+                <input
+                  className="mt-0.5 size-4"
+                  type="checkbox"
+                  checked={revisado}
+                  disabled={ocupado}
+                  onChange={(e) => setRevisado(e.target.checked)}
+                />
+                Revisei a mensagem e confirmo o agendamento.
+              </label>
+            )}
+            {falha && (
+              <p role="alert" className="text-sm text-destructive">
+                {falha}
+              </p>
+            )}
+            {operacao === "agendar" && <AdminProgress label={progresso} />}
+            <div className="flex flex-wrap justify-end gap-2">
+              <button
+                type="button"
+                disabled={ocupado}
+                className={botao}
+                onClick={() => {
+                  setPrevia(null);
+                  setFalha("");
+                }}
+              >
+                Voltar ao editor
+              </button>
+              <button
+                type="button"
+                className={primario}
+                disabled={
+                  !liberado || !revisado || !previaFutura || publicoMudou || !total || ocupado
+                }
+                onClick={() => void salvarOuAgendar("agendar")}
+              >
+                <CalendarClock aria-hidden="true" size={16} /> Agendar envio
+              </button>
+            </div>
+          </DialogContent>
+        )}
+      </Dialog>
+    </section>
+  );
+}
