@@ -1,3 +1,4 @@
+import { REMETENTE_CAMPANHAS_ORICSE } from "./oricse-crm-remetente";
 import { modoGmailCrmSalvo } from "./oricse-crm-gmail-oauth.server.ts";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { criarConexaoGmailCrm, obterAcessoGmailCrm, type CofreGmailCrm } from "./oricse-crm-gmail-conexao.server.ts";
@@ -80,7 +81,7 @@ export async function acessoComercialGoogleCrm(exigirCampanhas = false) {
 }
 export async function sincronizarConversasGmailCrm(pagina?: string) {
   const {token,conta}=await acessoComercialGoogleCrm();
-  const r=await acompanharConversasEtiquetadas(token,conta,pagina);
+  const r=await acompanharConversasEtiquetadas(token,conta,pagina,undefined,[REMETENTE_CAMPANHAS_ORICSE]);
   if(r.faltaMarcador || !r.resultados.size) return {faltaMarcador:r.faltaMarcador,proxima:r.proxima,atualizados:0};
   const {data:quantidade,error:erroStatus}=await supabaseAdmin.rpc("oricse_crm_gmail_aplicar_status",{
     p_linhas:[...r.resultados].map(([email,status])=>({email,status})),

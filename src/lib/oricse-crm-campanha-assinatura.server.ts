@@ -1,3 +1,4 @@
+import { REMETENTE_CAMPANHAS_ORICSE } from "./oricse-crm-remetente.ts";
 // A assinatura da configuração do Gmail é HTML, mas o CRM trabalha somente com texto.
 export const LIMITE_ASSINATURA_CAMPANHA_GMAIL = 2_000;
 const limiteResposta = 64 * 1024;
@@ -99,17 +100,33 @@ async function lerRespostaLimitada(resposta: Response): Promise<unknown> {
   }
 }
 
+export async function confirmarRemetenteCampanhaGmail(
+  token: string, requisicao: Fetch=(u,i)=>globalThis.fetch(u,i),
+) {
+  if (!/^[A-Za-z0-9._~+/-]{1,4096}={0,2}(?![\s\S])/.test(token)) return false;
+  const url=new URL(api+encodeURIComponent(REMETENTE_CAMPANHAS_ORICSE));
+  url.searchParams.set("fields","sendAsEmail,verificationStatus");
+  try {
+    const r=await requisicao(url,{method:"GET",redirect:"manual",cache:"no-store",signal:AbortSignal.timeout(8000),
+      headers:{authorization:"Bearer "+token}});
+    if(!r.ok)return false;
+    const d=await lerRespostaLimitada(r) as {sendAsEmail?:unknown;verificationStatus?:unknown}|null;
+    return typeof d?.sendAsEmail==="string" && d.sendAsEmail.toLowerCase()===REMETENTE_CAMPANHAS_ORICSE
+      && d.verificationStatus==="accepted";
+  } catch {return false;}
+}
+
 export async function importarAssinaturaCampanhaGmail(
   token: string, contaVerificada: string,
-  requisicao: Fetch = (url, init) => globalThis.fetch(url, init),
+  requisicao: Fetch = (url, init) => globalThis.fetch(url, init), usarRemetenteCampanhas=false,
 ): Promise<ResultadoAssinatura> {
   if (!/^[A-Za-z0-9._~+/-]{1,4096}={0,2}(?![\s\S])/.test(token) ||
       contaVerificada.length > 254 || !email.test(contaVerificada)) {
     return { tipo: "indisponivel", motivo: "autorizacao" };
   }
-  const conta = contaVerificada.toLowerCase();
+  const conta = usarRemetenteCampanhas ? REMETENTE_CAMPANHAS_ORICSE : contaVerificada.toLowerCase();
   const url = new URL(api + encodeURIComponent(conta));
-  url.searchParams.set("fields", "sendAsEmail,isPrimary,signature");
+  url.searchParams.set("fields", usarRemetenteCampanhas ? "sendAsEmail,verificationStatus,signature" : "sendAsEmail,isPrimary,signature");
   try {
     const r = await requisicao(url, {
       method: "GET", redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(8_000),
@@ -119,8 +136,8 @@ export async function importarAssinaturaCampanhaGmail(
     if (r.status === 404) return { tipo: "indisponivel", motivo: "conta" };
     if (r.status === 429 || r.status >= 500) return { tipo: "indisponivel", motivo: "rede" };
     if (!r.ok) return { tipo: "indisponivel", motivo: "resposta" };
-    const dados = await lerRespostaLimitada(r) as { sendAsEmail?: unknown; isPrimary?: unknown; signature?: unknown } | null;
-    if (typeof dados?.sendAsEmail !== "string" || dados.sendAsEmail.toLowerCase() !== conta || dados.isPrimary !== true) {
+    const dados = await lerRespostaLimitada(r) as { sendAsEmail?: unknown; isPrimary?: unknown; verificationStatus?:unknown; signature?: unknown } | null;
+    if (typeof dados?.sendAsEmail !== "string" || dados.sendAsEmail.toLowerCase() !== conta || (usarRemetenteCampanhas ? dados.verificationStatus!=="accepted" : dados.isPrimary !== true)) {
       return { tipo: "indisponivel", motivo: "autorizacao" };
     }
     if (dados.signature == null || dados.signature === "") return { tipo: "sem_assinatura" };
