@@ -36,7 +36,7 @@ export type DadosCrmCampanhaEditor = {
 type Props = {
   totalElegiveis: number;
   abrirDireto?: boolean;
-  onPrepararRevisao?: (dados: DadosCrmCampanhaEditor) => Promise<{total:number;amostra:readonly {email:string;nome?:string|null}[]}>;
+  onPrepararRevisao?: (dados: DadosCrmCampanhaEditor) => Promise<{total:number;amostra:readonly {email:string;nome?:string|null;novo_cadastro?:boolean}[]}>;
   assinaturaInicial?: string;
   rascunhoInicial?: DadosCrmCampanhaEditor;
   podeAgendar?: boolean;
@@ -118,7 +118,7 @@ export function CrmCampanhaEditor({
   const [assinatura, setAssinatura] = useState(rascunhoInicial?.assinatura ?? assinaturaInicial);
   const [data, setData] = useState(() => horarioLocal(rascunhoInicial?.agendadoPara));
   const [anexos, setAnexos] = useState<File[]>(() => [...(rascunhoInicial?.anexos ?? [])]);
-  const [previa, setPrevia] = useState<{ dados: DadosCrmCampanhaEditor; total: number; amostra?:readonly {email:string;nome?:string|null}[] } | null>(
+  const [previa, setPrevia] = useState<{ dados: DadosCrmCampanhaEditor; total: number; amostra?:readonly {email:string;nome?:string|null;novo_cadastro?:boolean}[] } | null>(
     null,
   );
   const [revisado, setRevisado] = useState(false);
@@ -475,7 +475,7 @@ export function CrmCampanhaEditor({
             {!!previa.amostra?.length && <details className="rounded-lg border p-3 text-sm" open={previa.total<=10}>
               <summary className="cursor-pointer font-semibold">{previa.total>10?"Amostra dos destinatários":"Destinatários conferidos"}</summary>
               <ul className="mt-2 grid gap-1 text-xs text-muted-foreground">
-                {previa.amostra.slice(0,10).map(c=><li key={c.email} className="break-all">{c.nome?c.nome+" · ":""}{c.email}</li>)}
+                {previa.amostra.slice(0,10).map(c=><li key={c.email} className="break-all">{c.nome&&c.nome!==c.email?c.nome+" · ":""}{c.email}{c.novo_cadastro?" · será cadastrado":""}</li>)}
               </ul>
             </details>}
             <div className="max-h-64 overflow-y-auto rounded-lg border p-3 text-sm">
