@@ -1,10 +1,10 @@
-import { classificarOrigem, ORIGEM_VITRINE_ORICSE, paginaVitrine, ROTA_REGISTRAR_VISUALIZACAO } from "./oricse-visualizacoes";
+import { classificarOrigem, origemPublicaOricse, paginaVitrine, ROTA_REGISTRAR_VISUALIZACAO } from "./oricse-visualizacoes";
 
 let ultimaPagina: string | null = null;
 let origemDaEntrada: ReturnType<typeof classificarOrigem> | null = null;
 
 export function registrarVistaDaVitrine(caminho: string) {
-  if (window.location.origin !== ORIGEM_VITRINE_ORICSE) return;
+  if (!origemPublicaOricse(window.location.origin)) return;
   if (!paginaVitrine(caminho)) {
     ultimaPagina = null;
     origemDaEntrada = null;

@@ -1,4 +1,6 @@
 export const ORIGEM_VITRINE_ORICSE = "https://oricse.com.br";
+export const origemPublicaOricse = (origem: string) =>
+  origem === ORIGEM_VITRINE_ORICSE || origem === "https://www.oricse.com.br";
 export const FUSO_VISUALIZACOES = "America/Sao_Paulo";
 export const ROTA_REGISTRAR_VISUALIZACAO = "/api/public/visualizacao-site";
 export const ROTA_LER_VISUALIZACOES = "/api/admin/visualizacoes-site";

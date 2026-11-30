@@ -1,5 +1,5 @@
 import { supabaseAdmin } from "../integrations/supabase/client.server";
-import { fonteValida, ORIGEM_VITRINE_ORICSE, paginaVitrine } from "./oricse-visualizacoes";
+import { fonteValida, ORIGEM_VITRINE_ORICSE, origemPublicaOricse, paginaVitrine } from "./oricse-visualizacoes";
 
 type Cf = {
   city?: unknown; regionCode?: unknown; country?: unknown;
@@ -42,7 +42,8 @@ async function lerVista(request: Request) {
 
 export async function registrarVisualizacaoSite(request: CfRequest, ctx: { waitUntil(p: Promise<unknown>): void }, limitador?: LimitadorVisualizacoes) {
   const rejeitar = (status: number) => new Response(null, { status, headers: cabecalhos });
-  if (new URL(request.url).origin !== ORIGEM_VITRINE_ORICSE || request.headers.get("origin") !== ORIGEM_VITRINE_ORICSE) return rejeitar(403);
+  const origem = new URL(request.url).origin;
+  if (!origemPublicaOricse(origem) || request.headers.get("origin") !== origem) return rejeitar(403);
   if (request.method !== "POST") return rejeitar(405);
   if (request.headers.get("sec-fetch-site") !== "same-origin" || !request.cf) return rejeitar(403);
   if (request.headers.get("content-type")?.split(";")[0] !== "application/json") return rejeitar(415);
