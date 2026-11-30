@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, BadgeCheck, CalendarDays, LockKeyhole, RefreshCw, ShieldCheck, Users } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, supabaseBanco } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/plano-clinica")({
   head: () => ({ meta: [{ title: "Meu plano — ORICSE" }] }),
@@ -28,6 +28,7 @@ type Resumo = {
 
 function PlanoClinica() {
   const [resumo, setResumo] = useState<Resumo | null>(null);
+  const [cotaPerfis, setCotaPerfis] = useState<{ilimitado:boolean;limite:number|null;bonus_perfis:number}|null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState("");
   const [busca, setBusca] = useState("");
@@ -44,9 +45,12 @@ function PlanoClinica() {
       const { data, error } = await (supabase as any).rpc("oricse_plano_resumo_clinica");
       if (error) throw error;
       if (!data?.clinica?.id) throw new Error("Não foi possível identificar a clínica.");
+      const { data: cota } = await (supabaseBanco as any).rpc("oricse_cota_perfis_clinica", { p_clinica_id: data.clinica.id });
+      setCotaPerfis(typeof cota?.ilimitado === "boolean" ? cota : null);
       setResumo(data as Resumo);
     } catch (e) {
       setResumo(null);
+      setCotaPerfis(null);
       setErro(e instanceof Error ? e.message : "Não foi possível consultar o plano.");
     } finally {
       setCarregando(false);
@@ -116,8 +120,9 @@ function PlanoClinica() {
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl bg-secondary/40 p-4">
             <Users size={20} className="text-primary"/>
-            <p className="mt-2 text-xl font-black">{resumo.clinica.limite_usuarios ?? resumo.plano?.usuarios_inclusos ?? "—"}</p>
+            <p className="mt-2 text-xl font-black">{cotaPerfis?.ilimitado ? "Ilimitado" : cotaPerfis?.limite ?? resumo.clinica.limite_usuarios ?? resumo.plano?.usuarios_inclusos ?? "—"}</p>
             <p className="text-xs text-muted-foreground">Limite de usuários</p>
+            {!!cotaPerfis?.bonus_perfis && <p className="mt-1 text-xs font-semibold text-primary">Inclui 1 perfil promocional</p>}
           </div>
           <div className="rounded-xl bg-secondary/40 p-4">
             <CalendarDays size={20} className="text-primary"/>
@@ -136,7 +141,7 @@ function PlanoClinica() {
           </div>
         </div>
         <p className="mt-4 text-sm text-muted-foreground">
-          Cada usuário contratado dá direito a uma agenda. Para solicitar agendas adicionais, escreva para <a className="font-semibold text-primary underline" href="mailto:atendimento@oricse.com.br">atendimento@oricse.com.br</a> ou fale com seu consultor.
+          As agendas incluídas seguem as condições do plano. Para solicitar agendas adicionais, escreva para <a className="font-semibold text-primary underline" href="mailto:atendimento@oricse.com.br">atendimento@oricse.com.br</a> ou fale com seu consultor.
         </p>
         <p className="mt-2 text-xs text-muted-foreground">
           Esta tela apresenta os limites do plano, não as permissões individuais de cada funcionário.

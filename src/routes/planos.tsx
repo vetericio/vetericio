@@ -1,3 +1,5 @@
+import { PromocaoFim2026 } from "@/components/PromocaoFim2026";
+import { usePromocaoFim2026 } from "@/lib/promocao-fim-2026-ui";
 import { RodapeInstitucional } from "@/components/RodapeInstitucional";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -29,16 +31,16 @@ type Regra = { plano_id: string; funcionalidade_codigo: string; permitido: boole
 const codigosNovos = new Set<string>(NIVEIS_PLANOS);
 const planosIniciais = PLANOS_PADRAO.filter((p) => codigosNovos.has(p.codigo)) as unknown as Plano[];
 const LIMITE_ANIMAIS: Record<string, string> = {
-  "solo-2026": "25 animais",
-  "essencial-2026": "200 animais",
-  "profissional-2026": "1.000 animais",
+  "solo-2026": "20 novos animais por mês",
+  "essencial-2026": "200 novos animais por mês",
+  "profissional-2026": "1.000 novos animais por mês",
   "master-2026": "Animais ilimitados",
 };
 
 const PERGUNTAS_FREQUENTES = [
   {
     pergunta: "O que acontece ao atingir o limite de animais?",
-    resposta: "Os cadastros existentes permanecem acessíveis. Para cadastrar novos animais, será necessário ampliar o limite ou o plano.",
+    resposta: "Os cadastros existentes permanecem acessíveis. A cota conta a partir do dia de início do plano e renova a cada mês pelo ciclo da assinatura. Vagas não usadas não passam para o próximo período.",
   },
   {
     pergunta: "Posso escolher outros períodos de renovação?",
@@ -94,6 +96,7 @@ const PERGUNTAS_FREQUENTES = [
 function Planos() {
   const [planos, setPlanos] = useState<Plano[]>(planosIniciais);
   const { ciclo = "mensal" } = Route.useSearch();
+  const { ativa: promo2026 } = usePromocaoFim2026();
   const [regras, setRegras] = useState<Map<string, boolean>>(new Map());
   const [comparar, setComparar] = useState(false);
   const [busca, setBusca] = useState("");
@@ -218,9 +221,11 @@ function Planos() {
             </div>
           </div>
 
+          {promo2026 && <div className="mt-8"><PromocaoFim2026 /></div>}
+
           {erroCarregamento && <p className="mt-7 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950" role="status">Exibindo condições de referência. Confirme os valores na etapa de contratação.</p>}
 
-          <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-4" aria-label="Planos disponíveis">
+          <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-4" id="comparar-planos" aria-label="Planos disponíveis">
             {planos.map((p) => {
               const destaque = p.codigo === "profissional-2026";
               const master = p.codigo === "master-2026";
@@ -244,6 +249,7 @@ function Planos() {
                     <div className="rounded-2xl bg-[#f8efeb] px-3 py-3"><span className="block text-[10px] font-extrabold uppercase tracking-[.13em] text-[#9b6170]">Equipe e agendas</span><strong className="mt-1 block text-sm">{p.usuarios_inclusos} usuário{p.usuarios_inclusos !== 1 ? "s" : ""} · {p.usuarios_inclusos} agenda{p.usuarios_inclusos !== 1 ? "s" : ""}</strong></div>
                   </div>
 
+                  {promo2026 && <p className="mt-3 rounded-xl bg-[#fff0c9] px-3 py-2 text-xs font-bold leading-5 text-[#79561d]">{master ? "Promoção: perfis ilimitados enquanto o Master estiver ativo." : "Promoção: mais 1 perfil grátis."}</p>}
                   <ul className="mt-6 space-y-3 text-sm leading-5 text-[#5e3f4b]">
                     {detalhe.destaques.map((item) => <li key={item} className="flex gap-2"><Check size={17} className="mt-0.5 shrink-0 text-[#9b4f66]"/><span>{item}</span></li>)}
                   </ul>
@@ -292,7 +298,7 @@ function Planos() {
               {PERGUNTAS_FREQUENTES.map((item) => (
                 <article key={item.pergunta} className="flex h-full flex-col rounded-[24px] border border-[#eaded8] bg-white p-6 shadow-[0_8px_25px_rgba(74,24,38,.04)] transition-shadow hover:shadow-[0_12px_35px_rgba(74,24,38,.08)] sm:p-7">
                   <h3 className="text-[17px] font-extrabold leading-snug text-[#4A1826]">{item.pergunta}</h3>
-                  <p className="mt-3 flex-1 text-sm leading-6 text-[#765c66]">{item.resposta}</p>
+                  <p className="mt-3 flex-1 text-sm leading-6 text-[#765c66]">{promo2026 && item.pergunta === "O Portal do Tutor está incluído?" ? "Sim. Nas novas contratações até 31/12/2026, o Portal do Tutor e o site são grátis em todos os planos." : item.resposta}</p>
                   {"link" in item && item.link && (
                     <a href="/demonstracao" className="mt-4 inline-flex w-fit items-center gap-2 text-sm font-bold text-[#7c344b] underline underline-offset-4 hover:text-[#4A1826]">
                       Solicitar demonstração <span aria-hidden="true">→</span>

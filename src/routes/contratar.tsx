@@ -1,3 +1,6 @@
+import { PromocaoFim2026 } from "@/components/PromocaoFim2026";
+import { perfisContratacao2026 } from "@/lib/promocao-fim-2026";
+import { usePromocaoFim2026 } from "@/lib/promocao-fim-2026-ui";
 import { oricseStorage, oricseSession } from "@/lib/oricse-storage";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -391,9 +394,13 @@ function Contratar() {
   }, [dados.responsavel_cep]);
 
 
-  const perfisIncluidos = Math.max(1, Number(configPlano?.usuarios_inclusos) || 1);
-  const quantidadeUsuarios = ehTesteGratis ? 1 : Math.max(1, Number(dados.quantidade_usuarios) || 1);
-  const perfisExtras = ehTesteGratis ? 0 : Math.max(0, quantidadeUsuarios - perfisIncluidos);
+  const basePerfis = Math.max(1, Number(configPlano?.usuarios_inclusos) || 1);
+  const promocao2026 = usePromocaoFim2026();
+  const oferta2026 = perfisContratacao2026(ehTesteGratis || !promocao2026.ativa ? "" : plano, basePerfis);
+  const perfisIncluidos = oferta2026.incluidos;
+  const quantidadeMinima = oferta2026.ativo && !oferta2026.ilimitados ? perfisIncluidos : 1;
+  const quantidadeUsuarios = ehTesteGratis ? 1 : Math.max(quantidadeMinima, Number(dados.quantidade_usuarios) || 1);
+  const perfisExtras = ehTesteGratis || oferta2026.ilimitados ? 0 : Math.max(0, quantidadeUsuarios - perfisIncluidos);
   const valorPerfilExtraMensal = Math.max(0, Number(texto.valor_perfil_extra_mensal) || 0);
   const adicionalMensal = perfisExtras * valorPerfilExtraMensal;
   const adicionalCiclo=adicionalMensal*mesesDoCiclo(ciclo);
@@ -437,7 +444,7 @@ function Contratar() {
   const valorCobrado = Math.max(0, promoAplicado?.valor_final ?? valorTotal);
   const cpfTemErro = cpfVerificado && !cpfValido(dados.responsavel_cpf);
 
-  const explicacaoPerfis = String(texto.perfis_texto || TEXTO_PADRAO.perfis_texto)
+  const explicacaoPerfis = oferta2026.ilimitados ? "Perfis ilimitados grátis enquanto o plano Master estiver ativo." : String(texto.perfis_texto || TEXTO_PADRAO.perfis_texto)
     .replaceAll("{incluidos}", String(perfisIncluidos))
     .replaceAll("{perfil}", perfisIncluidos === 1 ? "perfil" : "perfis")
     .replaceAll("{valor}", brl(valorPerfilExtraMensal));
@@ -477,7 +484,7 @@ function Contratar() {
   }
 
   const mudarQuantidade = (delta: number) => {
-    salvarLocal({ ...dados, quantidade_usuarios: String(Math.max(1, quantidadeUsuarios + delta)) });
+    salvarLocal({ ...dados, quantidade_usuarios: String(Math.max(quantidadeMinima, quantidadeUsuarios + delta)) });
   };
 
   function validarAtual() {
@@ -518,7 +525,7 @@ function Contratar() {
   }
 
   async function continuarPagamento() {
-    if (enviando || validandoPromo || cupomSemCotacao) return;
+    if (enviando || validandoPromo || cupomSemCotacao || promocao2026.verificando) return;
     if (!planoConhecido || (!ehTesteGratis && (!configPlano || valorBase <= 0))) { toast.error("Não foi possível validar o valor deste plano. Volte à página de planos."); return; }
     if (!termos || !privacidade) { toast.error("Aceite os Termos de Uso e a Política de Privacidade."); return; }
     if (plano === "master-2026" && !aceitouFidelidadeMaster) { toast.error("Confirme ciência da fidelidade de 12 meses do plano Master."); return; }
@@ -541,6 +548,10 @@ function Contratar() {
       valor_base: valorBase,
       valor_total: valorCobrado,
       promo_codigo: codigoSelecionado || null,
+      ...(!ehTesteGratis ? {
+        promocao_2026_esperada: oferta2026.ativo,
+        promocao_2026_total_esperado_centavos: Math.round(valorCobrado * 100),
+      } : {}),
       aceitou_termos: true,
       aceitou_privacidade: true,
       fidelidade_meses: plano === "master-2026" ? 12 : 0,
@@ -571,6 +582,7 @@ function Contratar() {
     }
   }
 
+  const pedidoPerfisIlimitados = pedido?.promocao_2026 === true && plano === "master-2026";
   const pedidoIsento = !ehTesteGratis && pedido?.status === "isento_aguardando_aprovacao";
   const valorDoPedido = Number(pedido?.valor_total ?? (pedido?.valor_exibido ? parseBRL(pedido.valor_exibido) : valorCobrado));
   const crmvObrigatorio = etapa > 1 && exigeCrmv(dados);
@@ -578,6 +590,7 @@ function Contratar() {
   return <main className="min-h-screen bg-background px-4 py-6 sm:px-6"><div className="mx-auto max-w-4xl">
     <Link to="/planos" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground"><ArrowLeft size={18}/> {texto.voltar_planos}</Link>
     <header className="mt-6 rounded-3xl border bg-card p-6 shadow-sm"><p className="text-sm font-semibold text-primary">Plano {nomePlano} · {ehTesteGratis ? "7 dias grátis" : cicloNome}</p><h1 className="mt-2 text-3xl font-bold">{ehTesteGratis ? "Comece seu teste gratuito" : texto.titulo_contratacao}</h1><p className="mt-2 text-muted-foreground">{ehTesteGratis ? "Use a Oricse por 7 dias sem cobrança. O teste é único por CPF/CNPJ." : "Informe seus dados, os dados da clínica, revise e siga para o pagamento. A ativação ocorrerá após a análise da ORICSE."}</p></header>
+    {oferta2026.ativo && etapa < 4 && <div className="mt-5"><PromocaoFim2026 compacto /></div>}
     {retornoPagamento && <div className="mt-4 rounded-xl border p-4 text-sm font-semibold">{retornoPagamento === "sucesso" ? "Pagamento enviado. A confirmação está sendo processada." : retornoPagamento === "pendente" ? "Pagamento pendente de confirmação." : "Pagamento não concluído."}{pedidoRetorno && <span className="block text-xs font-normal">Pedido {pedidoRetorno.slice(0,8)}</span>}</div>}
     <div className="mt-5 grid grid-cols-5 gap-2" aria-label="Progresso da abertura">
       {ETAPAS_ABERTURA.map((nome,index)=><div key={nome} className="min-w-0"><div className={"h-2 rounded-full " + (index+1<=etapa?"bg-primary":"bg-muted")}/><p className={"mt-2 truncate text-center text-[10px] sm:text-xs " + (index+1===etapa?"font-bold text-primary":"text-muted-foreground")}>{nome}</p></div>)}
@@ -651,8 +664,8 @@ function Contratar() {
             <div className="mt-5 rounded-2xl border bg-muted/20 p-4"><h3 className="font-bold">Como renovar</h3><p className="mt-1 text-sm text-muted-foreground">No cartão, a renovação é automática. PIX e boleto são cobrados manualmente em cada período.</p><div className="mt-3 grid gap-2 sm:grid-cols-2"><button type="button" onClick={()=>setModoRenovacao("automatica_cartao")} className={`rounded-xl border p-3 text-left ${modoRenovacao==="automatica_cartao"?"border-primary bg-primary/5 ring-1 ring-primary":"bg-background"}`}><strong className="block">Cartão com renovação automática</strong><span className="mt-1 block text-xs text-muted-foreground">O Mercado Pago processa a renovação no vencimento.</span></button><button type="button" onClick={()=>setModoRenovacao("manual")} className={`rounded-xl border p-3 text-left ${modoRenovacao==="manual"?"border-primary bg-primary/5 ring-1 ring-primary":"bg-background"}`}><strong className="block">PIX ou boleto — renovação manual</strong><span className="mt-1 block text-xs text-muted-foreground">Um novo link de cobrança é emitido a cada período.</span></button></div></div>
 
             <div className="mt-5 border-t pt-5">
-              <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-bold">{texto.perfis_titulo}</h3><p className="mt-1 max-w-md text-sm text-muted-foreground">{explicacaoPerfis}</p></div><div className="flex items-center gap-3"><button type="button" aria-label="Remover perfil" onClick={()=>mudarQuantidade(-1)} disabled={quantidadeUsuarios<=1} className="flex h-10 w-10 items-center justify-center rounded-xl border disabled:opacity-40"><Minus size={18}/></button><div className="min-w-14 text-center"><p className="text-2xl font-extrabold">{quantidadeUsuarios}</p><p className="text-xs text-muted-foreground">perfis</p></div><button type="button" aria-label="Adicionar perfil" onClick={()=>mudarQuantidade(1)} className="flex h-10 w-10 items-center justify-center rounded-xl border"><Plus size={18}/></button></div></div>
-              <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-muted/40 p-3 text-center text-sm"><div><p className="text-xs text-muted-foreground">{texto.perfis_incluidos_rotulo}</p><p className="mt-1 font-bold">{Math.min(quantidadeUsuarios, perfisIncluidos)}</p></div><div><p className="text-xs text-muted-foreground">{texto.perfis_extras_rotulo}</p><p className="mt-1 font-bold">{perfisExtras}</p></div><div><p className="text-xs text-muted-foreground">{texto.perfis_adicional_rotulo}</p><p className="mt-1 font-bold">{brl(adicionalCiclo)}</p></div></div>
+              <div className="flex flex-wrap items-center justify-between gap-3"><div><h3 className="font-bold">{texto.perfis_titulo}</h3><p className="mt-1 max-w-md text-sm text-muted-foreground">{explicacaoPerfis}</p></div>{!oferta2026.ilimitados && <div className="flex items-center gap-3"><button type="button" aria-label="Remover perfil" onClick={()=>mudarQuantidade(-1)} disabled={quantidadeUsuarios<=quantidadeMinima} className="flex h-10 w-10 items-center justify-center rounded-xl border disabled:opacity-40"><Minus size={18}/></button><div className="min-w-14 text-center"><p className="text-2xl font-extrabold">{quantidadeUsuarios}</p><p className="text-xs text-muted-foreground">perfis</p></div><button type="button" aria-label="Adicionar perfil" onClick={()=>mudarQuantidade(1)} className="flex h-10 w-10 items-center justify-center rounded-xl border"><Plus size={18}/></button></div>}</div>
+              <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-muted/40 p-3 text-center text-sm"><div><p className="text-xs text-muted-foreground">{texto.perfis_incluidos_rotulo}</p><p className="mt-1 font-bold">{oferta2026.ilimitados ? "Ilimitados" : perfisIncluidos}</p></div><div><p className="text-xs text-muted-foreground">{texto.perfis_extras_rotulo}</p><p className="mt-1 font-bold">{perfisExtras}</p></div><div><p className="text-xs text-muted-foreground">{texto.perfis_adicional_rotulo}</p><p className="mt-1 font-bold">{brl(adicionalCiclo)}</p></div></div>
             </div>
           </div>
 
@@ -693,7 +706,7 @@ function Contratar() {
       </fieldset>
     </section>}
 
-    {etapa===4 && <section className="mt-5 rounded-3xl border bg-card p-7 text-center shadow-sm">{ehTesteGratis ? <Check className="mx-auto text-primary" size={42}/> : <CreditCard className="mx-auto text-primary" size={42}/>}<h2 className="mt-3 text-2xl font-bold">{ehTesteGratis ? "Seu teste gratuito foi solicitado 💚" : "4. Pagamento"}</h2><p className="mx-auto mt-2 max-w-xl text-muted-foreground">{ehTesteGratis ? "Seu CPF/CNPJ ficou vinculado a este único período de teste. Assim que a conta for ativada, os 7 dias começam a contar." : texto.etapa4_texto}</p><div className="mx-auto mt-5 max-w-md rounded-2xl border p-4 text-left text-sm"><p><b>Plano:</b> {nomePlano}</p><p><b>Período:</b> {ehTesteGratis ? "7 dias grátis" : cicloNome}</p><p><b>Perfis:</b> {quantidadeUsuarios}</p>{!ehTesteGratis&&<p><b>Total:</b> {brl(valorDoPedido)} por período</p>}{!ehTesteGratis&&(pedido?.promo_desconto>0||promoAplicado)&&<p className="text-emerald-700"><b>{codigoSelecionado ? `Código ${codigoSelecionado}:` : "Desconto:"}</b> − {brl(Number(pedido?.promo_desconto??descontoPromocional))}</p>}<p><b>Status:</b> {ehTesteGratis?"aguardando ativação":pedidoIsento?"aguardando aprovação administrativa":"aguardando pagamento"}</p>{pedido?.id && <p className="mt-2 text-xs text-muted-foreground">Pedido {String(pedido.id).slice(0,8)}</p>}{!ehTesteGratis&&!pedidoIsento&&<button type="button" disabled={abrindoCheckout||!pedido?.id} onClick={()=>void abrirCheckout(String(pedido.id))} className="mt-4 w-full rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground disabled:opacity-50">{abrindoCheckout?"Processando…":"Pagar com Mercado Pago"}</button>}{pedidoIsento&&pedido?.id&&<a href={`/contratacao-recebida?retorno=isento&pedido=${encodeURIComponent(String(pedido.id))}`} className="mt-4 block w-full rounded-xl border border-primary px-4 py-3 text-center font-semibold text-primary">Ver solicitação recebida</a>}</div>{!ehTesteGratis&&<p className="mt-5 text-sm text-muted-foreground">{pedidoIsento?"O cupom cobre 100% do período. Não haverá cobrança; a clínica seguirá para aprovação e ativação administrativa.":"O pagamento será confirmado automaticamente pelo Mercado Pago. O pedido só será liberado após a confirmação."}</p>}</section>}
+    {etapa===4 && <section className="mt-5 rounded-3xl border bg-card p-7 text-center shadow-sm">{ehTesteGratis ? <Check className="mx-auto text-primary" size={42}/> : <CreditCard className="mx-auto text-primary" size={42}/>}<h2 className="mt-3 text-2xl font-bold">{ehTesteGratis ? "Seu teste gratuito foi solicitado 💚" : "4. Pagamento"}</h2><p className="mx-auto mt-2 max-w-xl text-muted-foreground">{ehTesteGratis ? "Seu CPF/CNPJ ficou vinculado a este único período de teste. Assim que a conta for ativada, os 7 dias começam a contar." : texto.etapa4_texto}</p><div className="mx-auto mt-5 max-w-md rounded-2xl border p-4 text-left text-sm"><p><b>Plano:</b> {nomePlano}</p><p><b>Período:</b> {ehTesteGratis ? "7 dias grátis" : cicloNome}</p><p><b>Perfis:</b> {pedidoPerfisIlimitados ? "Ilimitados" : Math.max(quantidadeUsuarios, Number(pedido?.perfis_inclusos ?? perfisIncluidos))}</p>{!ehTesteGratis&&<p><b>Total:</b> {brl(valorDoPedido)} por período</p>}{!ehTesteGratis&&(pedido?.promo_desconto>0||promoAplicado)&&<p className="text-emerald-700"><b>{codigoSelecionado ? `Código ${codigoSelecionado}:` : "Desconto:"}</b> − {brl(Number(pedido?.promo_desconto??descontoPromocional))}</p>}<p><b>Status:</b> {ehTesteGratis?"aguardando ativação":pedidoIsento?"aguardando aprovação administrativa":"aguardando pagamento"}</p>{pedido?.id && <p className="mt-2 text-xs text-muted-foreground">Pedido {String(pedido.id).slice(0,8)}</p>}{!ehTesteGratis&&!pedidoIsento&&<button type="button" disabled={abrindoCheckout||!pedido?.id} onClick={()=>void abrirCheckout(String(pedido.id))} className="mt-4 w-full rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground disabled:opacity-50">{abrindoCheckout?"Processando…":"Pagar com Mercado Pago"}</button>}{pedidoIsento&&pedido?.id&&<a href={`/contratacao-recebida?retorno=isento&pedido=${encodeURIComponent(String(pedido.id))}`} className="mt-4 block w-full rounded-xl border border-primary px-4 py-3 text-center font-semibold text-primary">Ver solicitação recebida</a>}</div>{!ehTesteGratis&&<p className="mt-5 text-sm text-muted-foreground">{pedidoIsento?"O cupom cobre 100% do período. Não haverá cobrança; a clínica seguirá para aprovação e ativação administrativa.":"O pagamento será confirmado automaticamente pelo Mercado Pago. O pedido só será liberado após a confirmação."}</p>}</section>}
 
     {etapa===5 && <section className="mt-5 rounded-3xl border bg-card p-7 text-center shadow-sm">
       <Check className="mx-auto text-primary" size={42}/>
@@ -706,7 +719,7 @@ function Contratar() {
     {etapa<=3 && <div className="mt-5 flex items-center justify-between gap-3">
       {etapa>1?<button type="button" disabled={enviando || validandoPromo} onClick={()=>{setErroValidacao("");setEtapa(etapa-1);}} className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-4 font-semibold"><ChevronLeft size={18}/> Voltar</button>:<span/>}
       {etapa<3?<button type="button" onClick={()=>void avancarEtapa()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground disabled:opacity-50">Continuar <ChevronRight size={18}/></button>
-      :<button type="button" disabled={enviando || validandoPromo || cupomSemCotacao} onClick={()=>void continuarPagamento()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground disabled:opacity-60"><Check size={18}/>{enviando?"Enviando...":valorCobrado===0?"Enviar para aprovação":"Ir para pagamento"}</button>}
+      :<button type="button" disabled={enviando || validandoPromo || cupomSemCotacao || promocao2026.verificando} onClick={()=>void continuarPagamento()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-5 font-semibold text-primary-foreground disabled:opacity-60"><Check size={18}/>{enviando?"Enviando...":valorCobrado===0?"Enviar para aprovação":"Ir para pagamento"}</button>}
     </div>}
   </div></main>;
 }
