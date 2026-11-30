@@ -38,10 +38,10 @@ test("uma reserva, revalidação final e um destinatário; confirma envio apenas
   enviar:async(token,dados)=>{
    fases.push("enviar");assert.equal(token,comercial.token);assert.equal(dados.remetente,contaComercial);
    assert.equal(dados.destinatario,reserva.destinatario);assert.equal(dados.assunto,reserva.assunto);
-   assert.match(dados.corpo,/^Olá, clínica!\n\nEquipe Oricse\n\nSe não quiser/);
-   assert.ok(dados.corpo.endsWith(linkDescadastro));
+   assert.equal(dados.corpo,"Olá, clínica!");
+   assert.equal(dados.linkDescadastro,linkDescadastro);
    assert.deepEqual(dados.anexos?.[0].dados,Uint8Array.of(37,80,68,70,45));
-   assert.equal(dados.assinatura,undefined);
+   assert.equal(dados.assinatura,"Equipe Oricse");
    return envioAceito;
   },
   concluir:async(dados)=>{fases.push("recibo");assert.deepEqual(dados,recibo);return true;},

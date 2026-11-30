@@ -89,7 +89,7 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial }: { 
       setPreviaPublico({total:p.total,amostra:Array.isArray(p.amostra)?p.amostra:[]});
       if(aConsultar.modo==="individuais" && p.total!==aConsultar.emails.length)
         setErroPublico(canal==="email"
-          ? "Um ou mais endereços já estão no CRM, mas estão bloqueados, na Lixeira ou sem autorização. Retire-os para continuar."
+          ? "Um ou mais endereços estão descadastrados, bloqueados, na Lixeira ou sem autorização. Retire-os para continuar."
           : "Um ou mais endereços não têm um WhatsApp apto no CRM. Retire-os para continuar.");
     } catch {if(versao===versaoConsulta.current)setErroPublico("Não foi possível conferir esse público. Revise os filtros e tente de novo.");}
     finally {if(versao===versaoConsulta.current)setConsultaPublico(false);}

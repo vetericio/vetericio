@@ -9,6 +9,16 @@ const tiposPermitidos: Readonly<Record<string, string>> = Object.freeze({
 export const LIMITE_ANEXOS_CAMPANHA_GMAIL = 2 * 1024 * 1024;
 const encoder = new TextEncoder();
 const quebra = "\r\n";
+const textoDescadastro = "Não receber mais email da Oricse";
+const escapeHtml = (s:string)=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function urlRodape(valor: string) {
+  const u=new URL(valor),t=u.searchParams.get("token");
+  if (u.origin!=="https://oricse.com.br" || u.username || u.password || u.pathname!=="/api/comercial/descadastrar" || u.hash ||
+      !t || !/^v1\.[A-Za-z0-9_-]{16}\.[A-Za-z0-9_-]{119}(?![\s\S])/.test(t) || u.search!=="?token="+t) {
+    throw new Error("Link de descadastro inválido.");
+  }
+  return u.href;
+}
 
 export type AnexoCampanhaGmail = { nome: string; tipo: string; dados: Uint8Array };
 export type EmailCampanhaGmail = {
@@ -17,6 +27,7 @@ export type EmailCampanhaGmail = {
   assunto: string;
   corpo: string;
   assinatura?: string;
+  linkDescadastro?: string;
   anexos?: readonly AnexoCampanhaGmail[];
 };
 export type ResultadoEnvioCampanhaGmail =
@@ -99,19 +110,32 @@ function montarMime(dados: EmailCampanhaGmail) {
       mime64(conteudo),
     ].join(quebra);
   });
+  const principal = corpo + (assinatura.trim() ? "\n\n" + assinatura : "");
+  const rodape= dados.linkDescadastro ? urlRodape(dados.linkDescadastro) : null;
   const textoMime = [
     "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "",
-    mime64(encoder.encode(normalizarTexto(corpo + (assinatura.trim() ? "\n\n" + assinatura : "")))),
+    mime64(encoder.encode(normalizarTexto(principal+(rodape?"\n\n"+textoDescadastro+": "+rodape:"")))),
   ].join(quebra);
+  let corpoMime=textoMime;
+  if (rodape) {
+    const alt="oricse-alt-"+crypto.randomUUID();
+    const html='<div style="font-family:Arial,sans-serif;white-space:pre-wrap">'+escapeHtml(principal)+'</div>'
+       +'<p style="margin-top:24px"><a href="'+escapeHtml(rodape)+'">'+textoDescadastro+'</a></p>';
+    corpoMime=[
+      'Content-Type: multipart/alternative; boundary="'+alt+'"',"","--"+alt,textoMime,
+      "--"+alt,"Content-Type: text/html; charset=UTF-8","Content-Transfer-Encoding: base64","",
+      mime64(encoder.encode(html)),"--"+alt+"--",
+    ].join(quebra);
+  }
   const cabecalhos = [
     "Date: " + new Date().toUTCString().replace(/GMT$/, "+0000"),
     "From: " + remetente, "To: " + destinatario, "Subject: " + codificarAssunto(assunto.trim()), "MIME-Version: 1.0",
   ];
-  if (!anexosMime.length) return [...cabecalhos, textoMime, ""].join(quebra);
+  if (!anexosMime.length) return [...cabecalhos, corpoMime, ""].join(quebra);
   const divisoria = "oricse-" + crypto.randomUUID();
   return [
     ...cabecalhos, 'Content-Type: multipart/mixed; boundary="' + divisoria + '"', "",
-    ...[textoMime, ...anexosMime].flatMap((parte) => ["--" + divisoria, parte]), "--" + divisoria + "--", "",
+    ...[corpoMime, ...anexosMime].flatMap((parte) => ["--" + divisoria, parte]), "--" + divisoria + "--", "",
   ].join(quebra);
 }
 function aguardarLimite(valor: string | null) {

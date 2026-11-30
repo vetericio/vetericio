@@ -1,0 +1,172 @@
+-- Registro persistente, separado de contatos, para não perder o bloqueio ao remover ou reimportar.
+begin;
+create table public.oricse_crm_descadastros_email (
+  hash_email bytea primary key check (octet_length(hash_email)=32),
+  email text check (email is null or octet_length(email)<=254 and sha256(convert_to(email,'UTF8'))=hash_email),
+  motivo text check (motivo is null or motivo in ('nao_interessa','frequencia','conteudo','nao_solicitei','ja_uso_outro','nao_uso_mais','destinatario_errado','momento','preco','preferencia_canal','outros')),
+  detalhe text check (detalhe is null or (motivo='outros' and char_length(detalhe) between 1 and 300)),
+  campanha_id uuid not null,
+  descadastrado_em timestamptz not null default clock_timestamp()
+);
+create index oricse_crm_descadastros_ordem on public.oricse_crm_descadastros_email(descadastrado_em desc,hash_email);
+alter table public.oricse_crm_descadastros_email enable row level security;
+alter table public.oricse_crm_descadastros_email force row level security;
+revoke all on public.oricse_crm_descadastros_email from public,anon,authenticated,service_role;
+
+create function public.oricse_crm_email_ja_descadastrado(p_email text)
+returns boolean language sql stable set search_path='' as $$
+ select exists(select 1 from public.oricse_crm_descadastros_email d
+   where d.hash_email=sha256(convert_to(p_email,'UTF8')));
+$$;
+
+create function public.oricse_crm_campanha_descadastro_contexto(p_campanha uuid,p_contato uuid)
+returns table(email text)
+language sql stable security definer set search_path='' as $$
+ select coalesce(c.email,b.email)
+ from public.oricse_crm_campanhas_destinos d
+ left join public.oricse_crm_comercial_contatos c on c.id=d.contato_id
+   and sha256(convert_to(c.email,'UTF8'))=d.hash_email
+ left join public.oricse_crm_descadastros_email b on b.hash_email=d.hash_email
+ where d.campanha_id=p_campanha and d.contato_id=p_contato;
+$$;
+
+create function public.oricse_crm_campanha_descadastrar_v2(
+ p_campanha uuid,p_contato uuid,p_motivo text,p_detalhe text
+) returns boolean language plpgsql security definer set search_path='' as $$
+declare
+  v_hash bytea;
+  v_email text;
+  v_motivo text:=nullif(btrim(p_motivo),'');
+  v_detalhe text:=case when v_motivo='outros' then nullif(btrim(left(p_detalhe,300)),'') else null end;
+begin
+  if v_motivo is not null and v_motivo not in
+   ('nao_interessa','frequencia','conteudo','nao_solicitei','ja_uso_outro','nao_uso_mais','destinatario_errado','momento','preco','preferencia_canal','outros') then
+    v_motivo:=null;
+    v_detalhe:=null;
+  end if;
+  select d.hash_email into v_hash from public.oricse_crm_campanhas_destinos d
+   where d.campanha_id=p_campanha and d.contato_id=p_contato;
+  if not found then return false; end if;
+  -- Serializa com a barreira do disparo; o serviço revalida o bloqueio de cada destinatário.
+  perform 1 from public.oricse_crm_campanhas_portao p where p.principal for update;
+  select c.email into v_email from public.oricse_crm_comercial_contatos c
+  where sha256(convert_to(c.email,'UTF8'))=v_hash and c.id=p_contato for update;
+  insert into public.oricse_crm_descadastros_email as b (hash_email,email,motivo,detalhe,campanha_id)
+    values(v_hash,v_email,v_motivo,v_detalhe,p_campanha) on conflict (hash_email) do update
+    set email=coalesce(b.email,excluded.email),motivo=coalesce(b.motivo,excluded.motivo),
+      detalhe=case when b.motivo is null then excluded.detalhe else b.detalhe end;
+  return true;
+end;
+$$;
+
+create or replace function public.oricse_crm_campanha_descadastrar(p_campanha uuid,p_contato uuid)
+returns void language plpgsql security definer set search_path='' as $$
+begin
+  if not public.oricse_crm_campanha_descadastrar_v2(p_campanha,p_contato,null,null) then
+    raise exception 'Link indisponível.' using errcode='22023';
+  end if;
+end;
+$$;
+
+create function public.oricse_crm_listar_descadastros(p_pagina integer default 0,p_busca text default '',p_motivo text default '')
+returns table(total integer,registros jsonb)
+language plpgsql stable security definer set search_path='' as $$
+begin
+  if (select auth.uid()) is null or (select public.oricse_is_platform_admin()) is not true then
+    raise exception 'Acesso restrito ao Admin Geral.' using errcode='42501';
+  end if;
+  if p_pagina is null or p_pagina not between 0 and 2000 then raise exception 'Página inválida.' using errcode='22023'; end if;
+  return query with a as materialized (
+    select b.hash_email,b.email,b.motivo,b.detalhe,b.descadastrado_em from public.oricse_crm_descadastros_email b
+    where (coalesce(p_busca,'')='' or strpos(coalesce(b.email,''),lower(btrim(left(p_busca,254))))>0)
+      and (coalesce(p_motivo,'')='' or b.motivo=p_motivo)
+  )
+  select (select count(*)::integer from a),coalesce((
+    select jsonb_agg(to_jsonb(x) order by x.descadastrado_em desc,x.email) from (
+      select a.email,a.motivo,a.detalhe,a.descadastrado_em from a
+      order by a.descadastrado_em desc,a.hash_email offset (p_pagina*50) limit 50
+    ) x
+  ),'[]'::jsonb);
+end;
+$$;
+
+revoke all on function public.oricse_crm_email_ja_descadastrado(text),
+  public.oricse_crm_campanha_descadastro_contexto(uuid,uuid),
+  public.oricse_crm_campanha_descadastrar_v2(uuid,uuid,text,text),
+  public.oricse_crm_listar_descadastros(integer,text,text) from public,anon,authenticated,service_role;
+grant execute on function public.oricse_crm_campanha_descadastro_contexto(uuid,uuid),
+  public.oricse_crm_campanha_descadastrar_v2(uuid,uuid,text,text) to service_role;
+grant execute on function public.oricse_crm_listar_descadastros(integer,text,text) to authenticated;
+create or replace function public.oricse_crm_campanha_resolver_publico(p_publico jsonb,p_instante timestamptz,p_canal text default 'email')
+returns table(contato_id uuid, hash_email bytea, autorizacao_email_em timestamptz, hash_fonte bytea,
+  nome text,email text,cidade text,uf text,status text,status_email text,whatsapp text,status_whatsapp text)
+language sql stable set search_path='' as $$
+  with filtro as materialized (
+    select case when public.oricse_crm_campanha_publico_valido(p_publico) is true then p_publico else null end dados
+  ), opcoes as materialized (
+    select dados->>'modo' modo,
+      case when dados->>'modo'='individuais' then array(select jsonb_array_elements_text(dados->'emails')) end emails,
+      public.oricse_crm_campanha_normalizar_cidade(dados->>'cidade') cidade,
+      dados->>'uf' uf,dados->>'status' etapa,dados->>'status_email' email_etapa,
+      dados->>'assinatura' assinatura,dados->>'resposta' resposta,dados->>'status_whatsapp' whatsapp_etapa
+    from filtro where dados is not null
+  )
+  select c.id,sha256(convert_to(c.email,'UTF8')),c.autorizacao_email_em,sha256(convert_to(c.autorizacao_email_fonte,'UTF8')),
+     c.nome,c.email,c.cidade,c.uf,c.status,c.status_email,c.whatsapp,c.status_whatsapp
+  from public.oricse_crm_comercial_contatos c cross join opcoes o
+  left join lateral (
+    -- Só cruza um contato já autorizado no CRM. As assinaturas nunca criam destinatários.
+    select case when bool_or(s.status='ativa') then 'ativa'
+                when bool_or(s.status='suspensa') then 'suspensa'
+                when bool_or(s.status='cancelada') then 'cancelada'
+                else 'nunca_assinou' end situacao
+    from public.oricse_contratacoes t
+    join public.oricse_assinaturas s on s.contratacao_id=t.id
+    where o.assinatura is not null and (
+      (t.clinica_email is not null and lower(btrim(t.clinica_email))=c.email)
+      or (t.responsavel_email is not null and lower(btrim(t.responsavel_email))=c.email))
+  ) a on o.assinatura is not null
+  where c.excluido_em is null and c.nao_contatar is false
+    and c.autorizacao_email_em<=p_instante and c.autorizacao_email_fonte is not null
+    and ((p_canal='email' and public.oricse_crm_campanha_email_valido(c.email)
+        and not public.oricse_crm_email_ja_descadastrado(c.email))
+      or (p_canal='whatsapp' and c.whatsapp ~ '^55[1-9][0-9]{9,10}$'))
+    and (o.modo='todos'
+      or (o.modo='individuais' and c.email=any(o.emails))
+      or (o.modo='segmento'
+        and (o.cidade is null or public.oricse_crm_campanha_normalizar_cidade(c.cidade)=o.cidade)
+        and (o.uf is null or c.uf=o.uf)
+        and (o.etapa is null or c.status=o.etapa)
+        and (o.email_etapa is null or c.status_email=o.email_etapa)
+        and (o.resposta is null or c.status_email in ('enviado','nao_respondido'))
+        and (o.whatsapp_etapa is null or c.status_whatsapp=o.whatsapp_etapa)
+        and (o.assinatura is null or o.assinatura=a.situacao
+          or (o.assinatura='ja_assinou' and a.situacao<>'nunca_assinou'))))
+$$;
+create or replace function public.oricse_crm_campanha_publico_com_novos(p_publico jsonb,p_instante timestamptz)
+returns table(contato_id uuid, hash_email bytea, autorizacao_email_em timestamptz, hash_fonte bytea,
+  nome text,email text,cidade text,uf text,status text,status_email text)
+language sql stable set search_path='' as $$
+  select a.contato_id,a.hash_email,a.autorizacao_email_em,a.hash_fonte,a.nome,a.email,a.cidade,a.uf,a.status,a.status_email
+  from public.oricse_crm_campanha_resolver_publico(p_publico,p_instante) a
+  union all
+  select null::uuid,sha256(convert_to(e.email,'UTF8')),null::timestamptz,null::bytea,
+    e.email,e.email,null::text,null::text,'novo'::text,'nao_enviado'::text
+  from jsonb_array_elements_text(case when p_publico->>'modo'='individuais'
+    and public.oricse_crm_campanha_publico_valido(p_publico) then p_publico->'emails' else '[]'::jsonb end) e(email)
+  where not public.oricse_crm_email_ja_descadastrado(e.email)
+    and not exists(select 1 from public.oricse_crm_comercial_contatos c where c.email=e.email)
+$$;
+create or replace function public.oricse_crm_campanha_contato_apto(p_destino public.oricse_crm_campanhas_destinos)
+returns boolean language sql stable set search_path='' as $$
+  select exists (
+    select 1 from public.oricse_crm_comercial_contatos c
+    where c.id=p_destino.contato_id and c.excluido_em is null and c.nao_contatar is false
+      and not public.oricse_crm_email_ja_descadastrado(c.email)
+      and c.autorizacao_email_em=p_destino.autorizacao_email_em
+      and sha256(convert_to(c.email,'UTF8'))=p_destino.hash_email
+      and sha256(convert_to(c.autorizacao_email_fonte,'UTF8'))=p_destino.hash_fonte
+  )
+$$;
+
+commit;

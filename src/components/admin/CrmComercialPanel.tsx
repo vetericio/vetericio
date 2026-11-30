@@ -6,6 +6,7 @@ import { STATUS_WHATSAPP, type StatusWhatsApp } from "@/lib/oricse-crm-whatsapp"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CrmCampanhas } from "@/components/admin/CrmCampanhas";
 import { NavegacaoCrm, VisaoComercialCrm, type SecaoCrm } from "@/components/admin/CrmComercialHub";
+import { CrmDescadastros, type ConsultaDescadastroCrm } from "@/components/admin/CrmDescadastros";
 import { CrmGmailConexao } from "@/components/admin/CrmGmailConexao";
 import { AdminProgress } from "@/components/admin/AdminProgress";
 import { supabaseBanco } from "@/integrations/supabase/client";
@@ -27,6 +28,15 @@ const campo = "min-h-10 rounded-lg border bg-background px-3";
 const botao = "inline-flex min-h-10 items-center justify-center rounded-lg border bg-background px-4 text-sm font-semibold disabled:opacity-50";
 const principal = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground shadow-sm disabled:opacity-50";
 const tabela = () => (supabaseBanco as any).from("oricse_crm_comercial_contatos");
+
+async function listarDescadastros({pagina,busca,motivo}: ConsultaDescadastroCrm) {
+  const {data,error}=await (supabaseBanco as any).rpc("oricse_crm_listar_descadastros",{
+    p_pagina:pagina-1,p_busca:busca,p_motivo:motivo,
+  });
+  const r=data?.[0];
+  if(error||!r||typeof r.total!=="number"||!Array.isArray(r.registros))throw new Error("Lista indisponível.");
+  return {total:r.total,registros:r.registros};
+}
 
 function EditarContato({ contato, aoSalvar }: { contato: Contato; aoSalvar: () => void }) {
   const [status, setStatus] = useState(contato.status);
@@ -302,6 +312,7 @@ export function CrmComercialPanel() {
           <button type="button" className={botao+" mt-3"} onClick={()=>abrirCampanha("whatsapp")}>Preparar mensagens</button>
         </section>
       </div>}
+      {secao==="descadastros" && <CrmDescadastros resolverPagina={listarDescadastros} />}
       {secao==="campanhas" && <CrmCampanhas revisao={revisao} canalInicial={canal} emailInicial={campanhaEmail} />}
       {secao==="contatos" && <>
     <section ref={areaImportacao} aria-label="Importar contatos" className="grid gap-3 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
