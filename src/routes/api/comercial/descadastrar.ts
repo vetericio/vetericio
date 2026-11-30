@@ -117,14 +117,19 @@ const indisponivel = () =>
 
 async function verificarLink(url: URL) {
   const tokens = url.searchParams.getAll("token");
-  if (url.origin !== origem || tokens.length !== 1 || tokens[0].length > 160) return null;
-  const [{ diagnosticarConfiguracaoGmailCrm }, { verificarDescadastroCrm }] = await Promise.all([
-    import("@/lib/oricse-crm-gmail-config.server"),
+  if (url.origin!==origem || tokens.length!==1 || !/^v1\.[A-Za-z0-9_-]{16}\.[A-Za-z0-9_-]{119}$/.test(tokens[0])) return null;
+  const [{obterChaveDescadastroCrm,obterChaveLegadaDescadastroCrm},{verificarDescadastroCrm}]=await Promise.all([
+    import("@/lib/oricse-crm-campanha-descadastro-cofre.server"),
     import("@/lib/oricse-crm-campanha-descadastro.server"),
   ]);
-  const segredo = diagnosticarConfiguracaoGmailCrm().config?.chaveCifrar;
-  if (!segredo) return null;
-  return verificarDescadastroCrm(tokens[0], segredo).catch(() => null);
+  const chave=await obterChaveDescadastroCrm().catch(()=>null);
+  if(chave){
+    const dados=await verificarDescadastroCrm(tokens[0],chave).catch(()=>null);
+    if(dados)return dados;
+  }
+  // Compatibilidade com mensagens disparadas antes da chave exclusiva.
+  const legado=obterChaveLegadaDescadastroCrm();
+  return legado&&legado!==chave ? verificarDescadastroCrm(tokens[0],legado).catch(()=>null) : null;
 }
 
 async function dadosFormulario(request: Request) {

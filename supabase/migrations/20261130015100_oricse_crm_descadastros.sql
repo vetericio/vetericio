@@ -1,5 +1,17 @@
 -- Registro persistente, separado de contatos, para não perder o bloqueio ao remover ou reimportar.
 begin;
+-- A validade de links novos não depende de conexão, senha, token ou configuração do Gmail.
+create table public.oricse_crm_descadastro_chave (
+  principal boolean primary key default true check(principal),
+  chave text not null check(chave ~ '^[A-Za-z0-9_-]{43}$')
+);
+insert into public.oricse_crm_descadastro_chave (chave)
+  values(translate(rtrim(encode(sha256(convert_to(gen_random_uuid()::text||gen_random_uuid()::text,'UTF8')),'base64'),'='),'+/','-_'));
+alter table public.oricse_crm_descadastro_chave enable row level security;
+alter table public.oricse_crm_descadastro_chave force row level security;
+revoke all on public.oricse_crm_descadastro_chave from public,anon,authenticated,service_role;
+grant select on public.oricse_crm_descadastro_chave to service_role;
+
 create table public.oricse_crm_descadastros_email (
   hash_email bytea primary key check (octet_length(hash_email)=32),
   email text check (email is null or octet_length(email)<=254 and sha256(convert_to(email,'UTF8'))=hash_email),
