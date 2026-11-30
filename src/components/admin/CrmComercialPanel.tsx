@@ -1,11 +1,11 @@
-import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { BriefcaseBusiness, CalendarDays, FileUp, ListFilter, Mail, MailCheck, Clock3, ClipboardList, RefreshCw, Search, ShieldOff, Trash2, RotateCcw } from "lucide-react";
+import { BriefcaseBusiness, FileUp, ListFilter, Mail, MessageCircle, RefreshCw, Search, ShieldOff, Trash2, RotateCcw } from "lucide-react";
 import { CrmWhatsAppContato } from "@/components/admin/CrmWhatsAppContato";
 import { STATUS_WHATSAPP, type StatusWhatsApp } from "@/lib/oricse-crm-whatsapp";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CrmCampanhas } from "@/components/admin/CrmCampanhas";
+import { NavegacaoCrm, VisaoComercialCrm, type SecaoCrm } from "@/components/admin/CrmComercialHub";
 import { CrmGmailConexao } from "@/components/admin/CrmGmailConexao";
 import { AdminProgress } from "@/components/admin/AdminProgress";
 import { supabaseBanco } from "@/integrations/supabase/client";
@@ -26,12 +26,6 @@ const tamanhosPagina = [40, 80, 120] as const;
 const campo = "min-h-10 rounded-lg border bg-background px-3";
 const botao = "inline-flex min-h-10 items-center justify-center rounded-lg border bg-background px-4 text-sm font-semibold disabled:opacity-50";
 const principal = "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground shadow-sm disabled:opacity-50";
-const cartoes = [
-  { id: "nao_enviado", Icone: ClipboardList, dica: "Contatos ainda sem envio", cor: "bg-slate-100 text-slate-700" },
-  { id: "enviado", Icone: Mail, dica: "Envios em acompanhamento", cor: "bg-blue-50 text-blue-700" },
-  { id: "nao_respondido", Icone: Clock3, dica: "Contatos sem retorno", cor: "bg-amber-50 text-amber-800" },
-  { id: "respondido", Icone: MailCheck, dica: "Contatos que responderam", cor: "bg-emerald-50 text-emerald-800" },
-] as const;
 const tabela = () => (supabaseBanco as any).from("oricse_crm_comercial_contatos");
 
 function EditarContato({ contato, aoSalvar }: { contato: Contato; aoSalvar: () => void }) {
@@ -91,6 +85,10 @@ function EditarContato({ contato, aoSalvar }: { contato: Contato; aoSalvar: () =
 }
 
 export function CrmComercialPanel() {
+  const [secao,setSecao]=useState<SecaoCrm>("visao");
+  const [canal,setCanal]=useState<"email"|"whatsapp">("email");
+  const [campanhaEmail,setCampanhaEmail]=useState<string|null>(null);
+  const [funil,setFunil]=useState<Partial<Record<Etapa,number>>|null>(null);
   const [contatos, setContatos] = useState<Contato[]>([]);
   const [pagina, setPagina] = useState(0);
   const [porPagina, setPorPagina] = useState<(typeof tamanhosPagina)[number]>(40);
@@ -122,6 +120,7 @@ export function CrmComercialPanel() {
   const [fase, setFase] = useState<"lendo" | "revisao" | "importando" | "concluida" | null>(null);
 
   useEffect(() => {
+    if(secao!=="contatos")return;
     let cancelado = false;
     setCarregando(true);
     setFalha(false);
@@ -152,24 +151,35 @@ export function CrmComercialPanel() {
       }
     })();
     return () => { cancelado = true; };
-  }, [etapa, filtroEmail, filtroWhatsApp, filtroUf, filtroBloqueio, filtro, pagina, porPagina, revisao, lixeira]);
+  }, [etapa, filtroEmail, filtroWhatsApp, filtroUf, filtroBloqueio, filtro, pagina, porPagina, revisao, lixeira, secao]);
 
   useEffect(() => {
     let cancelado = false;
     void (async () => {
       try {
-        const contagens = await Promise.all(cartoes.map(async ({ id }) => {
-          const { count, error } = await tabela().select("id", { head: true, count: "exact" }).is("excluido_em", null).eq("status_email", id);
-          if (error || count === null) throw new Error("Resumo indisponível");
-          return [id, count] as const;
-        }));
-        if (!cancelado) setResumo(Object.fromEntries(contagens));
+        const {data,error}=await (supabaseBanco as any).rpc("oricse_crm_comercial_resumo_v2");
+        if(error||!data)throw new Error("Resumo indisponível");
+        if(!cancelado){setResumo(data.email??{});setFunil(data.funil??{});}
       } catch {
-        if (!cancelado) setResumo(null);
+        if (!cancelado) {setResumo(null);setFunil(null);}
       }
     })();
     return () => { cancelado = true; };
   }, [revisao]);
+
+  useEffect(()=>{
+    const p=new URLSearchParams(window.location.search);
+    if(p.get("crm")==="campanhas")setSecao("campanhas");
+    else if(p.get("gmail-crm"))setSecao("canais");
+  },[]);
+
+  function abrirCampanha(proximo: "email"|"whatsapp", email?:string) {
+    setCanal(proximo);setCampanhaEmail(email??null);setSecao("campanhas");
+  }
+  function abrirImportacao() {
+    setSecao("contatos");
+    window.requestAnimationFrame(()=>areaImportacao.current?.scrollIntoView({behavior:"smooth",block:"start"}));
+  }
 
   async function moverContato(contato: Contato, excluir: boolean) {
     if (movendo) return;
@@ -272,38 +282,28 @@ export function CrmComercialPanel() {
   }
 
   return (
-    <section className="grid gap-5 pb-6" aria-labelledby="oricse-crm-comercial">
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
-        <div className="flex items-start gap-3">
-          <span className="rounded-xl bg-primary/10 p-3 text-primary"><BriefcaseBusiness size={21} aria-hidden="true" /></span>
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-primary">Admin Geral · Marketing</p>
-            <h2 className="text-2xl font-black tracking-tight sm:text-3xl" id="oricse-crm-comercial">CRM Comercial</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Acompanhe contatos, respostas e oportunidades do Oricse.</p>
-          </div>
+    <section className="grid gap-4 pb-6" aria-label="CRM Comercial">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <span className="rounded-xl bg-primary/10 p-2.5 text-primary"><BriefcaseBusiness size={20} aria-hidden="true" /></span>
+          <div><h2 className="text-xl font-black tracking-tight">CRM Comercial</h2><p className="text-xs text-muted-foreground">Admin Geral · Marketing e relacionamento</p></div>
         </div>
-        <button type="button" className={principal} disabled={ocupado} onClick={() => escolherArquivo.current?.click()}>
-          <FileUp size={18} aria-hidden="true" /> Importar Excel
-        </button>
       </header>
-
-      <div className="grid grid-cols-1 gap-2 min-[520px]:grid-cols-2 xl:grid-cols-4" aria-label="Resumo comercial por status">
-        {cartoes.map(({ id, Icone, dica, cor }) => (
-          <button key={id} type="button" aria-pressed={filtroEmail === id} onClick={() => selecionarStatus(filtroEmail === id ? "" : id)}
-            className={"flex items-center gap-3 rounded-2xl border bg-card p-3 text-left shadow-sm sm:p-4 " + (filtroEmail === id ? "ring-2 ring-primary" : "hover:border-primary/40")}>
-            <span className={"rounded-xl p-2.5 " + cor}><Icone aria-hidden="true" size={19} /></span>
-            <span className="min-w-0">
-              <span className="block text-xs font-bold text-muted-foreground">{STATUS_EMAIL[id]}</span>
-              <span className="block text-2xl font-black tabular-nums">{resumo?.[id]?.toLocaleString("pt-BR") ?? "—"}</span>
-              <span className="block text-xs text-muted-foreground">{dica}</span>
-            </span>
-          </button>
-        ))}
-      </div>
-
-      <CrmGmailConexao aoAtualizar={() => setRevisao(n=>n+1)} />
-      <CrmCampanhas revisao={revisao} />
-
+      <NavegacaoCrm atual={secao} trocar={setSecao} />
+      {secao==="visao" && <VisaoComercialCrm resumo={resumo} funil={funil} contato={abrirImportacao}
+        campanha={()=>abrirCampanha("email")} whatsapp={()=>abrirCampanha("whatsapp")}
+        filtrarStatus={id=>{mudarLista(false);selecionarStatus(id);setSecao("contatos");}}
+        filtrarEtapa={id=>{mudarLista(false);setEtapa(id);setSecao("contatos");}} />}
+      {secao==="canais" && <div className="grid gap-4">
+        <CrmGmailConexao aoAtualizar={()=>setRevisao(n=>n+1)} />
+        <section aria-label="WhatsApp comercial" className="rounded-2xl border bg-card p-5 shadow-sm">
+          <h3 className="flex items-center gap-2 font-extrabold"><MessageCircle size={18} aria-hidden="true" className="text-primary"/> WhatsApp comercial</h3>
+          <p className="mt-1 text-sm text-muted-foreground">O Oricse prepara as mensagens. Você confere e envia uma por vez no WhatsApp da empresa.</p>
+          <button type="button" className={botao+" mt-3"} onClick={()=>abrirCampanha("whatsapp")}>Preparar mensagens</button>
+        </section>
+      </div>}
+      {secao==="campanhas" && <CrmCampanhas revisao={revisao} canalInicial={canal} emailInicial={campanhaEmail} />}
+      {secao==="contatos" && <>
     <section ref={areaImportacao} aria-label="Importar contatos" className="grid gap-3 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -351,14 +351,6 @@ export function CrmComercialPanel() {
         {importacao && <p role="status" className="text-sm">{importacao}</p>}
         <p className="text-xs text-muted-foreground">A importação não envia mensagens.</p>
       </section>
-
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card p-4 shadow-sm">
-        <div>
-          <h3 className="flex items-center gap-2 text-sm font-bold"><CalendarDays size={17} aria-hidden="true" /> Demonstrações do site</h3>
-          <p className="text-xs text-muted-foreground">Acompanhe quem pediu para conhecer o Oricse.</p>
-        </div>
-        <Link className={botao} to="/admin-solicitacoes-demonstracao">Ver solicitações</Link>
-      </div>
 
       <div className="grid gap-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
         <div className="flex flex-wrap gap-2" aria-label="Listas de contatos">
@@ -449,6 +441,8 @@ export function CrmComercialPanel() {
                   aria-label={`WhatsApp de ${contato.nome}`} onClick={() => { setAberto(null); setWhatsAberto((id) => id === contato.id ? null : contato.id); }}>
                   WhatsApp: {STATUS_WHATSAPP[contato.status_whatsapp]}
                 </button>}
+                {!contato.nao_contatar && <button type="button" className={botao} aria-label={`Criar campanha para ${contato.nome}`}
+                  onClick={()=>abrirCampanha("email",contato.email)}><Mail size={16} aria-hidden="true" className="mr-2"/> Campanha</button>}
                 <button type="button" className={botao} aria-expanded={aberto === contato.id}
                   aria-label={`Editar contato de ${contato.nome}`}
                   onClick={() => { setWhatsAberto(null); setAberto((id) => id === contato.id ? null : contato.id); }}>Editar</button>
@@ -469,6 +463,7 @@ export function CrmComercialPanel() {
           <button type="button" className={botao} disabled={(pagina + 1) * porPagina >= total || carregando} onClick={() => setPagina((n) => n + 1)}>Próxima</button>
         </nav>}
       </div>
+      </>}
       <Dialog open={!!exclusao} onOpenChange={(aberto) => { if (!aberto && !movendo) setExclusao(null); }}>
         <DialogContent>
           <DialogHeader>

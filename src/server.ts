@@ -29,16 +29,16 @@ function securityHeaders(response: Response, pathname?: string): Response {
   headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
   // O teste HTTPS do Admin pode partir de outra origem da plataforma, inclusive após
   // navegação interna. Liberar só o favicon usado na sonda, em subdomínios Oricse.
-  if (pathname !== "/api/public/clinic-image" || !headers.has("content-security-policy")) headers.set(
+  if (!["/api/public/clinic-image","/api/comercial/descadastrar"].includes(pathname ?? "") || !headers.has("content-security-policy")) headers.set(
     "content-security-policy",
     "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://oricse.com.br/api/public/clinic-image https://*.oricse.com.br/favicon-oricse.png https://*.supabase.co https://drive.google.com https://drive.usercontent.google.com https://lh3.googleusercontent.com https://images.unsplash.com; connect-src 'self' https://*.supabase.co https://fonts.googleapis.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
   );
   // Prévias do editor são sempre no mesmo domínio; sites externos continuam bloqueados.
-  headers.set("x-frame-options", "SAMEORIGIN");
+  headers.set("x-frame-options", pathname === "/api/comercial/descadastrar" ? "DENY" : "SAMEORIGIN");
   headers.set("x-content-type-options", "nosniff");
   // O retorno do Google tem um código de uso único na URL. O redirecionamento
   // para o Admin não deve reenviá-lo no cabeçalho Referer nem reutilizar o retorno.
-  const retornoGmailCrm = pathname === "/api/admin/crm-gmail/callback" || pathname === "/api/admin/crm-gmail/iniciar";
+  const retornoGmailCrm = pathname === "/api/admin/crm-gmail/callback" || pathname === "/api/admin/crm-gmail/iniciar" || pathname === "/api/comercial/descadastrar";
   headers.set("referrer-policy", retornoGmailCrm ? "no-referrer" : "strict-origin-when-cross-origin");
   // A câmera só pode ser solicitada em páginas da própria origem (PDV/leitor).
   // O navegador continua obrigado a pedir consentimento ao usuário.

@@ -104,3 +104,20 @@ test("marcação é separada, idempotente e depende do marcador comercial exato"
  });
  assert.deepEqual(falhou,{tipo:"nao_marcado"});
 });
+
+test("cria apenas o marcador comercial se estiver ausente", async () => {
+  const {prepararMarcadorCampanhaGmail}=await import("../src/lib/oricse-crm-campanha-gmail.server.ts");
+  const methods:string[]=[];
+  const id=await prepararMarcadorCampanhaGmail("fixture-token",async (url,init)=>{
+    assert.equal(new URL(String(url)).pathname,"/gmail/v1/users/me/labels");
+    assert.equal(init?.redirect,"manual");
+    methods.push(init?.method??"GET");
+    if(init?.method==="POST"){
+      assert.equal(JSON.parse(String(init.body)).name,"Oricse CRM");
+      return Response.json({id:"Label_17",name:"Oricse CRM",type:"user"});
+    }
+    return Response.json({labels:[]});
+  });
+  assert.equal(id,"Label_17");
+  assert.deepEqual(methods,["GET","POST"]);
+});

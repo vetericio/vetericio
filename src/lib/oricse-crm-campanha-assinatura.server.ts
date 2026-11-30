@@ -7,8 +7,8 @@ const email = /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?!
 type Fetch = typeof fetch;
 type ResultadoAssinatura =
   | { tipo: "importada"; assinatura: string; truncada?: true }
-  | { tipo: "sem_assinatura" }
-  | { tipo: "indisponivel"; motivo: "autorizacao" | "resposta" };
+  | { tipo: "sem_assinatura"; motivo?: "sem_texto" }
+  | { tipo: "indisponivel"; motivo: "autorizacao" | "conta" | "rede" | "resposta" };
 interface ElementoHtml {
   remove(): void;
   before(texto: string): void;
@@ -115,7 +115,9 @@ export async function importarAssinaturaCampanhaGmail(
       method: "GET", redirect: "manual", cache: "no-store", signal: AbortSignal.timeout(8_000),
       headers: { authorization: "Bearer " + token },
     });
-    if (r.status === 401 || r.status === 403 || r.status === 404) return { tipo: "indisponivel", motivo: "autorizacao" };
+    if (r.status === 401 || r.status === 403) return { tipo: "indisponivel", motivo: "autorizacao" };
+    if (r.status === 404) return { tipo: "indisponivel", motivo: "conta" };
+    if (r.status === 429 || r.status >= 500) return { tipo: "indisponivel", motivo: "rede" };
     if (!r.ok) return { tipo: "indisponivel", motivo: "resposta" };
     const dados = await lerRespostaLimitada(r) as { sendAsEmail?: unknown; isPrimary?: unknown; signature?: unknown } | null;
     if (typeof dados?.sendAsEmail !== "string" || dados.sendAsEmail.toLowerCase() !== conta || dados.isPrimary !== true) {
@@ -124,7 +126,7 @@ export async function importarAssinaturaCampanhaGmail(
     if (dados.signature == null || dados.signature === "") return { tipo: "sem_assinatura" };
     if (typeof dados.signature !== "string") return { tipo: "indisponivel", motivo: "resposta" };
     const texto = await converterAssinaturaGmailParaTexto(dados.signature);
-    if (!texto) return { tipo: "sem_assinatura" };
+    if (!texto) return { tipo: "sem_assinatura", motivo:"sem_texto" };
     if (texto.length <= LIMITE_ASSINATURA_CAMPANHA_GMAIL) return { tipo: "importada", assinatura: texto };
     const parcial = texto.slice(0, LIMITE_ASSINATURA_CAMPANHA_GMAIL).replace(/[\uD800-\uDBFF]$/, "").trimEnd();
     return { tipo: "importada", assinatura: parcial, truncada: true };

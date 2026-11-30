@@ -1,4 +1,4 @@
-import { verificarMarcadorComercial } from "./oricse-crm-gmail-metadata.server.ts";
+import { MARCADOR_GMAIL_CRM, verificarMarcadorComercial } from "./oricse-crm-gmail-metadata.server.ts";
 
 const api = "https://gmail.googleapis.com/gmail/v1/users/me/messages";
 const idSeguro = /^[A-Za-z0-9_-]{1,128}(?![\s\S])/;
@@ -160,6 +160,23 @@ export async function enviarEmailCampanhaGmail(
   if (typeof out?.id !== "string" || !idSeguro.test(out.id) ||
       typeof out.threadId !== "string" || !idSeguro.test(out.threadId)) return { tipo: "incerto", motivo: "resposta" };
   return { tipo: "enviado", mensagemId: out.id, conversaId: out.threadId };
+}
+
+export async function prepararMarcadorCampanhaGmail(token: string, requisicao: Requisicao=fetchDireto): Promise<string | null> {
+  if(!credencialValida(token))return null;
+  try {
+    const existe=await verificarMarcadorComercial(token,requisicao);
+    if(existe)return existe;
+    const resp=await requisicao("https://gmail.googleapis.com/gmail/v1/users/me/labels?fields=id,name,type",{
+      method:"POST",redirect:"manual",cache:"no-store",signal:AbortSignal.timeout(8_000),
+      headers:{authorization:"Bearer "+token,"content-type":"application/json"},
+      body:JSON.stringify({name:MARCADOR_GMAIL_CRM,labelListVisibility:"labelShow",messageListVisibility:"show"}),
+    });
+    if(resp.status===409)return verificarMarcadorComercial(token,requisicao).catch(()=>null);
+    if(!resp.ok)return null;
+    const d=await resp.json() as {id?:unknown;name?:unknown;type?:unknown};
+    return d.name===MARCADOR_GMAIL_CRM&&d.type==="user"&&typeof d.id==="string"&&/^Label_[0-9]+$/.test(d.id)?d.id:null;
+  } catch {return null;}
 }
 
 export async function marcarEmailCampanhaGmail(
