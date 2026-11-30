@@ -38,7 +38,7 @@ type Props = {
   assinaturaInicial?: string;
   rascunhoInicial?: DadosCrmCampanhaEditor;
   podeAgendar?: boolean;
-  onImportarAssinatura?: () => Promise<string>;
+  onImportarAssinatura?: () => Promise<{assinatura:string}|{aviso:string}>;
   onSalvarRascunho?: (dados: DadosCrmCampanhaEditor) => Promise<void>;
   onAgendar?: (dados: DadosCrmCampanhaEditor) => Promise<void>;
 };
@@ -238,10 +238,12 @@ export function CrmCampanhaEditor({
     setFalha("");
     setRetorno("");
     try {
-      setAssinatura(await onImportarAssinatura());
+      const retorno=await onImportarAssinatura();
+      if("aviso" in retorno){setFalha(retorno.aviso);return;}
+      setAssinatura(retorno.assinatura);
       setRetorno("Assinatura importada em texto. Revise antes de salvar.");
     } catch {
-      setFalha("Não encontrei uma assinatura. Confira a autorização comercial no Gmail ou cole a assinatura abaixo.");
+      setFalha("Não foi possível consultar a assinatura agora. Se preferir, cole o texto no campo de assinatura.");
     } finally {
       emAndamento.current = false;
       setOperacao(null);

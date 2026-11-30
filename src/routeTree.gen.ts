@@ -95,6 +95,7 @@ import { Route as TipoSlugRouteImport } from './routes/$tipo.$slug'
 import { Route as CSlugRouteImport } from './routes/c.$slug'
 import { Route as ContratoTokenRouteImport } from './routes/contrato.$token'
 import { Route as VetSlugRouteImport } from './routes/vet.$slug'
+import { Route as ApiComercialDescadastrarRouteImport } from './routes/api/comercial/descadastrar'
 import { Route as ApiMercadopagoCallbackRouteImport } from './routes/api/mercadopago/callback'
 import { Route as ApiOricstudioMidiaRouteImport } from './routes/api/oricstudio/midia'
 import { Route as PetSlugPortalRouteImport } from './routes/pet/$slug/portal'
@@ -537,6 +538,12 @@ const VetSlugRoute = VetSlugRouteImport.update({
   path: '/vet/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiComercialDescadastrarRoute =
+  ApiComercialDescadastrarRouteImport.update({
+    id: '/api/comercial/descadastrar',
+    path: '/api/comercial/descadastrar',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiMercadopagoCallbackRoute = ApiMercadopagoCallbackRouteImport.update({
   id: '/api/mercadopago/callback',
   path: '/api/mercadopago/callback',
@@ -681,6 +688,7 @@ export interface FileRoutesByFullPath {
   '/c/$slug': typeof CSlugRoute
   '/contrato/$token': typeof ContratoTokenRoute
   '/vet/$slug': typeof VetSlugRoute
+  '/api/comercial/descadastrar': typeof ApiComercialDescadastrarRoute
   '/api/mercadopago/callback': typeof ApiMercadopagoCallbackRoute
   '/api/oricstudio/midia': typeof ApiOricstudioMidiaRoute
   '/pet/$slug/portal': typeof PetSlugPortalRoute
@@ -779,6 +787,7 @@ export interface FileRoutesByTo {
   '/c/$slug': typeof CSlugRoute
   '/contrato/$token': typeof ContratoTokenRoute
   '/vet/$slug': typeof VetSlugRoute
+  '/api/comercial/descadastrar': typeof ApiComercialDescadastrarRoute
   '/api/mercadopago/callback': typeof ApiMercadopagoCallbackRoute
   '/api/oricstudio/midia': typeof ApiOricstudioMidiaRoute
   '/pet/$slug/portal': typeof PetSlugPortalRoute
@@ -878,6 +887,7 @@ export interface FileRoutesById {
   '/c/$slug': typeof CSlugRoute
   '/contrato/$token': typeof ContratoTokenRoute
   '/vet/$slug': typeof VetSlugRoute
+  '/api/comercial/descadastrar': typeof ApiComercialDescadastrarRoute
   '/api/mercadopago/callback': typeof ApiMercadopagoCallbackRoute
   '/api/oricstudio/midia': typeof ApiOricstudioMidiaRoute
   '/pet/$slug/portal': typeof PetSlugPortalRoute
@@ -978,6 +988,7 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/contrato/$token'
     | '/vet/$slug'
+    | '/api/comercial/descadastrar'
     | '/api/mercadopago/callback'
     | '/api/oricstudio/midia'
     | '/pet/$slug/portal'
@@ -1076,6 +1087,7 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/contrato/$token'
     | '/vet/$slug'
+    | '/api/comercial/descadastrar'
     | '/api/mercadopago/callback'
     | '/api/oricstudio/midia'
     | '/pet/$slug/portal'
@@ -1174,6 +1186,7 @@ export interface FileRouteTypes {
     | '/c/$slug'
     | '/contrato/$token'
     | '/vet/$slug'
+    | '/api/comercial/descadastrar'
     | '/api/mercadopago/callback'
     | '/api/oricstudio/midia'
     | '/pet/$slug/portal'
@@ -1273,6 +1286,7 @@ export interface RootRouteChildren {
   CSlugRoute: typeof CSlugRoute
   ContratoTokenRoute: typeof ContratoTokenRoute
   VetSlugRoute: typeof VetSlugRoute
+  ApiComercialDescadastrarRoute: typeof ApiComercialDescadastrarRoute
   ApiMercadopagoCallbackRoute: typeof ApiMercadopagoCallbackRoute
   ApiOricstudioMidiaRoute: typeof ApiOricstudioMidiaRoute
   PetSlugPortalRoute: typeof PetSlugPortalRoute
@@ -1889,6 +1903,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VetSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/comercial/descadastrar': {
+      id: '/api/comercial/descadastrar'
+      path: '/api/comercial/descadastrar'
+      fullPath: '/api/comercial/descadastrar'
+      preLoaderRoute: typeof ApiComercialDescadastrarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/mercadopago/callback': {
       id: '/api/mercadopago/callback'
       path: '/api/mercadopago/callback'
@@ -2049,6 +2070,7 @@ const rootRouteChildren: RootRouteChildren = {
   CSlugRoute: CSlugRoute,
   ContratoTokenRoute: ContratoTokenRoute,
   VetSlugRoute: VetSlugRoute,
+  ApiComercialDescadastrarRoute: ApiComercialDescadastrarRoute,
   ApiMercadopagoCallbackRoute: ApiMercadopagoCallbackRoute,
   ApiOricstudioMidiaRoute: ApiOricstudioMidiaRoute,
   PetSlugPortalRoute: PetSlugPortalRoute,

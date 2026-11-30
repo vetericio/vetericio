@@ -75,6 +75,9 @@ jobs:
       - name: Lint debt report
         continue-on-error: true
         run: npx eslint src --quiet --format json > eslint-report.json
+      - name: CRM commercial campaigns and Gmail regression
+        run: node --test tests/oricse-crm-campanha*.test.ts tests/oricse-crm-gmail*.test.ts tests/oricse-crm-whatsapp*.test.ts
+
       - name: Build
         run: npm run build
       - name: Typecheck

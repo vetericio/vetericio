@@ -36,9 +36,11 @@ test("recusa credenciais inválidas, outra caixa ou alias não primário", async
  assert.deepEqual(await importarAssinaturaCampanhaGmail(token,conta,async()=>Response.json({
    sendAsEmail:conta,isPrimary:false,signature:"não mostrar",
  })),semAcesso);
- for(const status of [401,403,404]){
+ for(const status of [401,403]){
   assert.deepEqual(await importarAssinaturaCampanhaGmail(token,conta,async()=>new Response(null,{status})),semAcesso);
  }
+ assert.deepEqual(await importarAssinaturaCampanhaGmail(token,conta,async()=>new Response(null,{status:404})),{tipo:"indisponivel",motivo:"conta"});
+ assert.deepEqual(await importarAssinaturaCampanhaGmail(token,conta,async()=>new Response(null,{status:503})),{tipo:"indisponivel",motivo:"rede"});
 });
 
 test("não segue redirecionamento e limita conteúdo antes de interpretar JSON", async () => {

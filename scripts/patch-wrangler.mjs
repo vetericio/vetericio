@@ -29,10 +29,12 @@ if (existsSync(file)) {
   const buildId = /^[0-9a-f]{40}$/.test(suppliedBuildId) ? suppliedBuildId : null;
   writeFileSync(wrapperPath, [
     'import worker from ' + JSON.stringify(importMain) + ';',
+    'import { executarFilaCampanhasOricse } from "../../src/lib/oricse-crm-campanha-worker.server.ts";',
     'export { OricseWriteCoordinator } from ' + JSON.stringify(importCoordinator) + ';',
     'const buildId = ' + JSON.stringify(buildId) + ';',
     'export default {',
     '  ...worker,',
+    '  scheduled(_event, _env, ctx) { ctx.waitUntil(executarFilaCampanhasOricse()); },',
     '  fetch(request, env, ctx) {',
     '    if (new URL(request.url).pathname !== "/oricse-build.json") return worker.fetch(request, env, ctx);',
     '    const headers = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" };',
@@ -46,6 +48,8 @@ if (existsSync(file)) {
     '',
   ].join(String.fromCharCode(10)));
   config.main = "./oricse-worker-entry.ts";
+  config.triggers ||= {};
+  config.triggers.crons = [...new Set([...(config.triggers.crons ?? []), "* * * * *"])];
   // Nitro usually emits no_bundle; the TypeScript wrapper needs Wrangler bundling.
   config.no_bundle = false;
   // Durable Object is a coordinator only: all business data remains on Drive.
