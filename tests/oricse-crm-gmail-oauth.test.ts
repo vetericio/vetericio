@@ -20,7 +20,7 @@ test("Consentimento exige PKCE, retorno fixo, acesso mínimo e sem permissão pa
 test("renovação mantém o acesso mínimo e não envia o token a outros destinos",async()=>{
  const fetchFalso=(async (url: string | URL | Request, init?:RequestInit)=>{
    assert.equal(url,"https://oauth2.googleapis.com/token");
-   assert.equal(init?.redirect,"error");
+   assert.equal(init?.redirect,"manual");
    const body=init?.body as URLSearchParams;
    assert.equal(body.get("grant_type"),"refresh_token");
    assert.equal(body.get("refresh_token"),"fixture-renovar");
@@ -62,4 +62,18 @@ test("diagnóstico do Google só divulga categorias conhecidas, nunca a descriç
   await assert.rejects(trocarCodigoGmailCrm(config,{code:"fixture",verifier},async()=>Response.json(body,{status})),
     {etapa});
  }
+});
+
+test("troca e renovação não seguem redirecionamentos nem reenviam credenciais",async()=>{
+ const {verifier}=await novoDesafioGmailCrm();
+ let chamadas=0;
+ const requisicao: typeof fetch=async (url, init)=>{
+  chamadas++;
+  assert.equal(url,"https://oauth2.googleapis.com/token");
+  assert.equal(init?.redirect,"manual");
+  return new Response(null,{status:307, headers:{Location:"https://externo.example.test/"}});
+ };
+ await assert.rejects(trocarCodigoGmailCrm(config,{code:"fixture",verifier},requisicao),{etapa:"google_resposta"});
+ await assert.rejects(renovarAcessoGmailCrm(config,"fixture-renovar",requisicao),/renovar/);
+ assert.equal(chamadas,2);
 });

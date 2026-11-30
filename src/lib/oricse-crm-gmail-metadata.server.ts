@@ -82,7 +82,7 @@ export function detectarStatusGmail(
 }
 
 async function ler<T>(end: URL, token: string, requisicao: Leitor): Promise<T> {
-  const resp = await requisicao(end, { headers:{ authorization:`Bearer ${token}` }, redirect:"error", cache:"no-store", signal:AbortSignal.timeout(8000) });
+  const resp = await requisicao(end, { headers:{ authorization:`Bearer ${token}` }, redirect:"manual", cache:"no-store", signal:AbortSignal.timeout(8000) });
   if (resp.status === 404) throw new GmailRegistroAusente();
   if (!resp.ok) throw new Error(resp.status === 401 ? "Reconecte o Gmail comercial." : "Não foi possível consultar o Gmail comercial.");
   return resp.json() as Promise<T>;
