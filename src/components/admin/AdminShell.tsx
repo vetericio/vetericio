@@ -3,12 +3,12 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import {
   BadgeDollarSign, Building2, ClipboardCheck, CreditCard, Gauge, Globe2,
   ImageUp, LayoutDashboard, Menu, PanelsTopLeft, Settings, ShieldCheck,
-  Presentation, Trash2, X, FileText, BriefcaseBusiness,
+  BarChart3, Presentation, Trash2, X, FileText, BriefcaseBusiness,
 } from "lucide-react";
 
 export type AdminAba =
   | "dashboard" | "novas" | "lixeira" | "clinicas" | "planos"
-  | "site" | "sistema" | "paginas" | "pagamentos" | "auditoria" | "crm-comercial";
+  | "site" | "sistema" | "paginas" | "pagamentos" | "auditoria" | "crm-comercial" | "visualizacao-site";
 
 type Grupo = "Operação" | "Produto e conteúdo" | "Controle";
 type Item = {
@@ -36,6 +36,7 @@ const ITENS: Item[] = [
   { id: "site", nome: "Marca, sites, páginas e URLs", Icone: PanelsTopLeft, grupo: "Produto e conteúdo", aba: "site" },
   { id: "auditoria", nome: "Controle e auditoria", Icone: ShieldCheck, grupo: "Controle", aba: "auditoria" },
   { id: "sistema", nome: "Sistema e integrações", Icone: Settings, grupo: "Controle", aba: "sistema" },
+  { id: "visualizacao-site", nome: "Visualização do site", Icone: BarChart3, grupo: "Controle", aba: "visualizacao-site" },
 ];
 
 type Contexto = {
@@ -68,15 +69,20 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (location.pathname!=="/admin") return;
-    const estado = new URLSearchParams(location.searchStr).get("gmail-crm");
+    const params = new URLSearchParams(location.searchStr);
+    if (params.get("visualizacao") === "site") { setAba("visualizacao-site"); return; }
+    const estado = params.get("gmail-crm");
     if (estado==="autorizado" || estado==="erro" || estado==="continuar") setAba("crm-comercial");
+    else setAba((atual) => atual === "visualizacao-site" ? "dashboard" : atual);
   }, [location.pathname, location.searchStr]);
 
   function abrir(item: Item) {
     setMenuAberto(false);
     if (item.aba) {
       setAba(item.aba === "paginas" ? "site" : item.aba);
-      void navigate({ to: "/admin" });
+      void navigate(item.aba === "visualizacao-site"
+        ? { to: "/admin", search: { visualizacao: "site" } }
+        : { to: "/admin" });
     } else if (item.rota === "/oricstudio") {
       void navigate({ to: "/oricstudio", search: { ambiente: "plataforma" } });
     } else if (item.rota) {
