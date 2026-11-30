@@ -1,4 +1,5 @@
-import {decodificarArquivoCampanha,tamanhoBase64,LIMITE_IMAGENS_ASSINATURA, type ArquivoCampanhaPersistido} from "./oricse-crm-campanha-arquivos.ts";
+import {imagemCorpoId,lerMensagem,referenciasMensagem} from "./oricse-crm-mensagem.ts";
+import {decodificarArquivoCampanha,tamanhoBase64,LIMITE_IMAGENS_ASSINATURA,MAX_IMAGENS_CORPO, type ArquivoCampanhaPersistido} from "./oricse-crm-campanha-arquivos.ts";
 import { LIMITE_ANEXOS_CAMPANHA_GMAIL, type AnexoCampanhaGmail, type EmailCampanhaGmail, type ResultadoEnvioCampanhaGmail, type marcarEmailCampanhaGmail } from "./oricse-crm-campanha-gmail.server.ts";
 
 type CredencialCampanha = {
@@ -91,25 +92,34 @@ async function credencial(deps: BaseGmailCampanha) {
 function reservaDura(expira: string, agora: () => number, duracao: number) {
   return Date.parse(expira) - agora() > duracao;
 }
-function anexosDaReserva(arquivos: ReservaEmailCampanhaGmail["anexos"]) {
-  if(!Array.isArray(arquivos)||arquivos.length>8)return null;
+function anexosDaReserva(arquivos: ReservaEmailCampanhaGmail["anexos"],mensagem:string) {
+  if(!Array.isArray(arquivos)||arquivos.length>5+3+MAX_IMAGENS_CORPO)return null;
+  let refs:Set<string>;
+  try{const nos=lerMensagem(mensagem);refs=nos?referenciasMensagem(nos):new Set();}catch{return null;}
   let total=0, inline=0;
-  const anexos:AnexoCampanhaGmail[]=[],assinaturaImagens:AnexoCampanhaGmail[]=[];
+  const anexos:AnexoCampanhaGmail[]=[],assinaturaImagens:AnexoCampanhaGmail[]=[],imagensCorpo:(AnexoCampanhaGmail&{id:string})[]=[];
   for(const a of arquivos){
     if(!a||typeof a.nome!=="string"||typeof a.tipo!=="string"||typeof a.base64!=="string"||
        (a.inline!==undefined&&a.inline!==true))return null;
     const tamanho=tamanhoBase64(a.base64);
     total+=tamanho;
     if(total>LIMITE_ANEXOS_CAMPANHA_GMAIL)return null;
-    const lista=a.inline?assinaturaImagens:anexos;
-    if(a.inline)inline+=tamanho;
-    if(lista.length>=(a.inline?3:5)||inline>LIMITE_IMAGENS_ASSINATURA)return null;
     try {
-      const dados=decodificarArquivoCampanha(a.base64,a.inline?256*1024:LIMITE_ANEXOS_CAMPANHA_GMAIL);
-      lista.push({nome:a.nome,tipo:a.tipo,dados});
+      if(a.imagemCorpo!==undefined){
+        if(a.inline||typeof a.imagemCorpo!=="string"||!imagemCorpoId.test(a.imagemCorpo)||!refs.delete(a.imagemCorpo)||
+           imagensCorpo.length>=MAX_IMAGENS_CORPO||!/^image\/(png|jpeg|gif|webp)$/.test(a.tipo))return null;
+        imagensCorpo.push({id:a.imagemCorpo,nome:a.nome,tipo:a.tipo,dados:decodificarArquivoCampanha(a.base64,LIMITE_ANEXOS_CAMPANHA_GMAIL)});
+      }else{
+        const lista=a.inline?assinaturaImagens:anexos;
+        if(a.inline)inline+=tamanho;
+        if(lista.length>=(a.inline?3:5)||inline>LIMITE_IMAGENS_ASSINATURA)return null;
+        const dados=decodificarArquivoCampanha(a.base64,a.inline?256*1024:LIMITE_ANEXOS_CAMPANHA_GMAIL);
+        lista.push({nome:a.nome,tipo:a.tipo,dados});
+      }
     } catch{return null;}
   }
-  return {anexos,assinaturaImagens};
+  if(refs.size)return null;
+  return imagensCorpo.length?{anexos,assinaturaImagens,imagensCorpo}:{anexos,assinaturaImagens};
 }
 function conferirLinkDescadastro(candidato: string | null, origem: string, reserva: ReservaEmailCampanhaGmail) {
   if (typeof candidato !== "string" || !candidato || candidato.length > 1_500 ||
@@ -186,7 +196,7 @@ export async function processarProximoEmailCampanhaGmail(
       typeof reserva.assinatura !== "string" || typeof reserva.destinatario !== "string" ||
       typeof reserva.contato_id !== "string" || typeof reserva.campanha_id !== "string")
     return { tipo: "bloqueado", motivo: "conteudo" };
-  const arquivos = anexosDaReserva(reserva.anexos);
+  const arquivos = anexosDaReserva(reserva.anexos,reserva.mensagem.trim());
   if (!arquivos) return { tipo: "bloqueado", motivo: "conteudo" };
 
   let link: string | null = null;

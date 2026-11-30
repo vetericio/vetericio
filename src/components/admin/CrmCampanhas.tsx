@@ -1,4 +1,5 @@
-import {LIMITE_ARQUIVOS_CAMPANHA, LIMITE_IMAGENS_ASSINATURA, TIPOS_IMAGENS_ASSINATURA, lerArquivoCampanha, decodificarArquivoCampanha, tamanhoBase64, type ArquivoCampanhaPersistido} from "@/lib/oricse-crm-campanha-arquivos";
+import {lerMensagem,referenciasMensagem} from "@/lib/oricse-crm-mensagem";
+import {LIMITE_ARQUIVOS_CAMPANHA,MAX_IMAGENS_CORPO,tipoAnexoCampanha, LIMITE_IMAGENS_ASSINATURA, TIPOS_IMAGENS_ASSINATURA, lerArquivoCampanha, decodificarArquivoCampanha, tamanhoBase64, type ArquivoCampanhaPersistido} from "@/lib/oricse-crm-campanha-arquivos";
 import { REMETENTE_CAMPANHAS_ORICSE } from "@/lib/oricse-crm-remetente";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CalendarClock, Check, FileText, Mail, MessageCircle, UsersRound } from "lucide-react";
@@ -11,7 +12,6 @@ import { CrmCampanhaWhatsApp } from "./CrmCampanhaWhatsApp";
 
 const rascunhos = () => (supabaseBanco as any).from("oricse_crm_campanhas_rascunhos");
 const contatos = () => (supabaseBanco as any).from("oricse_crm_comercial_contatos");
-const tipos = new Set(["application/pdf","image/jpeg","image/png"]);
 const maxAnexos = LIMITE_ARQUIVOS_CAMPANHA;
 type Linha = { id: string; assunto: string; criado_em: string };
 type Campanha = {campanha_id:string; assunto:string; horario:string; estado:string; total:number; enviados:number;
@@ -124,12 +124,18 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial }: { 
     if(imagens.length>3||bytesAssinatura>LIMITE_IMAGENS_ASSINATURA||imagens.some(a=>
       !TIPOS_IMAGENS_ASSINATURA.some(t=>t===a.tipo)||!tamanhoBase64(a.base64)||tamanhoBase64(a.base64)>256*1024))
       throw new Error("Confira as imagens da assinatura.");
-    if(anexos.length>5 || anexos.some(f=>f.size===0||!tipos.has(f.type)) ||
-        anexos.reduce((n,f)=>n+f.size,0)+bytesAssinatura>maxAnexos) {
+    const corpo=dados.imagensMensagem??[];
+    const nos=lerMensagem(dados.mensagem);
+    const refs=nos?referenciasMensagem(nos):new Set<string>();
+    if(corpo.length!==refs.size||corpo.length>MAX_IMAGENS_CORPO||new Set(corpo.map(x=>x.imagemCorpo)).size!==refs.size||
+       corpo.some(x=>!refs.has(x.imagemCorpo)||!/^image\/(png|jpeg|gif|webp)$/.test(x.tipo)||!tamanhoBase64(x.base64)))
+       throw new Error("Confira as imagens no corpo da mensagem.");
+    if(anexos.length>5 || anexos.some(f=>f.size===0||tipoAnexoCampanha(f.name)!==f.type) ||
+        anexos.reduce((n,f)=>n+f.size,0)+bytesAssinatura+corpo.reduce((n,a)=>n+tamanhoBase64(a.base64),0)>maxAnexos) {
       throw new Error("Os anexos e as imagens da assinatura juntos não podem passar de 25 MB.");
     }
     const campos={assunto:dados.assunto.trim(),mensagem:dados.mensagem.trim(),
-      assinatura:dados.assinatura.trim(),anexos:[...await Promise.all(anexos.map(lerArquivoCampanha)),...imagens.map(a=>({...a,inline:true as const}))],
+      assinatura:dados.assinatura.trim(),anexos:[...await Promise.all(anexos.map(lerArquivoCampanha)),...imagens.map(a=>({...a,inline:true as const})),...corpo],
       horario_desejado:dados.agendadoPara,publico};
     const query=aberto ? rascunhos().update(campos).eq("id",aberto.id) : rascunhos().insert(campos);
     const {data,error}=await query.select("id").single();
@@ -175,10 +181,11 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial }: { 
       if(error||!data)throw new Error();
       const arquivos=data.anexos as ArquivoCampanhaPersistido[];
       const assinaturaImagens=arquivos.filter(a=>a.inline).map(({nome,tipo,base64})=>({nome,tipo,base64}));
-      const anexos=arquivos.filter(a=>!a.inline).map(a=>
+      const imagensMensagem=arquivos.flatMap(a=>a.imagemCorpo?[{...a,imagemCorpo:a.imagemCorpo}]:[]);
+      const anexos=arquivos.filter(a=>!a.inline&&!a.imagemCorpo).map(a=>
         new File([decodificarArquivoCampanha(a.base64,maxAnexos)],a.nome,{type:a.tipo}));
       setChaveEditor(n=>n+1);setPainel("montar");setCanal("email");alterarPublico(data.publico??null);
-      setAberto({id,dados:{assunto:data.assunto,mensagem:data.mensagem,assinatura:data.assinatura,assinaturaImagens,anexos,agendadoPara:data.horario_desejado}});
+      setAberto({id,dados:{assunto:data.assunto,mensagem:data.mensagem,assinatura:data.assinatura,assinaturaImagens,imagensMensagem,anexos,agendadoPara:data.horario_desejado}});
     } catch {setErro("Não foi possível abrir o rascunho.");}
     finally {setAbrindo(false);}
   }
