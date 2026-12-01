@@ -3,7 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { atualizarUsuario, atualizarPerfilPessoa, criarUsuarioClinica, obterPerfilPessoa, redefinirSenhaUsuario, removerUsuarioClinica } from "@/lib/admin-users.functions";
-import { CamposPessoa, limparUsuario, pessoaVazia } from "@/components/CamposPerfilEquipe";
+import { CamposPessoa, limparUsuario, pessoaVazia, type DadosPessoa } from "@/components/CamposPerfilEquipe";
 import { UserPermissionsPanel } from "@/components/admin/UserPermissionsPanel";
 
 type PapelClinica = "rt" | "veterinario" | "auxiliar_estagiario" | "recepcao";
