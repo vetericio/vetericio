@@ -60,6 +60,7 @@ async function contexto(accessToken: string) {
   if (erroClinica || !clinica || clinica.status !== "ativa" || clinica.excluido_em) throw new Error("Clínica indisponível.");
   return {
     admin, usuario, clinica, accessToken,
+    podeGerenciarPerfis: adminGeral || vinculo?.papel === "rt",
     podeEditarDocumentos: adminGeral || ["rt", "admin_clinica"].includes(vinculo?.papel || ""),
   };
 }
@@ -124,6 +125,7 @@ export const obterConfiguracoesClinica = createServerFn({ method: "POST" })
       intervalo: Number(ctx.clinica.duracao_padrao_atendimento_min) || 30,
       duracoes: { ...DURACOES_ATENDIMENTO, ...ctx.clinica.duracoes_atendimento_min } as typeof DURACOES_ATENDIMENTO,
       podeEditarAgenda, podeEditarDocumentos: ctx.podeEditarDocumentos,
+      podeGerenciarPerfis: ctx.podeGerenciarPerfis,
       protecao: politica, pdf: pdf?.nome ?? null,
     };
   });

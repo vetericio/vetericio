@@ -1,0 +1,75 @@
+-- Ensaio isolado de contrato. Rodar em um Postgres descartável, nunca na produção.
+begin;
+create schema if not exists public;
+create table public.clinicas(id uuid primary key,status text,excluido_em timestamptz,limite int,ilimitado boolean default false);
+create table public.app_users(user_id uuid primary key,username text unique,email text,role text);
+create table public.clinica_usuarios(clinica_id uuid,user_id uuid,papel text,ativo boolean,primary key(clinica_id,user_id));
+create table public.oricse_pessoas(user_id uuid primary key,nome_completo text not null,crmv text,crmv_uf text,cpf text,mapa text,telefone text,endereco text,updated_at timestamptz);
+create function public.oricse_cota_perfis_clinica(id uuid) returns jsonb language sql as
+$$ select jsonb_build_object('limite',limite,'ilimitado',ilimitado) from public.clinicas where clinicas.id=$1 $$;
+-- A migration sob teste é inserida no marcador abaixo pelo executor descartável.
+-- MIGRACAO
+do $$
+declare
+  ca constant uuid := '10000000-0000-4000-8000-000000000001';
+  cb constant uuid := '10000000-0000-4000-8000-000000000002';
+  rt constant uuid := '10000000-0000-4000-8000-000000000003';
+  gestor constant uuid := '10000000-0000-4000-8000-000000000004';
+  geral constant uuid := '10000000-0000-4000-8000-000000000005';
+  outro constant uuid := '10000000-0000-4000-8000-000000000006';
+  novo constant uuid := '10000000-0000-4000-8000-000000000007';
+  extra constant uuid := '10000000-0000-4000-8000-000000000008';
+  cadastro constant jsonb := '{"nome_completo":"Pessoa Fictícia","crmv":"123","crmv_uf":"MG"}';
+begin
+  insert into public.clinicas(id,status,limite) values(ca,'ativa',3),(cb,'ativa',1);
+  insert into public.app_users values(rt,'rt','rt@example.test','user'),(gestor,'gestor','gestor@example.test','user'),(geral,'admin','admin@example.test','admin'),(outro,'outra','outra@example.test','user');
+  insert into public.clinica_usuarios values(ca,rt,'rt',true),(ca,gestor,'admin_clinica',true),(cb,outro,'rt',true);
+  if has_function_privilege('authenticated','public.oricse_perfis_equipe_gravar(uuid,uuid,uuid,text,text,text,text,jsonb)','execute') then
+    raise exception 'authenticated não pode ter acesso à escrita';
+  end if;
+  if has_function_privilege('anon','public.oricse_perfis_equipe_gravar(uuid,uuid,uuid,text,text,text,text,jsonb)','execute') then
+    raise exception 'anon não pode ter acesso à escrita';
+  end if;
+  if not has_function_privilege('service_role','public.oricse_perfis_equipe_gravar(uuid,uuid,uuid,text,text,text,text,jsonb)','execute') then
+    raise exception 'servidor precisa de acesso';
+  end if;
+  begin
+    perform public.oricse_perfis_equipe_gravar(ca,gestor,novo,'criar','veterinario','novo','novo@example.test',cadastro);
+    raise exception 'admin_clinica entrou';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.oricse_perfis_equipe_gravar(cb,rt,novo,'criar','veterinario','novo','novo@example.test',cadastro);
+    raise exception 'RT entrou em outra clínica';
+  exception when insufficient_privilege then null; end;
+  begin
+    perform public.oricse_perfis_equipe_gravar(ca,rt,novo,'criar','rt','novo','novo@example.test',cadastro);
+    raise exception 'RT criou outro RT';
+  exception when insufficient_privilege then null; end;
+  perform public.oricse_perfis_equipe_gravar(ca,rt,novo,'criar','veterinario','novo','novo@example.test',cadastro);
+  begin
+    perform public.oricse_perfis_equipe_gravar(ca,geral,extra,'criar','veterinario','extra','extra@example.test',cadastro);
+    raise exception 'limite ultrapassado';
+  exception when check_violation then null; end;
+  if exists (select 1 from public.app_users where user_id=extra) then raise exception 'cadastro parcial'; end if;
+  begin
+    perform public.oricse_perfis_equipe_gravar(ca,rt,outro,'editar','recepcao',null,'invalido@example.test',cadastro);
+    raise exception 'alterou alvo de outra clínica';
+  exception when insufficient_privilege then null; end;
+  perform public.oricse_perfis_equipe_gravar(ca,rt,novo,'editar','auxiliar_estagiario',null,'alterado@example.test',cadastro);
+  if not exists(select 1 from public.app_users where user_id=novo and email='alterado@example.test' and username='novo') then
+    raise exception 'edição não persistiu ou mexeu no login';
+  end if;
+  perform public.oricse_perfis_equipe_gravar(ca,rt,novo,'excluir',null,null,null,null);
+  if exists(select 1 from public.clinica_usuarios where user_id=novo and ativo) or not exists(select 1 from public.oricse_pessoas where user_id=novo) then
+    raise exception 'exclusão deixou acesso ou removeu histórico';
+  end if;
+  perform public.oricse_perfis_equipe_gravar(ca,geral,extra,'criar','veterinario','extra','extra@example.test',cadastro);
+  begin
+    perform public.oricse_perfis_equipe_gravar(ca,geral,rt,'excluir',null,null,null,null);
+    raise exception 'removeu único RT';
+  exception when insufficient_privilege then null; end;
+  update public.clinicas set ilimitado=true where id=cb;
+  perform public.oricse_perfis_equipe_gravar(cb,geral,'10000000-0000-4000-8000-000000000009','criar','recepcao','ilimitado','ilimitado@example.test',cadastro);
+end;
+$$;
+rollback;
