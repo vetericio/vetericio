@@ -8,14 +8,14 @@ assert.ok(Number.isInteger(port) && port > 1024 && port <= 65535, 'Informe a por
 const db = postgres({ host: '127.0.0.1', port, user: userInfo().username,
   database: 'postgres', ssl: false, max: 4, connect_timeout: 3, onnotice: () => {} });
 const read = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const migrations = ['20261201232200_oricse_perfis_equipe_clinica', '20261202115600_oricse_admin_equipe_cota']
+const migrations = ['20261201232200_oricse_perfis_equipe_clinica']
   .map((x) => read('supabase/migrations/' + x + '.sql')).join('\n');
 const fixture = read('supabase/tests/oricse_perfis_equipe_clinica.sql.fixture').replace('-- MIGRACAO', () => migrations);
 const id = (n) => '10000000-0000-4000-8000-' + String(n).padStart(12, '0');
-const c = id(21), rt = id(22), admin = id(23), novo = id(24), inativo = id(25);
+const c = id(21), rt = id(22), admin = id(23), novo = id(24), novoPeloAdmin = id(25);
 const pessoa = { nome_completo: 'Pessoa Fictícia' };
 const criarRt = (sql) => sql`select public.oricse_perfis_equipe_gravar(${c},${rt},${novo},'criar','veterinario','rt-novo','rt@example.test',${sql.json(pessoa)})`;
-const reativarAdmin = (sql) => sql`select public.oricse_admin_equipe_gravar(${c},${admin},${inativo},null,true,null)`;
+const criarAdmin = (sql) => sql`select public.oricse_perfis_equipe_gravar(${c},${admin},${novoPeloAdmin},'criar','recepcao','admin-novo','equipe@example.test',${sql.json(pessoa)})`;
 
 async function disputar(primeiro, segundo) {
   let release, ready;
@@ -35,7 +35,7 @@ async function disputar(primeiro, segundo) {
       const [{ esperando }] = await db`select exists (
         select 1 from pg_stat_activity
         where pid<>pg_backend_pid() and wait_event_type='Lock'
-          and (query like 'select public.oricse_admin_equipe_gravar%' or query like 'select public.oricse_perfis_equipe_gravar%')
+          and query like 'select public.oricse_perfis_equipe_gravar%'
       ) as esperando`;
       if (esperando) { bloqueioObservado = true; break; }
       await new Promise((resolve) => setTimeout(resolve, 25));
@@ -59,14 +59,14 @@ try {
   await db.unsafe(fixture.split('\ndo $$\ndeclare\n  ca constant')[0] + '\ncommit;');
   await db`insert into public.clinicas(id,status,limite) values (${c},'ativa',2)`;
   await db`insert into public.app_users(user_id,username,role) values
-    (${rt},'rt','user'),(${admin},'admin','admin'),(${inativo},'inativo','user')`;
+    (${rt},'rt','user'),(${admin},'admin','admin')`;
   await db`insert into public.clinica_usuarios values
-    (${c},${rt},'rt',true),(${c},${inativo},'recepcao',false)`;
-  await disputar(criarRt, reativarAdmin);
+    (${c},${rt},'rt',true)`;
+  await disputar(criarRt, criarAdmin);
   await db`delete from public.clinica_usuarios where user_id=${novo}`;
   await db`delete from public.oricse_pessoas where user_id=${novo}`;
   await db`delete from public.app_users where user_id=${novo}`;
-  await disputar(reativarAdmin, criarRt);
+  await disputar(criarAdmin, criarRt);
   // Reusa a função de pertencimento do projeto, com identidade fictícia fixa na sessão.
   const outraClinica = id(26);
   await db.unsafe(`
@@ -86,9 +86,9 @@ try {
   await db`insert into public.historico_teste values (${c}),(${outraClinica})`;
   await db.begin(async (sessao) => {
     await sessao.unsafe('set local role authenticated');
-    await sessao`select set_config('request.jwt.claim.sub',${inativo},true)`;
+    await sessao`select set_config('request.jwt.claim.sub',${novoPeloAdmin},true)`;
     assert.deepEqual(await sessao`select clinica_id from public.historico_teste`.then(rows => [...rows]), [{ clinica_id: c }]);
-    await db`select public.oricse_perfis_equipe_gravar(${c},${rt},${inativo},'excluir',null,null,null,null)`;
+    await db`select public.oricse_perfis_equipe_gravar(${c},${rt},${novoPeloAdmin},'excluir',null,null,null,null)`;
     assert.equal((await sessao`select clinica_id from public.historico_teste`).length, 0, 'Uma sessão já aberta não pode ler após a revogação.');
   });
   assert.equal((await db`select clinica_id from public.historico_teste`).length, 2, 'Revogar o acesso não pode remover histórico.');

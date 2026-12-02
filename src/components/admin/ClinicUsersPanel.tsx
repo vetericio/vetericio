@@ -1,7 +1,7 @@
 import { KeyRound, Pencil, Trash2, UserPlus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { supabase, supabaseBanco } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/client";
 import { atualizarUsuario, atualizarPerfilPessoa, criarUsuarioClinica, obterPerfilPessoa, redefinirSenhaUsuario, removerUsuarioClinica } from "@/lib/admin-users.functions";
 import { CamposPessoa, limparUsuario, pessoaVazia, type DadosPessoa } from "@/components/CamposPerfilEquipe";
 import { UserPermissionsPanel } from "@/components/admin/UserPermissionsPanel";
@@ -77,20 +77,6 @@ export function ClinicUsersPanel({ clinica, usuariosDaClinica, perfis, onAtualiz
   const [carregandoPessoa, setCarregandoPessoa] = useState(false);
   const [alterandoVinculo, setAlterandoVinculo] = useState<string | null>(null);
   const [buscaUsuario, setBuscaUsuario] = useState("");
-  const [cota, setCota] = useState<{ clinicaId: string; limite: number | null } | null>(null);
-  useEffect(() => {
-    let vigente = true;
-    setCota(null);
-    void (async () => {
-      const { data, error } = await (supabaseBanco as any).rpc("oricse_cota_perfis_clinica", { p_clinica_id: clinica.id });
-      if (!vigente || error) return;
-      if (data?.ilimitado === true || (data?.ilimitado === false && Number.isSafeInteger(data.limite) && data.limite > 0)) {
-        setCota({ clinicaId: clinica.id, limite: data.ilimitado ? null : data.limite });
-      }
-    })().catch(() => { /* Nunca exibe a cota base como se fosse a cota efetiva. */ });
-    return () => { vigente = false; };
-  }, [clinica.id, clinica.limite_usuarios]);
-
 
   async function abrirCadastroPessoa(userId: string) {
     setEditPessoaId(userId);
@@ -253,9 +239,7 @@ export function ClinicUsersPanel({ clinica, usuariosDaClinica, perfis, onAtualiz
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-black">Equipe · {clinica.nome}</h2>
-          <p className="text-sm text-muted-foreground">{cota?.clinicaId !== clinica.id
-            ? `${ativos} acessos ativos · limite não confirmado`
-            : cota.limite === null ? `${ativos} acessos ativos · perfis ilimitados` : `${ativos} de ${cota.limite} vagas em uso.`}</p>
+          <p className="text-sm text-muted-foreground">{ativos} de {clinica.limite_usuarios} vagas em uso.</p>
         </div>
       </div>
       <label className="mt-3 block"><span className="sr-only">Buscar usuário da equipe</span><input value={buscaUsuario} onChange={(e) => setBuscaUsuario(e.target.value)} placeholder="Buscar por usuário, e-mail ou função" className="min-h-10 w-full rounded-lg border bg-slate-50 px-3 text-sm outline-none focus:border-primary" /></label>

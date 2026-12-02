@@ -44,7 +44,6 @@ import { normalizeClinicMediaUrl, prestigeDefault } from "@/lib/clinic-site";
 import { SiteDaClinica } from "@/routes/site-da-clinica";
 import { enviarArquivoPublicoPlataforma } from "@/lib/platform-drive.functions";
 import { ClinicUsersPanel } from "@/components/admin/ClinicUsersPanel";
-import { editarVinculoEquipeAdmin } from "@/lib/admin-users.functions";
 import { ClinicRegistrationData } from "@/components/admin/ClinicRegistrationData";
 import { Button } from "@/components/ui/button";
 import { useAdminNavigation } from "@/components/admin/AdminShell";
@@ -1135,12 +1134,16 @@ function Admin() {
 
   async function atualizarVinculo(v: Vinculo, mudancas: Partial<Vinculo>) {
     try {
-      const { data: {session} } = await supabase.auth.getSession();
-      if (!session?.access_token) throw new Error("Sessão expirada. Entre novamente.");
-      await editarVinculoEquipeAdmin({ data: {
-        accessToken: session.access_token, clinicaId: v.clinica_id, userId: v.user_id,
-        papel: mudancas.papel, ativo: mudancas.ativo,
-      } });
+      const { data, error } = await (supabase as any)
+        .from("clinica_usuarios")
+        .update(mudancas)
+        .eq("clinica_id", v.clinica_id)
+        .eq("user_id", v.user_id)
+        .select("clinica_id,user_id,papel,ativo")
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!data || Object.entries(mudancas).some(([campo, valor]) => data[campo] !== valor))
+        throw new Error("O banco não confirmou a alteração. Atualize a lista e tente novamente.");
       setVinculos((anterior) => anterior.map((item) =>
         item.clinica_id === v.clinica_id && item.user_id === v.user_id ? { ...item, ...mudancas } : item
       ));
@@ -2143,7 +2146,7 @@ function Admin() {
                 <div className="flex h-10 w-12 shrink-0 items-center justify-center rounded-lg bg-slate-100">{clinica.logo_url ? <img src={normalizeClinicMediaUrl(clinica.logo_url) || clinica.logo_url} alt="" loading="lazy" className="max-h-full max-w-full object-contain"/> : <Building2 size={19} className="text-slate-500"/>}</div>
                 <div className="min-w-0"><button type="button" onClick={() => abrirClinicaNoAdmin(clinica)} className="block max-w-full truncate text-left text-sm font-bold hover:text-primary hover:underline">{clinica.nome}</button><p className="truncate text-xs text-muted-foreground">{clinica.slug ? clinica.slug + ".oricse.com.br" : "Endereço não configurado"}</p></div>
               </div>
-              <div className="min-w-0 text-xs"><p className="truncate font-bold">{clinica.plano}</p><p className="text-muted-foreground">{ativos} acessos ativos</p></div>
+              <div className="min-w-0 text-xs"><p className="truncate font-bold">{clinica.plano}</p><p className="text-muted-foreground">{ativos} de {clinica.limite_usuarios} acessos</p></div>
               <div className="flex flex-wrap gap-1.5 text-xs"><span className={"rounded-full px-2 py-1 font-bold " + (ativa ? "bg-emerald-50 text-emerald-700" : clinica.status === "cancelada" ? "bg-slate-200 text-slate-700" : "bg-amber-50 text-amber-900")}>{clinica.status}</span><span className="rounded-full bg-slate-100 px-2 py-1 text-slate-600">{clinica.status_financeiro.replaceAll("_", " ")}</span></div>
               <div className="flex flex-wrap items-center gap-1.5">
                 <button type="button" disabled={cadastroOcupado || clinica.status === "cancelada"} onClick={() => void alternarStatusClinica(clinica)} className={"min-h-9 rounded-lg px-3 text-xs font-black disabled:cursor-not-allowed disabled:opacity-50 " + (ativa ? "border border-amber-300 bg-amber-50 text-amber-900" : "bg-emerald-700 text-white")}>{modificando ? "Salvando..." : ativa ? "Bloquear" : clinica.status === "cancelada" ? "Cancelada" : "Ativar"}</button>

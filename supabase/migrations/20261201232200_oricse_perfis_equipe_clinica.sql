@@ -1,3 +1,17 @@
+-- Relatório interno: contam vínculos ativos da clínica, inclusive o RT.
+-- O papel global de administrador não ocupa vaga, mesmo se houver um vínculo residual.
+create function public.oricse_perfis_equipe_vagas(p_clinica uuid)
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  select public.oricse_cota_perfis_clinica(p_clinica) || jsonb_build_object('ativos',(
+    select count(*) from public.clinica_usuarios cu
+    where cu.clinica_id=p_clinica and cu.ativo and not exists(
+      select 1 from public.app_users au where au.user_id=cu.user_id and au.role='admin'
+    )
+  ));
+$$;
+revoke all on function public.oricse_perfis_equipe_vagas(uuid) from public, anon, authenticated;
+grant execute on function public.oricse_perfis_equipe_vagas(uuid) to service_role;
+
 -- Exclusivamente para o servidor autenticado; nunca executável pelo navegador.
 create function public.oricse_perfis_equipe_gravar(
   p_clinica uuid, p_ator uuid, p_usuario uuid, p_acao text,
@@ -24,12 +38,11 @@ begin
   end if;
   if p_acao='criar' then
     if not v_global and p_papel='rt' then raise exception 'Apenas o Admin da plataforma pode nomear outro RT.' using errcode='42501'; end if;
-    v_cota := public.oricse_cota_perfis_clinica(p_clinica);
+    v_cota := public.oricse_perfis_equipe_vagas(p_clinica);
     v_ilimitado := (v_cota->>'ilimitado')::boolean;
     v_limite := (v_cota->>'limite')::int;
-    if v_ilimitado is distinct from true and (v_limite is null or v_limite < 1 or (
-      select count(*) from public.clinica_usuarios where clinica_id=p_clinica and ativo
-    ) >= v_limite) then raise exception 'O limite de perfis do plano foi atingido.' using errcode='23514'; end if;
+    if v_ilimitado is distinct from true and (v_limite is null or v_limite < 1
+      or coalesce((v_cota->>'ativos')::bigint,v_limite) >= v_limite) then raise exception 'O limite de perfis do plano foi atingido.' using errcode='23514'; end if;
     -- Nunca adota conta existente por @usuário. Auth cria uma conta inédita antes deste passo.
     insert into public.app_users(user_id,username,email,role) values(p_usuario,p_login,p_email,'user');
     insert into public.clinica_usuarios(clinica_id,user_id,papel,ativo) values(p_clinica,p_usuario,p_papel,true);

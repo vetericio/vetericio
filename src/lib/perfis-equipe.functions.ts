@@ -84,25 +84,16 @@ class GravacaoRecusada extends Error {}
 
 type Ctx = Awaited<ReturnType<typeof verificar>>;
 async function cota(ctx: Ctx) {
-  const [limite, ativos] = await Promise.all([
-    (ctx.admin.rpc as any)("oricse_cota_perfis_clinica", { p_clinica_id: ctx.clinica.id }),
-    ctx.admin
-      .from("clinica_usuarios")
-      .select("user_id", { count: "exact", head: true })
-      .eq("clinica_id", ctx.clinica.id)
-      .eq("ativo", true),
-  ]);
-  const max = limite.data?.limite;
-  const ilimitado = limite.data?.ilimitado;
+  const { data, error } = await ctx.admin.rpc("oricse_perfis_equipe_vagas", { p_clinica: ctx.clinica.id });
+  const max = data?.limite, ilimitado = data?.ilimitado, ativos = data?.ativos;
   if (
-    limite.error ||
+    error ||
     typeof ilimitado !== "boolean" ||
     (!ilimitado && (!Number.isSafeInteger(max) || max < 1)) ||
-    ativos.error ||
-    ativos.count === null
+    !Number.isSafeInteger(ativos) || ativos < 0
   )
     throw new Error("Não foi possível consultar o limite do plano.");
-  return { limite: ilimitado ? null : Number(max), ativos: ativos.count };
+  return { limite: ilimitado ? null : Number(max), ativos: Number(ativos) };
 }
 async function consultarAlvo(ctx: Ctx, userId: string) {
   const [v, p, outros] = await Promise.all([
@@ -202,14 +193,14 @@ export const listarPerfisEquipe = createServerFn({ method: "POST" })
     return {
       ...limites,
       global: ctx.global,
-      equipe: rows.map((r) => {
+      equipe: rows.filter((r) => perfis.get(r.user_id)?.role !== "admin").map((r) => {
         const p = perfis.get(r.user_id);
         return {
           id: r.user_id,
           papel: r.papel,
           username: p?.username || "",
           email: p?.email || "",
-          protegido: !p || p.role === "admin",
+          protegido: !p,
           proprio: r.user_id === ctx.ator,
         };
       }),

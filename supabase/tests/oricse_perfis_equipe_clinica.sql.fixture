@@ -1,12 +1,12 @@
 -- Ensaio isolado de contrato. Rodar em um Postgres descartável, nunca na produção.
 begin;
 create schema if not exists public;
-create table public.clinicas(id uuid primary key,status text,excluido_em timestamptz,limite int,ilimitado boolean default false,bonus int not null default 0);
+create table public.clinicas(id uuid primary key,status text,excluido_em timestamptz,limite int,ilimitado boolean default false);
 create table public.app_users(user_id uuid primary key,username text unique,email text,role text);
 create table public.clinica_usuarios(clinica_id uuid,user_id uuid,papel text,ativo boolean,primary key(clinica_id,user_id));
 create table public.oricse_pessoas(user_id uuid primary key,nome_completo text not null,crmv text,crmv_uf text,cpf text,mapa text,telefone text,endereco text,updated_at timestamptz);
 create function public.oricse_cota_perfis_clinica(id uuid) returns jsonb language sql as
-$$ select jsonb_build_object('limite',limite+bonus,'ilimitado',ilimitado) from public.clinicas where clinicas.id=$1 $$;
+$$ select jsonb_build_object('limite',limite,'ilimitado',ilimitado) from public.clinicas where clinicas.id=$1 $$;
 -- A migration sob teste é inserida no marcador abaixo pelo executor descartável.
 -- MIGRACAO
 do $$
@@ -19,13 +19,26 @@ declare
   outro constant uuid := '10000000-0000-4000-8000-000000000006';
   novo constant uuid := '10000000-0000-4000-8000-000000000007';
   extra constant uuid := '10000000-0000-4000-8000-000000000008';
-  bonus constant uuid := '10000000-0000-4000-8000-000000000010';
-  admin_cadastro constant jsonb := '{"username":"bonus","email":"bonus@example.test","nome_completo":"Pessoa Fictícia"}';
   cadastro constant jsonb := '{"nome_completo":"Pessoa Fictícia","crmv":"123","crmv_uf":"MG"}';
 begin
-  insert into public.clinicas(id,status,limite) values(ca,'ativa',3),(cb,'ativa',1);
+  insert into public.clinicas(id,status,limite) values(ca,'ativa',3),(cb,'ativa',5);
   insert into public.app_users values(rt,'rt','rt@example.test','user'),(gestor,'gestor','gestor@example.test','user'),(geral,'admin','admin@example.test','admin'),(outro,'outra','outra@example.test','user');
   insert into public.clinica_usuarios values(ca,rt,'rt',true),(ca,gestor,'admin_clinica',true),(cb,outro,'rt',true);
+  -- Mesmo com um vínculo residual, o Admin global não é uma vaga.
+  insert into public.clinica_usuarios values(cb,geral,'admin_clinica',true);
+  if (public.oricse_perfis_equipe_vagas(cb)->>'ativos')::int <> 1
+     or (public.oricse_perfis_equipe_vagas(cb)->>'limite')::int <> 5 then
+    raise exception 'RT deve ser 1 de 5, mesmo com Admin global presente';
+  end if;
+  if has_function_privilege('authenticated','public.oricse_perfis_equipe_vagas(uuid)','execute')
+     or has_function_privilege('anon','public.oricse_perfis_equipe_vagas(uuid)','execute') then
+    raise exception 'o navegador não pode consultar vagas de outra clínica';
+  end if;
+  update public.clinicas set limite=2 where id=cb;
+  perform public.oricse_perfis_equipe_gravar(cb,geral,'10000000-0000-4000-8000-000000000011','criar','recepcao','segunda-vaga','vaga@example.test',cadastro);
+  if (public.oricse_perfis_equipe_vagas(cb)->>'ativos')::int <> 2 then
+    raise exception 'a vaga livre deve poder ser ocupada sem contar o Admin';
+  end if;
   if has_function_privilege('authenticated','public.oricse_perfis_equipe_gravar(uuid,uuid,uuid,text,text,text,text,jsonb)','execute') then
     raise exception 'authenticated não pode ter acesso à escrita';
   end if;
@@ -70,36 +83,7 @@ begin
     perform public.oricse_perfis_equipe_gravar(ca,geral,rt,'excluir',null,null,null,null);
     raise exception 'removeu único RT';
   exception when insufficient_privilege then null; end;
-
-  if has_function_privilege('authenticated','public.oricse_admin_equipe_gravar(uuid,uuid,uuid,text,boolean,jsonb)','execute')
-    or has_function_privilege('anon','public.oricse_admin_equipe_gravar(uuid,uuid,uuid,text,boolean,jsonb)','execute') then
-    raise exception 'papel de navegador ganhou acesso ao RPC do Admin';
-  end if;
-  begin
-    perform public.oricse_admin_equipe_gravar(ca,rt,novo,null,true,null);
-    raise exception 'RT indevidamente usou RPC do Admin';
-  exception when insufficient_privilege then null; end;
-  begin
-    perform public.oricse_admin_equipe_gravar(ca,geral,novo,null,true,null);
-    raise exception 'Admin reativou além da última vaga';
-  exception when check_violation then null; end;
-  update public.clinicas set bonus=1 where id=ca;
-  perform public.oricse_admin_equipe_gravar(ca,geral,novo,null,true,null);
-  begin
-    perform public.oricse_admin_equipe_gravar(ca,geral,bonus,'veterinario',true,admin_cadastro);
-    raise exception 'criou além do bônus';
-  exception when check_violation then null; end;
-  if exists(select 1 from public.app_users where user_id=bonus) then raise exception 'deixou cadastro parcial'; end if;
-  perform public.oricse_admin_equipe_gravar(ca,geral,novo,null,false,null);
-  perform public.oricse_admin_equipe_gravar(ca,geral,bonus,'veterinario',true,admin_cadastro);
-  if not exists(select 1 from public.oricse_pessoas where user_id=bonus) then raise exception 'não salvou cadastro no Admin'; end if;
-  begin
-    perform public.oricse_perfis_equipe_gravar(ca,rt,'10000000-0000-4000-8000-000000000011','criar','veterinario','negado','negado@example.test',cadastro);
-    raise exception 'RT e Admin não consultam as mesmas vagas';
-  exception when check_violation then null; end;
   update public.clinicas set ilimitado=true where id=cb;
-  perform public.oricse_admin_equipe_gravar(cb,geral,'10000000-0000-4000-8000-000000000012','veterinario',true,admin_cadastro || '{"username":"ilimitadoadmin"}');
-
   perform public.oricse_perfis_equipe_gravar(cb,geral,'10000000-0000-4000-8000-000000000009','criar','recepcao','ilimitado','ilimitado@example.test',cadastro);
 end;
 $$;
