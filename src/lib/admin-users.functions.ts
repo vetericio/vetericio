@@ -44,13 +44,17 @@ const excluirClinicaSchema = z.object({ accessToken:z.string().min(20), clinicaI
 const atualizarUsuarioSchema = z.object({ accessToken:z.string().min(20), userId:z.string().uuid(), username:z.string().min(3).max(40).regex(/^[a-z0-9._-]+$/), email:z.string().email().max(180) });
 const removerUsuarioSchema = z.object({ accessToken:z.string().min(20), clinicaId:z.string().uuid(), userId:z.string().uuid() });
 
-async function requirePlatformAdmin(accessToken:string){
+async function obterContextoAdmin(accessToken:string){
   const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
   const {data:authData,error:authError}=await supabaseAdmin.auth.getUser(accessToken);
   if(authError||!authData.user)throw new Error("Sessão inválida ou expirada.");
   const {data:profile}=await supabaseAdmin.from("app_users").select("role").eq("user_id",authData.user.id).maybeSingle();
   if(profile?.role!=="admin")throw new Error("Apenas o administrador da plataforma pode gerenciar usuários.");
-  return supabaseAdmin;
+  return { admin:supabaseAdmin, ator:authData.user.id };
+}
+
+async function requirePlatformAdmin(accessToken:string){
+  return (await obterContextoAdmin(accessToken)).admin;
 }
 
 async function drive(accessToken:string,table:string,operation:"select"|"insert"|"update"|"delete"|"upsert",opts:Record<string,unknown>={}){
@@ -70,14 +74,14 @@ async function encontrarUsuarioAuthPorEmail(admin:Awaited<ReturnType<typeof requ
 }
 
 export const criarUsuarioClinica=createServerFn({method:"POST"}).validator((i:unknown)=>createSchema.parse(i)).handler(async({data})=>{
-  const admin=await requirePlatformAdmin(data.accessToken);
+  const {admin,ator}=await obterContextoAdmin(data.accessToken);
   // Validar todos os documentos antes de criar a conta Auth, evitando cadastros parciais.
   const pessoaNormalizada=normalizarPessoa(data.pessoa);
   // A aba Administração > Clínicas lê public.clinicas do PostgreSQL.
   // Consultar aqui a mesma fonte evita falso "Clínica não encontrada"
   // quando o registro ainda não está espelhado no Google Drive.
   const {data:clinica,error:erroClinica}=await admin.from("clinicas")
-    .select("id,nome,limite_usuarios,status,excluido_em")
+    .select("id,status,excluido_em")
     .eq("id",data.clinicaId)
     .maybeSingle();
   if(erroClinica)throw new Error("Não foi possível consultar a clínica: "+erroClinica.message);
@@ -93,16 +97,33 @@ export const criarUsuarioClinica=createServerFn({method:"POST"}).validator((i:un
   if(existing?.user_id&&existing.user_id!==authUser.id)throw new Error("Este @usuário já está em uso por outra conta.");
   const {data:vinculos,error:vinculosError}=await admin.from("clinica_usuarios").select("clinica_id,ativo").eq("user_id",authUser.id);if(vinculosError)throw new Error(vinculosError.message);
   const vinculoAtual=vinculos?.find((x)=>x.clinica_id===data.clinicaId);if(vinculos?.some((x)=>x.ativo&&x.clinica_id!==data.clinicaId))throw new Error("Esta conta já está vinculada a outra clínica.");
-  if(!vinculoAtual?.ativo){const {count,error}=await admin.from("clinica_usuarios").select("user_id",{count:"exact",head:true}).eq("clinica_id",data.clinicaId).eq("ativo",true);if(error)throw new Error(error.message);if((count||0)>=Number(clinica.limite_usuarios||1))throw new Error(`O limite atual desta clínica é ${clinica.limite_usuarios} usuário(s).`);}
-  const {error:profileError}=await admin.from("app_users").upsert({user_id:authUser.id,username,role:profile?.role||"user",email:data.email.trim().toLowerCase()},{onConflict:"user_id"});if(profileError)throw new Error(profileError.message);
-  const {error:pessoaError}=await admin.from("oricse_pessoas").upsert({
-    user_id:authUser.id,...pessoaNormalizada,
-  },{onConflict:"user_id"});
-  if(pessoaError)throw new Error("Não foi possível salvar os dados da pessoa: "+pessoaError.message);
-  const link=vinculoAtual?await admin.from("clinica_usuarios").update({papel:data.papel,ativo:true}).eq("clinica_id",data.clinicaId).eq("user_id",authUser.id):await admin.from("clinica_usuarios").insert({clinica_id:data.clinicaId,user_id:authUser.id,papel:data.papel,ativo:true});if(link.error)throw new Error(link.error.message);
+  const {error:erroGravacao}=await admin.rpc("oricse_admin_equipe_gravar",{
+    p_clinica:data.clinicaId,p_ator:ator,p_usuario:authUser.id,p_papel:data.papel,p_ativo:true,
+    p_cadastro:{username,email:data.email.trim().toLowerCase(),...pessoaNormalizada},
+  });
+  // Uma conta Auth recém-criada não é apagada caso outra operação possa tê-la vinculado.
+  // O Admin pode repetir o cadastro reaproveitando essa conta; não há perfil parcial no banco.
+  if(erroGravacao)throw new Error(erroGravacao.message);
   return{ok:true,userId:authUser.id,username,email:data.email.trim().toLowerCase(),papel:data.papel,contaExistente:Boolean(profile),vinculoExistente:Boolean(vinculoAtual)};
 });
 
+
+const editarVinculoSchema = z.object({
+  accessToken:z.string().min(20),clinicaId:z.string().uuid(),userId:z.string().uuid(),
+  papel:papelSchema.optional(),ativo:z.boolean().optional(),
+}).refine((d)=>d.papel!==undefined||d.ativo!==undefined);
+
+export const editarVinculoEquipeAdmin=createServerFn({method:"POST"})
+  .validator((input:unknown)=>editarVinculoSchema.parse(input))
+  .handler(async({data})=>{
+    const {admin,ator}=await obterContextoAdmin(data.accessToken);
+    const {error}=await admin.rpc("oricse_admin_equipe_gravar",{
+      p_clinica:data.clinicaId,p_ator:ator,p_usuario:data.userId,
+      p_papel:data.papel??null,p_ativo:data.ativo??null,p_cadastro:null,
+    });
+    if(error)throw new Error(error.message);
+    return {ok:true};
+  });
 
 /** Cadastro pessoal isolado da tabela pública de identidade. */
 export const obterPerfilPessoa=createServerFn({method:"POST"})
