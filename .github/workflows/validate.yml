@@ -78,6 +78,9 @@ jobs:
       - name: CRM commercial campaigns and Gmail regression
         run: node --test tests/oricse-crm-campanha*.test.ts tests/oricse-crm-gmail*.test.ts tests/oricse-crm-whatsapp*.test.ts
 
+      - name: Public CRM opt-out regression
+        run: node --import tsx --test tests/oricse-crm-descadastro-publico.test.mjs
+
       - name: Build
         run: npm run build
       - name: Typecheck
