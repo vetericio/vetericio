@@ -81,7 +81,7 @@ export function CrmCampanhaDestinatarios({id,enviados,provedor="gmail"}:{id:stri
     </div>
     <p className="text-xs text-muted-foreground">{provedor==="gmail"
       ? "“Enviado” indica envio pelo Gmail. O texto das respostas continua no Gmail."
-      : "“Enviado” indica entrega registrada pelo Sender. As respostas chegam ao atendimento@oricse.com.br no Gmail; a associação automática à campanha ainda não está disponível."}</p>
+      : "“Enviado” indica envio registrado pelo Sender. O CRM confere automaticamente os cabeçalhos das respostas no Gmail. Respostas sem o código da campanha permanecem no Gmail para conferência."}</p>
     {carregando&&<AdminProgress label="Carregando destinatários…" />}
     {erro&&<p role="alert" className="text-destructive">{erro}</p>}
     {!carregando&&!erro&&<>
@@ -92,8 +92,8 @@ export function CrmCampanhaDestinatarios({id,enviados,provedor="gmail"}:{id:stri
             {l.nome&&<span className="block break-words text-xs text-muted-foreground">{l.nome}</span>}</div>
           <div className="flex flex-wrap gap-1 text-xs">
             <span className="rounded-full bg-muted px-2 py-1">Enviado</span>
-            {provedor==="gmail" && <span className={`rounded-full px-2 py-1 ${l.resposta_detectada_em?"bg-primary/10 text-primary":"bg-muted"}`}>
-              {l.resposta_detectada_em?"Respondeu":l.resposta_conferida_em?"Sem resposta":"Resposta não conferida"}</span>}
+            <span className={`rounded-full px-2 py-1 ${l.resposta_detectada_em?"bg-primary/10 text-primary":"bg-muted"}`}>
+              {l.resposta_detectada_em?"Respondeu":provedor==="sender"?"Sem resposta identificada":l.resposta_conferida_em?"Sem resposta":"Resposta não conferida"}</span>
             {l.descadastro_nesta_campanha_em&&<span className="rounded-full bg-destructive/10 px-2 py-1 text-destructive"
               title={dataHora(l.descadastro_nesta_campanha_em)}>Descadastrou neste e-mail</span>}
             {l.descadastrado&&!l.descadastro_nesta_campanha_em&&<span className="rounded-full bg-destructive/10 px-2 py-1 text-destructive" title={l.descadastrado_em?dataHora(l.descadastrado_em):undefined}>Descadastrado por outro e-mail</span>}

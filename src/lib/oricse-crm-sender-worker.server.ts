@@ -149,7 +149,7 @@ export async function executarFilaSenderCrm() {
       await atualizar(c,reserva,{sender_estado:"pronta",sender_reserva:null,sender_reserva_ate:null});return;
     }
     if(!c.sender_campanha_id){
-      const campanha=await cliente.criarCampanha({grupo:c.sender_grupo_id,assunto:c.assunto,conteudo:conteudo(c),
+      const campanha=await cliente.criarCampanha({grupo:c.sender_grupo_id,assunto:`${c.assunto} [OC:${c.id}]`,conteudo:conteudo(c),
         remetente:config.conta,titulo:`Oricse ${c.id}`});
       await atualizar(c,reserva,{sender_campanha_id:campanha,sender_reserva:null,sender_reserva_ate:null});return;
     }

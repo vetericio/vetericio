@@ -252,7 +252,7 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
         <button type="button" className="inline-flex items-center gap-1 font-bold text-primary" onClick={()=>{setMensagemLiberada(false);revisaoFinal.current=null;}}><ArrowLeft size={15} aria-hidden="true"/> Alterar público</button>
       </div>}
       {canal==="email" && <p className="rounded-xl border bg-card px-4 py-3 text-sm">
-        <strong>De:</strong> {REMETENTE_CAMPANHAS_ORICSE} · Campanha pelo Sender (até 2.500 contatos, sem anexos). As respostas chegam à caixa conectada ao Gmail.
+        <strong>De:</strong> {REMETENTE_CAMPANHAS_ORICSE} · Campanha pelo Sender (até 2.500 contatos, sem anexos). Um código de acompanhamento será acrescentado ao assunto para identificar as respostas no Gmail.
         {total>2500 && <span className="mt-1 block text-destructive">Reduza o público para até 2.500 contatos.</span>}
         {!carregando && !senderPronto && <span className="mt-1 block text-destructive">{pendenciasSender.join(" ")||"O Sender ainda não está pronto para campanhas."}</span>}
       </p>}
