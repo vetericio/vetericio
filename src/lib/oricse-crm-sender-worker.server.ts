@@ -106,7 +106,7 @@ export async function executarFilaSenderCrm() {
         p_dados:[...recibos].map(([email,recipient_id])=>({email,recipient_id}))});
       if(erro)throw new Error("Recibos Sender não persistidos.");
       if(remoto==="SENT") {
-        const restantes=todos.filter((d:{estado:string})=>d.estado==="pendente"&&!recibos.has(d.email.toLowerCase()));
+        const restantes=todos.filter((d:{estado:string;email:string})=>d.estado==="pendente"&&!recibos.has(d.email.toLowerCase()));
         if(restantes.length)throw new Error("Sender terminou com destinatários sem recibo.");
         await atualizar(c,reserva,{sender_estado:"concluida",estado:"concluida",sender_concluido_em:agora(),sender_reserva:null,sender_reserva_ate:null});
       } else await atualizar(c,reserva,{sender_reserva:null,sender_reserva_ate:null});
