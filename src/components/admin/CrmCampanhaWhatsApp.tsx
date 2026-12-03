@@ -26,6 +26,10 @@ export type PropsCrmCampanhaWhatsApp = {
   resolverPagina(params: { pagina: number; limite: number }): Promise<PaginaCampanhaWhatsApp>;
   /** Registra um envio manual já realizado. O servidor revalida Não contatar e grava auditoria. */
   marcarComoEnviado(id: string): Promise<void>;
+  mensagemInicial?: string;
+  campanhaSalva?: boolean;
+  campanhaAtiva?: boolean;
+  onSalvarCampanha?: (titulo: string, mensagem: string) => Promise<void>;
 };
 
 const maxMensagem = 800;
@@ -42,10 +46,13 @@ type Carga = {
 };
 
 export function CrmCampanhaWhatsApp({
-  chavePublico, totalElegiveis, resolverPagina, marcarComoEnviado,
+  chavePublico, totalElegiveis, resolverPagina, marcarComoEnviado, mensagemInicial, campanhaSalva=false, campanhaAtiva=true, onSalvarCampanha,
 }: PropsCrmCampanhaWhatsApp) {
   const id = useId();
-  const [mensagem, setMensagem] = useState(MENSAGEM_ORICSE_WHATSAPP);
+  const [mensagem, setMensagem] = useState(mensagemInicial ?? MENSAGEM_ORICSE_WHATSAPP);
+  const [tituloCampanha,setTituloCampanha]=useState("");
+  const [salvandoCampanha,setSalvandoCampanha]=useState(false);
+  const [erroCampanha,setErroCampanha]=useState("");
   const [navegacao, setNavegacao] = useState<{ chave: string; pagina: number } | null>(null);
   const [revisao, setRevisao] = useState(0);
   const [carga, setCarga] = useState<Carga | null>(null);
@@ -115,6 +122,13 @@ export function CrmCampanhaWhatsApp({
       setSalvando(false);
     }
   }
+  async function salvarCampanha() {
+    if (!onSalvarCampanha || !tituloCampanha.trim() || !mensagem.trim() || salvandoCampanha) return;
+    setSalvandoCampanha(true);setErroCampanha("");
+    try { await onSalvarCampanha(tituloCampanha.trim(),mensagem.trim()); }
+    catch { setErroCampanha("Não foi possível salvar. Confira o público e tente novamente."); }
+    finally { setSalvandoCampanha(false); }
+  }
 
   const modalAtivo = pendente !== null && pendente.chave === chavePublico;
   return <section className="grid min-w-0 gap-4" aria-labelledby={id + "-titulo"}>
@@ -127,7 +141,7 @@ export function CrmCampanhaWhatsApp({
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[.16em] text-emerald-200">CRM Comercial</p>
             <h3 id={id + "-titulo"} className="mt-1 text-lg font-bold leading-tight sm:text-xl">Campanha no WhatsApp</h3>
-            <p className="mt-1 max-w-xl text-sm leading-relaxed text-emerald-50/90">Escreva uma mensagem e abra uma conversa por vez. Só você envia, no WhatsApp da empresa.</p>
+            <p className="mt-1 max-w-xl text-sm leading-relaxed text-emerald-50/90">{campanhaSalva ? "Retome os contatos pendentes quando quiser. O envio continua manual no WhatsApp da empresa." : "Escreva uma mensagem e abra uma conversa por vez. Salve a campanha para retomar depois."}</p>
           </div>
         </div>
         {chavePublico && <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200/25 bg-emerald-100/10 px-3 py-1.5 text-xs font-semibold">
@@ -146,12 +160,21 @@ export function CrmCampanhaWhatsApp({
         <textarea id={id + "-mensagem"} aria-describedby={id + "-explicacao " + id + "-contador"} value={mensagem}
           className="min-h-36 w-full min-w-0 resize-y rounded-xl border bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-primary"
           rows={5} maxLength={maxMensagem} placeholder="Digite a mensagem que aparecerá no WhatsApp"
-          onChange={event => setMensagem(event.target.value)} />
+          readOnly={campanhaSalva} onChange={event => setMensagem(event.target.value)} />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p id={id + "-contador"} className="text-xs tabular-nums text-muted-foreground">{mensagem.length}/{maxMensagem} caracteres</p>
           <button type="button" className="rounded text-xs font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40"
-            disabled={mensagem === MENSAGEM_ORICSE_WHATSAPP} onClick={() => setMensagem(MENSAGEM_ORICSE_WHATSAPP)}>Usar mensagem padrão</button>
+            disabled={campanhaSalva || mensagem === MENSAGEM_ORICSE_WHATSAPP} onClick={() => setMensagem(MENSAGEM_ORICSE_WHATSAPP)}>Usar mensagem padrão</button>
         </div>
+        {onSalvarCampanha && !campanhaSalva && <div className="grid gap-2 border-t pt-3">
+          <label className="grid gap-1 text-sm font-semibold">Nome da campanha
+            <input className="min-h-10 rounded-lg border bg-background px-3 font-normal" maxLength={120} value={tituloCampanha}
+              onChange={e=>setTituloCampanha(e.target.value)} placeholder="Ex.: Apresentação Oricse" />
+          </label>
+          <button type="button" className={abrir} disabled={!tituloCampanha.trim() || !mensagem.trim() || salvandoCampanha}
+            onClick={()=>void salvarCampanha()}>{salvandoCampanha ? "Salvando…" : "Salvar em campanhas ativas"}</button>
+          {erroCampanha && <p role="alert" className="text-sm text-destructive">{erroCampanha}</p>}
+        </div>}
         <p className="flex items-start gap-2 rounded-xl border border-emerald-700/20 bg-emerald-500/5 p-3 text-xs leading-relaxed text-muted-foreground">
           <ShieldCheck size={16} className="shrink-0 text-emerald-800 dark:text-emerald-300" aria-hidden="true" />
           A lista respeita os filtros e não inclui contatos bloqueados. Confira a conta da empresa antes de enviar.
@@ -179,7 +202,7 @@ export function CrmCampanhaWhatsApp({
         {atual?.resultado && contatos.length > 0 && <>
           <ul className="grid gap-2">
             {contatos.map(contato => {
-              const autorizado = Boolean(chavePublico) && !salvando;
+              const autorizado = Boolean(chavePublico) && !salvando && campanhaAtiva;
               const valido = linkWhatsAppComercial(contato.whatsapp, "Registro manual", true, contato.nao_contatar) !== null;
               const href = linkWhatsAppComercial(contato.whatsapp, mensagem, autorizado, contato.nao_contatar);
               const enviado = contato.status_whatsapp === "enviado";

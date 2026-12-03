@@ -20,6 +20,7 @@ type Campanha = {campanha_id:string; assunto:string; horario:string; estado:stri
   provedor?:"gmail"|"sender";sender_estado?:string|null;
   pendentes:number; excluidos:number; cancelados:number; recusados:number; incertos:number; marcados:number; marcacao_falhou:number;
   bloqueio_global?:string|null};
+type CampanhaWhatsAppSalva={id:string;titulo:string;mensagem:string;estado:"ativa"|"concluida"|"encerrada";criado_em:string;total:number;enviados:number};
 const rotulosCampanha:Record<string,string>={agendada:"Agendada",pausada:"Pausada",concluida:"Concluída",cancelada:"Cancelada"};
 const exibirHorario=(valor:string)=>new Date(valor).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short",timeZone:"America/Sao_Paulo"});
 const chama = (rpc:string,args?:Record<string,unknown>) => (supabaseBanco as any).rpc(rpc,args);
@@ -42,6 +43,9 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
   const [pendenciasSender,setPendenciasSender]=useState<string[]>([]);
   const [espelhos,setEspelhos]=useState<Record<string,string>>({});
   const [campanhas,setCampanhas]=useState<Campanha[]>([]);
+  const [campanhasWhatsApp,setCampanhasWhatsApp]=useState<CampanhaWhatsAppSalva[]>([]);
+  const [whatsappAberto,setWhatsappAberto]=useState<string|null>(null);
+  const [encerrandoWhatsApp,setEncerrandoWhatsApp]=useState<string|null>(null);
   const [detalhes,setDetalhes]=useState<string|null>(null);
   const [cancelarId,setCancelarId]=useState<string|null>(null);
   const [cancelando,setCancelando]=useState(false);
@@ -60,15 +64,16 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
     setErro("");
     void (async ()=>{
       try {
-        const [d,c,g,sender]=await Promise.all([
+        const [d,c,g,sender,w]=await Promise.all([
           consulta ? {data:[],error:null} : rascunhos().select("id,assunto,criado_em").is("lote_origem_id",null).order("criado_em",{ ascending:false }).order("id",{ ascending:false }).limit(20),
           consulta ? chama("oricse_crm_campanha_listar") : {data:[],error:null},
           consulta ? chama("oricse_crm_campanha_espelhos") : {data:[],error:null},
           consulta ? null : supabaseBanco.auth.getSession().then(({data})=>data.session?.access_token
             ? consultarStatusSenderCrm({data:{accessToken:data.session.access_token}}).catch(()=>null) : null),
+          consulta ? chama("oricse_crm_whatsapp_listar") : {data:[],error:null},
         ]);
-        if(d.error||c.error) throw new Error();
-        if(ativo){setLinhas(d.data??[]);setCampanhas(c.data??[]);setEspelhos(Object.fromEntries((g.data??[]).map((x:{campanha_id:string;google_estado:string})=>[x.campanha_id,x.google_estado])));setSenderPronto(sender?.pronto===true);setPendenciasSender(sender?.pendencias??[]);}
+        if(d.error||c.error||w.error) throw new Error();
+        if(ativo){setLinhas(d.data??[]);setCampanhas(c.data??[]);setCampanhasWhatsApp(w.data??[]);setEspelhos(Object.fromEntries((g.data??[]).map((x:{campanha_id:string;google_estado:string})=>[x.campanha_id,x.google_estado])));setSenderPronto(sender?.pronto===true);setPendenciasSender(sender?.pendencias??[]);}
       } catch {if(ativo)setErro("Não foi possível carregar as campanhas.");}
       finally {if(ativo)setCarregando(false);}
     })();
@@ -110,6 +115,28 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
     const {data,error}=await contatos().update({status_whatsapp:"enviado"}).eq("id",id)
       .eq("nao_contatar",false).is("excluido_em",null).not("autorizacao_email_em","is",null).select("id").single();
     if(error||data?.id!==id)throw new Error("Contato não disponível para WhatsApp.");
+  }
+  async function salvarCampanhaWhatsApp(titulo:string,mensagem:string) {
+    if(!publico||!mensagemLiberada||!total)throw new Error();
+    const {data,error}=await chama("oricse_crm_whatsapp_criar",{p_titulo:titulo,p_mensagem:mensagem,p_publico:publico,p_total:total});
+    if(error||!data)throw new Error();
+    alterarPublico(null);setWhatsappAberto(data);irParaConsulta?.();setAtualizacao(n=>n+1);
+  }
+  async function paginaWhatsAppSalva(id:string,{pagina,limite}:{pagina:number;limite:number}) {
+    if(limite!==50)throw new Error();
+    const {data,error}=await chama("oricse_crm_whatsapp_pagina",{p_campanha:id,p_pagina:pagina-1});
+    if(error||!data?.[0])throw new Error();
+    return {contatos:data[0].amostra??[],total:data[0].total??0};
+  }
+  async function marcarWhatsAppSalvo(campanhaId:string,contatoId:string) {
+    const {data,error}=await chama("oricse_crm_whatsapp_marcar",{p_campanha:campanhaId,p_contato:contatoId});
+    if(error||data!==true)throw new Error();
+    setAtualizacao(n=>n+1);
+  }
+  async function encerrarWhatsApp(id:string) {
+    const {data,error}=await chama("oricse_crm_whatsapp_encerrar",{p_campanha:id});
+    if(error||data!==true){setErro("Não foi possível encerrar a campanha.");return;}
+    setEncerrandoWhatsApp(null);setWhatsappAberto(null);setAtualizacao(n=>n+1);
   }
   async function importarAssinatura() {
     const {data,error}=await supabaseBanco.auth.getSession();
@@ -265,11 +292,34 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
           onAgendar={agendar} podeAgendar={senderPronto && total<=2500 && !carregando && mensagemLiberada} />
       </div>
       {mensagemLiberada && canal==="whatsapp" && <CrmCampanhaWhatsApp chavePublico={JSON.stringify(publico)}
-        totalElegiveis={total} resolverPagina={resolverWhatsApp} marcarComoEnviado={registrarWhatsApp} />}
+        totalElegiveis={total} resolverPagina={resolverWhatsApp} marcarComoEnviado={registrarWhatsApp}
+        onSalvarCampanha={salvarCampanhaWhatsApp} />}
     </div>}
     {abrindo && <AdminProgress label="Abrindo rascunho…" />}
     {carregando && <AdminProgress label={consulta?"Carregando campanhas…":"Carregando rascunhos e contatos autorizados…"} />}
     {erro && <p role="alert" className="text-sm text-destructive">{erro}</p>}
+    {consulta && <div className="grid gap-3 rounded-2xl border bg-card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h4 className="font-semibold">Campanhas ativas · WhatsApp</h4>
+        <button type="button" disabled={carregando} className="text-sm font-semibold underline" onClick={()=>setAtualizacao(n=>n+1)}>Atualizar lista</button>
+      </div>
+      {!carregando && !campanhasWhatsApp.length && <p className="text-sm text-muted-foreground">Nenhuma campanha de WhatsApp salva.</p>}
+      {campanhasWhatsApp.map(c=><div key={c.id} className="grid gap-2 rounded-xl border p-3 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2"><strong>{c.titulo}</strong>
+          <span>{c.estado==="ativa"?"Ativa":c.estado==="concluida"?"Concluída":"Encerrada"} · {exibirHorario(c.criado_em)}</span></div>
+        <progress className="h-2 w-full" max={Math.max(1,c.total)} value={c.enviados} aria-label={"Progresso de " + c.titulo} />
+        <p>{c.enviados.toLocaleString("pt-BR")} enviados de {c.total.toLocaleString("pt-BR")} · {(c.total-c.enviados).toLocaleString("pt-BR")} pendentes</p>
+        <div className="flex flex-wrap gap-3">
+          <button type="button" className="font-semibold text-primary underline" onClick={()=>setWhatsappAberto(v=>v===c.id?null:c.id)}>{whatsappAberto===c.id?"Fechar contatos":c.estado==="ativa"?"Continuar envios":"Ver contatos"}</button>
+          {c.estado==="ativa" && (encerrandoWhatsApp===c.id
+            ? <><span>Encerrar os envios pendentes?</span><button type="button" className="text-destructive underline" onClick={()=>void encerrarWhatsApp(c.id)}>Confirmar</button><button type="button" onClick={()=>setEncerrandoWhatsApp(null)}>Voltar</button></>
+            : <button type="button" className="text-destructive underline" onClick={()=>setEncerrandoWhatsApp(c.id)}>Encerrar campanha</button>)}
+        </div>
+        {whatsappAberto===c.id && <CrmCampanhaWhatsApp key={c.id} chavePublico={c.id} campanhaSalva campanhaAtiva={c.estado==="ativa"} mensagemInicial={c.mensagem}
+          totalElegiveis={c.total} resolverPagina={params=>paginaWhatsAppSalva(c.id,params)}
+          marcarComoEnviado={id=>marcarWhatsAppSalvo(c.id,id)} />}
+      </div>)}
+    </div>}
     {consulta && <div className="grid gap-2 rounded-2xl border bg-card p-4">
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-semibold">Histórico e agendamentos</h4>
