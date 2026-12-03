@@ -4,7 +4,7 @@ Rascunhos começam com `publico = null`: isso não seleciona ninguém, nem permi
 
 ## Formatos
 
-- `{"modo":"individuais","emails":["um@example.com","dois@example.com"]}`: ao menos um e até 500 e-mails canônicos, sem nomes, espaços, letras maiúsculas ou duplicatas. Nenhum e-mail digitado insere um contato. Se faltar algum destinatário elegível, a campanha de e-mail não pode ser agendada com essa seleção.
+- `{"modo":"individuais","emails":["um@example.com","dois@example.com"]}`: ao menos um e até 2.500 e-mails canônicos, sem nomes, espaços, letras maiúsculas ou duplicatas. Nenhum e-mail digitado insere um contato. Se faltar algum destinatário elegível, a campanha de e-mail não pode ser agendada com essa seleção. O Sender processa a campanha em lotes de até 500 destinatários.
 - `{"modo":"segmento","cidade":"São Paulo","uf":"SP"}`: um ou mais filtros, combinados por **E**; omita os não usados. A cidade é comparada por valor completo, sem distinguir maiúsculas, acentos ou espaços repetidos.
 - `{"modo":"todos"}`: seleção expressa de todos os contatos elegíveis para o canal.
 
