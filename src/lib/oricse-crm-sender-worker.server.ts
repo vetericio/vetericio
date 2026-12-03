@@ -6,8 +6,7 @@ import { obterChaveDescadastroCrm } from "./oricse-crm-campanha-descadastro-cofr
 
 type Campanha = {
   id:string;estado:string;sender_estado:string;sender_grupo_id:string|null;sender_campanha_id:string|null;
-  sender_reserva:string|null;sender_reserva_ate:string|null; assunto:string;mensagem:string;assinatura:string;
-  anexos:unknown;total:number;caixa_email:string;
+  total:number;caixa_email:string;
 };
 type Contato = {contato_id:string;email:string;hash_email:string};
 const tabela="oricse_crm_campanhas_agendadas";
@@ -33,25 +32,15 @@ async function audiencia(id:string):Promise<Contato[]> {
   return resposta.data;
 }
 async function tomar():Promise<{campanha:Campanha;reserva:string}|null> {
-  const {data,error}=await admin.from(tabela)
-    .select("id,estado,sender_estado,sender_grupo_id,sender_campanha_id,sender_reserva,sender_reserva_ate,assunto,mensagem,assinatura,anexos,total,caixa_email")
-    .eq("provedor","sender").eq("estado","agendada").lte("horario",agora())
-    .in("sender_estado",["pendente","preparando","pronta","despachando","reconciliando"])
-    .order("horario").limit(5);
-  if(error)throw new Error("Fila Sender indisponível.");
-  for(const candidato of (data??[]) as Campanha[]){
-    const expirou=candidato.sender_reserva!==null && candidato.sender_reserva_ate!==null &&
-      Date.parse(candidato.sender_reserva_ate)<Date.now();
-    if(candidato.sender_reserva!==null&&!expirou)continue;
-    const reserva=crypto.randomUUID();
-    let q=admin.from(tabela).update({sender_reserva:reserva,sender_reserva_ate:new Date(Date.now()+180_000).toISOString()})
-      .eq("id",candidato.id).eq("sender_estado",candidato.sender_estado).eq("estado","agendada");
-    q=candidato.sender_reserva===null?q.is("sender_reserva",null):q.eq("sender_reserva",candidato.sender_reserva);
-    const {data:tomada,error:erro}=await q.select("id").maybeSingle();
-    if(erro)throw new Error("Reserva Sender indisponível.");
-    if(tomada)return {campanha:candidato,reserva};
+  const {data,error}=await admin.rpc("oricse_crm_sender_reservar_proxima");
+  if(error || !Array.isArray(data)){
+    console.error("oricse_sender_fila_reserva", {codigo:String(error?.code??"resposta_invalida").slice(0,32)});
+    throw new Error("Fila Sender indisponível.");
   }
-  return null;
+  if(!data.length)return null;
+  const {reserva,...campanha}=data[0] as Campanha&{reserva:string};
+  if(data.length!==1||typeof reserva!=="string")throw new Error("Reserva Sender inválida.");
+  return {campanha,reserva};
 }
 
 export async function executarFilaSenderCrm() {
@@ -63,7 +52,7 @@ export async function executarFilaSenderCrm() {
   const cliente=criarClienteSender(config.token);
   let estado=c.sender_estado;
   try {
-    if(c.caixa_email!==config.conta || !Array.isArray(c.anexos)||c.anexos.length>11||c.total>500)
+    if(c.caixa_email!==config.conta || !Number.isInteger(c.total)||c.total<1||c.total>500)
       throw new Error("Campanha Sender fora das regras de envio.");
     if(estado==="despachando") {
       // Um envio interrompido pode ter sido aceito. Consultar o provedor, nunca reenviar.
@@ -136,7 +125,11 @@ export async function executarFilaSenderCrm() {
       await atualizar(c,reserva,{sender_estado:"pronta",sender_reserva:null,sender_reserva_ate:null});return;
     }
     if(!c.sender_campanha_id){
-      const campanha=await cliente.criarCampanha({grupo:c.sender_grupo_id,assunto:`${c.assunto} [OC:${c.id}]`,conteudo:await montarHtmlCampanhaSender(c,await obterChaveDescadastroCrm()),
+      const {data:conteudo,error:erroConteudo}=await admin.from(tabela).select("assunto,mensagem,assinatura,anexos")
+        .eq("id",c.id).eq("sender_reserva",reserva).eq("estado","agendada").maybeSingle();
+      if(erroConteudo||!conteudo)throw new Error("Conteúdo da campanha Sender indisponível.");
+      const campanha=await cliente.criarCampanha({grupo:c.sender_grupo_id,assunto:`${conteudo.assunto} [OC:${c.id}]`,
+        conteudo:await montarHtmlCampanhaSender({id:c.id,...conteudo},await obterChaveDescadastroCrm()),
         remetente:config.conta,titulo:`Oricse ${c.id}`});
       await atualizar(c,reserva,{sender_campanha_id:campanha,sender_reserva:null,sender_reserva_ate:null});return;
     }
