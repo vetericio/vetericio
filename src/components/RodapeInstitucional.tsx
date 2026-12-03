@@ -1,3 +1,4 @@
+import { CreditosOricse } from "@/components/CreditosOricse";
 import { ContatosAtendimentoOricse } from "@/components/ContatosAtendimentoOricse";
 import { VERSAO } from "@/lib/versao";
 import type { ReactNode } from "react";
@@ -21,28 +22,7 @@ export function RodapeInstitucional({
           : "text-[13px] leading-[1.55] sm:text-[14px]")
       }
     >
-      <p
-        className={
-          "font-normal " +
-          (marcaDaClinica
-            ? "mb-1 text-[11px] text-[#4A1826] sm:text-[12px]"
-            : "mb-2 text-[14px] text-[#5e4753] sm:text-[15px]")
-        }
-      >
-        {linkMarca ? (
-          <a href="https://oricse.com.br" className="underline underline-offset-2">
-            Oricse - Soluções para o mercado pet
-          </a>
-        ) : (
-          "Oricse - Soluções para o mercado pet"
-        )}
-      </p>
-      <p>Desenvolvido por:</p>
-      <p>
-        DIRCE Tecnologia{marcaDaClinica ? " · " : " — "}Desenvolvimento, Inovação, Resultados,
-        Conectividade e Evolução Tecnologia LTDA.
-      </p>
-      <p>Veterício Serviços Veterinários LTDA.</p>
+      <CreditosOricse linkMarca={linkMarca} />
       {!linkMarca && !marcaDaClinica && (
         <ContatosAtendimentoOricse className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 font-medium not-italic text-[#5e4753]" />
       )}

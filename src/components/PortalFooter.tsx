@@ -1,3 +1,4 @@
+import { CreditosOricse } from "@/components/CreditosOricse";
 import { VERSAO } from "@/lib/versao";
 
 /**
@@ -8,13 +9,9 @@ import { VERSAO } from "@/lib/versao";
 export function PortalFooter() {
   const anoAtual = new Date().getFullYear();
   return (
-    <footer className="oricse-global-credits" aria-label="Créditos e informações institucionais da ORICSE">
-      <p className="oricse-global-credits-brand">Oricse - Soluções para o mercado pet</p>
-      <p className="oricse-global-credits-makers">
-        Desenvolvido por: <strong>DIRCE Tecnologia</strong> — Desenvolvimento, Inovação, Resultados, Conectividade e Evolução Tecnologia LTDA.
-        {" · "} <strong>Veterício Serviços Veterinários LTDA.</strong>
-      </p>
-      <p className="oricse-global-credits-version">© {anoAtual} · Versão {VERSAO}</p>
+    <footer className="mx-auto w-full px-4 py-4 text-center text-xs leading-relaxed text-muted-foreground" aria-label="Créditos e informações institucionais da ORICSE">
+      <CreditosOricse />
+      <p className="mt-1 text-[10px]">© {anoAtual} · Versão {VERSAO}</p>
     </footer>
   );
 }
