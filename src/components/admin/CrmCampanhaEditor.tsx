@@ -40,6 +40,7 @@ type Props = {
   rascunhoInicial?: DadosCrmCampanhaEditor;
   podeAgendar?: boolean;
   permitirArquivos?: boolean;
+  permitirImagens?: boolean;
   onImportarAssinatura?: () => Promise<{assinatura:string;imagens?:ArquivoCampanhaBase64[];imagensOmitidas?:number}|{aviso:string}>;
   onSalvarRascunho?: (dados: DadosCrmCampanhaEditor) => Promise<void>;
   onAgendar?: (dados: DadosCrmCampanhaEditor) => Promise<void>;
@@ -108,6 +109,7 @@ export function CrmCampanhaEditor({
   rascunhoInicial,
   podeAgendar = false,
   permitirArquivos = true,
+  permitirImagens = permitirArquivos,
   onImportarAssinatura,
   onSalvarRascunho,
   onAgendar,
@@ -272,7 +274,7 @@ export function CrmCampanhaEditor({
       setAssinatura(retorno.assinatura);
       setAssinaturaImagens(imagens);
       setRetorno(imagens.length?"Assinatura importada com imagem. Confira na prévia.":"Assinatura em texto importada.");
-      if(retorno.imagensOmitidas)setFalha(permitirArquivos
+      if(retorno.imagensOmitidas)setFalha(permitirImagens
         ? "O Gmail não liberou uma ou mais imagens. Você pode anexar a imagem da assinatura aqui."
         : "Imagens da assinatura foram omitidas, pois campanhas pelo Sender aceitam somente texto e links.");
     } catch {
@@ -357,7 +359,7 @@ export function CrmCampanhaEditor({
                 onChange={(e) => setAssunto(e.target.value)}
               />
             </label>
-            <CrmMensagemRica valor={mensagem} imagens={imagensMensagem} ocupado={ocupado} permitirImagens={permitirArquivos}
+            <CrmMensagemRica valor={mensagem} imagens={imagensMensagem} ocupado={ocupado} permitirImagens={permitirImagens}
               limiteBytes={MAX_BYTES-bytesCorpo-anexos.reduce((n,f)=>n+f.size,0)-assinaturaImagens.reduce((n,f)=>n+tamanhoBase64(f.base64),0)}
               onChange={(valor,imagens,valida)=>{setMensagem(valor);setImagensMensagem(imagens);setMensagemValida(valida);}} />
             <label className="grid gap-1 text-sm font-semibold">
@@ -375,7 +377,7 @@ export function CrmCampanhaEditor({
             </label>
             {onImportarAssinatura && <button type="button" disabled={ocupado} className={botao + " justify-self-start"}
               onClick={()=>void importarAssinatura()}>Importar assinatura do Gmail</button>}
-            {permitirArquivos && <label className="grid gap-1 text-sm font-semibold">
+            {permitirImagens && <label className="grid gap-1 text-sm font-semibold">
               Adicionar imagem à assinatura
               <input type="file" disabled={ocupado} accept={TIPOS_IMAGENS_ASSINATURA.join(",")} className={campo+" py-2"} onChange={escolherImagemAssinatura}/>
             </label>}

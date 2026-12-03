@@ -38,6 +38,7 @@ if (existsSync(file)) {
   writeFileSync(wrapperPath, [
     'import worker from ' + JSON.stringify(importMain) + ';',
     'import { executarFilaCampanhasOricse } from "../../src/lib/oricse-crm-campanha-worker.server.ts";',
+    'import { responderImagemCampanhaSender } from "../../src/lib/oricse-crm-sender-imagem-http.server.ts";',
     'import { executarFilaSenderCrm } from "../../src/lib/oricse-crm-sender-worker.server.ts";',
     'import { executarRespostasSenderCrm } from "../../src/lib/oricse-crm-sender-gmail.server.ts";',
     'import { registrarVisualizacaoSite, responderVisualizacoesSite } from "../../src/lib/oricse-visualizacoes.server.ts";',
@@ -62,6 +63,7 @@ if (existsSync(file)) {
     '        }',
     '        return new Response(null, { status: 404, headers: { "cache-control": "no-store" } });',
     '      }',
+    '      if (pathname === "/api/comercial/sender-imagem") return responderImagemCampanhaSender(request);',
     '      if (pathname === ROTA_REGISTRAR_VISUALIZACAO) return registrarVisualizacaoSite(request, ctx, env?.ORICSE_VITRINE_RATE_LIMIT);',
     '      if (pathname === ROTA_LER_VISUALIZACOES) return responderVisualizacoesSite(request);',
     '      return worker.fetch(request, env, ctx);',
