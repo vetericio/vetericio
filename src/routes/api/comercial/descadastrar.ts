@@ -65,16 +65,16 @@ function escapar(texto: string) {
     .replaceAll("'", "&#39;");
 }
 
-function formulario(email: string) {
+function formulario(email: string | null) {
   const opcoes = Object.entries(motivos)
     .map(([chave, texto]) => `<option value="${chave}">${escapar(texto)}</option>`)
     .join("");
   return `<form method="post">
-    <div>
+    ${email===null?"":`    <div>
       <label for="email">E-mail do descadastro</label>
       <input id="email" type="text" readonly value="${escapar(email)}" aria-describedby="email-ajuda">
       <p class="ajuda" id="email-ajuda">Este é o endereço associado ao link que você recebeu.</p>
-    </div>
+    </div>`}
     <div>
       <label for="motivo">Por que você quer sair? (opcional)</label>
       <select id="motivo" name="motivo" aria-describedby="motivo-ajuda">
@@ -91,7 +91,13 @@ function formulario(email: string) {
   </form>`;
 }
 
-function pagina(titulo: string, mensagem: string, status = 200, email?: string) {
+const pedirEmail = `<form method="post">
+    <div><label for="email">Seu e-mail</label>
+    <input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="voce@exemplo.com"></div>
+    <button type="submit">Pedir confirmação</button>
+  </form>`;
+
+function pagina(titulo: string, mensagem: string, status = 200, email?: string | null, pedir = false) {
   const tituloSeguro = escapar(titulo);
   return new Response(
     `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
@@ -100,8 +106,8 @@ function pagina(titulo: string, mensagem: string, status = 200, email?: string) 
     <body><main><article aria-labelledby="titulo"><header>
       <p class="marca">Oricse · Preferências de e-mail</p><h1 id="titulo">${tituloSeguro}</h1>
     </header><div class="conteudo">
-      <p class="intro">${escapar(mensagem)}</p>${email ? formulario(email) : ""}
-    </div></article>${email ? '<p class="privacidade">Confirmar aqui não altera sua assinatura do Oricse.</p>' : ""}</main></body></html>`,
+      <p class="intro">${escapar(mensagem)}</p>${pedir ? pedirEmail : email !== undefined ? formulario(email) : ""}
+    </div></article>${email !== undefined ? '<p class="privacidade">Confirmar aqui não altera sua assinatura do Oricse.</p>' : ""}</main></body></html>`,
     { status, headers },
   );
 }
@@ -163,11 +169,81 @@ async function dadosFormulario(request: Request) {
   }
 }
 
+const inicialPublico=()=>pagina(
+  "Descadastrar de campanhas",
+  "Digite o e-mail em que você recebe as campanhas do Oricse. Você vai precisar confirmar pelo seu e-mail.",
+  200,undefined,true,
+);
+const solicitadoPublico=()=>pagina(
+  "Confira seu e-mail",
+  "Se esse endereço recebeu campanhas do Oricse e está apto a receber a confirmação, enviaremos um link válido por 30 minutos. Confira também a pasta de spam.",
+  200,
+);
+const terminado=()=>pagina(
+  "Descadastro confirmado",
+  "Você não receberá novas campanhas comerciais do Oricse por e-mail.",
+);
+
+export async function solicitarPublico(request:Request,ctx?:{waitUntil(tarefa:Promise<unknown>):void}) {
+  const url=new URL(request.url);
+  if (request.method!=="POST" || url.origin!==origem || url.search || request.headers.get("origin")!==origem) return invalida();
+  const campos=await dadosFormulario(request);
+  if (!campos || campos.getAll("email").length!==1) return invalida();
+  const publico=await import("@/lib/oricse-crm-descadastro-publico.server");
+  const email=publico.normalizarEmailDescadastroPublico(campos.get("email"));
+  if (!email) return pagina("Confira o e-mail","Digite um e-mail válido para continuar.",400,undefined,true);
+  const processar=async()=>{
+    try {
+      const [{diagnosticarConfiguracaoSenderCrm},{obterChaveDescadastroCrm},{supabaseAdmin}]=await Promise.all([
+        import("@/lib/oricse-crm-sender-config.server"),
+        import("@/lib/oricse-crm-campanha-descadastro-cofre.server"),
+        import("@/integrations/supabase/client.server"),
+      ]);
+      const config=diagnosticarConfiguracaoSenderCrm().config;
+      const chave=await obterChaveDescadastroCrm();
+      const ip=request.headers.get("cf-connecting-ip");
+      if (!config || !chave || !ip || !/^[0-9a-f:.]{3,45}$/i.test(ip)) throw new Error("Confirmação indisponível.");
+      const token=publico.gerarTokenDescadastroPublico();
+      const [hashToken,hashOrigem]=await Promise.all([
+        publico.hashTokenDescadastroPublico(token),publico.hashOrigemDescadastroPublico(chave,ip),
+      ]);
+      const {data,error}=await supabaseAdmin.rpc("oricse_crm_descadastro_solicitar",{
+        p_email:email,p_token_hash:hashToken,p_origem_hash:hashOrigem,
+      });
+      if (error) throw new Error("Fila de confirmação indisponível.");
+      if (data===true) await publico.enviarConfirmacaoDescadastroPublico(email,token,config.token);
+    } catch {
+      // Do not disclose which addresses are registered, or log their tokens or payloads.
+      console.error("oricse_crm_descadastro_confirmacao_indisponivel");
+    }
+  };
+  if (ctx) ctx.waitUntil(processar());
+  else await processar();
+  return solicitadoPublico();
+}
+
+const tipoLink=(url:URL)=>{
+  if (url.origin!==origem) return "invalido";
+  const chaves=Array.from(url.searchParams.keys());
+  if (chaves.length===0) return "publico";
+  if (chaves.length===1 && chaves[0]==="confirmar") return "confirmar";
+  return url.searchParams.has("token") && !url.searchParams.has("confirmar") ? "pessoal" : "invalido";
+};
+
 export const Route = createFileRoute("/api/comercial/descadastrar")({
   server: {
     handlers: {
       GET: async ({ request }) => {
-        const dados = await verificarLink(new URL(request.url)).catch(() => null);
+        const url=new URL(request.url);
+        const tipo=tipoLink(url);
+        if (tipo==="publico") return inicialPublico();
+        if (tipo==="confirmar") {
+          const {tokenPublicoValido}=await import("@/lib/oricse-crm-descadastro-publico.server");
+          if (!tokenPublicoValido(url.searchParams.get("confirmar")??"")) return invalida();
+          return pagina("Confirme o descadastro","Confirme abaixo para parar de receber campanhas neste endereço.",200,null);
+        }
+        if (tipo==="invalido") return invalida();
+        const dados = await verificarLink(url).catch(() => null);
         if (!dados) return invalida();
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -197,8 +273,11 @@ export const Route = createFileRoute("/api/comercial/descadastrar")({
       POST: async ({ request }) => {
         const url = new URL(request.url);
         if (url.origin !== origem || request.headers.get("origin") !== origem) return invalida();
-        const dados = await verificarLink(url).catch(() => null);
-        if (!dados) return invalida();
+        const tipo=tipoLink(url);
+        if (tipo==="publico") return solicitarPublico(request);
+        if (tipo==="invalido") return invalida();
+        const dados = tipo==="pessoal" ? await verificarLink(url).catch(() => null) : null;
+        if (tipo==="pessoal" && !dados) return invalida();
         const campos = await dadosFormulario(request);
         if (!campos) return invalida();
         const valorMotivo = campos.get("motivo");
@@ -211,6 +290,17 @@ export const Route = createFileRoute("/api/comercial/descadastrar")({
             : null;
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+          if (tipo==="confirmar") {
+            const {tokenPublicoValido,hashTokenDescadastroPublico}=await import("@/lib/oricse-crm-descadastro-publico.server");
+            const token=url.searchParams.get("confirmar")??"";
+            if (!tokenPublicoValido(token)) return invalida();
+            const {data,error}=await supabaseAdmin.rpc("oricse_crm_descadastro_confirmar",{
+              p_token_hash:await hashTokenDescadastroPublico(token),p_motivo:motivo,p_detalhe:detalhe,
+            });
+            if (error) return indisponivel();
+            return data===true?terminado():pagina("Link indisponível","O link já foi usado ou expirou. Abra a página de descadastro e peça outro link.",400);
+          }
+          if (!dados) return invalida();
           const { data, error } = await supabaseAdmin.rpc("oricse_crm_campanha_descadastrar_v2", {
             p_campanha: dados.campanha,
             p_contato: dados.contato,
@@ -219,10 +309,7 @@ export const Route = createFileRoute("/api/comercial/descadastrar")({
           });
           if (error) return indisponivel();
           if (data !== true) return invalida();
-          return pagina(
-            "Descadastro confirmado",
-            "Você não receberá novas campanhas comerciais do Oricse por e-mail.",
-          );
+          return terminado();
         } catch {
           return indisponivel();
         }
