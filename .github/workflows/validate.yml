@@ -81,6 +81,9 @@ jobs:
       - name: Public CRM opt-out regression
         run: node --import tsx --test tests/oricse-crm-descadastro-publico.test.mjs
 
+      - name: Institutional footer regression
+        run: node --import tsx --test tests/oricse-creditos-institucionais.test.mjs
+
       - name: Build
         run: npm run build
       - name: Typecheck
