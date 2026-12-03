@@ -1,7 +1,8 @@
 import { supabaseAdmin } from "../integrations/supabase/client.server";
 import { diagnosticarConfiguracaoSenderCrm } from "./oricse-crm-sender-config.server";
 import { criarClienteSender } from "./oricse-crm-sender-api.server";
-import { exibirHtmlMensagem, exibirTextoMensagem, lerMensagem, referenciasMensagem } from "./oricse-crm-mensagem";
+import { montarHtmlCampanhaSender } from "./oricse-crm-sender-imagens";
+import { obterChaveDescadastroCrm } from "./oricse-crm-campanha-descadastro-cofre.server";
 
 type Campanha = {
   id:string;estado:string;sender_estado:string;sender_grupo_id:string|null;sender_campanha_id:string|null;
@@ -12,20 +13,6 @@ type Contato = {contato_id:string;email:string;hash_email:string};
 const tabela="oricse_crm_campanhas_agendadas";
 const admin=supabaseAdmin as any;
 const agora=()=>new Date().toISOString();
-const escapar=(s:string)=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
-  .replace(/"/g,"&quot;").replace(/\{/g,"&#123;").replace(/\}/g,"&#125;");
-const conteudo=(c:Campanha)=>{
-  const rich=lerMensagem(c.mensagem);
-  if(rich&&referenciasMensagem(rich).size)throw new Error("Imagens incorporadas não podem ser enviadas pelo Sender.");
-  const texto=c.mensagem;
-  const ass=c.assinatura.trim();
-  if(!(rich?exibirTextoMensagem(rich):texto).trim()||texto.length>50_000||ass.length>4_000)
-    throw new Error("Mensagem Sender inválida.");
-  const paragrafo=(s:string)=>escapar(s).replace(/\r\n?|\n/g,"<br>");
-  const corpo=rich?exibirHtmlMensagem(rich,()=>undefined):paragrafo(texto);
-  return `<div>${corpo}</div>`+(ass?`<div style="margin-top:16px">${paragrafo(ass)}</div>`:"")+
-    '<p><a href="{{unsubscribe_link}}">{{unsubscribe_text}}</a></p>';
-};
 async function atualizar(c:Campanha,reserva:string,campos:Record<string,unknown>) {
   const {data,error}=await admin.from(tabela).update(campos).eq("id",c.id).eq("sender_reserva",reserva)
     .select("id").maybeSingle();
@@ -76,7 +63,7 @@ export async function executarFilaSenderCrm() {
   const cliente=criarClienteSender(config.token);
   let estado=c.sender_estado;
   try {
-    if(c.caixa_email!==config.conta || !Array.isArray(c.anexos)||c.anexos.length||c.total>500)
+    if(c.caixa_email!==config.conta || !Array.isArray(c.anexos)||c.anexos.length>11||c.total>500)
       throw new Error("Campanha Sender fora das regras de envio.");
     if(estado==="despachando") {
       // Um envio interrompido pode ter sido aceito. Consultar o provedor, nunca reenviar.
@@ -149,7 +136,7 @@ export async function executarFilaSenderCrm() {
       await atualizar(c,reserva,{sender_estado:"pronta",sender_reserva:null,sender_reserva_ate:null});return;
     }
     if(!c.sender_campanha_id){
-      const campanha=await cliente.criarCampanha({grupo:c.sender_grupo_id,assunto:`${c.assunto} [OC:${c.id}]`,conteudo:conteudo(c),
+      const campanha=await cliente.criarCampanha({grupo:c.sender_grupo_id,assunto:`${c.assunto} [OC:${c.id}]`,conteudo:await montarHtmlCampanhaSender(c,await obterChaveDescadastroCrm()),
         remetente:config.conta,titulo:`Oricse ${c.id}`});
       await atualizar(c,reserva,{sender_campanha_id:campanha,sender_reserva:null,sender_reserva_ate:null});return;
     }

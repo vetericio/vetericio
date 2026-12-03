@@ -115,7 +115,7 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
     const {data,error}=await supabaseBanco.auth.getSession();
     if(error||!data.session?.access_token) throw new Error("Entre novamente no Admin Geral.");
     const r=await importarAssinaturaGoogleCrm({data:{accessToken:data.session.access_token}});
-    if(r.tipo==="importada")return {assinatura:r.assinatura,imagens:[],imagensOmitidas:(r.imagens?.length??0)+(r.imagensOmitidas??0)};
+    if(r.tipo==="importada")return {assinatura:r.assinatura,imagens:r.imagens??[],imagensOmitidas:r.imagensOmitidas??0};
     if(r.tipo==="sem_assinatura")return {aviso:r.motivo==="sem_texto"
       ? "Não consegui copiar a imagem que o Gmail usa nessa assinatura. Adicione o arquivo da imagem no campo de assinatura."
       : "O Gmail não devolveu a assinatura padrão de novos e-mails. Confira o campo Para novos e-mails nas configurações do Gmail."};
@@ -154,8 +154,11 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
     revisaoFinal.current=null;
     if(!publico||!mensagemLiberada||!total)throw new Error();
     if(total>500)throw new Error("Divida o público em lotes de até 500 destinatários.");
-    if(dados.anexos.length || dados.assinaturaImagens?.length || dados.imagensMensagem?.length)
-      throw new Error("Campanhas pelo Sender ainda não aceitam anexos ou imagens incorporadas.");
+    if(dados.anexos.length)
+      throw new Error("Campanhas pelo Sender aceitam imagens no e-mail, mas não arquivos anexos.");
+    const imagens=[...(dados.assinaturaImagens??[]),...(dados.imagensMensagem??[])];
+    if(imagens.some(a=>tamanhoBase64(a.base64)>2_500_000)||imagens.reduce((n,a)=>n+tamanhoBase64(a.base64),0)>5_000_000)
+      throw new Error("Imagens do Sender: até 2,5 MB por imagem e 5 MB no total.");
     const id=await salvar(dados);
     const {data,error}=await chama("oricse_crm_campanha_revisar_publico",{p_rascunho:id});
     const previa=data?.[0];
@@ -252,12 +255,12 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
         <button type="button" className="inline-flex items-center gap-1 font-bold text-primary" onClick={()=>{setMensagemLiberada(false);revisaoFinal.current=null;}}><ArrowLeft size={15} aria-hidden="true"/> Alterar público</button>
       </div>}
       {canal==="email" && <p className="rounded-xl border bg-card px-4 py-3 text-sm">
-        <strong>De:</strong> {REMETENTE_CAMPANHAS_ORICSE} · Campanha pelo Sender (até 500 destinatários por lote, 500 por hora e 1.500 em 24 horas, envios das 8h às 21h de Brasília, sem anexos). Um código de acompanhamento será acrescentado ao assunto para identificar as respostas no Gmail.
+        <strong>De:</strong> {REMETENTE_CAMPANHAS_ORICSE} · Campanha pelo Sender (até 500 destinatários por lote, 500 por hora e 1.500 em 24 horas, envios das 8h às 21h de Brasília, com imagens e sem arquivos anexos). Um código de acompanhamento será acrescentado ao assunto para identificar as respostas no Gmail.
         {total>500 && <span className="mt-1 block text-destructive">Divida o público em lotes de até 500 destinatários.</span>}
         {!carregando && !senderPronto && <span className="mt-1 block text-destructive">{pendenciasSender.join(" ")||"O Sender ainda não está pronto para campanhas."}</span>}
       </p>}
       <div hidden={!mensagemLiberada || canal!=="email"}>
-        <CrmCampanhaEditor key={chaveEditor} abrirDireto rascunhoInicial={aberto?.dados} totalElegiveis={total} permitirArquivos={false}
+        <CrmCampanhaEditor key={chaveEditor} abrirDireto rascunhoInicial={aberto?.dados} totalElegiveis={total} permitirArquivos={false} permitirImagens
           onSalvarRascunho={async d=>{await salvar(d)}} onImportarAssinatura={importarAssinatura} onPrepararRevisao={prepararRevisao}
           onAgendar={agendar} podeAgendar={senderPronto && total<=500 && !carregando && mensagemLiberada} />
       </div>
