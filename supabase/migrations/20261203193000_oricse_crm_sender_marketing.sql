@@ -368,7 +368,7 @@ create index oricse_crm_sender_despacho_cota on public.oricse_crm_campanhas_agen
 
 create function public.oricse_crm_sender_iniciar(p_campanha uuid,p_reserva uuid)
 returns text language plpgsql security definer set search_path='' as $$
-declare v_agora timestamptz; v_total integer; v_hora bigint; v_dia bigint;
+declare v_agora timestamptz; v_total integer; v_hora bigint; v_dia bigint; v_hora_brasilia time;
 begin
   -- O mesmo portão serializa a cota com novos agendamentos e descadastros no CRM.
   perform 1 from public.oricse_crm_campanhas_portao p where p.principal for update;
@@ -380,6 +380,10 @@ begin
       and c.sender_estado='pronta' and c.sender_reserva=p_reserva
       and c.sender_reserva_ate>v_agora and c.sender_campanha_id is not null for update of c;
   if not found or v_total not between 1 and 500 then return 'bloqueada'; end if;
+  v_hora_brasilia:=(v_agora at time zone 'America/Sao_Paulo')::time;
+  if v_hora_brasilia<time '08:00' or v_hora_brasilia>=time '21:00' then
+    return 'aguardar_horario';
+  end if;
   -- Só um lote no provedor por vez. Um POST incerto também retém a espera.
   if exists(select 1 from public.oricse_crm_campanhas_agendadas c
     where c.provedor='sender' and c.sender_despachado_em is not null and c.sender_concluido_em is null)

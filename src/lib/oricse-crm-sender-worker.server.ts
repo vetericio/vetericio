@@ -157,7 +157,7 @@ export async function executarFilaSenderCrm() {
     const {data:iniciada,error:erro}=await admin.rpc("oricse_crm_sender_iniciar",{
       p_campanha:c.id,p_reserva:reserva,
     });
-    if(!erro && iniciada==="aguardar_limite") {
+    if(!erro && (iniciada==="aguardar_limite" || iniciada==="aguardar_horario")) {
       // Mantém a autorização e o mesmo rascunho remoto; só tenta após a reserva expirar.
       await atualizar(c,reserva,{sender_reserva_ate:new Date(Date.now()+300_000).toISOString()});
       return;

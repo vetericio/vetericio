@@ -7,6 +7,11 @@ if (existsSync(file)) {
   // Mantém as variáveis/secrets cadastrados no painel da Cloudflare a cada deploy.
   config.keep_vars = true;
   config.name = "oricse";
+  // Ativa somente no pipeline de produção. Prévia e desenvolvimento ficam desligados.
+  if (process.env.GITHUB_ACTIONS === "true" && process.env.GITHUB_REF === "refs/heads/main"
+      && process.env.GITHUB_WORKFLOW === "Deploy ORICSE to Cloudflare") {
+    config.vars = { ...config.vars, ORICSE_SENDER_CRM_ENABLED: "1" };
+  }
   // Workers Builds publica a branch para validar o pacote, sem acesso ao app real.
   // Não copiar bindings, rotas, variáveis ou segredos de produção para a prévia.
   config.previews = { vars: { ORICSE_VALIDACAO_ISOLADA: "1" } };
