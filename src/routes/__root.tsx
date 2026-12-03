@@ -427,14 +427,15 @@ function RootComponent() {
         }
         return;
       }
-      const [{ data: perfil, error: erroPerfil }, { data: contexto, error: erroContexto }] = await Promise.all([
-        (supabase as any)
-          .from("app_users")
-          .select("user_id, role")
-          .eq("user_id", session.user.id)
-          .maybeSingle(),
-        supabaseBanco.rpc("oricse_contexto_clinica_atual"),
-      ]);
+      // Iniciar em paralelo preserva a latência dos perfis clínicos. O Admin
+      // pode entrar assim que o perfil chega, sem esperar a clínica atual.
+      const contextoPendente = Promise.resolve(supabaseBanco.rpc("oricse_contexto_clinica_atual"))
+        .then((resposta) => resposta, (error) => ({ data: null, error }));
+      const { data: perfil, error: erroPerfil } = await (supabase as any)
+        .from("app_users")
+        .select("user_id, role")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
       if (!estaAtual()) return;
       if (erroPerfil || !perfil?.user_id) {
         setAutenticado(false);
@@ -444,6 +445,18 @@ function RootComponent() {
         return;
       }
       const papel = perfil.role || "usuario";
+      // O Admin Geral não depende do contexto de clínica para abrir a administração.
+      // Para os demais perfis, a verificação continua obrigatória antes de liberar a tela.
+      if (papel === "admin") {
+        setAcessoPortalNegado(false);
+        setAutenticado(true);
+        setRole(papel);
+        setAcessoTeste(null);
+        setSlugClinicaAtual("");
+        return;
+      }
+      const { data: contexto, error: erroContexto } = await contextoPendente;
+      if (!estaAtual()) return;
       const clinica = contexto?.[0];
       if (papel !== "admin" && (erroContexto || !clinica)) {
         setAutenticado(true);
@@ -461,11 +474,6 @@ function RootComponent() {
       if (!estaAtual()) return;
       setAutenticado(true);
       setRole(papel);
-      if (papel === "admin") {
-        setAcessoTeste(null);
-        setSlugClinicaAtual("");
-        return;
-      }
       const [acessoResp, assinaturaResp] = await Promise.all([
         (supabaseBanco as any).rpc("oricse_meu_acesso"),
         (supabaseBanco as any).rpc("oricse_meu_status_assinatura"),

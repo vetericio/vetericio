@@ -41,10 +41,7 @@ import { diagnosticarDnsDominio, prepararEnderecoOricse } from "@/lib/clinic-dom
 import { ativarSiteOricse } from "@/lib/clinic-site-publish.functions";
 import { dominiosUnicosPorClinica, normalizarDominio, rotuloDisponibilidadeDominio, type EstadoOnlineDominio } from "@/lib/clinic-domain-status";
 import { normalizeClinicMediaUrl, prestigeDefault } from "@/lib/clinic-site";
-import { SiteDaClinica } from "@/routes/site-da-clinica";
 import { enviarArquivoPublicoPlataforma } from "@/lib/platform-drive.functions";
-import { ClinicUsersPanel } from "@/components/admin/ClinicUsersPanel";
-import { ClinicRegistrationData } from "@/components/admin/ClinicRegistrationData";
 import { Button } from "@/components/ui/button";
 import { useAdminNavigation } from "@/components/admin/AdminShell";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -55,6 +52,15 @@ const CrmComercialPanel = lazy(async () => ({
 
 const VisualizacaoSitePanel = lazy(async () => ({
   default: (await import("@/components/admin/VisualizacaoSitePanel")).VisualizacaoSitePanel,
+}));
+const SiteDaClinica = lazy(async () => ({
+  default: (await import("@/routes/site-da-clinica")).SiteDaClinica,
+}));
+const ClinicUsersPanel = lazy(async () => ({
+  default: (await import("@/components/admin/ClinicUsersPanel")).ClinicUsersPanel,
+}));
+const ClinicRegistrationData = lazy(async () => ({
+  default: (await import("@/components/admin/ClinicRegistrationData")).ClinicRegistrationData,
 }));
 
 export const Route = createFileRoute("/admin")({
@@ -453,16 +459,12 @@ function Admin() {
   }
 
   async function carregarTudo() {
-    setCarregandoTaxas(true);
-    const [c, clinicasNaLixeira, u, v, p, cfg, arqs, taxas, dom, assinaturas] = await Promise.all([
+    const [c, u, v, p, cfg, dom, assinaturas] = await Promise.all([
       semClinicasNaLixeira((supabaseBanco as any).from("clinicas").select(CAMPOS_CLINICA)).order("nome"),
-      (supabaseBanco as any).from("clinicas").select(CAMPOS_CLINICA).not("excluido_em", "is", null).order("nome"),
       (supabase as any).from("app_users").select("user_id,username,role,email,created_at").order("username"),
       (supabase as any).from("clinica_usuarios").select("clinica_id,user_id,papel,ativo"),
       (supabase as any).from("oricse_planos").select("id,codigo,nome,publico_alvo,preco,preco_mensal,preco_anual,descricao,itens,usuarios_inclusos,dominio_incluso,ativo,ordem").order("ordem"),
       (supabase as any).from("oricse_config").select("valor").eq("chave", "site_publico").maybeSingle(),
-      (supabase as any).from("drive_arquivos").select("id", { count: "exact", head: true }),
-      (supabaseBanco as any).rpc("oricse_listar_grade_taxas_pagamento"),
       (supabaseBanco as any).from("oricse_dominios_clinica").select(CAMPOS_DOMINIO).order("principal", { ascending: false }).order("hostname"),
       (supabaseBanco as any).from("oricse_assinaturas").select("clinica_id,ciclo,inicio_em,proximo_vencimento_em,ultimo_pagamento_em,status,plano_codigo").order("created_at",{ascending:false}),
     ]);
@@ -471,7 +473,6 @@ function Admin() {
     if (v.error) toast.error(`Não foi possível carregar os vínculos das clínicas: ${v.error.message}`);
     if (dom.error) toast.error(`Não foi possível carregar os domínios das clínicas: ${dom.error.message}`);
     setClinicas(c.data || []);
-    setClinicasLixeira(clinicasNaLixeira.data || []);
     if(assinaturas.error) toast.error("Não foi possível carregar a vigência das assinaturas: "+assinaturas.error.message);
     const porClinica:Record<string,{ciclo:string;inicio_em:string;proximo_vencimento_em:string;ultimo_pagamento_em:string|null;status:string;plano_codigo:string}>={};
     for(const assinatura of assinaturas.data||[]){if(!porClinica[assinatura.clinica_id])porClinica[assinatura.clinica_id]=assinatura;}
@@ -486,40 +487,60 @@ function Admin() {
       itens: Array.isArray(x.itens) ? x.itens : [],
     })));
     setSite({ ...SITE_PADRAO, ...(cfg.data?.valor || {}) });
-    setArquivosDrive(arqs.count || 0);
-    if (taxas.error) {
-      setErroTaxas(`Não foi possível carregar os valores salvos: ${taxas.error.message}`);
-      toast.error("Não foi possível carregar a grade de pagamentos.");
-    } else {
-      const dados = taxas.data || {};
-      setErroTaxas(Array.isArray(dados.modalidades) && dados.modalidades.length > 0 ? null : "O banco não retornou condições de pagamento. Os dados existentes foram preservados.");
-      setGradeTaxas({
-        modalidades: Array.isArray(dados.modalidades) ? dados.modalidades.map((item: any) => ({
-          ...item,
-          mp_percentual: Number(item.mp_percentual || 0),
-          mp_fixo_centavos: Number(item.mp_fixo_centavos || 0),
-          prazo_recebimento_dias: Number(item.prazo_recebimento_dias || 0),
-          parcelas: Number(item.parcelas || 1),
-        })) : [],
-        segmentos: Array.isArray(dados.segmentos) ? dados.segmentos.map((item: any) => ({
-          ...item,
-          oricse_percentual: Number(item.oricse_percentual || 0),
-        })) : [],
-        comissoes: Array.isArray(dados.comissoes) ? dados.comissoes.map((item: any) => ({
-          ...item,
-          prazo_recebimento_dias: Number(item.prazo_recebimento_dias || 0),
-          parcelas: Number(item.parcelas || 1),
-          oricse_percentual: Number(item.oricse_percentual || 0),
-          ativo: Boolean(item.ativo),
-        })) : [],
-      });
-    }
     if (selecionada) {
       const atual = (c.data || []).find((x: Clinica) => x.id === selecionada.id);
       if (atual) setSelecionada(atual);
     }
     setUltimaAtualizacao(new Date().toISOString());
-    setCarregandoTaxas(false);
+  }
+
+  async function carregarExtras(abaAtual: Aba | "visualizacao-site") {
+    if (abaAtual === "lixeira") {
+      const {data,error} = await (supabaseBanco as any).from("clinicas").select(CAMPOS_CLINICA)
+        .not("excluido_em", "is", null).order("nome");
+      if (error) toast.error("Não foi possível carregar a lixeira de clínicas.");
+      else setClinicasLixeira(data || []);
+    }
+    if (abaAtual === "sistema") {
+      const {count,error} = await (supabase as any).from("drive_arquivos")
+        .select("id", { count: "exact", head: true });
+      if (!error) setArquivosDrive(count || 0);
+    }
+    if (abaAtual === "pagamentos") {
+      setCarregandoTaxas(true);
+      try {
+        const taxas = await (supabaseBanco as any).rpc("oricse_listar_grade_taxas_pagamento");
+        if (taxas.error) {
+          setErroTaxas(`Não foi possível carregar os valores salvos: ${taxas.error.message}`);
+          toast.error("Não foi possível carregar a grade de pagamentos.");
+        } else {
+          const dados = taxas.data || {};
+          setErroTaxas(Array.isArray(dados.modalidades) && dados.modalidades.length > 0 ? null : "O banco não retornou condições de pagamento. Os dados existentes foram preservados.");
+          setGradeTaxas({
+            modalidades: Array.isArray(dados.modalidades) ? dados.modalidades.map((item: any) => ({
+              ...item,
+              mp_percentual: Number(item.mp_percentual || 0),
+              mp_fixo_centavos: Number(item.mp_fixo_centavos || 0),
+              prazo_recebimento_dias: Number(item.prazo_recebimento_dias || 0),
+              parcelas: Number(item.parcelas || 1),
+            })) : [],
+            segmentos: Array.isArray(dados.segmentos) ? dados.segmentos.map((item: any) => ({
+              ...item,
+              oricse_percentual: Number(item.oricse_percentual || 0),
+            })) : [],
+            comissoes: Array.isArray(dados.comissoes) ? dados.comissoes.map((item: any) => ({
+              ...item,
+              prazo_recebimento_dias: Number(item.prazo_recebimento_dias || 0),
+              parcelas: Number(item.parcelas || 1),
+              oricse_percentual: Number(item.oricse_percentual || 0),
+              ativo: Boolean(item.ativo),
+            })) : [],
+          });
+        }
+      } finally {
+        setCarregandoTaxas(false);
+      }
+    }
   }
 
   async function salvarGradeTaxas(clinicaId: string | null, modalidades: TaxaModalidade[], segmentos: TaxaSegmento[]) {
@@ -559,7 +580,7 @@ function Admin() {
     setSalvandoTaxas(false);
     if (error) return toast.error(error.message);
     toast.success(clinicaId ? "Condições exclusivas da clínica salvas." : "Tabela geral de pagamentos salva.");
-    await carregarTudo();
+    await carregarExtras("pagamentos");
   }
 
   async function salvarComissoesOricse(clinicaId: string | null, comissoes: TaxaComissao[]) {
@@ -586,7 +607,7 @@ function Admin() {
     setSalvandoTaxas(false);
     if (error) return toast.error(error.message);
     toast.success(clinicaId ? "Comissões exclusivas da clínica salvas." : "Comissões gerais ORICSE salvas.");
-    await carregarTudo();
+    await carregarExtras("pagamentos");
   }
 
   async function carregarDrive(id: string) {
@@ -851,7 +872,7 @@ function Admin() {
       if(error)throw error;
       toast.success("Enviado à Lixeira por até 360 dias.");
       setSolicitacaoSelecionada(null);setSelecionada(null);
-      await Promise.all([carregarTudo(),carregarSolicitacoes()]);
+      await Promise.all([carregarTudo(),carregarSolicitacoes(),carregarExtras("lixeira")]);
     }catch(e){toast.error(e instanceof Error?e.message:"Falha ao enviar para a Lixeira.");}
     finally{setProcessandoLixeira(null);}
   }
@@ -861,7 +882,7 @@ function Admin() {
       const {error}=await (supabaseBanco as any).rpc("oricse_admin_lixeira_restaurar",{p_tipo:tipo,p_id:id});
       if(error)throw error;
       toast.success("Registro restaurado. A clínica permanece bloqueada até autorização.");
-      await Promise.all([carregarTudo(),carregarSolicitacoes()]);
+      await Promise.all([carregarTudo(),carregarSolicitacoes(),carregarExtras("lixeira")]);
     }catch(e){toast.error(e instanceof Error?e.message:"Falha ao restaurar.");}
     finally{setProcessandoLixeira(null);}
   }
@@ -878,7 +899,7 @@ function Admin() {
       toast.success(`"${item.nome}" excluído permanentemente, com registro de auditoria.`);
       setExclusaoPermanente(null);
       setConfirmacaoPermanente("");
-      await Promise.all([carregarTudo(),carregarSolicitacoes()]);
+      await Promise.all([carregarTudo(),carregarSolicitacoes(),carregarExtras("lixeira")]);
     }catch(e){
       toast.error(e instanceof Error?e.message:"Falha ao excluir permanentemente. Os dados foram preservados.");
     }finally{setProcessandoLixeira(null);}
@@ -904,6 +925,7 @@ function Admin() {
   }
 
   useEffect(() => { void carregarTudo(); void carregarSolicitacoes(); }, []);
+  useEffect(() => { void carregarExtras(aba); }, [aba]);
   // A navegação principal altera a aba pelo contexto, sem passar por abrirPainel.
   // Carrega os atalhos salvos quando a área unificada é aberta.
   useEffect(() => { if (aba === "site" || aba === "paginas") void carregarRotas(); }, [aba]);
@@ -1353,7 +1375,7 @@ function Admin() {
           <div className="rounded-xl border bg-white px-4 py-3 text-right">
             <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Última atualização</p>
             <p className="mt-1 text-sm font-black">{dataHoraBR(ultimaAtualizacao)}</p>
-            <button type="button" onClick={() => { void carregarTudo(); void carregarSolicitacoes(); }} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"><RefreshCcw size={13}/> Atualizar painel</button>
+            <button type="button" onClick={() => { void carregarTudo(); void carregarSolicitacoes(); void carregarExtras(aba); }} className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"><RefreshCcw size={13}/> Atualizar painel</button>
           </div>
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -1460,7 +1482,7 @@ function Admin() {
     </Card>;
   };
 
-  const renderUsuariosClinica = () => !selecionada ? null : <ClinicUsersPanel clinica={{ id: selecionada.id, nome: selecionada.nome, limite_usuarios: selecionada.limite_usuarios }} usuariosDaClinica={usuariosDaClinica as any} perfis={PERFIS} onAtualizarVinculo={atualizarVinculo} onRefresh={carregarTudo} />;
+  const renderUsuariosClinica = () => !selecionada ? null : <Suspense fallback={<p role="status">Carregando equipe…</p>}><ClinicUsersPanel clinica={{ id: selecionada.id, nome: selecionada.nome, limite_usuarios: selecionada.limite_usuarios }} usuariosDaClinica={usuariosDaClinica as any} perfis={PERFIS} onAtualizarVinculo={atualizarVinculo} onRefresh={carregarTudo} /></Suspense>;
 
   const renderDriveClinica = () => !selecionada ? null : <Card><div className="flex items-center gap-2"><Database size={20}/><h2 className="text-xl font-bold">Google Drive · {selecionada.nome}</h2></div><p className="mt-1 text-sm text-muted-foreground">A ORICSE cria uma pasta própria para cada clínica. Se necessário, você pode conectar uma pasta personalizada.</p><div className="mt-4 rounded-xl border bg-slate-50 p-4"><div className="text-sm font-semibold">Destino atual</div><div className="mt-1 text-lg font-bold">{drive?.modo === "personalizado" ? "Drive personalizado" : "Drive da ORICSE"}</div><div className="text-xs text-muted-foreground">Status: {drive?.status || "pendente"}</div>{drive?.root_folder_url && <a href={drive.root_folder_url} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-primary underline">Abrir pasta <ExternalLink size={14}/></a>}</div><label className="mt-4 block text-sm font-semibold">Pasta personalizada<input value={pasta} onChange={(e) => setPasta(e.target.value)} placeholder="Cole o link de uma pasta do Google Drive" className="mt-2 min-h-12 w-full rounded-xl border px-3 font-normal"/></label><div className="mt-3 flex flex-wrap gap-2"><button disabled={ocupado} onClick={conectarDrive} className="rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground disabled:opacity-60">Testar e conectar</button><button disabled={ocupado} onClick={usarPadrao} className="inline-flex items-center gap-2 rounded-xl border px-4 py-3 font-semibold"><RefreshCcw size={17}/> Usar Drive da ORICSE</button></div></Card>;
 
@@ -1767,7 +1789,7 @@ function Admin() {
 
       {editorSiteAberto && <section id="oricse-editor-visual-da-clinica" className="min-w-0 overflow-hidden rounded-xl border bg-white shadow-sm">
         <div className="flex items-center justify-between border-b px-3 py-2"><p className="text-xs font-bold">Editor visual · {selecionada.nome}</p><button type="button" className="rounded-lg border px-3 py-1.5 text-xs font-bold" onClick={() => setEditorSiteAberto(false)}>Fechar editor</button></div>
-        <SiteDaClinica key={selecionada.id} adminClinicaId={selecionada.id} embedded onPublished={() => { setRevisaoStatusSite((valor) => valor + 1); setEditorSiteAberto(false); if (enderecoOricse?.publicar_site && enderecoOricse.status === "ativo") void verificarDisponibilidadeDominio(enderecoOricse); }}/>
+        <Suspense fallback={<p role="status">Carregando editor do site…</p>}><SiteDaClinica key={selecionada.id} adminClinicaId={selecionada.id} embedded onPublished={() => { setRevisaoStatusSite((valor) => valor + 1); setEditorSiteAberto(false); if (enderecoOricse?.publicar_site && enderecoOricse.status === "ativo") void verificarDisponibilidadeDominio(enderecoOricse); }}/></Suspense>
       </section>}
 
       <section className="overflow-hidden rounded-xl border bg-white shadow-sm">
@@ -2089,14 +2111,14 @@ function Admin() {
             <h2 className="truncate text-xl font-black">{selecionada.nome}</h2>
             <p className="text-xs text-muted-foreground">{selecionada.slug}.oricse.com.br · {selecionada.plano} · {selecionada.status}</p>
           </div>
-          <button type="button" disabled={cadastroOcupado} onClick={() => { void carregarTudo(); void carregarSolicitacoes(); }} className="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-xs font-bold"><RefreshCcw size={13}/> Atualizar</button>
+          <button type="button" disabled={cadastroOcupado} onClick={() => { void carregarTudo(); void carregarSolicitacoes(); void carregarExtras(aba); }} className="inline-flex items-center gap-1 rounded-lg border px-3 py-2 text-xs font-bold"><RefreshCcw size={13}/> Atualizar</button>
         </div>
         <nav aria-label="Seções da clínica" className="flex flex-wrap gap-1 px-3 py-2">
           {abas.map(({ id, nome, Icone }) => <button key={id} type="button" onClick={() => setAbaClinica(id)} aria-current={abaClinica === id ? "page" : undefined} className={"inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition " + (abaClinica === id ? "bg-primary text-primary-foreground" : "text-slate-700 hover:bg-slate-100")}><Icone size={15}/>{nome}</button>)}
         </nav>
       </div>
       {abaClinica === "cadastro" && renderCadastroClinica()}
-      {abaClinica === "dados" && <ClinicRegistrationData key={selecionada.id} clinicId={selecionada.id}/>}
+      {abaClinica === "dados" && <Suspense fallback={<p role="status">Carregando dados cadastrais…</p>}><ClinicRegistrationData key={selecionada.id} clinicId={selecionada.id}/></Suspense>}
       {abaClinica === "situacao" && renderSituacao()}
       {abaClinica === "usuarios" && renderUsuariosClinica()}
       {abaClinica === "drive" && renderDriveClinica()}
@@ -2543,7 +2565,7 @@ function Admin() {
             <div className="flex items-center justify-between gap-3 rounded-xl border bg-slate-50 p-4"><span><strong>Solicitações sem conclusão</strong><span className="mt-0.5 block text-sm text-muted-foreground">Entradas que ainda não foram autorizadas.</span></span><strong className={solicitacoesEmAberto.length ? "text-primary" : "text-emerald-700"}>{solicitacoesEmAberto.length}</strong></div>
             <div className="flex items-center justify-between gap-3 rounded-xl border bg-slate-50 p-4"><span><strong>Atualização administrativa</strong><span className="mt-0.5 block text-sm text-muted-foreground">Dados carregados nesta sessão.</span></span><strong className="text-sm">{dataHoraBR(ultimaAtualizacao)}</strong></div>
           </div>
-          <button type="button" onClick={() => { void carregarTudo(); void carregarSolicitacoes(); }} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border bg-white px-4 py-2.5 text-sm font-bold hover:bg-slate-50"><RefreshCcw size={16}/> Atualizar informações</button>
+          <button type="button" onClick={() => { void carregarTudo(); void carregarSolicitacoes(); void carregarExtras(aba); }} className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-xl border bg-white px-4 py-2.5 text-sm font-bold hover:bg-slate-50"><RefreshCcw size={16}/> Atualizar informações</button>
         </Card>
       </div>
     </div>;
