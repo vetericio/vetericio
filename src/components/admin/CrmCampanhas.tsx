@@ -245,7 +245,7 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
           <button type="button" className="rounded-full border bg-card px-3 py-1.5 hover:border-primary" onClick={()=>alterarPublico({modo:"segmento",resposta:"sem_resposta"})}>Sem resposta por e-mail</button>
         </div>
         <CrmPublicoCampanha canal={canal} valor={publico} onChange={alterarPublico} onConsultar={consultarPublico} aConsultar={consultaPublico} previa={previaPublico} erro={erroPublico} />
-        <button type="button" disabled={!total||total>500||!!erroPublico||consultaPublico} onClick={()=>setMensagemLiberada(true)}
+        <button type="button" disabled={!total||total>(canal==="whatsapp"?100_000:500)||!!erroPublico||consultaPublico} onClick={()=>setMensagemLiberada(true)}
           className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-xl bg-primary px-4 text-sm font-black text-primary-foreground disabled:opacity-45">
           Continuar com {total.toLocaleString("pt-BR")} {total===1?"contato":"contatos"} <ArrowRight size={17} aria-hidden="true"/>
         </button>
