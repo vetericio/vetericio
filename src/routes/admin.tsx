@@ -494,7 +494,7 @@ function Admin() {
     setUltimaAtualizacao(new Date().toISOString());
   }
 
-  async function carregarExtras(abaAtual: Aba) {
+  async function carregarExtras(abaAtual: Aba | "visualizacao-site") {
     if (abaAtual === "lixeira") {
       const {data,error} = await (supabaseBanco as any).from("clinicas").select(CAMPOS_CLINICA)
         .not("excluido_em", "is", null).order("nome");
