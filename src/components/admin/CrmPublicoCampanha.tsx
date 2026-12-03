@@ -73,7 +73,7 @@ type Props = {
   erro?: string | null;
 };
 
-const MAX_EMAILS = 500;
+const MAX_EMAILS = 2500;
 const TAMANHO_AMOSTRA = 10;
 const EMAIL =
   /^[A-Z0-9!#$%&'*+\-/=?^_`{|}~]+(?:\.[A-Z0-9!#$%&'*+\-/=?^_`{|}~]+)*@(?:[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?\.)+[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?$/i;
@@ -202,7 +202,7 @@ export function CrmPublicoCampanha({
     }
     const emails = Array.from(new Set([...valor.emails, ...entradas]));
     if (emails.length > MAX_EMAILS) {
-      setFalhaEmails("Escolha até 500 e-mails nesta seleção.");
+      setFalhaEmails("Escolha até 2.500 e-mails nesta seleção.");
       return;
     }
     if (emails.length !== valor.emails.length) mudar({ modo: "individuais", emails });
@@ -357,7 +357,7 @@ export function CrmPublicoCampanha({
               </button>
             </div>
             <p id={id + "-ajuda-emails"} className="text-xs leading-relaxed text-muted-foreground">
-              Digite ou cole até 500 endereços. Separe por vírgula, espaço ou linha e clique em
+              Digite ou cole até 2.500 endereços. Separe por vírgula, espaço ou linha e clique em
               Adicionar. {whatsapp && "O Oricse procura o WhatsApp vinculado a cada e-mail."}
             </p>
             {falhaEmails && (
