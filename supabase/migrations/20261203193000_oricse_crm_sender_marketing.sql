@@ -57,7 +57,7 @@ begin
     or p_total is null or p_total not between 1 and 2500 then
     raise exception 'Revise a campanha e o público antes de agendar.' using errcode='22023';
   end if;
-  if p_total>200 then raise exception 'Divida a campanha Sender em lotes de até 200 destinatários.' using errcode='22023'; end if;
+  if p_total>500 then raise exception 'Divida a campanha Sender em lotes de até 500 destinatários.' using errcode='22023'; end if;
   select * into r from public.oricse_crm_campanhas_rascunhos d
     where d.id=p_rascunho and d.autor_id=v_autor for update;
   if not found then raise exception 'Rascunho não encontrado.' using errcode='22023'; end if;
@@ -379,7 +379,7 @@ begin
     where c.id=p_campanha and c.provedor='sender' and c.estado='agendada'
       and c.sender_estado='pronta' and c.sender_reserva=p_reserva
       and c.sender_reserva_ate>v_agora and c.sender_campanha_id is not null for update of c;
-  if not found or v_total not between 1 and 200 then return 'bloqueada'; end if;
+  if not found or v_total not between 1 and 500 then return 'bloqueada'; end if;
   -- Só um lote no provedor por vez. Um POST incerto também retém a espera.
   if exists(select 1 from public.oricse_crm_campanhas_agendadas c
     where c.provedor='sender' and c.sender_despachado_em is not null and c.sender_concluido_em is null)
@@ -389,7 +389,7 @@ begin
     into v_hora,v_dia from public.oricse_crm_campanhas_agendadas c
     where c.provedor='sender' and c.sender_despachado_em is not null
       and c.sender_concluido_em>v_agora-interval '24 hours';
-  if v_hora+v_total>200 or v_dia+v_total>500 then return 'aguardar_limite'; end if;
+  if v_hora+v_total>500 or v_dia+v_total>1500 then return 'aguardar_limite'; end if;
   if exists (select 1 from (
     select distinct d.hash_email from public.oricse_crm_campanhas_destinos d
     join public.oricse_crm_campanhas_agendadas c on c.id=d.campanha_id

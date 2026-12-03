@@ -76,7 +76,7 @@ export async function executarFilaSenderCrm() {
   const cliente=criarClienteSender(config.token);
   let estado=c.sender_estado;
   try {
-    if(c.caixa_email!==config.conta || !Array.isArray(c.anexos)||c.anexos.length||c.total>200)
+    if(c.caixa_email!==config.conta || !Array.isArray(c.anexos)||c.anexos.length||c.total>500)
       throw new Error("Campanha Sender fora das regras de envio.");
     if(estado==="despachando") {
       // Um envio interrompido pode ter sido aceito. Consultar o provedor, nunca reenviar.
