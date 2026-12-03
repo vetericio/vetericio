@@ -7,6 +7,11 @@ if (existsSync(file)) {
   // Mantém as variáveis/secrets cadastrados no painel da Cloudflare a cada deploy.
   config.keep_vars = true;
   config.name = "oricse";
+  // Ativa somente no pipeline de produção. Prévia e desenvolvimento ficam desligados.
+  if (process.env.GITHUB_ACTIONS === "true" && process.env.GITHUB_REF === "refs/heads/main"
+      && process.env.GITHUB_WORKFLOW === "Deploy ORICSE to Cloudflare") {
+    config.vars = { ...config.vars, ORICSE_SENDER_CRM_ENABLED: "1" };
+  }
   // Workers Builds publica a branch para validar o pacote, sem acesso ao app real.
   // Não copiar bindings, rotas, variáveis ou segredos de produção para a prévia.
   config.previews = { vars: { ORICSE_VALIDACAO_ISOLADA: "1" } };
@@ -33,6 +38,8 @@ if (existsSync(file)) {
   writeFileSync(wrapperPath, [
     'import worker from ' + JSON.stringify(importMain) + ';',
     'import { executarFilaCampanhasOricse } from "../../src/lib/oricse-crm-campanha-worker.server.ts";',
+    'import { executarFilaSenderCrm } from "../../src/lib/oricse-crm-sender-worker.server.ts";',
+    'import { executarRespostasSenderCrm } from "../../src/lib/oricse-crm-sender-gmail.server.ts";',
     'import { registrarVisualizacaoSite, responderVisualizacoesSite } from "../../src/lib/oricse-visualizacoes.server.ts";',
     'import { ROTA_LER_VISUALIZACOES, ROTA_REGISTRAR_VISUALIZACAO } from "../../src/lib/oricse-visualizacoes.ts";',
     'export { OricseWriteCoordinator } from ' + JSON.stringify(importCoordinator) + ';',
@@ -40,7 +47,11 @@ if (existsSync(file)) {
     'export default {',
     '  ...worker,',
     '  scheduled(_event, env, ctx) {',
-    '    if (env?.ORICSE_VALIDACAO_ISOLADA !== "1") ctx.waitUntil(executarFilaCampanhasOricse());',
+    '    if (env?.ORICSE_VALIDACAO_ISOLADA !== "1") {',
+    '      ctx.waitUntil(executarFilaCampanhasOricse());',
+    '      ctx.waitUntil(executarFilaSenderCrm());',
+    '      ctx.waitUntil(executarRespostasSenderCrm());',
+    '    }',
     '  },',
     '  fetch(request, env, ctx) {',
     '    const pathname = new URL(request.url).pathname;',

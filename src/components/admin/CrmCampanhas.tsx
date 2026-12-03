@@ -4,7 +4,8 @@ import { REMETENTE_CAMPANHAS_ORICSE } from "@/lib/oricse-crm-remetente";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, FileText, Mail, MessageCircle, UsersRound } from "lucide-react";
 import { supabaseBanco } from "@/integrations/supabase/client";
-import { consultarStatusGmailCrm, importarAssinaturaGoogleCrm } from "@/lib/oricse-crm-gmail.functions";
+import { importarAssinaturaGoogleCrm } from "@/lib/oricse-crm-gmail.functions";
+import { consultarStatusSenderCrm } from "@/lib/oricse-crm-sender.functions";
 import { AdminProgress } from "@/components/admin/AdminProgress";
 import { CrmCampanhaEditor, type DadosCrmCampanhaEditor } from "./CrmCampanhaEditor";
 import { CrmPublicoCampanha, type PreviaPublicoCrmCampanha, type PublicoCrmCampanha } from "./CrmPublicoCampanha";
@@ -16,6 +17,7 @@ const contatos = () => (supabaseBanco as any).from("oricse_crm_comercial_contato
 const maxAnexos = LIMITE_ARQUIVOS_CAMPANHA;
 type Linha = { id: string; assunto: string; criado_em: string };
 type Campanha = {campanha_id:string; assunto:string; horario:string; estado:string; total:number; enviados:number;
+  provedor?:"gmail"|"sender";sender_estado?:string|null;
   pendentes:number; excluidos:number; cancelados:number; recusados:number; incertos:number; marcados:number; marcacao_falhou:number;
   bloqueio_global?:string|null};
 const rotulosCampanha:Record<string,string>={agendada:"Agendada",pausada:"Pausada",concluida:"Concluída",cancelada:"Cancelada"};
@@ -36,8 +38,8 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
   const versaoConsulta=useRef(0);
   const revisaoFinal=useRef<{id:string;hash:string;total:number}|null>(null);
   const total=previaPublico?.total??0;
-  const [autorizadas,setAutorizadas]=useState(false);
-  const [remetentePronto,setRemetentePronto]=useState(false);
+  const [senderPronto,setSenderPronto]=useState(false);
+  const [pendenciasSender,setPendenciasSender]=useState<string[]>([]);
   const [espelhos,setEspelhos]=useState<Record<string,string>>({});
   const [campanhas,setCampanhas]=useState<Campanha[]>([]);
   const [detalhes,setDetalhes]=useState<string|null>(null);
@@ -58,15 +60,15 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
     setErro("");
     void (async ()=>{
       try {
-        const [d,c,g,auth]=await Promise.all([
+        const [d,c,g,sender]=await Promise.all([
           consulta ? {data:[],error:null} : rascunhos().select("id,assunto,criado_em").order("criado_em",{ ascending:false }).order("id",{ ascending:false }).limit(20),
           consulta ? chama("oricse_crm_campanha_listar") : {data:[],error:null},
           consulta ? chama("oricse_crm_campanha_espelhos") : {data:[],error:null},
           consulta ? null : supabaseBanco.auth.getSession().then(({data})=>data.session?.access_token
-            ? consultarStatusGmailCrm({data:{accessToken:data.session.access_token}}).catch(()=>null) : null),
+            ? consultarStatusSenderCrm({data:{accessToken:data.session.access_token}}).catch(()=>null) : null),
         ]);
         if(d.error||c.error) throw new Error();
-        if(ativo){setLinhas(d.data??[]);setCampanhas(c.data??[]);setEspelhos(Object.fromEntries((g.data??[]).map((x:{campanha_id:string;google_estado:string})=>[x.campanha_id,x.google_estado])));setAutorizadas(auth?.campanhas===true);setRemetentePronto(auth?.remetentePronto===true);}
+        if(ativo){setLinhas(d.data??[]);setCampanhas(c.data??[]);setEspelhos(Object.fromEntries((g.data??[]).map((x:{campanha_id:string;google_estado:string})=>[x.campanha_id,x.google_estado])));setSenderPronto(sender?.pronto===true);setPendenciasSender(sender?.pendencias??[]);}
       } catch {if(ativo)setErro("Não foi possível carregar as campanhas.");}
       finally {if(ativo)setCarregando(false);}
     })();
@@ -113,7 +115,7 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
     const {data,error}=await supabaseBanco.auth.getSession();
     if(error||!data.session?.access_token) throw new Error("Entre novamente no Admin Geral.");
     const r=await importarAssinaturaGoogleCrm({data:{accessToken:data.session.access_token}});
-    if(r.tipo==="importada")return {assinatura:r.assinatura,imagens:r.imagens,imagensOmitidas:r.imagensOmitidas};
+    if(r.tipo==="importada")return {assinatura:r.assinatura,imagens:[],imagensOmitidas:(r.imagens?.length??0)+(r.imagensOmitidas??0)};
     if(r.tipo==="sem_assinatura")return {aviso:r.motivo==="sem_texto"
       ? "Não consegui copiar a imagem que o Gmail usa nessa assinatura. Adicione o arquivo da imagem no campo de assinatura."
       : "O Gmail não devolveu a assinatura padrão de novos e-mails. Confira o campo Para novos e-mails nas configurações do Gmail."};
@@ -151,6 +153,9 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
   async function prepararRevisao(dados:DadosCrmCampanhaEditor) {
     revisaoFinal.current=null;
     if(!publico||!mensagemLiberada||!total)throw new Error();
+    if(total>500)throw new Error("Divida o público em lotes de até 500 destinatários.");
+    if(dados.anexos.length || dados.assinaturaImagens?.length || dados.imagensMensagem?.length)
+      throw new Error("Campanhas pelo Sender ainda não aceitam anexos ou imagens incorporadas.");
     const id=await salvar(dados);
     const {data,error}=await chama("oricse_crm_campanha_revisar_publico",{p_rascunho:id});
     const previa=data?.[0];
@@ -160,8 +165,8 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
   }
   async function agendar(dados: DadosCrmCampanhaEditor) {
     const r=revisaoFinal.current;
-    if(!autorizadas||!remetentePronto||!dados.agendadoPara||!r||r.total!==total)throw new Error("Revise novamente antes de agendar.");
-    const final=await chama("oricse_crm_campanha_agendar",{p_rascunho:r.id,p_assinatura_revisao:r.hash,p_total:r.total});
+    if(!senderPronto||!dados.agendadoPara||!r||r.total!==total)throw new Error("O Sender ainda não está pronto. Revise novamente antes de agendar.");
+    const final=await chama("oricse_crm_campanha_agendar_sender",{p_rascunho:r.id,p_assinatura_revisao:r.hash,p_total:r.total});
     if(final.error||typeof final.data!=="string")throw new Error("Agendamento não confirmado. Confira a lista antes de tentar de novo.");
     setAberto(null);alterarPublico(null);irParaConsulta?.();
     setAtualizacao(n=>n+1);
@@ -237,7 +242,7 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
           <button type="button" className="rounded-full border bg-card px-3 py-1.5 hover:border-primary" onClick={()=>alterarPublico({modo:"segmento",resposta:"sem_resposta"})}>Sem resposta por e-mail</button>
         </div>
         <CrmPublicoCampanha canal={canal} valor={publico} onChange={alterarPublico} onConsultar={consultarPublico} aConsultar={consultaPublico} previa={previaPublico} erro={erroPublico} />
-        <button type="button" disabled={!total||!!erroPublico||consultaPublico} onClick={()=>setMensagemLiberada(true)}
+        <button type="button" disabled={!total||total>500||!!erroPublico||consultaPublico} onClick={()=>setMensagemLiberada(true)}
           className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-xl bg-primary px-4 text-sm font-black text-primary-foreground disabled:opacity-45">
           Continuar com {total.toLocaleString("pt-BR")} {total===1?"contato":"contatos"} <ArrowRight size={17} aria-hidden="true"/>
         </button>
@@ -247,13 +252,14 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
         <button type="button" className="inline-flex items-center gap-1 font-bold text-primary" onClick={()=>{setMensagemLiberada(false);revisaoFinal.current=null;}}><ArrowLeft size={15} aria-hidden="true"/> Alterar público</button>
       </div>}
       {canal==="email" && <p className="rounded-xl border bg-card px-4 py-3 text-sm">
-        <strong>De:</strong> {REMETENTE_CAMPANHAS_ORICSE}
-        {!carregando && autorizadas && !remetentePronto && <span className="mt-1 block text-destructive">O Gmail ainda não confirmou este remetente. Confira “Enviar e-mail como” no Gmail e atualize esta tela.</span>}
+        <strong>De:</strong> {REMETENTE_CAMPANHAS_ORICSE} · Campanha pelo Sender (até 500 destinatários por lote, 500 por hora e 1.500 em 24 horas, envios das 8h às 21h de Brasília, sem anexos). Um código de acompanhamento será acrescentado ao assunto para identificar as respostas no Gmail.
+        {total>500 && <span className="mt-1 block text-destructive">Divida o público em lotes de até 500 destinatários.</span>}
+        {!carregando && !senderPronto && <span className="mt-1 block text-destructive">{pendenciasSender.join(" ")||"O Sender ainda não está pronto para campanhas."}</span>}
       </p>}
       <div hidden={!mensagemLiberada || canal!=="email"}>
-        <CrmCampanhaEditor key={chaveEditor} abrirDireto rascunhoInicial={aberto?.dados} totalElegiveis={total}
+        <CrmCampanhaEditor key={chaveEditor} abrirDireto rascunhoInicial={aberto?.dados} totalElegiveis={total} permitirArquivos={false}
           onSalvarRascunho={async d=>{await salvar(d)}} onImportarAssinatura={importarAssinatura} onPrepararRevisao={prepararRevisao}
-          onAgendar={agendar} podeAgendar={autorizadas && remetentePronto && !carregando && mensagemLiberada} />
+          onAgendar={agendar} podeAgendar={senderPronto && total<=500 && !carregando && mensagemLiberada} />
       </div>
       {mensagemLiberada && canal==="whatsapp" && <CrmCampanhaWhatsApp chavePublico={JSON.stringify(publico)}
         totalElegiveis={total} resolverPagina={resolverWhatsApp} marcarComoEnviado={registrarWhatsApp} />}
@@ -273,7 +279,7 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
         return <div key={c.campanha_id} className="grid gap-2 rounded-lg border p-3 text-sm">
           <div className="flex flex-wrap justify-between gap-2">
             <strong className="break-all">{c.assunto}</strong>
-            <span>{rotulosCampanha[c.estado]??"Em revisão"} · {exibirHorario(c.horario)}</span>
+            <span>{rotulosCampanha[c.estado]??"Em revisão"} · {c.provedor==="sender"?"Sender":"Gmail"} · {exibirHorario(c.horario)}</span>
           </div>
           <progress className="h-2 w-full" max={Math.max(1,c.total)} value={Math.max(0,processados)} aria-label="Progresso da campanha" />
           <p>{c.enviados} enviados de {c.total}{c.pendentes>0 ? ` · ${c.pendentes} pendentes` : ""}{c.incertos>0 ? ` · ${c.incertos} sem confirmação` : ""}
@@ -285,13 +291,14 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
             {detalhes===c.campanha_id?"Fechar destinatários":"Ver destinatários"}</button>
           {espelhos[c.campanha_id]==="espelhado" && <p className="text-muted-foreground">No Google Calendário</p>}
           {espelhos[c.campanha_id]==="falhou" && <p className="text-destructive">Não foi possível atualizar o Google Calendário.</p>}
-          {c.bloqueio_global && <p className="text-destructive">A fila está pausada. Confira os envios sem confirmação antes de retomar.</p>}
+          {c.provedor==="sender" && ["incerta","falhou"].includes(c.sender_estado??"") && <p className="text-destructive">O Sender não confirmou este envio. Confira a campanha no Sender antes de qualquer nova tentativa.</p>}
+          {c.provedor!=="sender" && c.bloqueio_global && <p className="text-destructive">A fila está pausada. Confira os envios sem confirmação antes de retomar.</p>}
           {["agendada","pausada"].includes(c.estado) && (cancelarId===c.campanha_id
             ? <div className="flex flex-wrap items-center gap-3"><span>Os e-mails já enviados não podem ser recolhidos.</span>
               <button type="button" disabled={cancelando} className="text-destructive underline" onClick={()=>void cancelar(c.campanha_id)}>Confirmar cancelamento</button>
               <button type="button" disabled={cancelando} onClick={()=>setCancelarId(null)}>Voltar</button></div>
             : <button type="button" className="justify-self-start text-destructive underline" onClick={()=>setCancelarId(c.campanha_id)}>Cancelar campanha</button>)}
-          {detalhes===c.campanha_id && <CrmCampanhaDestinatarios key={c.campanha_id} id={c.campanha_id} enviados={c.enviados} />}
+          {detalhes===c.campanha_id && <CrmCampanhaDestinatarios key={c.campanha_id} id={c.campanha_id} enviados={c.enviados} provedor={c.provedor??"gmail"} />}
         </div>;
       })}
     </div>}

@@ -12,7 +12,7 @@ const dataHora=(d:string)=>new Intl.DateTimeFormat("pt-BR",{dateStyle:"short",ti
 const botao="min-h-10 rounded-lg border px-3 text-sm font-semibold hover:bg-muted disabled:opacity-50";
 const rpc=(nome:string,args:Record<string,unknown>)=>(supabaseBanco as any).rpc(nome,args);
 
-export function CrmCampanhaDestinatarios({id,enviados}:{id:string;enviados:number}){
+export function CrmCampanhaDestinatarios({id,enviados,provedor="gmail"}:{id:string;enviados:number;provedor?:"gmail"|"sender"}){
   const [escolha,setEscolha]=useState<{filtro:Filtro;pagina:number}>({filtro:"todos",pagina:0});
   const [linhas,setLinhas]=useState<Linha[]>([]);
   const [total,setTotal]=useState(0);
@@ -40,6 +40,7 @@ export function CrmCampanhaDestinatarios({id,enviados}:{id:string;enviados:numbe
   },[id,escolha,revisao,enviados]);
 
   async function sincronizar(){
+    if(provedor!=="gmail")return;
     if(sincronizando.current)return;
     sincronizando.current=true;setRetorno("");setSincroniza(0);
     let visitados=0,conferidas=0;
@@ -68,7 +69,7 @@ export function CrmCampanhaDestinatarios({id,enviados}:{id:string;enviados:numbe
   return <section className="grid gap-3 rounded-xl border bg-background p-3 sm:p-4" aria-label="Destinatários da campanha">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <h5 className="text-base font-bold">Destinatários enviados</h5>
-      <button type="button" disabled={!enviados||sincroniza!==null} className={botao} onClick={()=>void sincronizar()}>Atualizar respostas do Gmail</button>
+      {provedor==="gmail" && <button type="button" disabled={!enviados||sincroniza!==null} className={botao} onClick={()=>void sincronizar()}>Atualizar respostas do Gmail</button>}
     </div>
     {sincroniza!==null&&<div className="grid gap-1"><AdminProgress label={`Conferindo respostas: ${sincroniza} de ${enviados}`} />
       <progress aria-label="Progresso da conferência de respostas" className="h-2 w-full" max={Math.max(1,enviados)} value={Math.min(sincroniza,enviados)} /></div>}
@@ -78,7 +79,9 @@ export function CrmCampanhaDestinatarios({id,enviados}:{id:string;enviados:numbe
         className={botao+(escolha.filtro===filtro?" bg-primary/10 text-primary":"")}
         onClick={()=>setEscolha({filtro,pagina:0})}>{rotulo}</button>)}
     </div>
-    <p className="text-xs text-muted-foreground">“Enviado” indica envio pelo Gmail. O texto das respostas continua no Gmail.</p>
+    <p className="text-xs text-muted-foreground">{provedor==="gmail"
+      ? "“Enviado” indica envio pelo Gmail. O texto das respostas continua no Gmail."
+      : "“Enviado” indica envio registrado pelo Sender. O CRM confere automaticamente os cabeçalhos das respostas no Gmail. Respostas sem o código da campanha permanecem no Gmail para conferência."}</p>
     {carregando&&<AdminProgress label="Carregando destinatários…" />}
     {erro&&<p role="alert" className="text-destructive">{erro}</p>}
     {!carregando&&!erro&&<>
@@ -90,7 +93,7 @@ export function CrmCampanhaDestinatarios({id,enviados}:{id:string;enviados:numbe
           <div className="flex flex-wrap gap-1 text-xs">
             <span className="rounded-full bg-muted px-2 py-1">Enviado</span>
             <span className={`rounded-full px-2 py-1 ${l.resposta_detectada_em?"bg-primary/10 text-primary":"bg-muted"}`}>
-              {l.resposta_detectada_em?"Respondeu":l.resposta_conferida_em?"Sem resposta":"Resposta não conferida"}</span>
+              {l.resposta_detectada_em?"Respondeu":provedor==="sender"?"Sem resposta identificada":l.resposta_conferida_em?"Sem resposta":"Resposta não conferida"}</span>
             {l.descadastro_nesta_campanha_em&&<span className="rounded-full bg-destructive/10 px-2 py-1 text-destructive"
               title={dataHora(l.descadastro_nesta_campanha_em)}>Descadastrou neste e-mail</span>}
             {l.descadastrado&&!l.descadastro_nesta_campanha_em&&<span className="rounded-full bg-destructive/10 px-2 py-1 text-destructive" title={l.descadastrado_em?dataHora(l.descadastrado_em):undefined}>Descadastrado por outro e-mail</span>}

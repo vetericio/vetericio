@@ -42,8 +42,8 @@ const ferramentas=[
  ["Limpar formatação","removeFormat",RemoveFormatting],["Desfazer","undo",Undo2],["Refazer","redo",Redo2]
 ] as const;
 
-export function CrmMensagemRica({valor,imagens,limiteBytes,ocupado,onChange}:{
- valor:string;imagens:ImagemMensagem[];limiteBytes:number;ocupado:boolean;
+export function CrmMensagemRica({valor,imagens,limiteBytes,ocupado,permitirImagens=true,onChange}:{
+ valor:string;imagens:ImagemMensagem[];limiteBytes:number;ocupado:boolean;permitirImagens?:boolean;
  onChange:(valor:string,imagens:ImagemMensagem[],valida:boolean)=>void;
 }){
  const id=useId(),dom=useRef<HTMLDivElement>(null),arquivo=useRef<HTMLInputElement>(null),selecao=useRef<Range|null>(null);
@@ -85,7 +85,7 @@ export function CrmMensagemRica({valor,imagens,limiteBytes,ocupado,onChange}:{
   document.execCommand(c,false,arg);guardar();ler();
  }
  async function imagensNovas(arquivos:File[]){
-  if(!arquivos.length||ocupado||busy.current)return;
+  if(!arquivos.length||ocupado||busy.current||!permitirImagens)return;
   const root=dom.current;
   if(!root)return;
   const usadasAgora=new Set(Array.from(root.querySelectorAll<HTMLImageElement>("img[data-imagem]")).map(a=>a.dataset.imagem));
@@ -153,8 +153,8 @@ export function CrmMensagemRica({valor,imagens,limiteBytes,ocupado,onChange}:{
     {ferramentas.map(([label,c,Icon],i)=><button type="button" key={c} className={classe} aria-label={label} title={label}
      aria-pressed={i<4?ativos.includes(c):undefined} onMouseDown={e=>e.preventDefault()} onClick={()=>comando(c)}><Icon size={17}/></button>)}
     <button type="button" aria-label="Inserir link" title="Inserir link" className={classe} onMouseDown={e=>e.preventDefault()} onClick={()=>{guardar();setLink("");}}><Link2 size={17}/></button>
-    <button type="button" className={classe+" gap-1 font-bold"} onMouseDown={e=>e.preventDefault()} onClick={()=>{guardar();arquivo.current?.click();}}><ImagePlus size={17}/> Inserir imagem</button>
-    <input type="file" hidden ref={arquivo} multiple accept="image/png,image/jpeg,image/gif,image/webp" onChange={e=>{const fs=Array.from(e.currentTarget.files??[]);e.currentTarget.value="";void imagensNovas(fs);}}/>
+    {permitirImagens && <><button type="button" className={classe+" gap-1 font-bold"} onMouseDown={e=>e.preventDefault()} onClick={()=>{guardar();arquivo.current?.click();}}><ImagePlus size={17}/> Inserir imagem</button>
+    <input type="file" hidden ref={arquivo} multiple accept="image/png,image/jpeg,image/gif,image/webp" onChange={e=>{const fs=Array.from(e.currentTarget.files??[]);e.currentTarget.value="";void imagensNovas(fs);}}/></>}
    </div>
    {link!==null&&<div className="flex min-w-0 flex-wrap items-center gap-2 border-t p-2">
     <input className={sel+" min-w-0 flex-1"} aria-label="Endereço do link" value={link} onChange={e=>setLink(e.target.value)} placeholder="https://…"
@@ -162,7 +162,7 @@ export function CrmMensagemRica({valor,imagens,limiteBytes,ocupado,onChange}:{
     <button type="button" className={classe} onClick={aplicarLink}>Aplicar</button><button type="button" className={classe} onClick={()=>setLink(null)}>Cancelar</button>
    </div>}
   </div>
-  <p id={id+"-ajuda"} className="text-xs text-muted-foreground">Formate o texto e insira, cole ou arraste imagens no corpo da mensagem.</p>
+  <p id={id+"-ajuda"} className="text-xs text-muted-foreground">{permitirImagens?"Formate o texto e insira, cole ou arraste imagens no corpo da mensagem.":"Formate o texto e adicione links. Campanhas pelo Sender não aceitam imagens incorporadas."}</p>
   {carregando&&<p role="status" className="text-sm">Inserindo imagem…</p>}
   {erro&&<p role="alert" className="text-sm text-destructive">{erro}</p>}
  </div>;
