@@ -6,6 +6,7 @@ alter table public.oricse_crm_campanhas_agendadas
   add column sender_grupo_id text,
   add column sender_campanha_id text,
   add column sender_despachado_em timestamptz,
+  add column sender_concluido_em timestamptz,
   add column sender_ultimo_sync timestamptz,
   add column sender_reserva uuid,
   add column sender_reserva_ate timestamptz,
@@ -29,7 +30,7 @@ alter table public.oricse_crm_campanhas_destinos add constraint oricse_crm_desti
 );
 grant select(id,provedor,sender_estado,sender_grupo_id,sender_campanha_id,sender_despachado_em,sender_ultimo_sync,sender_reserva,sender_reserva_ate,
   estado,horario,assunto,mensagem,assinatura,anexos,total,caixa_email,autor_id),
-  update(sender_estado,sender_grupo_id,sender_campanha_id,sender_despachado_em,sender_ultimo_sync,sender_reserva,sender_reserva_ate,estado)
+  update(sender_estado,sender_grupo_id,sender_campanha_id,sender_despachado_em,sender_concluido_em,sender_ultimo_sync,sender_reserva,sender_reserva_ate,estado)
   on public.oricse_crm_campanhas_agendadas to service_role;
 grant select(campanha_id,contato_id,estado,hash_email,autorizacao_email_em,hash_fonte,sender_recipient_id),
   update(estado,sender_recipient_id) on public.oricse_crm_campanhas_destinos to service_role;
@@ -56,6 +57,7 @@ begin
     or p_total is null or p_total not between 1 and 2500 then
     raise exception 'Revise a campanha e o público antes de agendar.' using errcode='22023';
   end if;
+  if p_total>200 then raise exception 'Divida a campanha Sender em lotes de até 200 destinatários.' using errcode='22023'; end if;
   select * into r from public.oricse_crm_campanhas_rascunhos d
     where d.id=p_rascunho and d.autor_id=v_autor for update;
   if not found then raise exception 'Rascunho não encontrado.' using errcode='22023'; end if;
@@ -361,17 +363,33 @@ end $$;
 revoke all on function public.oricse_crm_sender_revalidar(uuid) from public,anon,authenticated,service_role;
 grant execute on function public.oricse_crm_sender_revalidar(uuid) to service_role;
 
+create index oricse_crm_sender_despacho_cota on public.oricse_crm_campanhas_agendadas(sender_concluido_em)
+  where provedor='sender' and sender_despachado_em is not null;
+
 create function public.oricse_crm_sender_iniciar(p_campanha uuid,p_reserva uuid)
-returns boolean language plpgsql security definer set search_path='' as $$
-declare v_agora timestamptz:=clock_timestamp();
+returns text language plpgsql security definer set search_path='' as $$
+declare v_agora timestamptz; v_total integer; v_hora bigint; v_dia bigint;
 begin
   -- O mesmo portão serializa a cota com novos agendamentos e descadastros no CRM.
   perform 1 from public.oricse_crm_campanhas_portao p where p.principal for update;
-  if not exists(select 1 from public.oricse_crm_campanhas_agendadas c
+  if not found then return 'bloqueada'; end if;
+  v_agora:=clock_timestamp();
+  select c.total into v_total from public.oricse_crm_campanhas_agendadas c
     join public.app_users u on u.user_id=c.autor_id and u.role='admin'
     where c.id=p_campanha and c.provedor='sender' and c.estado='agendada'
       and c.sender_estado='pronta' and c.sender_reserva=p_reserva
-      and c.sender_reserva_ate>v_agora and c.sender_campanha_id is not null) then return false; end if;
+      and c.sender_reserva_ate>v_agora and c.sender_campanha_id is not null for update of c;
+  if not found or v_total not between 1 and 200 then return 'bloqueada'; end if;
+  -- Só um lote no provedor por vez. Um POST incerto também retém a espera.
+  if exists(select 1 from public.oricse_crm_campanhas_agendadas c
+    where c.provedor='sender' and c.sender_despachado_em is not null and c.sender_concluido_em is null)
+  then return 'aguardar_limite'; end if;
+  -- Conta conservadoramente o lote todo desde a confirmação de fim pelo provedor.
+  select coalesce(sum(c.total) filter (where c.sender_concluido_em>v_agora-interval '1 hour'),0), coalesce(sum(c.total),0)
+    into v_hora,v_dia from public.oricse_crm_campanhas_agendadas c
+    where c.provedor='sender' and c.sender_despachado_em is not null
+      and c.sender_concluido_em>v_agora-interval '24 hours';
+  if v_hora+v_total>200 or v_dia+v_total>500 then return 'aguardar_limite'; end if;
   if exists (select 1 from (
     select distinct d.hash_email from public.oricse_crm_campanhas_destinos d
     join public.oricse_crm_campanhas_agendadas c on c.id=d.campanha_id
@@ -380,10 +398,11 @@ begin
         (date_trunc('month',c.horario)=date_trunc('month',v_agora) or
          date_trunc('month',c.sender_despachado_em)=date_trunc('month',v_agora))))
       and (d.estado in ('pendente','enviado') or c.id=p_campanha)
-  ) x offset 2500) then return false; end if;
+  ) x offset 2500) then return 'bloqueada'; end if;
   update public.oricse_crm_campanhas_agendadas c set sender_estado='despachando',sender_despachado_em=v_agora
     where c.id=p_campanha and c.sender_reserva=p_reserva and c.sender_estado='pronta' and c.estado='agendada';
-  return found;
+  if found then return 'iniciada'; end if;
+  return 'bloqueada';
 end $$;
 revoke all on function public.oricse_crm_sender_iniciar(uuid,uuid) from public,anon,authenticated,service_role;
 grant execute on function public.oricse_crm_sender_iniciar(uuid,uuid) to service_role;

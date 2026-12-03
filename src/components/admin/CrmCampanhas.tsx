@@ -153,7 +153,7 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
   async function prepararRevisao(dados:DadosCrmCampanhaEditor) {
     revisaoFinal.current=null;
     if(!publico||!mensagemLiberada||!total)throw new Error();
-    if(total>2500)throw new Error("O Sender gratuito aceita até 2.500 contatos por campanha. Reduza o público.");
+    if(total>200)throw new Error("Divida o público em lotes de até 200 destinatários.");
     if(dados.anexos.length || dados.assinaturaImagens?.length || dados.imagensMensagem?.length)
       throw new Error("Campanhas pelo Sender ainda não aceitam anexos ou imagens incorporadas.");
     const id=await salvar(dados);
@@ -242,7 +242,7 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
           <button type="button" className="rounded-full border bg-card px-3 py-1.5 hover:border-primary" onClick={()=>alterarPublico({modo:"segmento",resposta:"sem_resposta"})}>Sem resposta por e-mail</button>
         </div>
         <CrmPublicoCampanha canal={canal} valor={publico} onChange={alterarPublico} onConsultar={consultarPublico} aConsultar={consultaPublico} previa={previaPublico} erro={erroPublico} />
-        <button type="button" disabled={!total||total>2500||!!erroPublico||consultaPublico} onClick={()=>setMensagemLiberada(true)}
+        <button type="button" disabled={!total||total>200||!!erroPublico||consultaPublico} onClick={()=>setMensagemLiberada(true)}
           className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-xl bg-primary px-4 text-sm font-black text-primary-foreground disabled:opacity-45">
           Continuar com {total.toLocaleString("pt-BR")} {total===1?"contato":"contatos"} <ArrowRight size={17} aria-hidden="true"/>
         </button>
@@ -252,14 +252,14 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
         <button type="button" className="inline-flex items-center gap-1 font-bold text-primary" onClick={()=>{setMensagemLiberada(false);revisaoFinal.current=null;}}><ArrowLeft size={15} aria-hidden="true"/> Alterar público</button>
       </div>}
       {canal==="email" && <p className="rounded-xl border bg-card px-4 py-3 text-sm">
-        <strong>De:</strong> {REMETENTE_CAMPANHAS_ORICSE} · Campanha pelo Sender (até 2.500 contatos, sem anexos). Um código de acompanhamento será acrescentado ao assunto para identificar as respostas no Gmail.
-        {total>2500 && <span className="mt-1 block text-destructive">Reduza o público para até 2.500 contatos.</span>}
+        <strong>De:</strong> {REMETENTE_CAMPANHAS_ORICSE} · Campanha pelo Sender (até 200 destinatários por lote, 200 por hora e 500 em 24 horas, sem anexos). Um código de acompanhamento será acrescentado ao assunto para identificar as respostas no Gmail.
+        {total>200 && <span className="mt-1 block text-destructive">Divida o público em lotes de até 200 destinatários.</span>}
         {!carregando && !senderPronto && <span className="mt-1 block text-destructive">{pendenciasSender.join(" ")||"O Sender ainda não está pronto para campanhas."}</span>}
       </p>}
       <div hidden={!mensagemLiberada || canal!=="email"}>
         <CrmCampanhaEditor key={chaveEditor} abrirDireto rascunhoInicial={aberto?.dados} totalElegiveis={total} permitirArquivos={false}
           onSalvarRascunho={async d=>{await salvar(d)}} onImportarAssinatura={importarAssinatura} onPrepararRevisao={prepararRevisao}
-          onAgendar={agendar} podeAgendar={senderPronto && total<=2500 && !carregando && mensagemLiberada} />
+          onAgendar={agendar} podeAgendar={senderPronto && total<=200 && !carregando && mensagemLiberada} />
       </div>
       {mensagemLiberada && canal==="whatsapp" && <CrmCampanhaWhatsApp chavePublico={JSON.stringify(publico)}
         totalElegiveis={total} resolverPagina={resolverWhatsApp} marcarComoEnviado={registrarWhatsApp} />}

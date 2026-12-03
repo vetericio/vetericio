@@ -76,7 +76,7 @@ export async function executarFilaSenderCrm() {
   const cliente=criarClienteSender(config.token);
   let estado=c.sender_estado;
   try {
-    if(c.caixa_email!==config.conta || !Array.isArray(c.anexos)||c.anexos.length||c.total>2500)
+    if(c.caixa_email!==config.conta || !Array.isArray(c.anexos)||c.anexos.length||c.total>200)
       throw new Error("Campanha Sender fora das regras de envio.");
     if(estado==="despachando") {
       // Um envio interrompido pode ter sido aceito. Consultar o provedor, nunca reenviar.
@@ -108,7 +108,7 @@ export async function executarFilaSenderCrm() {
       if(remoto==="SENT") {
         const restantes=todos.filter((d:{estado:string})=>d.estado==="pendente"&&!recibos.has(d.email.toLowerCase()));
         if(restantes.length)throw new Error("Sender terminou com destinatários sem recibo.");
-        await atualizar(c,reserva,{sender_estado:"concluida",estado:"concluida",sender_reserva:null,sender_reserva_ate:null});
+        await atualizar(c,reserva,{sender_estado:"concluida",estado:"concluida",sender_concluido_em:agora(),sender_reserva:null,sender_reserva_ate:null});
       } else await atualizar(c,reserva,{sender_reserva:null,sender_reserva_ate:null});
       return;
     }
@@ -157,7 +157,12 @@ export async function executarFilaSenderCrm() {
     const {data:iniciada,error:erro}=await admin.rpc("oricse_crm_sender_iniciar",{
       p_campanha:c.id,p_reserva:reserva,
     });
-    if(erro||iniciada!==true)throw new Error("Campanha Sender cancelada, sem autorização ou acima da cota.");
+    if(!erro && iniciada==="aguardar_limite") {
+      // Mantém a autorização e o mesmo rascunho remoto; só tenta após a reserva expirar.
+      await atualizar(c,reserva,{sender_reserva_ate:new Date(Date.now()+300_000).toISOString()});
+      return;
+    }
+    if(erro||iniciada!=="iniciada")throw new Error("Campanha Sender cancelada, sem autorização ou acima da cota.");
     estado="despachando";
     await cliente.iniciarCampanha(c.sender_campanha_id);
     await atualizar(c,reserva,{sender_estado:"reconciliando",sender_reserva:null,sender_reserva_ate:null});
