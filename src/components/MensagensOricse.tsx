@@ -50,8 +50,8 @@ function iniciais(nome: string) {
   return nome.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "O";
 }
 function Avatar({ nome, oricse = false }: { nome: string; oricse?: boolean }) {
-  if (oricse) return <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-white p-1" aria-label="ORICSE">
-    <img src="/oricse-favicon-192.png" alt="" className="size-full object-contain" />
+  if (oricse) return <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-border p-1" style={{ backgroundColor: "#fff" }} aria-label="ORICSE">
+    <img src="/oricse-favicon-192.png" alt="" className="size-full object-contain" style={{ backgroundColor: "#fff" }} />
   </span>;
   return <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">{iniciais(nome)}</span>;
 }
