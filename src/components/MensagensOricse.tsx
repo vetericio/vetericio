@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, Check, CheckCheck, ChevronLeft, ChevronRight, Download, MessageCircle, Paperclip, Plus, Search, Send, WifiOff, X } from "lucide-react";
 import { supabaseBanco } from "@/integrations/supabase/client";
+import { supabase } from "@/integrations/supabase/client";
+import { enviarAnexoMensagemDrive, baixarAnexoMensagemDrive } from "@/lib/drive.functions";
 
 type Props = { admin?: boolean; clinicaId?: string | null; children?: ReactNode };
 type Anexo = { id: string; nome: string; mime: string; tamanho: number };
@@ -14,7 +16,6 @@ const HORA = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digi
 const DATA = new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium" });
 const PAGINA = 30;
 const TAMANHO_HISTORICO = 50;
-const BALDE = "oricse-mensagens";
 const MIME = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp", "text/plain",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"]);
@@ -23,6 +24,15 @@ const INPUT = "w-full rounded-xl border border-input bg-background px-3 py-2 tex
 const BOTAO = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
 const BOTAO_BORDA = BOTAO + " border border-border hover:bg-muted";
 const BOTAO_PRIMARIO = BOTAO + " bg-primary text-primary-foreground hover:bg-primary/90";
+
+function lerArquivoBase64(arquivo: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const leitor = new FileReader();
+    leitor.onload = () => typeof leitor.result === "string" ? resolve(leitor.result) : reject(new Error("Arquivo inválido."));
+    leitor.onerror = () => reject(new Error("Não foi possível ler o anexo."));
+    leitor.readAsDataURL(arquivo);
+  });
+}
 
 class CaixaErro extends Error {
   constructor(readonly codigo?: string) {
@@ -102,10 +112,10 @@ function Caixa({ admin, interno, clinicaId, children }: { admin: boolean; intern
   const leitura = useRef<{ id: string; ate: string } | null>(null);
   const leituraPendente = useRef(false);
   const emSelecao = useRef<Selecao | null>(null);
-  const envio = useRef<{ id: string; corpo: string; chave: string; arquivos: File[]; ids: string[] } | null>(null);
+  const envio = useRef<{ id: string; corpo: string; chave: string; arquivos: File[]; ids: string[];
+    pendente?: string } | null>(null);
   const ocupado = useRef(false);
   const meuLado = admin ? "oricse" : "usuario";
-  const balde = interno ? "oricse-mensagens-internas" : BALDE;
   const id = selecao?.id ?? null;
 
   function abrir(novaSelecao: Selecao | null) {
@@ -307,23 +317,25 @@ function Caixa({ admin, interno, clinicaId, children }: { admin: boolean; intern
     setErro("");
     setEnviando(true);
     try {
+      const accessToken = (await supabase.auth.getSession()).data.session?.access_token;
+      if (!accessToken) throw new Error("Faça login novamente antes de anexar arquivos.");
       for (let indice = tentativa.ids.length; indice < tentativa.arquivos.length; indice++) {
         const arquivo = tentativa.arquivos[indice];
         const nome = arquivo.name.replace(/[\x00-\x1f\x7f/\\]/g, "_").trim().slice(0, 160) || "arquivo";
-        const anexoId = await chamar<string>(interno ? "oricse_mensagens_diretas_reservar" : "oricse_mensagens_anexo_reservar",
+        const anexoId = tentativa.pendente || await chamar<string>(interno ? "oricse_mensagens_diretas_reservar" : "oricse_mensagens_anexo_reservar",
           interno ? { p_conversa: id, p_nome: nome, p_mime: arquivo.type, p_tamanho: arquivo.size } :
             { p_conversa: id, p_admin: admin, p_nome: nome, p_mime: arquivo.type, p_tamanho: arquivo.size });
-        const caminho = `${id}/${anexoId}`;
-        const { error: erroUpload } = await supabaseBanco.storage.from(balde).upload(caminho, arquivo, {
-          contentType: arquivo.type, upsert: false,
-        });
-        if (erroUpload) {
-          await supabaseBanco.storage.from(balde).remove([caminho]);
-          await chamar<boolean>(interno ? "oricse_mensagens_diretas_cancelar" : "oricse_mensagens_anexo_cancelar",
-            interno ? { p_conversa: id, p_anexo: anexoId } : { p_conversa: id, p_admin: admin, p_anexo: anexoId }).catch(() => false);
+        tentativa.pendente = anexoId;
+        try {
+          await enviarAnexoMensagemDrive({ data: {
+            accessToken, conversaId: id, anexoId, interno, admin,
+            nome, mimeType: arquivo.type as never, base64: await lerArquivoBase64(arquivo),
+          }});
+        } catch {
           throw new Error("Não foi possível anexar o arquivo. Tente novamente.");
         }
         tentativa.ids.push(anexoId);
+        tentativa.pendente = undefined;
       }
       const item = interno
         ? await chamar<Mensagem>("oricse_mensagens_diretas_enviar", {
@@ -364,9 +376,16 @@ function Caixa({ admin, interno, clinicaId, children }: { admin: boolean; intern
   }
 
   async function baixar(anexo: Anexo, conversaId: string) {
-    const { data, error } = await supabaseBanco.storage.from(balde).download(`${conversaId}/${anexo.id}`);
-    if (error || !data) { setErro("Não foi possível baixar o anexo."); return; }
-    const url = URL.createObjectURL(data);
+    let url: string;
+    try {
+      const accessToken = (await supabase.auth.getSession()).data.session?.access_token;
+      if (!accessToken) throw new Error("Sessão expirada.");
+      const resposta = await baixarAnexoMensagemDrive({ data: { accessToken, conversaId, anexoId: anexo.id, interno, admin } });
+      const base64 = resposta.dataUrl.split(",", 2)[1];
+      if (!base64) throw new Error("Arquivo inválido.");
+      const bytes = Uint8Array.from(atob(base64), caractere => caractere.charCodeAt(0));
+      url = URL.createObjectURL(new Blob([bytes], { type: anexo.mime }));
+    } catch { setErro("Não foi possível baixar o anexo."); return; }
     const link = document.createElement("a");
     link.href = url;
     link.download = anexo.nome;

@@ -11,6 +11,7 @@ import { permissoesDaRota, usePermissoes } from "@/hooks/usePermissoes";
 import { slugParaLinkDaFicha } from "@/lib/endereco-ficha-animal";
 import { lerComandas, saldoComanda } from "@/lib/comandas";
 import { pendenciasDosPets, type FonteCuidados } from "@/lib/portal-pet-care";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/busca-inteligente")({ component: BuscaInteligente });
 
@@ -80,6 +81,7 @@ function BuscaInteligente() {
   const podeAbrirFicha = !verificando && podeAlguma(permissoesDaRota("/animal") || []);
   const autorizado = adminGlobal || podeAlguma(permissoesPesquisa);
   const podeFinanceiro = adminGlobal || pode("caixa.comandas") || pode("caixa.financeiro.visualizar");
+  const podeAbrirComanda = adminGlobal || pode("caixa.comandas");
   const podeConsultar = adminGlobal || pode("consultorio.atendimentos");
   const podeCadastrar = adminGlobal || pode("recepcao.cadastros.criar");
   const contextoCadastro = useRef({ clinicaId, podeCadastrar });
@@ -100,6 +102,7 @@ function BuscaInteligente() {
   const [listaAnimais, setListaAnimais] = useState<{ clinicaId: string; animais: Animal[] } | null>(null);
   const animais = listaAnimais?.clinicaId === clinicaId ? listaAnimais.animais : semAnimais;
   const [comandas, setComandas] = useState<ComandaResumo[]>([]);
+  const [comandaEmPopup, setComandaEmPopup] = useState<string | null>(null);
   const [vacinas, setVacinas] = useState<RegistroPreventivo[]>([]);
   const [vermifugos, setVermifugos] = useState<RegistroPreventivo[]>([]);
   const [fonteVacinas, setFonteVacinas] = useState<FonteCuidados>("indisponivel");
@@ -384,11 +387,11 @@ function BuscaInteligente() {
           <h3 className="flex items-center gap-2 text-lg font-bold"><ReceiptText className="text-primary" size={20} /> Comandas abertas</h3>
           {!podeFinanceiro ? <p className="mt-4 text-sm text-muted-foreground">Informações financeiras restritas ao seu perfil.</p>
           : <div className="mt-4 space-y-2">
-            {comandasDoTutor.map(c => <Link key={c.id} to="/comandas" search={{ comandaId: c.id } as never}
-              className="flex items-center justify-between gap-3 rounded-xl border p-3 transition hover:border-primary">
-              <span><strong className="block">Comanda #{String(c.numero).padStart(5, "0")}</strong><span className="text-xs text-muted-foreground">Abrir e resolver</span></span>
+            {comandasDoTutor.map(c => <button key={c.id} type="button" disabled={!podeAbrirComanda} onClick={() => setComandaEmPopup(c.id)}
+              className="flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition enabled:hover:border-primary disabled:cursor-default">
+              <span><strong className="block">Comanda #{String(c.numero).padStart(5, "0")}</strong>{podeAbrirComanda && <span className="text-xs text-muted-foreground">Abrir e resolver</span>}</span>
               <span className="font-semibold">{moeda(c.saldo)}</span>
-            </Link>)}
+            </button>)}
             {!comandasDoTutor.length && <p className="text-sm text-muted-foreground">Nenhuma comanda aberta localizada.</p>}
             <div className="border-t pt-3 text-sm font-semibold">Saldo em aberto: {moeda(saldoAberto)}</div>
             {!financeiroCompleto && <p className="text-xs text-muted-foreground">A consulta financeira pode estar incompleta. Confira o módulo Comandas.</p>}
@@ -416,5 +419,14 @@ function BuscaInteligente() {
         </section>
       </div>
     </>}
+    <Dialog open={Boolean(comandaEmPopup && comandasDoTutor.some(c => c.id === comandaEmPopup) && podeAbrirComanda)} onOpenChange={aberto => { if (!aberto) setComandaEmPopup(null); }}>
+      <DialogContent className="flex h-[92vh] w-[96vw] max-w-6xl flex-col gap-2 p-3 sm:p-5">
+        <DialogHeader><DialogTitle>Comanda do animal</DialogTitle>
+          <DialogDescription>Confira e resolva a comanda sem sair da Busca Inteligente.</DialogDescription></DialogHeader>
+        {comandaEmPopup && comandasDoTutor.some(c => c.id === comandaEmPopup) && podeAbrirComanda &&
+          <iframe title="Comanda do animal" src={`/comandas?comandaId=${encodeURIComponent(comandaEmPopup)}`}
+            className="min-h-0 w-full flex-1 rounded-xl border bg-background" />}
+      </DialogContent>
+    </Dialog>
   </main>;
 }
