@@ -256,7 +256,7 @@ export function CrmComercialPanel() {
   async function conferir(resultado: ReturnType<typeof lerLinhasComerciais>) {
     setFase("conferindo");
     try {
-      const duplicados = await conferirDuplicadosComerciais(resultado.validos, async (campo, valores) => {
+      const duplicados = await conferirDuplicadosComerciais(resultado.candidatos, async (campo, valores) => {
         const consulta = tabela().select("id,nome,email,whatsapp,excluido_em");
         const { data, error } = await (valores.length === 1
           ? consulta.eq(campo, valores[0])
@@ -394,15 +394,26 @@ export function CrmComercialPanel() {
         {fase === "importando" && <AdminProgress label="Salvando contatos no CRM…" detalhe="Aguarde a confirmação. Não feche esta tela." />}
         {fase === "concluida" && <AdminProgress label="Importação concluída" value={100} />}
         {preview && <div className="grid gap-2 text-sm">
-          <p>Novos: {preview.novos.length} · Já cadastrados: {preview.existentes.length} · Inválidos: {preview.invalidos} · Repetidos na lista: {preview.duplicados}.</p>
+          <p>Novos: {preview.novos.length} · Já cadastrados: {preview.existentes.length} · Inválidos: {preview.invalidos} · Repetidos na lista: {preview.repetidosNaLista.length}.</p>
           {!!preview.existentes.length && <div role="status" className="grid gap-2 rounded-lg border bg-muted/40 p-3">
             <p className="font-semibold">{preview.existentes.length === 1 ? "Este contato já está cadastrado." : "Estes contatos já estão cadastrados."}</p>
             <p className="text-muted-foreground">Os contatos abaixo não serão importados nem alterados.</p>
             <ul className="grid max-h-56 gap-2 overflow-y-auto">
-              {preview.existentes.map(({ linha, email, whatsapp }) => <li key={linha.email} className="break-all border-t pt-2">
+              {preview.existentes.map(({ linha, email, whatsapp }, i) => <li key={i} className="break-all border-t pt-2">
                 <p className="font-semibold">{linha.email}</p>
                 {email && <p>E-mail já cadastrado: {email.nome}{email.excluido_em ? " (na Lixeira)" : ""}.</p>}
                 {whatsapp && <p>WhatsApp +{linha.whatsapp} já cadastrado: {whatsapp.nome}{whatsapp.excluido_em ? " (na Lixeira)" : ""}.</p>}
+              </li>)}
+            </ul>
+          </div>}
+          {!!preview.repetidosNaLista.length && <div role="status" className="grid gap-2 rounded-lg border bg-muted/40 p-3">
+            <p className="font-semibold">Contatos repetidos nesta lista</p>
+            <p className="text-muted-foreground">Confira abaixo quais linhas ficaram de fora e por quê.</p>
+            <ul className="grid max-h-56 gap-2 overflow-y-auto">
+              {preview.repetidosNaLista.map(({ linha, email, whatsapp }, i) => <li key={i} className="break-all border-t pt-2">
+                <p className="font-semibold">{linha.email}</p>
+                {email && <p>E-mail repetido na lista: {email.nome}.</p>}
+                {whatsapp && <p>WhatsApp +{linha.whatsapp} repetido na lista: {whatsapp.email}.</p>}
               </li>)}
             </ul>
           </div>}
