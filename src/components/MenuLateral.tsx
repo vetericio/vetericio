@@ -26,7 +26,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase, supabaseBanco } from "@/integrations/supabase/client";
-import { useTenantContext } from "@/lib/tenant-context";
 import { ManualSistemaMenu } from "@/components/ManualSistemaMenu";
 import { DialogoTurno } from "@/components/DialogoTurno";
 import { usePlantaoAtual } from "@/hooks/usePlantaoAtual";
@@ -321,7 +320,6 @@ export function MenuLateral({
   const [expandido, setExpandido] = useState<string | null>("Recepção");
   const [maisOpcoesAberto, setMaisOpcoesAberto] = useState(false);
   const [mensagensNaoLidas,setMensagensNaoLidas]=useState(0);
-  const {portal}=useTenantContext();
   const [turnoAberto, setTurnoAberto] = useState(false);
   const [saindo, setSaindo] = useState(false);
   const [profissional, setProfissional] = useState<{ id: string; nome: string } | null>(null);
@@ -332,6 +330,7 @@ export function MenuLateral({
     podeAlguma,
     bloqueadaPeloPlano,
     adminGlobal,
+    clinicaId,
     clinicaNome,
     clinicaSlug,
     usuarioId,
@@ -342,9 +341,8 @@ export function MenuLateral({
 
   useEffect(()=>{
     setMensagensNaoLidas(0);
-    if(!portal?.clinica_id||!maisOpcoesAberto||adminGlobal||!usuarioId)return;
+    if(!clinicaId||!maisOpcoesAberto||adminGlobal||!usuarioId)return;
     let ativo=true;
-    const clinicaId=portal.clinica_id;
     const cliente=supabaseBanco as unknown as {rpc(nome:string,args:Record<string,unknown>):Promise<{data:unknown;error:unknown}>};
     async function conferir(){
       if(document.visibilityState!=="visible")return;
@@ -356,7 +354,7 @@ export function MenuLateral({
     void conferir();
     const timer=setInterval(()=>{void conferir();},45_000);
     return ()=>{ativo=false;clearInterval(timer);};
-  },[portal?.clinica_id,maisOpcoesAberto,adminGlobal,usuarioId,location.pathname]);
+  },[clinicaId,maisOpcoesAberto,adminGlobal,usuarioId,location.pathname]);
 
   useEffect(() => {
     if (!usuarioId) return;
