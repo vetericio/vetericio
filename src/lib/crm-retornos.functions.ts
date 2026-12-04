@@ -231,7 +231,7 @@ export const prepararMensagemAcompanhamento = createServerFn({ method: "POST" })
     if (erroRetorno || !retorno) throw new Error("Retorno não encontrado nesta clínica.");
 
     const [animalResp, tutorResp] = await Promise.all([
-      admin.from("oricse_animais").select("id,nome,tutor_id")
+      admin.from("oricse_animais").select("id,nome,sexo,tutor_id")
         .eq("clinica_id", data.clinicaId).eq("id", retorno.animal_id).maybeSingle(),
       admin.from("tutores").select("id,nome,telefone,outro_telefone,dados")
         .eq("clinica_id", data.clinicaId).eq("id", retorno.tutor_id).maybeSingle(),
@@ -249,22 +249,26 @@ export const prepararMensagemAcompanhamento = createServerFn({ method: "POST" })
       throw new Error("O tutor não possui um WhatsApp válido cadastrado.");
     }
 
-    // Para o texto inicial basta a data de uma consulta exatamente vinculada.
-    // Não ler queixa, interpretar sintomas ou usar uma consulta diferente como fallback.
-    let dataConsulta: string | null = null;
+    // Só usa a queixa e o autor da consulta exatamente vinculada ao retorno.
+    let veterinarioNome: string | null = null;
+    let motivo: string | null = null;
     if (retorno.origem === "consulta" && retorno.origem_id) {
       const exata = await admin.from("oricse_animal_registros_extra")
-        .select("data")
+        .select("dados_atendimento")
         .eq("clinica_id", data.clinicaId).eq("animal_id", animal.id)
         .eq("id", retorno.origem_id).eq("titulo", "Consulta").maybeSingle();
-      if (exata.error) throw new Error("Não foi possível consultar a data do atendimento.");
-      dataConsulta = exata.data?.data || null;
+      if (exata.error) throw new Error("Não foi possível consultar o atendimento.");
+      const dados = exata.data?.dados_atendimento;
+      veterinarioNome = typeof dados?.autorNome === "string" && dados?.autorCrmv ? dados.autorNome : null;
+      motivo = typeof dados?.consulta?.queixa === "string" ? dados.consulta.queixa : null;
     }
     return {
       mensagem: comporMensagemAcompanhamento({
         tutorNome: tutor.nome || "",
         animalNome: animal.nome || "o paciente",
-        dataConsulta,
+        sexo: animal.sexo,
+        veterinarioNome,
+        motivo,
       }),
       telefone: numero,
     };
