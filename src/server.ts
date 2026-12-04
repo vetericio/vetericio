@@ -143,6 +143,13 @@ export default {
     setDriveCoordinatorBinding(getWorkerBindings(env)?.ORICSE_WRITE_COORDINATOR);
     try {
       const url = new URL(request.url);
+      if (url.pathname === "/autorizar-nico") {
+        if (url.origin !== "https://oricse.com.br") return new Response(null,{status:404});
+        if (request.method !== "GET") return new Response(null,{status:405,headers:{Allow:"GET"}});
+        const {documentoConsentimentoNico}=await import("./lib/oricse-nico-consentimento");
+        return documentoConsentimentoNico();
+      }
+
       if (url.pathname.startsWith("/api/integracoes/nico-pesquisas/") ||
           url.pathname.startsWith("/.well-known/oauth-protected-resource/api/integracoes/nico-pesquisas/") ||
           url.pathname.startsWith("/.well-known/oauth-authorization-server/api/integracoes/nico-pesquisas/")) {
