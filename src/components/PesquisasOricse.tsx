@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, ArrowLeft, ClipboardList, Eye, FileUp, LockKeyhole, Plus, Trash2, Send } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowLeft, ClipboardList, Eye, FileUp, LockKeyhole, Plus, Trash2, Send, Sparkles } from "lucide-react";
+import { PedirNicoPesquisa } from "@/components/PedirNicoPesquisa";
 import { supabase, supabaseBanco } from "@/integrations/supabase/client";
 import { TIPOS_PERGUNTA, faltaObrigatoria, limparPerguntas, modeloFeedbackOricse, mudarTipo, novaPergunta, resultadoLegivel, temOpcoes, validarPerguntas, type AnexoPesquisa, type LinhaResposta, type PerguntaPesquisa, type Pesquisa, type RespostaPesquisa, type RespostasPesquisa, type TipoPergunta } from "@/lib/oricse-pesquisas-ui";
 
@@ -20,6 +21,7 @@ async function rpc<T>(nome:string,args:Record<string,unknown>={}):Promise<T>{
 }
 
 export function PesquisasAdmin() {
+  const [nicoAberto,setNicoAberto]=useState(false);
   const [lista,setLista]=useState<Pesquisa[]|null>(null);
   const [atual,setAtual]=useState<Pesquisa|null>(null);
   const [aba,setAba]=useState<"perguntas"|"visualizar"|"respostas">("perguntas");
@@ -52,7 +54,7 @@ export function PesquisasAdmin() {
   },[aba,idAberto,pular]);
 
   const editar=(pesquisa:Pesquisa)=>{
-    setAtual(pesquisa);setSalva(pesquisa.id?revisao(pesquisa):"");setAba("perguntas");setErro("");setAvisoTexto("");setConfirmar(false);setPrevia({});setPular(0);
+    setNicoAberto(false);setAtual(pesquisa);setSalva(pesquisa.id?revisao(pesquisa):"");setAba("perguntas");setErro("");setAvisoTexto("");setConfirmar(false);setPrevia({});setPular(0);
   };
   const nova=()=>editar({id:"",titulo:"",descricao:"",estado:"rascunho",perguntas:[novaPergunta()]});
   const setPerguntas=(atualizar:(ps:PerguntaPesquisa[])=>PerguntaPesquisa[])=>setAtual(a=>a?{...a,perguntas:atualizar(a.perguntas)}:a);
@@ -109,12 +111,15 @@ export function PesquisasAdmin() {
       <div><div className="mb-1 flex items-center gap-2 text-primary"><ClipboardList size={20}/><h2 className="text-xl font-bold">Pesquisas</h2></div>
         <p className="text-sm text-muted-foreground">Crie formulários e acompanhe as respostas dos assinantes.</p></div>
       {!atual&&<div className="flex flex-wrap gap-2">
+        <button type="button" className={botao} aria-expanded={nicoAberto} onClick={()=>setNicoAberto(x=>!x)}><Sparkles size={16}/> Pedir ao Nico</button>
         <button type="button" className={botao} onClick={()=>editar(modeloFeedbackOricse())}>Usar modelo de feedback</button>
         <button type="button" className={principal} onClick={nova}><Plus size={17}/> Nova pesquisa</button>
       </div>}
     </header>
     {erro&&<p className={aviso} role="alert">{erro}</p>}
     {avisoTexto&&<p className="rounded-xl border bg-muted p-3 text-sm" role="status">{avisoTexto}</p>}
+    {!atual&&nicoAberto&&<PedirNicoPesquisa sessao={sessao} onFechar={()=>setNicoAberto(false)} estilos={{cartao,campo,botao,principal,aviso}}
+      onRascunho={p=>{editar(p);setAvisoTexto("Sugestão aberta. Revise as perguntas e salve quando estiver pronta.");}}/>}
     {!atual && <div className={cartao}>
       {lista===null?<p role="status" className="text-sm text-muted-foreground">Carregando pesquisas…</p>:
         !lista.length?<p className="text-sm text-muted-foreground">Nenhuma pesquisa criada.</p>:
