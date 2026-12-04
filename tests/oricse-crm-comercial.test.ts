@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { lerEmailsColados, lerLinhasComerciais } from "../src/lib/oricse-crm-comercial.ts";
+import { conferirDuplicadosComerciais, lerEmailsColados, lerLinhasComerciais } from "../src/lib/oricse-crm-comercial.ts";
 
 test("lê planilha de contatos, valida e deduplica sem sobrescrever", () => {
   const { validos, invalidos, duplicados } = lerLinhasComerciais([
@@ -42,4 +42,82 @@ test("aceita Excel apenas com e-mail e lista colada sem campos extras", () => {
   assert.equal(b.duplicados, 1);
   assert.equal(b.validos[0].nome, "contato@example.test");
   assert.equal(b.validos[0].whatsapp, null);
+});
+
+test("separa novos de contatos encontrados por e-mail, WhatsApp ou na Lixeira", async () => {
+  const { validos } = lerLinhasComerciais([
+    ["Nome", "E-mail", "WhatsApp"],
+    ["Por e-mail", " REDE@EXAMPLE.TEST ", "(31) 99999-0001"],
+    ["Por telefone", "outro@example.test", "(31) 99999-0002"],
+    ["Por ambos", "ambos@example.test", "(31) 99999-0003"],
+    ["Novo", "novo@example.test", "(31) 99999-0004"],
+  ]);
+  const cadastrados = [
+    { id: "1", nome: "Rede", email: "rede@example.test", whatsapp: null, excluido_em: null },
+    { id: "2", nome: "Na Lixeira", email: "antigo@example.test", whatsapp: "5531999990002", excluido_em: "2026-12-04" },
+    { id: "3", nome: "Registro do e-mail", email: "ambos@example.test", whatsapp: null, excluido_em: null },
+    { id: "4", nome: "Registro do telefone", email: "tambem@example.test", whatsapp: "5531999990003", excluido_em: null },
+  ];
+  const result = await conferirDuplicadosComerciais(validos, async (campo, valores) =>
+    cadastrados.filter((contato) => valores.some((valor) => valor === contato[campo])),
+  );
+  assert.deepEqual(result.novos, [validos[3]]);
+  assert.deepEqual(result.existentes, [
+    { linha: validos[0], email: cadastrados[0], whatsapp: undefined },
+    { linha: validos[1], email: undefined, whatsapp: cadastrados[1] },
+    { linha: validos[2], email: cadastrados[2], whatsapp: cadastrados[3] },
+  ]);
+});
+
+test("consulta até 1.500 e-mails sem filtros gigantes e verifica endereços especiais isoladamente", async () => {
+  const emailEspecial = "nome(o)@example.test";
+  const arquivos = lerLinhasComerciais([
+    ["E-mail"],
+    [emailEspecial],
+    ...Array.from({ length: 1499 }, (_, i) => [`contato${i}@example.test`]),
+  ]);
+  const consultados: string[] = [];
+  const { novos } = await conferirDuplicadosComerciais(arquivos.validos, async (campo, valores) => {
+    assert.equal(campo, "email");
+    assert.ok(valores.length <= 80);
+    assert.ok(valores.reduce((s, v) => s + new URLSearchParams({ v }).toString().length + 8, 0) <= 2600);
+    if (valores.includes(emailEspecial)) assert.deepEqual(valores, [emailEspecial]);
+    consultados.push(...valores);
+    return [];
+  });
+  assert.equal(novos.length, 1500);
+  assert.equal(new Set(consultados).size, 1500);
+});
+
+test("falha de consulta não classifica um e-mail como novo", async () => {
+  const { validos } = lerEmailsColados("contato@example.test");
+  await assert.rejects(conferirDuplicadosComerciais(validos, async () => {
+    throw new Error("Consulta indisponível");
+  }), /Consulta indisponível/);
+});
+
+test("mostra os dois e-mails distintos que compartilham o WhatsApp", async () => {
+  const { candidatos } = lerLinhasComerciais([
+    ["Nome", "E-mail", "WhatsApp"],
+    ["Unidade A", "unidade-a@example.test", "(31) 99999-1234"],
+    ["Unidade B", "unidade-b@example.test", "+55 (31) 99999-1234"],
+  ]);
+  const resultado = await conferirDuplicadosComerciais(candidatos, async () => []);
+  assert.deepEqual(resultado.novos, [candidatos[0]]);
+  assert.deepEqual(resultado.repetidosNaLista, [{ linha: candidatos[1], email: undefined, whatsapp: candidatos[0] }]);
+});
+
+test("unidade já cadastrada sem WhatsApp não esconde outro e-mail com o telefone da lista", async () => {
+  const { candidatos } = lerLinhasComerciais([
+    ["Nome", "E-mail", "WhatsApp"],
+    ["Unidade A", "unidade-a@example.test", "(31) 99999-1234"],
+    ["Unidade B", "unidade-b@example.test", "+55 (31) 99999-1234"],
+  ]);
+  const existente = { id: "1", nome: "Unidade A", email: "unidade-a@example.test", whatsapp: null, excluido_em: null };
+  const resultado = await conferirDuplicadosComerciais(candidatos, async (campo, valores) =>
+    campo === "email" && valores.includes(existente.email) ? [existente] : [],
+  );
+  assert.deepEqual(resultado.novos, [candidatos[1]]);
+  assert.deepEqual(resultado.repetidosNaLista, []);
+  assert.deepEqual(resultado.existentes.map((item) => item.email), [existente]);
 });
