@@ -76,3 +76,61 @@ export function lerLinhasComerciais(rows: readonly (readonly unknown[])[]) {
 export function lerEmailsColados(value: string) {
   return lerLinhasComerciais([["E-mail"], ...value.split(/[;,\r\n]+/).map((email) => [email.trim()])]);
 }
+
+export type ContatoCadastrado = Pick<LinhaContato, "nome" | "email" | "whatsapp"> & {
+  id: string;
+  excluido_em: string | null;
+};
+type CampoDuplicado = "email" | "whatsapp";
+type ConsultaDuplicado = (campo: CampoDuplicado, valores: string[]) => Promise<ContatoCadastrado[]>;
+
+export async function conferirDuplicadosComerciais(linhas: LinhaContato[], buscar: ConsultaDuplicado) {
+  const consultas: { campo: CampoDuplicado; valores: string[] }[] = [];
+  for (const campo of ["email", "whatsapp"] as const) {
+    const valores = [...new Set(linhas.map((linha) => linha[campo]).filter((v): v is string => !!v))];
+    let grupo: string[] = [];
+    let tamanho = 0;
+    const fechar = () => {
+      if (grupo.length) consultas.push({ campo, valores: grupo });
+      grupo = [];
+      tamanho = 0;
+    };
+    for (const valor of valores) {
+      // Filtros PostgREST usam uma sintaxe de lista. Valores com caracteres
+      // ambíguos são enviados em uma consulta de igualdade, nunca interpolados.
+      if (!/^[a-zA-Z0-9.@_+%-]+$/.test(valor)) {
+        consultas.push({ campo, valores: [valor] });
+        continue;
+      }
+      const custo = new URLSearchParams({ v: valor }).toString().length + 8;
+      if (tamanho + custo > 2600 || grupo.length >= 80) fechar();
+      grupo.push(valor);
+      tamanho += custo;
+    }
+    fechar();
+  }
+
+  const porEmail = new Map<string, ContatoCadastrado>();
+  const porWhatsApp = new Map<string, ContatoCadastrado>();
+  async function processarConsultas() {
+    while (consultas.length) {
+      const consulta = consultas.shift();
+      if (!consulta) return;
+      for (const contato of await buscar(consulta.campo, consulta.valores)) {
+        porEmail.set(contato.email, contato);
+        if (contato.whatsapp) porWhatsApp.set(contato.whatsapp, contato);
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(4, consultas.length) }, processarConsultas));
+
+  const novos: LinhaContato[] = [];
+  const existentes: { linha: LinhaContato; email?: ContatoCadastrado; whatsapp?: ContatoCadastrado }[] = [];
+  for (const linha of linhas) {
+    const email = porEmail.get(linha.email);
+    const whatsapp = linha.whatsapp ? porWhatsApp.get(linha.whatsapp) : undefined;
+    if (email || whatsapp) existentes.push({ linha, email, whatsapp });
+    else novos.push(linha);
+  }
+  return { novos, existentes };
+}
