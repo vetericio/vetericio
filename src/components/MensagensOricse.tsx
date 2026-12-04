@@ -57,11 +57,27 @@ function Avatar({ nome, oricse = false }: { nome: string; oricse?: boolean }) {
 }
 
 export function MensagensOricse({ admin = false, clinicaId = null, children }: Props) {
-  // Desmonta todo o histórico ao trocar de clínica; não reaproveita dados do contexto anterior.
-  return <Caixa key={admin ? "admin" : (clinicaId ?? "sem-clinica")} admin={admin} clinicaId={clinicaId}>{children}</Caixa>;
+  if (admin) return <Caixa key="admin" admin interno={false} clinicaId={null}>{children}</Caixa>;
+  // Desmonta as conversas ao trocar de clínica; não reaproveita dados do contexto anterior.
+  return <CaixaPerfis key={clinicaId ?? "sem-clinica"} clinicaId={clinicaId}>{children}</CaixaPerfis>;
 }
 
-function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: string | null; children?: ReactNode }) {
+function CaixaPerfis({ clinicaId, children }: { clinicaId: string | null; children?: ReactNode }) {
+  const [aba, setAba] = useState<"internas" | "suporte">("internas");
+  if (!clinicaId) return <div className="grid gap-4">{children}<p className="rounded-2xl border p-5 text-sm text-muted-foreground">Selecione uma clínica para abrir a Caixa de mensagens.</p></div>;
+  return <div className="mx-auto grid w-full max-w-6xl gap-4">
+    {children}
+    <nav className="flex flex-wrap gap-2" aria-label="Tipo de conversa">
+      <button type="button" aria-current={aba === "internas" ? "page" : undefined}
+        className={aba === "internas" ? BOTAO_PRIMARIO : BOTAO_BORDA} onClick={() => setAba("internas")}>Equipe da clínica</button>
+      <button type="button" aria-current={aba === "suporte" ? "page" : undefined}
+        className={aba === "suporte" ? BOTAO_PRIMARIO : BOTAO_BORDA} onClick={() => setAba("suporte")}>Atendimento ORICSE</button>
+    </nav>
+    <Caixa key={aba} admin={false} interno={aba === "internas"} clinicaId={clinicaId} />
+  </div>;
+}
+
+function Caixa({ admin, interno, clinicaId, children }: { admin: boolean; interno: boolean; clinicaId: string | null; children?: ReactNode }) {
   const [selecao, setSelecao] = useState<Selecao | null>(null);
   const [lista, setLista] = useState<Conversa[]>([]);
   const [destinos, setDestinos] = useState<Destino[]>([]);
@@ -89,6 +105,7 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
   const envio = useRef<{ id: string; corpo: string; chave: string; arquivos: File[]; ids: string[] } | null>(null);
   const ocupado = useRef(false);
   const meuLado = admin ? "oricse" : "usuario";
+  const balde = interno ? "oricse-mensagens-internas" : BALDE;
   const id = selecao?.id ?? null;
 
   function abrir(novaSelecao: Selecao | null) {
@@ -118,7 +135,7 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
   }, []);
 
   useEffect(() => {
-    if (admin || !clinicaId || !online) return;
+    if (admin || interno || !clinicaId || !online) return;
     let atual = true;
     setAbrindo(true);
     void chamar<string>("oricse_mensagens_abrir", { p_clinica: clinicaId }).then((conversaId) => {
@@ -126,10 +143,10 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
     }).catch((e: unknown) => { if (atual) setErro(falha(e)); })
       .finally(() => { if (atual) setAbrindo(false); });
     return () => { atual = false; };
-  }, [admin, clinicaId, online, recarga]);
+  }, [admin, interno, clinicaId, online, recarga]);
 
   useEffect(() => {
-    if (!admin || !online) return;
+    if ((!admin && !interno) || !online || (interno && !clinicaId)) return;
     let atual = true;
     let ocupada = false;
     setLendoLista(true);
@@ -139,12 +156,18 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
       try {
         const args = { p_busca: busca.trim(), p_pagina: pagina };
         if (nova) {
-          const linhas = await chamar<Destino[]>("oricse_mensagens_destinatarios", args);
+          const linhas = interno
+            ? (await chamar<Destino[]>("oricse_mensagens_diretas_colegas", { p_clinica: clinicaId })).filter((d) =>
+                !busca.trim() || d.usuario_nome.toLowerCase().includes(busca.trim().toLowerCase()))
+            : await chamar<Destino[]>("oricse_mensagens_destinatarios", args);
           if (!atual) return;
           setDestinos(linhas.slice(0, PAGINA));
           setProxima(linhas.length > PAGINA);
         } else {
-          const linhas = await chamar<Conversa[]>("oricse_mensagens_conversas_listar", args);
+          const linhas = interno
+            ? (await chamar<Conversa[]>("oricse_mensagens_diretas_conversas", { p_clinica: clinicaId })).filter((c) =>
+                !busca.trim() || c.usuario_nome.toLowerCase().includes(busca.trim().toLowerCase()))
+            : await chamar<Conversa[]>("oricse_mensagens_conversas_listar", args);
           if (!atual) return;
           setLista(linhas.slice(0, PAGINA));
           setProxima(linhas.length > PAGINA);
@@ -166,7 +189,7 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
     const debounce = window.setTimeout(() => { void carregar(); }, 200);
     const relogio = !nova ? window.setInterval(() => { void carregar(true); }, 10_000) : null;
     return () => { atual = false; window.clearTimeout(debounce); if (relogio !== null) window.clearInterval(relogio); };
-  }, [admin, busca, nova, online, pagina, recarga]);
+  }, [admin, interno, clinicaId, busca, nova, online, pagina, recarga]);
 
   useEffect(() => {
     if (!id || !online) return;
@@ -178,7 +201,9 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
       if (!atual || ocupada || (silencioso && document.visibilityState !== "visible")) return;
       ocupada = true;
       try {
-        const linhas = await chamar<Mensagem[]>("oricse_mensagens_listar", { p_conversa: conversaId, p_admin: admin });
+        const linhas = interno
+          ? await chamar<Mensagem[]>("oricse_mensagens_diretas_listar", { p_conversa: conversaId })
+          : await chamar<Mensagem[]>("oricse_mensagens_listar", { p_conversa: conversaId, p_admin: admin });
         if (!atual || emSelecao.current?.id !== conversaId) return;
         const pane = historicoRef.current;
         const seguir = primeira || !pane || pane.scrollHeight - pane.scrollTop - pane.clientHeight < 100;
@@ -205,7 +230,7 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
       window.clearInterval(relogio);
       document.removeEventListener("visibilitychange", aoVoltar);
     };
-  }, [admin, id, online, recarga]);
+  }, [admin, interno, id, online, recarga]);
 
   function marcarSeVisivel(ate: string | undefined) {
     const pane = historicoRef.current;
@@ -214,12 +239,13 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
       pane.scrollHeight - pane.scrollTop - pane.clientHeight >= 100 || leituraPendente.current ||
       (leitura.current?.id === conversa.id && leitura.current.ate === ate)) return;
     leituraPendente.current = true;
-    void chamar<void>("oricse_mensagens_marcar_lida", {
-      p_conversa: conversa.id, p_admin: admin, p_ate: ate,
-    }).then(() => {
+    void chamar<void>(interno ? "oricse_mensagens_diretas_lida" : "oricse_mensagens_marcar_lida",
+      interno ? { p_conversa: conversa.id, p_ate: ate } : {
+        p_conversa: conversa.id, p_admin: admin, p_ate: ate,
+      }).then(() => {
       if (emSelecao.current?.id === conversa.id) {
         leitura.current = { id: conversa.id, ate };
-        if (admin) setLista((prev) => prev.map((item) => item.id === conversa.id ? { ...item, nao_lidas: 0 } : item));
+        if (admin || interno) setLista((prev) => prev.map((item) => item.id === conversa.id ? { ...item, nao_lidas: 0 } : item));
       }
     }).catch(() => {}).finally(() => { leituraPendente.current = false; });
   }
@@ -243,7 +269,9 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
     const topo = pane?.scrollTop ?? 0;
     setLendoAnteriores(true);
     try {
-      const linhas = await chamar<Mensagem[]>("oricse_mensagens_listar", { p_conversa: id, p_admin: admin, p_antes: inicio });
+      const linhas = interno
+        ? await chamar<Mensagem[]>("oricse_mensagens_diretas_listar", { p_conversa: id, p_antes: inicio })
+        : await chamar<Mensagem[]>("oricse_mensagens_listar", { p_conversa: id, p_admin: admin, p_antes: inicio });
       if (emSelecao.current?.id !== id) return;
       setHistorico((prev) => juntar(prev, linhas.slice(0, TAMANHO_HISTORICO)));
       setAnteriores(linhas.length > TAMANHO_HISTORICO);
@@ -256,7 +284,9 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
     if (abrindo || !online) return;
     setAbrindo(true);
     try {
-      const conversa = await chamar<string>("oricse_mensagens_abrir", { p_clinica: destino.clinica_id, p_alvo: destino.usuario_id });
+      const conversa = interno
+        ? await chamar<string>("oricse_mensagens_diretas_abrir", { p_clinica: destino.clinica_id, p_alvo: destino.usuario_id })
+        : await chamar<string>("oricse_mensagens_abrir", { p_clinica: destino.clinica_id, p_alvo: destino.usuario_id });
       abrir({ id: conversa, titulo: destino.usuario_nome, subtitulo: destino.clinica_nome });
       setNova(false);
       setBusca("");
@@ -280,27 +310,32 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
       for (let indice = tentativa.ids.length; indice < tentativa.arquivos.length; indice++) {
         const arquivo = tentativa.arquivos[indice];
         const nome = arquivo.name.replace(/[\x00-\x1f\x7f/\\]/g, "_").trim().slice(0, 160) || "arquivo";
-        const anexoId = await chamar<string>("oricse_mensagens_anexo_reservar", {
-          p_conversa: id, p_admin: admin, p_nome: nome, p_mime: arquivo.type, p_tamanho: arquivo.size,
-        });
+        const anexoId = await chamar<string>(interno ? "oricse_mensagens_diretas_reservar" : "oricse_mensagens_anexo_reservar",
+          interno ? { p_conversa: id, p_nome: nome, p_mime: arquivo.type, p_tamanho: arquivo.size } :
+            { p_conversa: id, p_admin: admin, p_nome: nome, p_mime: arquivo.type, p_tamanho: arquivo.size });
         const caminho = `${id}/${anexoId}`;
-        const { error: erroUpload } = await supabaseBanco.storage.from(BALDE).upload(caminho, arquivo, {
+        const { error: erroUpload } = await supabaseBanco.storage.from(balde).upload(caminho, arquivo, {
           contentType: arquivo.type, upsert: false,
         });
         if (erroUpload) {
-          await supabaseBanco.storage.from(BALDE).remove([caminho]);
-          await chamar<boolean>("oricse_mensagens_anexo_cancelar", { p_conversa: id, p_admin: admin, p_anexo: anexoId }).catch(() => false);
+          await supabaseBanco.storage.from(balde).remove([caminho]);
+          await chamar<boolean>(interno ? "oricse_mensagens_diretas_cancelar" : "oricse_mensagens_anexo_cancelar",
+            interno ? { p_conversa: id, p_anexo: anexoId } : { p_conversa: id, p_admin: admin, p_anexo: anexoId }).catch(() => false);
           throw new Error("Não foi possível anexar o arquivo. Tente novamente.");
         }
         tentativa.ids.push(anexoId);
       }
-      const item = tentativa.ids.length
-        ? await chamar<Mensagem>("oricse_mensagens_enviar_com_anexos", {
-          p_conversa: id, p_admin: admin, p_texto: corpo, p_chave: tentativa.chave, p_anexos: tentativa.ids,
+      const item = interno
+        ? await chamar<Mensagem>("oricse_mensagens_diretas_enviar", {
+          p_conversa: id, p_texto: corpo, p_chave: tentativa.chave, p_anexos: tentativa.ids,
         })
-        : await chamar<Mensagem>("oricse_mensagens_enviar", {
-          p_conversa: id, p_admin: admin, p_texto: corpo, p_chave: tentativa.chave,
-        });
+        : tentativa.ids.length
+          ? await chamar<Mensagem>("oricse_mensagens_enviar_com_anexos", {
+            p_conversa: id, p_admin: admin, p_texto: corpo, p_chave: tentativa.chave, p_anexos: tentativa.ids,
+          })
+          : await chamar<Mensagem>("oricse_mensagens_enviar", {
+            p_conversa: id, p_admin: admin, p_texto: corpo, p_chave: tentativa.chave,
+          });
       if (emSelecao.current?.id === id) {
         envio.current = null;
         setHistorico((prev) => juntar(prev, [item]));
@@ -329,7 +364,7 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
   }
 
   async function baixar(anexo: Anexo, conversaId: string) {
-    const { data, error } = await supabaseBanco.storage.from(BALDE).download(`${conversaId}/${anexo.id}`);
+    const { data, error } = await supabaseBanco.storage.from(balde).download(`${conversaId}/${anexo.id}`);
     if (error || !data) { setErro("Não foi possível baixar o anexo."); return; }
     const url = URL.createObjectURL(data);
     const link = document.createElement("a");
@@ -355,8 +390,8 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
         <span>{erro}</span>
         <button type="button" className={BOTAO_BORDA} onClick={() => { setErro(""); setRecarga((v) => v + 1); }}>Tentar novamente</button>
       </div>}
-      <div className={"grid min-w-0 overflow-hidden rounded-2xl border bg-card shadow-sm " + (admin ? "md:grid-cols-[minmax(15rem,20rem)_minmax(0,1fr)]" : "")}>
-        {admin && (
+      <div className={"grid min-w-0 overflow-hidden rounded-2xl border bg-card shadow-sm " + ((admin || interno) ? "md:grid-cols-[minmax(15rem,20rem)_minmax(0,1fr)]" : "")}>
+        {(admin || interno) && (
           <aside aria-label={nova ? "Destinatários" : "Conversas"} className={"min-w-0 md:border-r " + (selecao ? "hidden md:block" : "")}>
             <div className="grid gap-3 border-b p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -408,8 +443,8 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
         {selecao ? (
           <div className="flex h-[min(72dvh,46rem)] min-h-[23rem] min-w-0 flex-col">
             <header className="flex min-w-0 items-center gap-3 border-b bg-card px-3 py-3 sm:px-5">
-              {admin && <button type="button" aria-label="Voltar às conversas" className={BOTAO_BORDA + " md:hidden"} onClick={() => abrir(null)}><ArrowLeft className="size-4" aria-hidden="true" /></button>}
-              <Avatar nome={selecao.titulo} oricse={!admin} />
+              {(admin || interno) && <button type="button" aria-label="Voltar às conversas" className={BOTAO_BORDA + " md:hidden"} onClick={() => abrir(null)}><ArrowLeft className="size-4" aria-hidden="true" /></button>}
+              <Avatar nome={selecao.titulo} oricse={!admin && !interno} />
               <div className="min-w-0"><h2 className="truncate text-sm font-semibold sm:text-base">{selecao.titulo}</h2><p className="truncate text-xs text-muted-foreground">{selecao.subtitulo}</p></div>
             </header>
             <div ref={historicoRef} onScroll={() => { if (online) marcarSeVisivel(maisRecente); }} className="min-h-0 flex-1 overflow-y-auto bg-muted/35 px-3 py-4 sm:px-6">
@@ -477,11 +512,11 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
             </form>
           </div>
         ) : (
-          <div className={"min-h-[24rem] place-items-center p-6 text-center " + (admin ? "hidden md:grid" : "grid")}>
+          <div className={"min-h-[24rem] place-items-center p-6 text-center " + ((admin || interno) ? "hidden md:grid" : "grid")}>
             <div className="grid justify-items-center gap-2">
               <MessageCircle className="size-10 text-primary" aria-hidden="true" />
-              <p className="font-semibold">{admin ? "Abra uma conversa" : "Atendimento ORICSE"}</p>
-              <p className="text-sm text-muted-foreground">{admin ? "Escolha uma conversa ou inicie uma nova." : abrindo ? "Abrindo sua conversa..." : "Sua conversa aparece aqui quando a conexão estiver disponível."}</p>
+              <p className="font-semibold">{admin || interno ? "Abra uma conversa" : "Atendimento ORICSE"}</p>
+              <p className="text-sm text-muted-foreground">{admin || interno ? "Escolha uma conversa ou inicie uma nova." : abrindo ? "Abrindo sua conversa..." : "Sua conversa aparece aqui quando a conexão estiver disponível."}</p>
             </div>
           </div>
         )}
