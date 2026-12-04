@@ -63,7 +63,7 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
   const [novaData, setNovaData] = useState("");
   const [observacao, setObservacao] = useState("");
   const [preparandoMensagem, setPreparandoMensagem] = useState<string | null>(null);
-  const [editorMensagem, setEditorMensagem] = useState<{ retornoId: string; telefone: string; mensagem: string } | null>(null);
+  const [editorMensagem, setEditorMensagem] = useState<{ retornoId: string; telefone: string; mensagem: string; numeroConfirmado: boolean } | null>(null);
   const versaoCarregamento = useRef(0);
   const clinicaSincronizada = useRef("");
   const timerSincronizacao = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -217,7 +217,7 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
       const resultado = await prepararMensagemAcompanhamento({
         data: { accessToken: token, clinicaId, retornoId: item.id },
       });
-      setEditorMensagem({ retornoId: item.id, ...resultado });
+      setEditorMensagem({ retornoId: item.id, ...resultado, numeroConfirmado: false });
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível preparar a mensagem.");
     } finally {
@@ -372,7 +372,7 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
             </>}
           </div>
           {editorMensagem?.retornoId === item.id && <div className="mt-3 rounded-xl border border-primary/25 bg-muted/15 p-4">
-            <label htmlFor={"crm-mensagem-" + item.id} className="block text-sm font-bold">Mensagem personalizada para {item.tutor_nome}</label>
+            <label htmlFor={"crm-mensagem-" + item.id} className="block text-sm font-bold">Mensagem padrão para {item.tutor_nome} (editável)</label>
             <p className="mt-1 text-xs text-muted-foreground">
               Confira o destinatário e revise o texto antes de abrir o WhatsApp. A mensagem não é enviada pelo ORICSE.
             </p>
@@ -381,12 +381,25 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
               onChange={e => setEditorMensagem(anterior => anterior?.retornoId === item.id ? { ...anterior, mensagem: e.target.value } : anterior)}
               className="mt-3 w-full resize-y rounded-lg border bg-background p-3 text-sm leading-relaxed outline-none focus:border-primary"
               aria-label={"Editar mensagem para " + item.tutor_nome}/>
+            <label htmlFor={"crm-whatsapp-" + item.id} className="mt-3 block text-sm font-bold">Confirme o WhatsApp do tutor</label>
+            <input id={"crm-whatsapp-" + item.id} type="tel" inputMode="tel" value={editorMensagem.telefone}
+              onChange={e => setEditorMensagem(anterior => anterior?.retornoId === item.id ? { ...anterior, telefone: e.target.value, numeroConfirmado: false } : anterior)}
+              className="mt-1 min-h-11 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:border-primary"
+              aria-label={"WhatsApp de " + item.tutor_nome}/>
+            {!/^55[1-9]\d{9,10}$/.test(editorMensagem.telefone.replace(/\D/g, "")) &&
+              <p role="alert" className="mt-1 text-xs text-destructive">Informe DDI 55, DDD e número válido.</p>}
+            <label className="mt-3 flex items-start gap-2 text-xs">
+              <input type="checkbox" checked={editorMensagem.numeroConfirmado}
+                onChange={e => setEditorMensagem(anterior => anterior?.retornoId === item.id ? { ...anterior, numeroConfirmado: e.target.checked } : anterior)}
+                className="mt-0.5" />
+              Confirmo que este WhatsApp pertence ao tutor e que ele autorizou o contato neste número.
+            </label>
             <div className="mt-3 flex flex-wrap gap-2">
-              <a href={urlWhatsApp(editorMensagem.telefone, editorMensagem.mensagem)} target="_blank" rel="noopener noreferrer"
-                aria-disabled={!editorMensagem.mensagem.trim()}
-                onClick={e => { if (!editorMensagem.mensagem.trim()) e.preventDefault(); }}
+              <a href={urlWhatsApp(editorMensagem.telefone.replace(/\D/g, ""), editorMensagem.mensagem)} target="_blank" rel="noopener noreferrer"
+                aria-disabled={!editorMensagem.numeroConfirmado || !editorMensagem.mensagem.trim() || !/^55[1-9]\d{9,10}$/.test(editorMensagem.telefone.replace(/\D/g, ""))}
+                onClick={e => { if (!editorMensagem.numeroConfirmado || !editorMensagem.mensagem.trim() || !/^55[1-9]\d{9,10}$/.test(editorMensagem.telefone.replace(/\D/g, ""))) e.preventDefault(); }}
                 className={"inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-700 px-4 py-2 text-sm font-bold text-white " +
-                  (!editorMensagem.mensagem.trim() ? "pointer-events-none opacity-40" : "hover:bg-emerald-800")}>
+                  (!editorMensagem.numeroConfirmado || !editorMensagem.mensagem.trim() || !/^55[1-9]\d{9,10}$/.test(editorMensagem.telefone.replace(/\D/g, "")) ? "pointer-events-none opacity-40" : "hover:bg-emerald-800")}>
                 <MessageCircle size={17}/> Abrir no WhatsApp
               </a>
               <button type="button" onClick={() => setEditorMensagem(null)}
