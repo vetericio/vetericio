@@ -69,6 +69,40 @@ async function enviarAoDrive(data: z.infer<typeof uploadSchema>, userId: string,
   };
 }
 
+async function enviarMensagemPrivadaAoDrive(data: z.infer<typeof envioMensagem>, clinicaId: string,
+  userId: string, bytes: Buffer, token: string) {
+  // Pasta do serviço, fora das pastas das clínicas. Bloqueia uploads quando
+  // a raiz tiver compartilhamento herdável com qualquer terceiro.
+  const raizResposta = await gfetch(token,
+    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(rootFolderId())}?fields=owners(emailAddress),permissions(type,emailAddress,role)`);
+  const raizInfo = await raizResposta.json() as {
+    owners?: Array<{emailAddress?:string}>;
+    permissions?: Array<{type:string;emailAddress?:string;role:string}>;
+  };
+  const permitidos = new Set([
+    ...(raizInfo.owners || []).map(p => p.emailAddress?.toLowerCase()),
+    process.env["GOOGLE_DRIVE_SERVICE_ACCOUNT_EMAIL"]?.toLowerCase(),
+  ].filter(Boolean));
+  if (!raizInfo.permissions?.length || !permitidos.size || raizInfo.permissions.some(p =>
+    p.type !== "user" || !p.emailAddress || !permitidos.has(p.emailAddress.toLowerCase()))) {
+    throw new Error("A raiz do Drive tem compartilhamento incompatível com anexos privados.");
+  }
+  const raiz = await buscarOuCriarPasta(token, rootFolderId(), "Mensagens-Privadas");
+  const clinica = await buscarOuCriarPasta(token, raiz, `clinica-${clinicaId}`);
+  const pasta = await buscarOuCriarPasta(token, clinica, `conversa-${data.conversaId}`);
+  const metadata = { name: data.nome, parents: [pasta], appProperties: {
+    oricseRegistroId: data.anexoId, clinicaId, visibilidade: "interno",
+    entidadeTipo: data.interno ? "mensagem-interna" : "mensagem-suporte",
+    entidadeId: data.conversaId, enviadoPor: userId,
+  } };
+  const form = new FormData();
+  form.append("metadata", new Blob([JSON.stringify(metadata)], { type: "application/json" }));
+  form.append("file", new Blob([new Uint8Array(bytes)], { type: data.mimeType }), data.nome);
+  const resposta = await gfetch(token, "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",
+    { method: "POST", body: form });
+  return ((await resposta.json()) as { id: string }).id;
+}
+
 export const enviarArquivoDrive = createServerFn({ method: "POST" })
   .validator((input: unknown) => uploadSchema.parse(input))
   .handler(async ({ data }) => {
@@ -77,6 +111,122 @@ export const enviarArquivoDrive = createServerFn({ method: "POST" })
     const bytes = Buffer.from(data.base64.replace(/^data:[^,]*;base64,/i, ""), "base64");
     if (["documentos", "exames", "receitas"].includes(data.categoria)) exigirEmissaoDisponivel(usuario.demo);
     return enviarAoDrive(data, usuario.userId, bytes);
+  });
+
+const tiposMensagem = ["application/pdf", "image/jpeg", "image/png", "image/webp", "text/plain",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"] as const;
+const identidadeMensagem = authSchema.extend({
+  conversaId: z.string().uuid(), anexoId: z.string().uuid(), interno: z.boolean(), admin: z.boolean(),
+});
+const envioMensagem = identidadeMensagem.extend({
+  nome: z.string().min(1).max(160), mimeType: z.enum(tiposMensagem),
+  base64: z.string().min(1).max(14_000_000),
+});
+
+async function acessoAnexoMensagem(data: z.infer<typeof identidadeMensagem>, acao: "inserir" | "ler") {
+  const admin = await carregarSupabaseAdmin();
+  const { data: auth, error: erroAuth } = await admin.auth.getUser(data.accessToken);
+  if (erroAuth || !auth.user) throw new Error("Sessão inválida ou expirada.");
+  const tabela = data.interno ? "oricse_mensagens_diretas_anexos" : "oricse_mensagens_anexos";
+  const conversas = data.interno ? "oricse_mensagens_diretas" : "oricse_mensagens_conversas";
+  const { data: anexo, error: erroAnexo } = await admin.from(tabela)
+    .select("id,conversa_id,autor_id,mensagem_id,nome,mime,tamanho,drive_arquivo_id")
+    .eq("id", data.anexoId).eq("conversa_id", data.conversaId).maybeSingle();
+  const { data: conversa, error: erroConversa } = await admin.from(conversas)
+    .select("id,clinica_id").eq("id", data.conversaId).maybeSingle();
+  if (erroAnexo || erroConversa || !anexo || !conversa) throw new Error("Anexo não encontrado nesta conversa.");
+  const usuario = clienteSupabaseUsuario(data.accessToken);
+  const { data: autorizado, error: erroAcesso } = await usuario.rpc(
+    data.interno ? "oricse_mensagens_diretas_storage" : "oricse_mensagens_anexo_storage",
+    { p_nome: `${data.conversaId}/${data.anexoId}`, p_acao: acao },
+  );
+  if (erroAcesso || autorizado !== true || (acao === "inserir" &&
+    (anexo.autor_id !== auth.user.id || anexo.mensagem_id !== null))) {
+    throw new Error("Você não tem acesso a este anexo.");
+  }
+  return { admin, tabela, anexo, clinicaId: conversa.clinica_id, userId: auth.user.id };
+}
+
+function confirmarArquivoMensagem(arquivo: { appProperties?: Record<string,string>; mimeType?: string; size?: string },
+  data: z.infer<typeof identidadeMensagem>, clinicaId: string, mime: string, tamanho: number) {
+  const props = arquivo.appProperties;
+  if (props?.clinicaId !== clinicaId || props?.oricseRegistroId !== data.anexoId ||
+    props?.entidadeId !== data.conversaId ||
+    props?.entidadeTipo !== (data.interno ? "mensagem-interna" : "mensagem-suporte") ||
+    arquivo.mimeType !== mime || Number(arquivo.size) !== tamanho) {
+    throw new Error("O arquivo não pertence a esta conversa.");
+  }
+}
+
+export const enviarAnexoMensagemDrive = createServerFn({ method: "POST" })
+  .validator((input: unknown) => envioMensagem.parse(input))
+  .handler(async ({ data }) => {
+    const { admin, tabela, anexo, clinicaId, userId } = await acessoAnexoMensagem(data, "inserir");
+    const bruto = data.base64.replace(/^data:[^,]*;base64,/i, "");
+    if (!/^[A-Za-z0-9+/]*={0,2}$/.test(bruto)) throw new Error("Arquivo inválido.");
+    const bytes = Buffer.from(bruto, "base64");
+    if (!bytes.length || bytes.length > 10 * 1024 * 1024 || bytes.length !== anexo.tamanho ||
+      data.nome !== anexo.nome || data.mimeType !== anexo.mime) throw new Error("Anexo diferente do reservado.");
+    const chave = crypto.randomUUID();
+    const usuario = clienteSupabaseUsuario(data.accessToken);
+    const { data: jaConfirmado, error: erroClaim } = await usuario.rpc("oricse_mensagens_drive_claim", {
+      p_conversa: data.conversaId, p_anexo: data.anexoId, p_interno: data.interno, p_chave: chave,
+    });
+    if (erroClaim) throw new Error("Upload em andamento ou anexo indisponível. Tente novamente.");
+    const token = await accessTokenGoogle();
+    let driveId = String(jaConfirmado || "");
+    if (driveId) {
+      const confirmado = await gfetch(token,
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveId)}?fields=id,mimeType,size,appProperties`);
+      confirmarArquivoMensagem(await confirmado.json(), data, clinicaId, anexo.mime, anexo.tamanho);
+      return { ok: true };
+    }
+    try {
+      const existente = await localizarPorRegistro(token, data.anexoId);
+      if (existente) {
+        confirmarArquivoMensagem(existente, data, clinicaId, anexo.mime, anexo.tamanho);
+        driveId = existente.id;
+      } else {
+        driveId = await enviarMensagemPrivadaAoDrive(data, clinicaId, userId, bytes, token);
+      }
+      const { data: confirmado, error: erroConfirmacao } = await (admin as any).from(tabela)
+        .update({ drive_arquivo_id: driveId, drive_claim: null, drive_claim_em: null })
+        .eq("id", data.anexoId).eq("conversa_id", data.conversaId).eq("autor_id", userId)
+        .eq("drive_claim", chave).is("drive_arquivo_id", null)
+        .is("mensagem_id", null).select("id").maybeSingle();
+      if (erroConfirmacao || !confirmado) throw new Error("Não foi possível confirmar o anexo.");
+      return { ok: true };
+    } catch (erro) {
+      // A resposta do UPDATE pode ter se perdido depois de a transação confirmar.
+      // Antes de remover um arquivo, conferir o ID persistido para não apagar um anexo enviado.
+      const { data: estado, error: erroEstado } = await (admin as any).from(tabela)
+        .select("drive_arquivo_id").eq("id", data.anexoId).maybeSingle();
+      if (!erroEstado && estado?.drive_arquivo_id === driveId) return { ok: true };
+      // Nunca apagar após erro de rede: o UPDATE ainda pode confirmar depois
+      // da leitura. O retry reaproveita o arquivo pela propriedade do anexo.
+      await (admin as any).from(tabela).update({ drive_claim: null, drive_claim_em: null })
+        .eq("id", data.anexoId).eq("drive_claim", chave).is("drive_arquivo_id", null);
+      throw erro;
+    }
+  });
+
+export const baixarAnexoMensagemDrive = createServerFn({ method: "POST" })
+  .validator((input: unknown) => identidadeMensagem.parse(input))
+  .handler(async ({ data }) => {
+    const { anexo, clinicaId } = await acessoAnexoMensagem(data, "ler");
+    if (!anexo.drive_arquivo_id) throw new Error("Anexo ainda não confirmado no Drive.");
+    const token = await accessTokenGoogle();
+    const respostaArquivo = await gfetch(token,
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(anexo.drive_arquivo_id)}?fields=id,mimeType,size,appProperties`);
+    const arquivo = await respostaArquivo.json() as { id:string; mimeType:string; size:string; appProperties:Record<string,string> };
+    confirmarArquivoMensagem(arquivo, data, clinicaId, anexo.mime, anexo.tamanho);
+    if (arquivo.id !== anexo.drive_arquivo_id) throw new Error("Arquivo divergente da conversa.");
+    const resposta = await gfetch(token,
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(arquivo.id)}?alt=media`);
+    const bytes = Buffer.from(await resposta.arrayBuffer());
+    if (bytes.length !== anexo.tamanho) throw new Error("Tamanho do arquivo não confere.");
+    return { dataUrl: `data:${anexo.mime};base64,${bytes.toString("base64")}` };
   });
 
 const anexoPortalSchema = uploadSchema.pick({ accessToken: true, clinicaId: true, nome: true, base64: true }).extend({
@@ -152,8 +302,8 @@ export const enviarAnexoPortal = createServerFn({ method: "POST" })
     return { arquivoId: data.registroId };
   });
 
-export const localizarArquivoDrive=createServerFn({method:"POST"}).validator((i:unknown)=>arquivoSchema.parse(i)).handler(async({data})=>{const admin=await carregarSupabaseAdmin();await usuarioAutorizado(admin,data.accessToken,data.clinicaId);const token=await accessTokenGoogle();const a=await localizarPorRegistro(token,data.registroId);if(!a)throw new Error("Arquivo não encontrado no Google Drive.");if(a.appProperties?.clinicaId!==data.clinicaId)throw new Error("Arquivo pertence a outra clínica.");return{registroId:data.registroId,driveId:a.id,nome:a.name,mimeType:a.mimeType,size:a.size?Number(a.size):null,url:a.webViewLink||`https://drive.google.com/open?id=${a.id}`,appProperties:a.appProperties||{}};});
-export const excluirArquivoDrive=createServerFn({method:"POST"}).validator((i:unknown)=>arquivoSchema.parse(i)).handler(async({data})=>{const admin=await carregarSupabaseAdmin();await usuarioAutorizado(admin,data.accessToken,data.clinicaId);const token=await accessTokenGoogle();const a=await localizarPorRegistro(token,data.registroId);if(!a)return{ok:true};if(a.appProperties?.clinicaId!==data.clinicaId)throw new Error("Arquivo pertence a outra clínica.");await gfetch(token,`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(a.id)}`,{method:"DELETE"});return{ok:true};});
+export const localizarArquivoDrive=createServerFn({method:"POST"}).validator((i:unknown)=>arquivoSchema.parse(i)).handler(async({data})=>{const admin=await carregarSupabaseAdmin();await usuarioAutorizado(admin,data.accessToken,data.clinicaId);const token=await accessTokenGoogle();const a=await localizarPorRegistro(token,data.registroId);if(!a)throw new Error("Arquivo não encontrado no Google Drive.");if(a.appProperties?.clinicaId!==data.clinicaId || String(a.appProperties?.entidadeTipo||"").startsWith("mensagem-"))throw new Error("Arquivo não disponível por esta rota.");return{registroId:data.registroId,driveId:a.id,nome:a.name,mimeType:a.mimeType,size:a.size?Number(a.size):null,url:a.webViewLink||`https://drive.google.com/open?id=${a.id}`,appProperties:a.appProperties||{}};});
+export const excluirArquivoDrive=createServerFn({method:"POST"}).validator((i:unknown)=>arquivoSchema.parse(i)).handler(async({data})=>{const admin=await carregarSupabaseAdmin();await usuarioAutorizado(admin,data.accessToken,data.clinicaId);const token=await accessTokenGoogle();const a=await localizarPorRegistro(token,data.registroId);if(!a)return{ok:true};if(a.appProperties?.clinicaId!==data.clinicaId || String(a.appProperties?.entidadeTipo||"").startsWith("mensagem-"))throw new Error("Arquivo não disponível por esta rota.");await gfetch(token,`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(a.id)}`,{method:"DELETE"});return{ok:true};});
 
 
 // Acesso privado a miniaturas do OricStúdio: arquivo não fica público no Google Drive.
@@ -164,7 +314,8 @@ export const visualizarImagemPrivadaDrive = createServerFn({ method: "POST" })
     await usuarioAutorizado(admin, data.accessToken, data.clinicaId);
     const token = await accessTokenGoogle();
     const arquivo = await localizarPorRegistro(token, data.registroId);
-    if (!arquivo || arquivo.appProperties?.clinicaId !== data.clinicaId) {
+    if (!arquivo || arquivo.appProperties?.clinicaId !== data.clinicaId ||
+        String(arquivo.appProperties?.entidadeTipo || "").startsWith("mensagem-")) {
       throw new Error("Mídia não encontrada nesta clínica.");
     }
     const tipos = ["image/jpeg", "image/png", "image/webp"];
