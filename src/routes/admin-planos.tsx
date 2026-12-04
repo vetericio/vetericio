@@ -739,9 +739,9 @@ function AdminPlanos() {
               <div className="text-xs font-bold">Opções<div className="mt-1 flex h-[74px] flex-col justify-center gap-2 rounded-xl border bg-background px-3 text-sm font-normal"><label className="flex items-center gap-2"><input type="checkbox" checked={plano.dominio_incluso} onChange={(e)=>alterarPlano(plano.id,"dominio_incluso",e.target.checked)}/> Domínio incluído</label><label className="flex items-center gap-2"><input type="checkbox" checked={plano.ativo} onChange={(e)=>alterarPlano(plano.id,"ativo",e.target.checked)}/> Plano ativo</label></div></div>
             </div>
             <section className="mt-4 rounded-xl border bg-secondary/20 p-4">
-              <h3 className="text-sm font-bold">Limite de animais do plano</h3>
+              <h3 className="text-sm font-bold">Limite mensal de novos animais</h3>
               <p className="mt-1 text-xs text-muted-foreground">
-                É um limite único por clínica: todos os funcionários compartilham a mesma quantidade.
+                Todos os perfis da clínica compartilham a mesma cota. Ela renova na data do ciclo da assinatura.
               </p>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <div className={`min-w-0 rounded-xl border-2 p-3 transition-colors ${plano.limite_animais !== null ? "border-primary bg-background" : "border-border bg-card"}`}>
@@ -753,13 +753,13 @@ function AdminPlanos() {
                     Quantidade definida
                   </label>
                   <div className="mt-3 flex items-center gap-2">
-                    <input type="number" aria-label={`Quantidade de animais do plano ${plano.nome}`}
+                    <input type="number" aria-label={`Quantidade mensal de novos animais do plano ${plano.nome}`}
                       min={1} max={1000000} step={1}
                       disabled={plano.limite_animais === null}
                       value={plano.limite_animais ?? 50}
                       onChange={(e) => alterarPlano(plano.id, "limite_animais", e.target.value === "" ? 0 : Number(e.target.value))}
                       className="min-w-0 w-full rounded-lg border bg-background px-3 py-2 text-base font-bold disabled:opacity-50"/>
-                    <span className="text-xs font-semibold">animais</span>
+                    <span className="text-xs font-semibold">por mês</span>
                   </div>
                 </div>
                 <label className={`flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl border-2 p-3 text-sm font-bold transition-colors ${plano.limite_animais === null ? "border-primary bg-background" : "border-border bg-card"}`}>
@@ -771,8 +771,8 @@ function AdminPlanos() {
                 </label>
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
-                Ao atingir o limite, novos animais não poderão ser cadastrados. Os animais existentes
-                permanecem acessíveis e editáveis; a regra vale para todos os usuários desta clínica.
+                Ao atingir a cota, novos cadastros ficam bloqueados até a próxima renovação mensal da cota.
+                Os animais existentes continuam acessíveis e editáveis.
               </p>
             </section>
             <label className="mt-3 block text-xs font-bold">Itens comerciais exibidos na página pública<textarea rows={4} value={plano.itens.join("\n")} onChange={(e)=>alterarPlano(plano.id,"itens",e.target.value.split("\n").map((x)=>x.trim()).filter(Boolean))} className="mt-1 w-full rounded-xl border bg-background p-3 text-sm font-normal"/></label>
