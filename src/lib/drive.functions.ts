@@ -326,3 +326,147 @@ export const excluirMidiaSistemaOricStudio = createServerFn({ method: "POST" })
     if (erroDelete) throw new Error("Não foi possível remover a mídia da ORICSE.");
     return { ok: true };
   });
+
+// Anexos de pesquisas ficam fora das pastas compartilhadas de clínicas.
+// O Drive recebe apenas conteúdo cifrado e nomes aleatórios; acesso/escopo é decidido pelo banco.
+const pesquisaAnexoUploadSchema=authSchema.extend({
+  clinicaId:z.string().uuid(),pesquisaId:z.string().uuid(),perguntaId:z.string().uuid(),
+  nome:z.string().trim().min(1).max(160),mime:z.enum(["application/pdf","image/jpeg","image/png","image/webp"]),
+  base64:z.string().min(4).max(13_981_016).regex(/^[A-Za-z0-9+/]+={0,2}$/),
+});
+const pesquisaAnexoDownloadSchema=authSchema.extend({anexoId:z.string().uuid()});
+const nomeAnexoPesquisa=(s:string)=>s.replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g,"_").trim();
+const driveIdPesquisa=/^[A-Za-z0-9_-]{10,160}$/;
+
+export const enviarAnexoPesquisa=createServerFn({method:"POST"}).validator((i:unknown)=>pesquisaAnexoUploadSchema.parse(i)).handler(async({data})=>{
+  const admin=await carregarSupabaseAdmin();
+  const {data:auth,error:authError}=await admin.auth.getUser(data.accessToken);
+  const uid=auth.user?.id;
+  if(authError||!uid||contaDemoAlvorada(auth.user))throw new Error("Sessão inválida.");
+  const escopo={p_id:data.pesquisaId,p_clinica_id:data.clinicaId,p_pergunta_id:data.perguntaId};
+  const cliente=clienteSupabaseUsuario(data.accessToken);
+  const {data:permitido,error:erroPermissao}=await cliente.rpc("oricse_pesquisa_pode_enviar_anexo",escopo);
+  if(erroPermissao||permitido!==true)throw new Error("Você não pode anexar arquivos a esta pesquisa.");
+  const [{cifrarAnexoPesquisa},{obterChaveDescadastroCrm}]=await Promise.all([
+    import("@/lib/oricse-pesquisa-anexo-crypto.server"),
+    import("@/lib/oricse-crm-campanha-descadastro-cofre.server"),
+  ]);
+  const chave=await obterChaveDescadastroCrm();
+  if(!chave)throw new Error("Anexos privados indisponíveis.");
+  const nome=nomeAnexoPesquisa(data.nome);
+  if(!nome)throw new Error("Nome de arquivo inválido.");
+  const bytes=Uint8Array.from(Buffer.from(data.base64,"base64"));
+  const cifrado=await cifrarAnexoPesquisa(bytes,chave,nome,data.mime);
+  const token=await accessTokenGoogle();
+  let driveId:string|undefined;
+  try{
+    const plataforma=await buscarOuCriarPasta(token,rootFolderId(),"Plataforma");
+    const pasta=await buscarOuCriarPasta(token,plataforma,"Pesquisas privadas");
+    const nomeDrive=crypto.randomUUID()+".oricse";
+    const corpo=new FormData();
+    corpo.append("metadata",new Blob([JSON.stringify({name:nomeDrive,parents:[pasta],appProperties:{oricseTipo:"pesquisa-anexo-v1"}})],{type:"application/json"}));
+    corpo.append("file",new Blob([cifrado],{type:"application/octet-stream"}),nomeDrive);
+    const res=await gfetch(token,"https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",{method:"POST",body:corpo});
+    const arq=await res.json() as {id?:string};
+    if(!arq.id||!driveIdPesquisa.test(arq.id))throw new Error("Anexo não confirmado.");
+    driveId=arq.id;
+    const {data:id,error}=await admin.rpc("oricse_pesquisa_registrar_anexo",{
+      ...escopo,p_usuario_id:uid,p_drive_id:driveId,p_nome:nome,p_mime:data.mime,p_tamanho:bytes.length,
+    });
+    if(error||typeof id!=="string"||!/^[0-9a-f-]{36}$/.test(id)){
+      // A remoção é segura apenas quando o servidor recusou com confirmação.
+      // Um timeout não autoriza apagar um arquivo cujo cadastro possa ter sido confirmado.
+      if(!error||("code" in error&&/^(22023|23505|42501|P0001)$/.test(error.code))) {
+        await gfetch(token,`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveId)}`,{method:"DELETE"}).catch(()=>null);
+      }
+      throw new Error("Não foi possível registrar o anexo.");
+    }
+    return {id,pergunta_id:data.perguntaId,nome,mime:data.mime,tamanho:bytes.length};
+  }catch{
+    throw new Error("Não foi possível salvar o anexo privado.");
+  }
+});
+
+export const baixarAnexoPesquisa=createServerFn({method:"POST"}).validator((i:unknown)=>pesquisaAnexoDownloadSchema.parse(i)).handler(async({data})=>{
+  const admin=await carregarSupabaseAdmin();
+  const {data:auth,error:authError}=await admin.auth.getUser(data.accessToken);
+  const uid=auth.user?.id;
+  if(authError||!uid||contaDemoAlvorada(auth.user))throw new Error("Sessão inválida.");
+  const {data:detalhe,error}=await admin.rpc("oricse_pesquisa_anexo_detalhe",{p_anexo_id:data.anexoId,p_usuario_id:uid});
+  const [{decifrarAnexoPesquisa,mimesAnexoPesquisa,limiteAnexoPesquisa},{obterChaveDescadastroCrm}]=await Promise.all([
+    import("@/lib/oricse-pesquisa-anexo-crypto.server"),
+    import("@/lib/oricse-crm-campanha-descadastro-cofre.server"),
+  ]);
+  const arquivo=z.object({drive_id:z.string().regex(driveIdPesquisa),nome:z.string().min(1).max(160),mime:z.enum(mimesAnexoPesquisa),tamanho:z.number().int().min(1).max(limiteAnexoPesquisa)}).safeParse(detalhe);
+  if(error||!arquivo.success)throw new Error("Anexo privado indisponível.");
+  const {drive_id,nome,mime,tamanho}=arquivo.data;
+  const chave=await obterChaveDescadastroCrm();
+  if(!chave)throw new Error("Anexo privado indisponível.");
+  try{
+    const token=await accessTokenGoogle();
+    const meta=await gfetch(token,`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(drive_id)}?fields=size,appProperties,trashed`);
+    const info=await meta.json() as {size?:string;trashed?:boolean;appProperties?:Record<string,string>};
+    if(info.trashed||info.appProperties?.oricseTipo!=="pesquisa-anexo-v1"||Number(info.size)!==tamanho+32)throw new Error();
+    const resp=await gfetch(token,`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(drive_id)}?alt=media`);
+    const leitor=resp.body?.getReader();
+    if(!leitor)throw new Error();
+    const bytes=new Uint8Array(tamanho+32);
+    let pos=0;
+    try{
+      for(;;){
+        const l=await leitor.read();if(l.done)break;
+        if(pos+l.value.length>bytes.length){await leitor.cancel().catch(()=>{});throw new Error();}
+        bytes.set(l.value,pos);pos+=l.value.length;
+      }
+    }finally{leitor.releaseLock();}
+    if(pos!==bytes.length)throw new Error();
+    const claro=await decifrarAnexoPesquisa(bytes,chave,nome,mime,tamanho);
+    return {base64:Buffer.from(claro).toString("base64"),mime,nome};
+  }catch{
+    throw new Error("Não foi possível abrir o anexo privado.");
+  }
+});
+
+// A ativação testa o Drive com dados fictícios; só libera anexos após leitura e limpeza.
+export const ativarAnexosPesquisas=createServerFn({method:"POST"}).validator((i:unknown)=>authSchema.parse(i)).handler(async({data})=>{
+  const admin=await carregarSupabaseAdmin();
+  const {data:auth,error:authError}=await admin.auth.getUser(data.accessToken);
+  const uid=auth.user?.id;
+  if(authError||!uid||contaDemoAlvorada(auth.user))throw new Error("Sessão inválida.");
+  const {data:perfil,error:perfilError}=await admin.from("app_users").select("role").eq("user_id",uid).maybeSingle();
+  if(perfilError||perfil?.role!=="admin")throw new Error("Só o Admin Geral pode ativar os anexos.");
+  const [{cifrarAnexoPesquisa,decifrarAnexoPesquisa},{obterChaveDescadastroCrm}]=await Promise.all([
+    import("@/lib/oricse-pesquisa-anexo-crypto.server"),
+    import("@/lib/oricse-crm-campanha-descadastro-cofre.server"),
+  ]);
+  const chave=await obterChaveDescadastroCrm();
+  if(!chave)throw new Error("A chave de anexos não está disponível.");
+  const token=await accessTokenGoogle();
+  const plataforma=await buscarOuCriarPasta(token,rootFolderId(),"Plataforma");
+  const pasta=await buscarOuCriarPasta(token,plataforma,"Pesquisas privadas");
+  const nome="teste-ficticio.pdf",mime="application/pdf";
+  const amostra=new TextEncoder().encode("%PDF-1.7\nORICSE: prova de armazenamento com dados fictícios.");
+  const cifrado=await cifrarAnexoPesquisa(amostra,chave,nome,mime);
+  const nomeDrive=crypto.randomUUID()+".teste.oricse";
+  const corpo=new FormData();
+  corpo.append("metadata",new Blob([JSON.stringify({name:nomeDrive,parents:[pasta],appProperties:{oricseTipo:"pesquisa-anexo-teste-v1"}})],{type:"application/json"}));
+  corpo.append("file",new Blob([cifrado],{type:"application/octet-stream"}),nomeDrive);
+  const res=await gfetch(token,"https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",{method:"POST",body:corpo});
+  const arq=await res.json() as {id?:string};
+  if(!arq.id||!driveIdPesquisa.test(arq.id))throw new Error("Não foi possível verificar o Drive privado.");
+  const caminho=`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(arq.id)}`;
+  try{
+    const meta=await gfetch(token,caminho+"?fields=size,appProperties");
+    const info=await meta.json() as {size?:string;appProperties?:Record<string,string>};
+    if(info.appProperties?.oricseTipo!=="pesquisa-anexo-teste-v1"||Number(info.size)!==cifrado.length)throw new Error("Teste privado inválido.");
+    const resposta=await gfetch(token,caminho+"?alt=media");
+    const pacote=new Uint8Array(await resposta.arrayBuffer());
+    const claro=await decifrarAnexoPesquisa(pacote,chave,nome,mime,amostra.length);
+    if(!amostra.every((b,i)=>claro[i]===b))throw new Error("O teste de leitura não foi confirmado.");
+  }finally{
+    await gfetch(token,caminho,{method:"DELETE"});
+  }
+  const {error}=await admin.from("oricse_config").upsert({chave:"pesquisas_anexos_privados_v1",valor:{ativo:true}}, {onConflict:"chave"});
+  if(error)throw new Error("Não foi possível liberar os anexos para as pesquisas.");
+  return {ativo:true};
+});

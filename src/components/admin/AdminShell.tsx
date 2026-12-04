@@ -3,12 +3,12 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import {
   BadgeDollarSign, Building2, ClipboardCheck, CreditCard, Gauge, Globe2,
   ImageUp, LayoutDashboard, Menu, PanelsTopLeft, Settings, ShieldCheck,
-  BarChart3, Presentation, Trash2, X, FileText, BriefcaseBusiness,
+  BarChart3, Presentation, Trash2, X, FileText, BriefcaseBusiness, MessageSquare, ClipboardList,
 } from "lucide-react";
 
 export type AdminAba =
   | "dashboard" | "novas" | "lixeira" | "clinicas" | "planos"
-  | "site" | "sistema" | "paginas" | "pagamentos" | "auditoria" | "crm-comercial" | "visualizacao-site";
+  | "site" | "sistema" | "paginas" | "pagamentos" | "auditoria" | "crm-comercial" | "visualizacao-site" | "mensagens" | "pesquisas";
 
 type Grupo = "Operação" | "Produto e conteúdo" | "Controle";
 type Item = {
@@ -24,6 +24,8 @@ const ITENS: Item[] = [
   { id: "dashboard", nome: "Visão geral", Icone: Gauge, grupo: "Operação", aba: "dashboard" },
   { id: "novas", nome: "Clínicas novas", Icone: ClipboardCheck, grupo: "Operação", aba: "novas" },
   { id: "crm-comercial", nome: "CRM Comercial", Icone: BriefcaseBusiness, grupo: "Operação", aba: "crm-comercial" },
+  { id: "mensagens", nome: "Caixa de mensagens", Icone: MessageSquare, grupo: "Operação", aba: "mensagens" },
+  { id: "pesquisas", nome: "Pesquisas", Icone: ClipboardList, grupo: "Operação", aba: "pesquisas" },
   { id: "demonstracoes", nome: "Solicitações de demonstração", Icone: Presentation, grupo: "Operação", rota: "/admin-solicitacoes-demonstracao" },
   { id: "contratos", nome: "Contratos", Icone: FileText, grupo: "Operação", rota: "/admin-contratos" },
   { id: "lixeira", nome: "Lixeira · 360 dias", Icone: Trash2, grupo: "Operação", aba: "lixeira" },
@@ -70,6 +72,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (location.pathname!=="/admin") return;
     const params = new URLSearchParams(location.searchStr);
+    const comunicacao=params.get("comunicacao");
+    if (comunicacao==="mensagens" || comunicacao==="pesquisas") {setAba(comunicacao);return;}
     if (params.get("visualizacao") === "site") { setAba("visualizacao-site"); return; }
     const estado = params.get("gmail-crm");
     if (estado==="autorizado" || estado==="erro" || estado==="continuar") setAba("crm-comercial");
@@ -82,7 +86,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
       setAba(item.aba === "paginas" ? "site" : item.aba);
       void navigate(item.aba === "visualizacao-site"
         ? { to: "/admin", search: { visualizacao: "site" } }
-        : { to: "/admin" });
+        : item.aba==="mensagens" || item.aba==="pesquisas"
+          ? { to: "/admin", search: { comunicacao: item.aba } }
+          : { to: "/admin" });
     } else if (item.rota === "/oricstudio") {
       void navigate({ to: "/oricstudio", search: { ambiente: "plataforma" } });
     } else if (item.rota) {

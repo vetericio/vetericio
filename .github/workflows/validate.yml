@@ -84,6 +84,9 @@ jobs:
       - name: Institutional footer regression
         run: node --import tsx --test tests/oricse-creditos-institucionais.test.mjs
 
+      - name: ORICSE survey validation and private attachment regression
+        run: node --test tests/oricse-pesquisas-ui.test.mjs
+
       - name: Build
         run: npm run build
       - name: Typecheck

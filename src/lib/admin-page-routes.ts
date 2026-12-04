@@ -536,5 +536,5 @@ export const ORIGINAIS_EDITAVEIS = new Set(ROTAS_EDITAVEIS.map((r) => r.original
 export const CAMINHOS_RESERVADOS = new Set([
   ...ROTAS_CATALOGO.map((r) => r.original),
   "/api", "/pet", "/vet", "/admin", "/admin-canvas", "/admin-cupons", "/admin-planos",
-  "/admin-conteudo", "/admin-solicitacoes", "/configuracoes"
+  "/admin-conteudo", "/admin-solicitacoes", "/configuracoes", "/caixa-de-mensagens"
 ]);

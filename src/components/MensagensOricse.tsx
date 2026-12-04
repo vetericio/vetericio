@@ -1,0 +1,407 @@
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { ArrowLeft, Check, CheckCheck, ChevronLeft, ChevronRight, MessageCircle, Plus, Search, Send, WifiOff } from "lucide-react";
+import { supabaseBanco } from "@/integrations/supabase/client";
+
+type Props = { admin?: boolean; clinicaId?: string | null; children?: ReactNode };
+type Mensagem = { id: string; lado: "usuario" | "oricse"; texto: string; criada_em: string; lida: boolean };
+type Destino = { clinica_id: string; clinica_nome: string; usuario_id: string; usuario_nome: string };
+type Conversa = Destino & { id: string; atualizada_em: string; previa: string; nao_lidas: number };
+type Selecao = { id: string; titulo: string; subtitulo: string };
+type RPC = { rpc: (nome: string, args: Record<string, unknown>) => Promise<{ data: unknown; error: { code?: string } | null }> };
+
+const HORA = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
+const DATA = new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium" });
+const PAGINA = 30;
+const TAMANHO_HISTORICO = 50;
+const INPUT = "w-full rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const BOTAO = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
+const BOTAO_BORDA = BOTAO + " border border-border hover:bg-muted";
+const BOTAO_PRIMARIO = BOTAO + " bg-primary text-primary-foreground hover:bg-primary/90";
+
+class CaixaErro extends Error {
+  constructor(readonly codigo?: string) {
+    super(codigo === "42501"
+      ? "A Caixa de mensagens não está disponível para esta conta."
+      : codigo === "22023"
+        ? "Confira a mensagem ou aguarde um instante antes de tentar de novo."
+        : "Não foi possível conectar à Caixa de mensagens. Tente novamente.");
+  }
+}
+async function chamar<T>(nome: string, args: Record<string, unknown>): Promise<T> {
+  const { data, error } = await (supabaseBanco as unknown as RPC).rpc(nome, args);
+  if (error) throw new CaixaErro(error.code);
+  return data as T;
+}
+function falha(erro: unknown) {
+  return erro instanceof CaixaErro ? erro.message : "Não foi possível conectar à Caixa de mensagens. Tente novamente.";
+}
+function juntar(anteriores: Mensagem[], novas: Mensagem[]) {
+  const mapa = new Map(anteriores.map((item) => [item.id, item]));
+  novas.forEach((item) => mapa.set(item.id, item));
+  return [...mapa.values()].sort((a, b) => a.id.length - b.id.length || a.id.localeCompare(b.id));
+}
+function iniciais(nome: string) {
+  return nome.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "O";
+}
+function Avatar({ nome }: { nome: string }) {
+  return <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">{iniciais(nome)}</span>;
+}
+
+export function MensagensOricse({ admin = false, clinicaId = null, children }: Props) {
+  // Desmonta todo o histórico ao trocar de clínica; não reaproveita dados do contexto anterior.
+  return <Caixa key={admin ? "admin" : (clinicaId ?? "sem-clinica")} admin={admin} clinicaId={clinicaId}>{children}</Caixa>;
+}
+
+function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: string | null; children?: ReactNode }) {
+  const [selecao, setSelecao] = useState<Selecao | null>(null);
+  const [lista, setLista] = useState<Conversa[]>([]);
+  const [destinos, setDestinos] = useState<Destino[]>([]);
+  const [nova, setNova] = useState(false);
+  const [busca, setBusca] = useState("");
+  const [pagina, setPagina] = useState(0);
+  const [proxima, setProxima] = useState(false);
+  const [lendoLista, setLendoLista] = useState(true);
+  const [abrindo, setAbrindo] = useState(false);
+  const [erro, setErro] = useState("");
+  const [recarga, setRecarga] = useState(0);
+  const [online, setOnline] = useState(true);
+  const [historico, setHistorico] = useState<Mensagem[]>([]);
+  const [lendo, setLendo] = useState(false);
+  const [anteriores, setAnteriores] = useState(false);
+  const [lendoAnteriores, setLendoAnteriores] = useState(false);
+  const [texto, setTexto] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const historicoRef = useRef<HTMLDivElement>(null);
+  const leitura = useRef<{ id: string; ate: string } | null>(null);
+  const leituraPendente = useRef(false);
+  const emSelecao = useRef<Selecao | null>(null);
+  const envio = useRef<{ id: string; corpo: string; chave: string } | null>(null);
+  const ocupado = useRef(false);
+  const meuLado = admin ? "oricse" : "usuario";
+  const id = selecao?.id ?? null;
+
+  function abrir(novaSelecao: Selecao | null) {
+    emSelecao.current = novaSelecao;
+    leitura.current = null;
+    envio.current = null;
+    setHistorico([]);
+    setTexto("");
+    setAnteriores(false);
+    setLendoAnteriores(false);
+    setErro("");
+    setLendo(!!novaSelecao);
+    setSelecao(novaSelecao);
+  }
+
+  useEffect(() => {
+    const verificar = () => setOnline(navigator.onLine);
+    verificar();
+    window.addEventListener("online", verificar);
+    window.addEventListener("offline", verificar);
+    return () => {
+      window.removeEventListener("online", verificar);
+      window.removeEventListener("offline", verificar);
+      emSelecao.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (admin || !clinicaId || !online) return;
+    let atual = true;
+    setAbrindo(true);
+    void chamar<string>("oricse_mensagens_abrir", { p_clinica: clinicaId }).then((conversaId) => {
+      if (atual && !emSelecao.current) abrir({ id: conversaId, titulo: "Atendimento ORICSE", subtitulo: "Conversa privada com a equipe do ORICSE" });
+    }).catch((e: unknown) => { if (atual) setErro(falha(e)); })
+      .finally(() => { if (atual) setAbrindo(false); });
+    return () => { atual = false; };
+  }, [admin, clinicaId, online, recarga]);
+
+  useEffect(() => {
+    if (!admin || !online) return;
+    let atual = true;
+    let ocupada = false;
+    setLendoLista(true);
+    const carregar = async (modoSilencioso = false) => {
+      if (!atual || ocupada || (modoSilencioso && document.visibilityState !== "visible")) return;
+      ocupada = true;
+      try {
+        const args = { p_busca: busca.trim(), p_pagina: pagina };
+        if (nova) {
+          const linhas = await chamar<Destino[]>("oricse_mensagens_destinatarios", args);
+          if (!atual) return;
+          setDestinos(linhas.slice(0, PAGINA));
+          setProxima(linhas.length > PAGINA);
+        } else {
+          const linhas = await chamar<Conversa[]>("oricse_mensagens_conversas_listar", args);
+          if (!atual) return;
+          setLista(linhas.slice(0, PAGINA));
+          setProxima(linhas.length > PAGINA);
+        }
+      } catch (e) {
+        if (atual && !modoSilencioso) setErro(falha(e));
+        if (atual && e instanceof CaixaErro && e.codigo === "42501") {
+          setLista([]);
+          setDestinos([]);
+          setProxima(false);
+          abrir(null);
+          setErro(falha(e));
+        }
+      } finally {
+        ocupada = false;
+        if (atual) setLendoLista(false);
+      }
+    };
+    const debounce = window.setTimeout(() => { void carregar(); }, 200);
+    const relogio = !nova ? window.setInterval(() => { void carregar(true); }, 10_000) : null;
+    return () => { atual = false; window.clearTimeout(debounce); if (relogio !== null) window.clearInterval(relogio); };
+  }, [admin, busca, nova, online, pagina, recarga]);
+
+  useEffect(() => {
+    if (!id || !online) return;
+    const conversaId = id;
+    let atual = true;
+    let ocupada = false;
+    let primeira = true;
+    const carregar = async (silencioso = false) => {
+      if (!atual || ocupada || (silencioso && document.visibilityState !== "visible")) return;
+      ocupada = true;
+      try {
+        const linhas = await chamar<Mensagem[]>("oricse_mensagens_listar", { p_conversa: conversaId, p_admin: admin });
+        if (!atual || emSelecao.current?.id !== conversaId) return;
+        const pane = historicoRef.current;
+        const seguir = primeira || !pane || pane.scrollHeight - pane.scrollTop - pane.clientHeight < 100;
+        setHistorico((prev) => juntar(prev, linhas.slice(0, TAMANHO_HISTORICO)));
+        if (primeira) setAnteriores(linhas.length > TAMANHO_HISTORICO);
+        primeira = false;
+        if (seguir) requestAnimationFrame(() => {
+          if (atual && historicoRef.current) historicoRef.current.scrollTop = historicoRef.current.scrollHeight;
+        });
+      } catch (e) {
+        if (atual && (!silencioso || (e instanceof CaixaErro && e.codigo === "42501"))) setErro(falha(e));
+        if (atual && e instanceof CaixaErro && e.codigo === "42501") setHistorico([]);
+      } finally {
+        ocupada = false;
+        if (atual) setLendo(false);
+      }
+    };
+    const aoVoltar = () => { void carregar(true); };
+    void carregar();
+    const relogio = window.setInterval(aoVoltar, 7_000);
+    document.addEventListener("visibilitychange", aoVoltar);
+    return () => {
+      atual = false;
+      window.clearInterval(relogio);
+      document.removeEventListener("visibilitychange", aoVoltar);
+    };
+  }, [admin, id, online, recarga]);
+
+  function marcarSeVisivel(ate: string | undefined) {
+    const pane = historicoRef.current;
+    const conversa = emSelecao.current;
+    if (!ate || !conversa || !pane || document.visibilityState !== "visible" ||
+      pane.scrollHeight - pane.scrollTop - pane.clientHeight >= 100 || leituraPendente.current ||
+      (leitura.current?.id === conversa.id && leitura.current.ate === ate)) return;
+    leituraPendente.current = true;
+    void chamar<void>("oricse_mensagens_marcar_lida", {
+      p_conversa: conversa.id, p_admin: admin, p_ate: ate,
+    }).then(() => {
+      if (emSelecao.current?.id === conversa.id) {
+        leitura.current = { id: conversa.id, ate };
+        if (admin) setLista((prev) => prev.map((item) => item.id === conversa.id ? { ...item, nao_lidas: 0 } : item));
+      }
+    }).catch(() => {}).finally(() => { leituraPendente.current = false; });
+  }
+
+  const maisRecente = historico.at(-1)?.id;
+  useEffect(() => {
+    if (!online || !maisRecente) return;
+    const timer = window.setTimeout(() => marcarSeVisivel(maisRecente), 120);
+    const aoVoltar = () => marcarSeVisivel(maisRecente);
+    document.addEventListener("visibilitychange", aoVoltar);
+    return () => { window.clearTimeout(timer); document.removeEventListener("visibilitychange", aoVoltar); };
+    // O disparo só muda se chegar uma mensagem nova ou a conexão voltar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, maisRecente, online]);
+
+  async function verAnteriores() {
+    if (!id || !historico[0] || lendoAnteriores) return;
+    const inicio = historico[0].id;
+    const pane = historicoRef.current;
+    const altura = pane?.scrollHeight ?? 0;
+    const topo = pane?.scrollTop ?? 0;
+    setLendoAnteriores(true);
+    try {
+      const linhas = await chamar<Mensagem[]>("oricse_mensagens_listar", { p_conversa: id, p_admin: admin, p_antes: inicio });
+      if (emSelecao.current?.id !== id) return;
+      setHistorico((prev) => juntar(prev, linhas.slice(0, TAMANHO_HISTORICO)));
+      setAnteriores(linhas.length > TAMANHO_HISTORICO);
+      requestAnimationFrame(() => { if (pane && emSelecao.current?.id === id) pane.scrollTop = topo + pane.scrollHeight - altura; });
+    } catch (e) { if (emSelecao.current?.id === id) setErro(falha(e)); }
+    finally { if (emSelecao.current?.id === id) setLendoAnteriores(false); }
+  }
+
+  async function iniciar(destino: Destino) {
+    if (abrindo || !online) return;
+    setAbrindo(true);
+    try {
+      const conversa = await chamar<string>("oricse_mensagens_abrir", { p_clinica: destino.clinica_id, p_alvo: destino.usuario_id });
+      abrir({ id: conversa, titulo: destino.usuario_nome, subtitulo: destino.clinica_nome });
+      setNova(false);
+      setBusca("");
+      setPagina(0);
+    } catch (e) { setErro(falha(e)); }
+    finally { setAbrindo(false); }
+  }
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault();
+    const corpo = texto.trim();
+    if (!id || !corpo || !online || ocupado.current) return;
+    ocupado.current = true;
+    const tentativa = envio.current?.id === id && envio.current.corpo === corpo
+      ? envio.current : { id, corpo, chave: crypto.randomUUID() };
+    envio.current = tentativa;
+    setErro("");
+    setEnviando(true);
+    try {
+      const item = await chamar<Mensagem>("oricse_mensagens_enviar", {
+        p_conversa: id, p_admin: admin, p_texto: corpo, p_chave: tentativa.chave,
+      });
+      if (emSelecao.current?.id === id) {
+        envio.current = null;
+        setHistorico((prev) => juntar(prev, [item]));
+        setTexto((prev) => prev.trim() === corpo ? "" : prev);
+        requestAnimationFrame(() => {
+          if (emSelecao.current?.id === id && historicoRef.current) historicoRef.current.scrollTop = historicoRef.current.scrollHeight;
+        });
+      }
+    } catch (e) { if (emSelecao.current?.id === id) setErro(falha(e)); }
+    finally { ocupado.current = false; setEnviando(false); }
+  }
+
+  function alternarNova() { setNova((v) => !v); setBusca(""); setPagina(0); setErro(""); }
+
+  if (!admin && !clinicaId) {
+    return <div className="grid gap-4">{children}<p className="rounded-2xl border p-5 text-sm text-muted-foreground">Selecione uma clínica para abrir a Caixa de mensagens.</p></div>;
+  }
+
+  return (
+    <section className="mx-auto grid w-full max-w-6xl gap-4 text-foreground" aria-label="Caixa de mensagens">
+      {children}
+      {!online && <p role="status" className="flex items-center gap-2 rounded-xl border bg-muted/40 px-4 py-2 text-sm"><WifiOff className="size-4" aria-hidden="true" />Sem conexão. As conversas anteriores ficam guardadas no ORICSE.</p>}
+      {erro && <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-destructive/40 bg-destructive/5 px-4 py-2 text-sm">
+        <span>{erro}</span>
+        <button type="button" className={BOTAO_BORDA} onClick={() => { setErro(""); setRecarga((v) => v + 1); }}>Tentar novamente</button>
+      </div>}
+      <div className={"grid min-w-0 overflow-hidden rounded-2xl border bg-card shadow-sm " + (admin ? "md:grid-cols-[minmax(15rem,20rem)_minmax(0,1fr)]" : "")}>
+        {admin && (
+          <aside aria-label={nova ? "Destinatários" : "Conversas"} className={"min-w-0 md:border-r " + (selecao ? "hidden md:block" : "")}>
+            <div className="grid gap-3 border-b p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-semibold">{nova ? "Nova conversa" : "Conversas"}</h2>
+                <button type="button" className={BOTAO_BORDA} onClick={alternarNova}>
+                  {nova ? <><ArrowLeft className="size-4" aria-hidden="true" />Voltar</> : <><Plus className="size-4" aria-hidden="true" />Nova</>}
+                </button>
+              </div>
+              <label className="relative block">
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                <span className="sr-only">Buscar por nome ou clínica</span>
+                <input className={INPUT + " pl-9"} placeholder="Buscar nome ou clínica" value={busca} maxLength={120}
+                  onChange={(event) => { setBusca(event.target.value); setPagina(0); }} />
+              </label>
+            </div>
+            <ul className="max-h-[61dvh] min-h-48 divide-y overflow-y-auto">
+              {lendoLista ? <li className="p-4 text-sm text-muted-foreground">Carregando...</li> :
+                nova ? destinos.length === 0 ? <li className="p-4 text-sm text-muted-foreground">Nenhum usuário disponível.</li> :
+                  destinos.map((item) => (
+                    <li key={item.clinica_id + item.usuario_id}>
+                      <button type="button" disabled={abrindo || !online} onClick={() => { void iniciar(item); }}
+                        className="flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left hover:bg-muted focus-visible:bg-muted disabled:opacity-50">
+                        <Avatar nome={item.usuario_nome} />
+                        <span className="grid min-w-0 flex-1"><span className="truncate text-sm font-semibold">{item.usuario_nome}</span><span className="truncate text-xs text-muted-foreground">{item.clinica_nome}</span></span>
+                      </button>
+                    </li>
+                  )) : lista.length === 0 ? <li className="p-4 text-sm text-muted-foreground">Nenhuma conversa encontrada.</li> :
+                  lista.map((item) => (
+                    <li key={item.id}>
+                      <button type="button" aria-current={item.id === id ? "true" : undefined} onClick={() => abrir({ id: item.id, titulo: item.usuario_nome, subtitulo: item.clinica_nome })}
+                        className={"flex w-full min-w-0 items-center gap-3 px-4 py-3 text-left hover:bg-muted focus-visible:bg-muted " + (item.id === id ? "bg-muted/70" : "")}>
+                        <Avatar nome={item.usuario_nome} />
+                        <span className="grid min-w-0 flex-1">
+                          <span className="truncate text-sm font-semibold">{item.usuario_nome}</span>
+                          <span className="truncate text-xs text-muted-foreground">{item.clinica_nome} · {item.previa}</span>
+                        </span>
+                        {item.nao_lidas > 0 && <span aria-label={item.nao_lidas + " mensagens não lidas"} className="shrink-0 rounded-full bg-primary px-2 py-1 text-xs font-semibold text-primary-foreground">{item.nao_lidas >= 100 ? "99+" : item.nao_lidas}</span>}
+                      </button>
+                    </li>
+                  ))}
+            </ul>
+            {(pagina > 0 || proxima) && <div className="flex items-center justify-between gap-2 border-t p-3">
+              <button type="button" aria-label="Página anterior" className={BOTAO_BORDA} disabled={pagina === 0 || lendoLista} onClick={() => setPagina((v) => Math.max(0, v - 1))}><ChevronLeft className="size-4" aria-hidden="true" /></button>
+              <span className="text-xs text-muted-foreground">Página {pagina + 1}</span>
+              <button type="button" aria-label="Próxima página" className={BOTAO_BORDA} disabled={!proxima || lendoLista} onClick={() => setPagina((v) => v + 1)}><ChevronRight className="size-4" aria-hidden="true" /></button>
+            </div>}
+          </aside>
+        )}
+        {selecao ? (
+          <div className="flex h-[min(72dvh,46rem)] min-h-[23rem] min-w-0 flex-col">
+            <header className="flex min-w-0 items-center gap-3 border-b bg-card px-3 py-3 sm:px-5">
+              {admin && <button type="button" aria-label="Voltar às conversas" className={BOTAO_BORDA + " md:hidden"} onClick={() => abrir(null)}><ArrowLeft className="size-4" aria-hidden="true" /></button>}
+              <Avatar nome={selecao.titulo} />
+              <div className="min-w-0"><h2 className="truncate text-sm font-semibold sm:text-base">{selecao.titulo}</h2><p className="truncate text-xs text-muted-foreground">{selecao.subtitulo}</p></div>
+            </header>
+            <div ref={historicoRef} onScroll={() => { if (online) marcarSeVisivel(maisRecente); }} className="min-h-0 flex-1 overflow-y-auto bg-muted/35 px-3 py-4 sm:px-6">
+              {anteriores && <div className="mb-4 text-center"><button type="button" className={BOTAO_BORDA} disabled={lendoAnteriores || !online} onClick={() => { void verAnteriores(); }}>{lendoAnteriores ? "Carregando..." : "Carregar mensagens anteriores"}</button></div>}
+              {lendo ? <p role="status" className="mt-5 text-center text-sm text-muted-foreground">Abrindo conversa...</p> :
+                historico.length === 0 ? <p className="mt-5 text-center text-sm text-muted-foreground">Nenhuma mensagem ainda. Escreva abaixo para começar.</p> :
+                  <ol className="grid gap-2" aria-label="Histórico de mensagens">
+                    {historico.map((item, indice) => {
+                      const data = new Date(item.criada_em);
+                      const antes = historico[indice - 1];
+                      const novoDia = !antes || DATA.format(data) !== DATA.format(new Date(antes.criada_em));
+                      const minha = item.lado === meuLado;
+                      return <li key={item.id} className="min-w-0">
+                        {novoDia && <p className="my-3 text-center text-xs font-medium text-muted-foreground"><time dateTime={item.criada_em}>{DATA.format(data)}</time></p>}
+                        <div className={"flex " + (minha ? "justify-end" : "justify-start")}>
+                          <div className={"max-w-[88%] rounded-2xl px-3 py-2 text-sm shadow-sm sm:max-w-[75%] " + (minha ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm border border-border bg-card text-card-foreground")}>
+                            <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{item.texto}</p>
+                            <p className="mt-1 flex items-center justify-end gap-1 text-[11px] opacity-85">
+                              <time dateTime={item.criada_em}>{HORA.format(data)}</time>
+                              {minha && (item.lida ? <CheckCheck className="size-3.5" aria-label="Lida" /> : <Check className="size-3.5" aria-label="Enviada" />)}
+                            </p>
+                          </div>
+                        </div>
+                      </li>;
+                    })}
+                  </ol>}
+            </div>
+            <form className="flex shrink-0 items-end gap-2 border-t bg-card p-3 sm:p-4" onSubmit={(event) => { void enviar(event); }}>
+              <label className="min-w-0 flex-1">
+                <span className="sr-only">Mensagem</span>
+                <textarea autoComplete="off" className={INPUT + " block min-h-11 resize-none"} placeholder="Escreva sua mensagem" rows={2} maxLength={4000} value={texto}
+                  onChange={(event) => setTexto(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                      event.preventDefault();
+                      event.currentTarget.form?.requestSubmit();
+                    }
+                  }} />
+              </label>
+              <button type="submit" className={BOTAO_PRIMARIO + " min-h-11 shrink-0"} aria-label={enviando ? "Enviando" : "Enviar mensagem"} disabled={!texto.trim() || enviando || !online}>
+                <Send className="size-4" aria-hidden="true" /><span className="hidden sm:inline">{enviando ? "Enviando" : "Enviar"}</span>
+              </button>
+            </form>
+          </div>
+        ) : (
+          <div className={"min-h-[24rem] place-items-center p-6 text-center " + (admin ? "hidden md:grid" : "grid")}>
+            <div className="grid justify-items-center gap-2">
+              <MessageCircle className="size-10 text-primary" aria-hidden="true" />
+              <p className="font-semibold">{admin ? "Abra uma conversa" : "Atendimento ORICSE"}</p>
+              <p className="text-sm text-muted-foreground">{admin ? "Escolha uma conversa ou inicie uma nova." : abrindo ? "Abrindo sua conversa..." : "Sua conversa aparece aqui quando a conexão estiver disponível."}</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
