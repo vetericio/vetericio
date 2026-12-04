@@ -131,7 +131,11 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
   async function marcarWhatsAppSalvo(campanhaId:string,contatoId:string) {
     const {data,error}=await chama("oricse_crm_whatsapp_marcar",{p_campanha:campanhaId,p_contato:contatoId});
     if(error||data!==true)throw new Error();
-    setAtualizacao(n=>n+1);
+    setCampanhasWhatsApp(lista=>lista.map(c=>{
+      if(c.id!==campanhaId)return c;
+      const enviados=Math.min(c.total,c.enviados+1);
+      return {...c,enviados,estado:c.estado==="ativa"&&enviados===c.total?"concluida":c.estado};
+    }));
   }
   async function encerrarWhatsApp(id:string) {
     const {data,error}=await chama("oricse_crm_whatsapp_encerrar",{p_campanha:id});
