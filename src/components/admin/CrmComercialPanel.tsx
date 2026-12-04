@@ -10,7 +10,7 @@ import { CrmDescadastros, type ConsultaDescadastroCrm } from "@/components/admin
 import { CrmGmailConexao } from "@/components/admin/CrmGmailConexao";
 import { AdminProgress } from "@/components/admin/AdminProgress";
 import { supabaseBanco } from "@/integrations/supabase/client";
-import { ESTADOS, ETAPAS, STATUS_EMAIL, lerEmailsColados, lerLinhasComerciais, type Etapa, type LinhaContato, type StatusEmail } from "@/lib/oricse-crm-comercial";
+import { ESTADOS, ETAPAS, STATUS_EMAIL, conferirDuplicadosComerciais, lerEmailsColados, lerLinhasComerciais, type ContatoCadastrado, type Etapa, type LinhaContato, type StatusEmail } from "@/lib/oricse-crm-comercial";
 
 type Contato = LinhaContato & {
   id: string;
@@ -134,10 +134,10 @@ export function CrmComercialPanel() {
   const [carregando, setCarregando] = useState(true);
   const [falha, setFalha] = useState(false);
   const [aberto, setAberto] = useState<string | null>(null);
-  const [preview, setPreview] = useState<ReturnType<typeof lerLinhasComerciais> | null>(null);
+  const [preview, setPreview] = useState<(ReturnType<typeof lerLinhasComerciais> & Awaited<ReturnType<typeof conferirDuplicadosComerciais>>) | null>(null);
   const [importacao, setImportacao] = useState<string | null>(null);
   const [ocupado, setOcupado] = useState(false);
-  const [fase, setFase] = useState<"lendo" | "revisao" | "importando" | "concluida" | null>(null);
+  const [fase, setFase] = useState<"lendo" | "conferindo" | "revisao" | "importando" | "concluida" | null>(null);
 
   useEffect(() => {
     if(secao!=="contatos")return;
@@ -253,6 +253,42 @@ export function CrmComercialPanel() {
     setFiltroEmail(status);
   }
 
+  async function conferir(resultado: ReturnType<typeof lerLinhasComerciais>) {
+    setFase("conferindo");
+    try {
+      const duplicados = await conferirDuplicadosComerciais(resultado.validos, async (campo, valores) => {
+        const consulta = tabela().select("id,nome,email,whatsapp,excluido_em");
+        const { data, error } = await (valores.length === 1
+          ? consulta.eq(campo, valores[0])
+          : consulta.in(campo, valores));
+        if (error) throw error;
+        return (data ?? []) as ContatoCadastrado[];
+      });
+      setPreview({ ...resultado, ...duplicados });
+      setFase("revisao");
+    } catch {
+      setFase(null);
+      setImportacao("Não foi possível conferir quais contatos já existem. Nenhum contato foi salvo. Tente conferir novamente.");
+    }
+  }
+
+  async function prepararColados(event: FormEvent) {
+    event.preventDefault();
+    if (ocupado) return;
+    setPreview(null);
+    setArquivoNome("");
+    setImportacao(null);
+    setOcupado(true);
+    try {
+      await conferir(lerEmailsColados(colados));
+    } catch {
+      setFase(null);
+      setImportacao("Cole de 1 a 1.500 e-mails, um por linha ou separados por vírgula.");
+    } finally {
+      setOcupado(false);
+    }
+  }
+
   async function preparar(arquivo: File) {
     setMostrarColar(false);
     setArquivoNome(arquivo.name);
@@ -269,8 +305,7 @@ export function CrmComercialPanel() {
         return;
       }
       const { lerExcelCrm } = await import("@/lib/oricse-crm-xlsx");
-      setPreview(await lerExcelCrm(arquivo));
-      setFase("revisao");
+      await conferir(await lerExcelCrm(arquivo));
     } catch (error) {
       setFase(null);
       setImportacao(error instanceof Error && /cabeçalho|A planilha|O arquivo|demorou demais|iniciar a leitura/.test(error.message)
@@ -281,14 +316,15 @@ export function CrmComercialPanel() {
   }
 
   async function importar() {
-    if (ocupado || !preview?.validos.length) return;
+    if (ocupado || !preview?.novos.length) return;
     setImportacao(null);
     setFase("importando");
     setOcupado(true);
     try {
-      const { data, error } = await (supabaseBanco as any).rpc("oricse_crm_comercial_importar", { p_linhas: preview.validos });
+      const { data, error } = await (supabaseBanco as any).rpc("oricse_crm_comercial_importar", { p_linhas: preview.novos });
       if (error || typeof data !== "number") throw new Error("Importação não confirmada.");
-      setImportacao(`${data} importado(s). ${preview.validos.length - data} já no CRM. Nenhum e-mail enviado.`);
+      const entraramDurante = preview.novos.length - data;
+      setImportacao(`${data} importado(s). ${preview.existentes.length + entraramDurante} já no CRM e não importado(s). Nenhum e-mail enviado.`);
       setPreview(null);
       setFase("concluida");
       setColados("");
@@ -345,15 +381,7 @@ export function CrmComercialPanel() {
             if (arquivo) void preparar(arquivo);
           }} />
         {arquivoNome && <p className="break-all text-sm font-medium">Arquivo escolhido: {arquivoNome}</p>}
-        {mostrarColar && <form className="grid gap-2" onSubmit={(e) => {
-          e.preventDefault();
-          setPreview(null);
-          setArquivoNome("");
-          setImportacao(null);
-          setFase(null);
-          try { setPreview(lerEmailsColados(colados)); setFase("revisao"); }
-          catch { setImportacao("Cole de 1 a 1.500 e-mails, um por linha ou separados por vírgula."); }
-        }}>
+        {mostrarColar && <form className="grid gap-2" onSubmit={(e) => void prepararColados(e)}>
           <label className="grid gap-1 text-sm">Cole os endereços de e-mail
             <textarea className={campo + " min-h-20 py-2"} disabled={ocupado} value={colados}
               onChange={(e) => { setColados(e.target.value); setPreview(null); setImportacao(null); setFase(null); }} maxLength={400000} />
@@ -361,13 +389,25 @@ export function CrmComercialPanel() {
           <button className={botao + " justify-self-start"} type="submit" disabled={ocupado || !colados.trim()}>Conferir lista</button>
         </form>}
         {fase === "lendo" && <AdminProgress label="Lendo e conferindo a planilha…" detalhe="Aguarde. Ainda não estamos salvando contatos." />}
-        {fase === "revisao" && <AdminProgress label="Conferência concluída" value={100} detalhe="Revise os totais antes de salvar." />}
+        {fase === "conferindo" && <AdminProgress label="Conferindo contatos já cadastrados…" detalhe="Nenhum contato foi salvo." />}
+        {fase === "revisao" && <AdminProgress label="Conferência concluída" value={100} detalhe={preview?.novos.length ? "Revise os totais antes de salvar." : "Não há novos contatos para salvar."} />}
         {fase === "importando" && <AdminProgress label="Salvando contatos no CRM…" detalhe="Aguarde a confirmação. Não feche esta tela." />}
         {fase === "concluida" && <AdminProgress label="Importação concluída" value={100} />}
         {preview && <div className="grid gap-2 text-sm">
-          <p>{preview.validos.length} prontos, {preview.invalidos} inválidos e {preview.duplicados} repetidos na planilha.</p>
+          <p>Novos: {preview.novos.length} · Já cadastrados: {preview.existentes.length} · Inválidos: {preview.invalidos} · Repetidos na lista: {preview.duplicados}.</p>
+          {!!preview.existentes.length && <div role="status" className="grid gap-2 rounded-lg border bg-muted/40 p-3">
+            <p className="font-semibold">{preview.existentes.length === 1 ? "Este contato já está cadastrado." : "Estes contatos já estão cadastrados."}</p>
+            <p className="text-muted-foreground">Os contatos abaixo não serão importados nem alterados.</p>
+            <ul className="grid max-h-56 gap-2 overflow-y-auto">
+              {preview.existentes.map(({ linha, email, whatsapp }) => <li key={linha.email} className="break-all border-t pt-2">
+                <p className="font-semibold">{linha.email}</p>
+                {email && <p>E-mail já cadastrado: {email.nome}{email.excluido_em ? " (na Lixeira)" : ""}.</p>}
+                {whatsapp && <p>WhatsApp +{linha.whatsapp} já cadastrado: {whatsapp.nome}{whatsapp.excluido_em ? " (na Lixeira)" : ""}.</p>}
+              </li>)}
+            </ul>
+          </div>}
           <div className="flex flex-wrap gap-2">
-            <button type="button" className={principal} onClick={() => void importar()} disabled={ocupado || !preview.validos.length}>Confirmar importação</button>
+            <button type="button" className={principal} onClick={() => void importar()} disabled={ocupado || !preview.novos.length}>Confirmar importação</button>
             <button type="button" className={botao} onClick={() => { setPreview(null); setFase(null); setArquivoNome(""); }} disabled={ocupado}>Cancelar</button>
           </div>
         </div>}
