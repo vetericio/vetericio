@@ -52,6 +52,8 @@ export function CrmCampanhaWhatsApp({
   const [navegacao, setNavegacao] = useState<{ chave: string; pagina: number } | null>(null);
   const [revisao, setRevisao] = useState(0);
   const [carga, setCarga] = useState<Carga | null>(null);
+  const [selecao, setSelecao] = useState<{ escopo: string; ids: string[] } | null>(null);
+  const caixaPagina = useRef<HTMLInputElement>(null);
   const [movidos, setMovidos] = useState<{ chave: string; ids: string[] } | null>(null);
   const [salvando, setSalvando] = useState(false);
   const travaRegistro = useRef(false);
@@ -71,6 +73,18 @@ export function CrmCampanhaWhatsApp({
       posicoes.has(c.id) ? 2 + posicoes.get(c.id)! : c.status_whatsapp === "enviado" ? 1 : 0;
     return posicao(a) - posicao(b);
   });
+  const escopoSelecao = chavePublico ? JSON.stringify([chavePublico, pagina, revisao]) : "";
+  const podeRegistrar = (contato: ContatoCampanhaWhatsApp) =>
+    Boolean(chavePublico && campanhaAtiva) && contato.status_whatsapp === "nao_enviado" &&
+    !posicoes.has(contato.id) &&
+    linkWhatsAppComercial(contato.whatsapp, "Registro manual", true, contato.nao_contatar) !== null;
+  const elegiveis = contatos.filter(podeRegistrar);
+  const idsSelecionados = new Set(selecao?.escopo === escopoSelecao ? selecao?.ids ?? [] : []);
+  const selecionados = elegiveis.filter(contato => idsSelecionados.has(contato.id));
+  const todosSelecionados = elegiveis.length > 0 && selecionados.length === elegiveis.length;
+  useEffect(() => {
+    if (caixaPagina.current) caixaPagina.current.indeterminate = selecionados.length > 0 && !todosSelecionados;
+  }, [selecionados.length, todosSelecionados]);
   const total = atual?.resultado?.total ?? totalElegiveis;
   const totalPaginas = Math.max(1, Math.ceil(total / limitePagina));
 
@@ -98,31 +112,58 @@ export function CrmCampanhaWhatsApp({
 
   function mudarPagina(proxima: number) {
     if (!chavePublico || proxima < 1 || proxima > totalPaginas || proxima === pagina || salvando) return;
+    setSelecao(null);
     setNavegacao({ chave: chavePublico, pagina: proxima });
     barraLista.current?.focus({ preventScroll: true });
   }
-  async function registrarEnvio(contato: ContatoCampanhaWhatsApp) {
-    if (!chavePublico || !campanhaAtiva || travaRegistro.current || contato.nao_contatar ||
-        contato.status_whatsapp !== "nao_enviado" || posicoes.has(contato.id) ||
-        !linkWhatsAppComercial(contato.whatsapp, "Registro manual", true, contato.nao_contatar)) return;
+  function selecionarContato(id: string, marcado: boolean) {
+    const ids = new Set(selecionados.map(contato => contato.id));
+    if (marcado) ids.add(id);
+    else ids.delete(id);
+    setSelecao({ escopo: escopoSelecao, ids: [...ids] });
+  }
+  async function registrarEnvios(incluir: ContatoCampanhaWhatsApp[], emLote = false) {
+    const alvos = incluir.filter(podeRegistrar);
+    if (!chavePublico || travaRegistro.current || alvos.length === 0) return;
     const chave = chavePublico;
-    const nome = nomePessoa(contato);
+    const ids = alvos.map(contato => contato.id);
+    const idsAlvo = new Set(ids);
+    const falhas: string[] = [];
     travaRegistro.current = true;
     setSalvando(true);
     setRetorno(null);
     setMovidos(anterior => ({
-      chave, ids: [...(anterior?.chave === chave ? anterior.ids : []), contato.id],
+      chave, ids: [...(anterior?.chave === chave ? anterior.ids : []), ...ids],
     }));
-    // O botão desaparece ao mover a linha. Mantém o foco na lista, sem rolar a tela.
     barraLista.current?.focus({ preventScroll: true });
     try {
-      await marcarComoEnviado(contato.id);
-      setRetorno({ chave, texto: nome + ": envio registrado no CRM." });
-    } catch {
-      setMovidos(anterior => anterior?.chave === chave
-        ? { chave, ids: anterior.ids.filter(id => id !== contato.id) }
+      // A campanha atualiza seu contador e estado após cada registro. Grave em série.
+      for (const contato of alvos) {
+        try { await marcarComoEnviado(contato.id); }
+        catch { falhas.push(contato.id); }
+      }
+      const falharam = new Set(falhas);
+      if (falhas.length) {
+        setMovidos(anterior => anterior?.chave === chave
+          ? { chave, ids: anterior.ids.filter(id => !falharam.has(id)) }
+          : anterior);
+      }
+      setSelecao(anterior => anterior?.escopo === escopoSelecao
+        ? { escopo: escopoSelecao, ids: anterior.ids.filter(id => !idsAlvo.has(id) || falharam.has(id)) }
         : anterior);
-      setRetorno({ chave, texto: nome + ": não foi possível registrar. Confira em Atualizar antes de tentar de novo.", falha: true });
+      if (emLote) {
+        const feitos = alvos.length - falhas.length;
+        setRetorno({
+          chave, falha: falhas.length > 0,
+          texto: feitos + (feitos === 1 ? " envio registrado." : " envios registrados.") +
+            (falhas.length ? " " + falhas.length + (falhas.length === 1 ? " contato não foi registrado e segue selecionado." : " contatos não foram registrados e seguem selecionados.") + " Confira em Atualizar antes de tentar de novo." : ""),
+        });
+      } else {
+        const nome = nomePessoa(alvos[0]);
+        setRetorno(falhas.length
+          ? { chave, texto: nome + ": não foi possível registrar. Confira em Atualizar antes de tentar de novo.", falha: true }
+          : { chave, texto: nome + ": envio registrado no CRM." });
+      }
     } finally {
       travaRegistro.current = false;
       setSalvando(false);
@@ -193,7 +234,7 @@ export function CrmCampanhaWhatsApp({
             <p className="mt-1 text-xs text-muted-foreground">Depois do envio manual, registre o contato no CRM.</p>
           </div>
           {chavePublico && <button type="button" className={acao} disabled={aguardando || salvando}
-            onClick={() => setRevisao(n => n + 1)}><RefreshCw size={15} aria-hidden="true" /> Atualizar</button>}
+            onClick={() => { setSelecao(null); setRetorno(null); setRevisao(n => n + 1); }}><RefreshCw size={15} aria-hidden="true" /> Atualizar</button>}
         </div>
         {retorno?.chave === chavePublico && (retorno.falha
           ? <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-xs text-destructive">{retorno.texto}</p>
@@ -205,6 +246,19 @@ export function CrmCampanhaWhatsApp({
         {atual && !atual.resultado && <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-sm text-destructive">Não foi possível carregar os contatos. Clique em Atualizar para tentar novamente.</p>}
         {atual?.resultado && contatos.length === 0 && <p className="rounded-lg border border-dashed bg-muted/30 p-3 text-sm text-muted-foreground">Nenhum contato disponível para este público.</p>}
         {atual?.resultado && contatos.length > 0 && <>
+          {elegiveis.length > 0 && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border bg-muted/30 px-3 py-2">
+            <label className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold">
+              <input ref={caixaPagina} type="checkbox" className="size-4 accent-emerald-700"
+                disabled={salvando} checked={todosSelecionados}
+                onChange={e => setSelecao({ escopo: escopoSelecao, ids: e.target.checked ? elegiveis.map(contato => contato.id) : [] })} />
+              Selecionar todos da página
+            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs tabular-nums text-muted-foreground">{selecionados.length} {selecionados.length === 1 ? "selecionado" : "selecionados"}</span>
+              <button type="button" className={acao} disabled={salvando || selecionados.length === 0}
+                onClick={() => void registrarEnvios(selecionados, true)}>Marcar selecionados como enviados</button>
+            </div>
+          </div>}
           <ul className="grid gap-2">
             {contatos.map(contato => {
               const autorizado = Boolean(chavePublico) && campanhaAtiva;
@@ -216,6 +270,9 @@ export function CrmCampanhaWhatsApp({
               return <li key={contato.id} className="grid min-w-0 gap-3 rounded-xl border bg-background/80 p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    {podeRegistrar(contato) && <input type="checkbox" className="size-4 shrink-0 accent-emerald-700"
+                      disabled={salvando} checked={idsSelecionados.has(contato.id)}
+                      aria-label={"Selecionar " + nome} onChange={e => selecionarContato(contato.id, e.target.checked)} />}
                     <p className="min-w-0 break-words text-sm font-bold">{nome}</p>
                     {contato.nao_contatar
                       ? <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">Não contatar</span>
@@ -234,7 +291,7 @@ export function CrmCampanhaWhatsApp({
                     ? <a href={href} target="_blank" rel="noopener noreferrer" className={abrir}
                         aria-label={"Abrir conversa no WhatsApp com " + nome + " em nova aba"}>Abrir WhatsApp <ArrowUpRight size={15} aria-hidden="true" /></a>
                     : <button disabled type="button" className={acao}>Abrir WhatsApp</button>}
-                  {!enviado && <button type="button" disabled={!autorizado || salvando} className={acao} onClick={() => void registrarEnvio(contato)}
+                  {!enviado && <button type="button" disabled={!autorizado || salvando} className={acao} onClick={() => void registrarEnvios([contato])}
                     aria-label={"Marcar envio para " + nome + " como enviado"}>Marcar como enviado</button>}
                 </div>}
               </li>;
