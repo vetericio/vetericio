@@ -27,6 +27,7 @@ import { Route as AnamneseRouteImport } from './routes/anamnese'
 import { Route as AnimaisRouteImport } from './routes/animais'
 import { Route as AnimalRouteImport } from './routes/animal'
 import { Route as AssinarRouteImport } from './routes/assinar'
+import { Route as AutorizarNicoRouteImport } from './routes/autorizar-nico'
 import { Route as AvaliarAtendimentoRouteImport } from './routes/avaliar-atendimento'
 import { Route as BancoHorasRouteImport } from './routes/banco-horas'
 import { Route as BanhoTosaRouteImport } from './routes/banho-tosa'
@@ -197,6 +198,11 @@ const AnimalRoute = AnimalRouteImport.update({
 const AssinarRoute = AssinarRouteImport.update({
   id: '/assinar',
   path: '/assinar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AutorizarNicoRoute = AutorizarNicoRouteImport.update({
+  id: '/autorizar-nico',
+  path: '/autorizar-nico',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AvaliarAtendimentoRoute = AvaliarAtendimentoRouteImport.update({
@@ -626,6 +632,7 @@ export interface FileRoutesByFullPath {
   '/animais': typeof AnimaisRoute
   '/animal': typeof AnimalRoute
   '/assinar': typeof AssinarRoute
+  '/autorizar-nico': typeof AutorizarNicoRoute
   '/avaliar-atendimento': typeof AvaliarAtendimentoRoute
   '/banco-horas': typeof BancoHorasRoute
   '/banho-tosa': typeof BanhoTosaRoute
@@ -726,6 +733,7 @@ export interface FileRoutesByTo {
   '/animais': typeof AnimaisRoute
   '/animal': typeof AnimalRoute
   '/assinar': typeof AssinarRoute
+  '/autorizar-nico': typeof AutorizarNicoRoute
   '/avaliar-atendimento': typeof AvaliarAtendimentoRoute
   '/banco-horas': typeof BancoHorasRoute
   '/banho-tosa': typeof BanhoTosaRoute
@@ -827,6 +835,7 @@ export interface FileRoutesById {
   '/animais': typeof AnimaisRoute
   '/animal': typeof AnimalRoute
   '/assinar': typeof AssinarRoute
+  '/autorizar-nico': typeof AutorizarNicoRoute
   '/avaliar-atendimento': typeof AvaliarAtendimentoRoute
   '/banco-horas': typeof BancoHorasRoute
   '/banho-tosa': typeof BanhoTosaRoute
@@ -929,6 +938,7 @@ export interface FileRouteTypes {
     | '/animais'
     | '/animal'
     | '/assinar'
+    | '/autorizar-nico'
     | '/avaliar-atendimento'
     | '/banco-horas'
     | '/banho-tosa'
@@ -1029,6 +1039,7 @@ export interface FileRouteTypes {
     | '/animais'
     | '/animal'
     | '/assinar'
+    | '/autorizar-nico'
     | '/avaliar-atendimento'
     | '/banco-horas'
     | '/banho-tosa'
@@ -1129,6 +1140,7 @@ export interface FileRouteTypes {
     | '/animais'
     | '/animal'
     | '/assinar'
+    | '/autorizar-nico'
     | '/avaliar-atendimento'
     | '/banco-horas'
     | '/banho-tosa'
@@ -1230,6 +1242,7 @@ export interface RootRouteChildren {
   AnimaisRoute: typeof AnimaisRoute
   AnimalRoute: typeof AnimalRoute
   AssinarRoute: typeof AssinarRoute
+  AutorizarNicoRoute: typeof AutorizarNicoRoute
   AvaliarAtendimentoRoute: typeof AvaliarAtendimentoRoute
   BancoHorasRoute: typeof BancoHorasRoute
   BanhoTosaRoute: typeof BanhoTosaRoute
@@ -1438,6 +1451,13 @@ declare module '@tanstack/react-router' {
       path: '/assinar'
       fullPath: '/assinar'
       preLoaderRoute: typeof AssinarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/autorizar-nico': {
+      id: '/autorizar-nico'
+      path: '/autorizar-nico'
+      fullPath: '/autorizar-nico'
+      preLoaderRoute: typeof AutorizarNicoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/avaliar-atendimento': {
@@ -2022,6 +2042,7 @@ const rootRouteChildren: RootRouteChildren = {
   AnimaisRoute: AnimaisRoute,
   AnimalRoute: AnimalRoute,
   AssinarRoute: AssinarRoute,
+  AutorizarNicoRoute: AutorizarNicoRoute,
   AvaliarAtendimentoRoute: AvaliarAtendimentoRoute,
   BancoHorasRoute: BancoHorasRoute,
   BanhoTosaRoute: BanhoTosaRoute,

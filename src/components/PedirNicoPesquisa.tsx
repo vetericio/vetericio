@@ -1,109 +1,101 @@
-import {useEffect, useRef, useState} from "react";
-import {
-  LIMITE_IMPORTACAO_NICO, LIMITE_PEDIDO_NICO, lerRascunhoNico, pedidoParaColarNoChat,
-} from "@/lib/oricse-pesquisas-nico";
+import {useEffect,useRef,useState} from "react";
+import {supabaseBanco} from "@/integrations/supabase/client";
+import {LIMITE_PEDIDO_NICO,lerRascunhoNico} from "@/lib/oricse-pesquisas-nico";
 import type {Pesquisa} from "@/lib/oricse-pesquisas-ui";
+import {conexaoNicoDireto,notificarNicoDireto} from "@/lib/oricse-nico-direto.functions";
 
-type Props = {
-  sessao: () => Promise<string>;
-  onRascunho: (p: Pesquisa) => void;
-  onFechar: () => void;
-  estilos: {cartao: string; campo: string; botao: string; principal: string; aviso: string};
-};
+type Props={sessao:()=>Promise<string>;onRascunho:(p:Pesquisa)=>void;onFechar:()=>void;estilos:{cartao:string;campo:string;botao:string;principal:string;aviso:string}};
+type Estado={id:string;estado:"aguardando"|"pronto";rascunho:unknown};
+const rpc=supabaseBanco as unknown as {rpc(n:string,a:Record<string,unknown>):Promise<{data:unknown;error:unknown}>};
 
-export function PedirNicoPesquisa({sessao, onRascunho, onFechar, estilos}: Props) {
-  const [pedido, setPedido] = useState("");
-  const [resposta, setResposta] = useState("");
-  const [modo, setModo] = useState<"verificando" | "direto" | "manual">("verificando");
-  const [mostrarManual, setMostrarManual] = useState(false);
-  const [pedidoCopiavel, setPedidoCopiavel] = useState("");
-  const [gerando, setGerando] = useState(false);
-  const [erro, setErro] = useState("");
-  const [status, setStatus] = useState("");
-  const aberto = useRef(false);
+export function PedirNicoPesquisa({sessao,onRascunho,onFechar,estilos}:Props){
+  const [texto,setTexto]=useState("");
+  const [ativa,setAtiva]=useState<boolean|null>(null);
+  const [pedido,setPedido]=useState<Estado|null>(null);
+  const [ocupado,setOcupado]=useState(false);
+  const [erro,setErro]=useState("");
+  const [avisado,setAvisado]=useState(false);
+  const pendente=useRef<{id:string;texto:string}|null>(null);
+  const [revisao,setRevisao]=useState(0);
+  const estado=pedido?.estado;
 
-  useEffect(() => {
-    aberto.current = true;
-    let ativo = true;
-    void Promise.all([import("@/lib/oricse-pesquisas-nico.functions"), sessao()])
-      .then(([nico, accessToken]) => nico.consultarNicoPesquisa({data:{accessToken}}))
-      .then(r => {if (ativo) setModo(r.disponivel ? "direto" : "manual");})
-      .catch(() => {if (ativo) setModo("manual");});
-    return () => {ativo = false; aberto.current = false;};
-  }, [sessao]);
-
-  const valido = pedido.trim().length >= 10;
-
-  async function gerar() {
-    if (!valido || gerando || modo !== "direto") return;
-    setGerando(true); setErro(""); setStatus("");
-    try {
-      const [nico, accessToken] = await Promise.all([import("@/lib/oricse-pesquisas-nico.functions"), sessao()]);
-      const r = await nico.gerarPesquisaComNico({data:{accessToken, pedido:pedido.trim()}});
-      if (!aberto.current) return;
-      if (r.estado === "ok") onRascunho(r.pesquisa);
-      else if (r.estado === "desligado") setModo("manual");
-      else {
-        setMostrarManual(true);
-        setErro(r.estado === "limite" ? "O limite de geração de hoje foi atingido. Você pode pedir pelo ChatGPT." : "Não consegui gerar agora. Tente novamente ou use o ChatGPT.");
-      }
-    } catch {
-      if (aberto.current) {setErro("Não consegui gerar agora. Confira sua sessão ou use o ChatGPT."); setMostrarManual(true);}
-    } finally {if (aberto.current) setGerando(false);}
-  }
-
-  async function copiar() {
-    if (!valido) return;
-    const texto = pedidoParaColarNoChat(pedido);
-    setErro("");
-    try {
-      await navigator.clipboard.writeText(texto);
-      setStatus("Pedido copiado. Cole no seu chat com o Nico e traga a resposta para cá.");
-      setPedidoCopiavel("");
-    } catch {
-      setStatus("Selecione e copie o pedido abaixo.");
-      setPedidoCopiavel(texto);
+  useEffect(()=>{
+    let montado=true;
+    async function conferir(){
+      try{const token=await sessao();
+        const r=await conexaoNicoDireto({data:{accessToken:token}});
+        if(montado)setAtiva(r.ativa);
+        const ultimo=await rpc.rpc("oricse_nico_pesquisa_status",{p_id:null});
+        if(montado&&!ultimo.error&&ultimo.data)setPedido(p=>p??ultimo.data as Estado);
+      }catch{if(montado)setAtiva(false);}
     }
+    void conferir();
+    return()=>{montado=false;};
+  },[sessao,revisao]);
+
+  useEffect(()=>{
+    const id=pedido?.id;
+    if(!id||estado!=="aguardando")return;
+    let ativo=true;
+    const timer=setInterval(()=>{if(document.visibilityState==="visible"){
+      void rpc.rpc("oricse_nico_pesquisa_status",{p_id:id}).then(r=>{
+        if(ativo&&!r.error&&r.data)setPedido(r.data as Estado);
+      }).catch(()=>{});
+    }},4500);
+    return()=>{ativo=false;clearInterval(timer);};
+  },[pedido?.id,estado]);
+
+  async function notificar(id:string){
+    const r=await notificarNicoDireto({data:{accessToken:await sessao(),id}});
+    setAvisado(r.aceito);
+    if(!r.aceito)setErro("O pedido ficou guardado, mas o ChatGPT ainda não confirmou o recebimento. Você pode tentar de novo.");
+  }
+  async function enviar(){
+    const modelo=texto.trim();
+    if(!ativa||ocupado||modelo.length<10)return;
+    setOcupado(true);setErro("");setAvisado(false);
+    try{
+      if(pendente.current?.texto!==modelo)pendente.current={id:crypto.randomUUID(),texto:modelo};
+      const r=await rpc.rpc("oricse_nico_pesquisa_criar",{p_id:pendente.current.id,p_pedido:modelo});
+      if(r.error||typeof r.data!=="string")throw Error();
+      setPedido({id:r.data,estado:"aguardando",rascunho:null});
+      await notificar(r.data);
+      setTexto("");pendente.current=null;
+    }catch{setErro("Não consegui confirmar o envio. Confira a conexão e tente de novo.");}
+    finally{setOcupado(false);}
+  }
+  async function tentarDeNovo(id:string){
+    if(ocupado||!ativa)return;
+    setOcupado(true);setErro("");
+    try{await notificar(id);}
+    catch{setErro("O ChatGPT ainda não confirmou o recebimento.");}
+    finally{setOcupado(false);}
+  }
+  function abrir(){
+    if(pedido?.estado!=="pronto")return;
+    try{onRascunho(lerRascunhoNico(JSON.stringify(pedido.rascunho)));}
+    catch{setErro("O rascunho recebido não passou na validação.");}
   }
 
-  function importar() {
-    if (!resposta.trim()) return;
-    try {onRascunho(lerRascunhoNico(resposta));}
-    catch {setErro("Não consegui importar. Copie a resposta completa, incluindo todas as perguntas.");}
-  }
-
-  const manual = modo === "manual" || mostrarManual;
   return <section className={estilos.cartao+" space-y-3"} aria-label="Pedir ao Nico">
     <header className="flex flex-wrap items-start justify-between gap-2">
-      <div><h3 className="font-bold">Pedir ao Nico</h3>
-        <p className="text-sm text-muted-foreground">Monte uma pesquisa nova para revisar. Nada é salvo nem enviado aqui.</p></div>
+      <div><h3 className="font-bold">Pedir ao Nico</h3><p className="text-sm text-muted-foreground">Envie um pedido ao Nico e receba um rascunho pra revisar. Nenhuma pesquisa é publicada aqui.</p></div>
       <button type="button" className={estilos.botao} onClick={onFechar}>Fechar</button>
     </header>
-    <label className="block space-y-1 text-sm font-semibold">O que você quer pesquisar?
-      <textarea className={estilos.campo} rows={3} maxLength={LIMITE_PEDIDO_NICO} value={pedido} disabled={gerando}
-        onChange={e=>{setPedido(e.target.value);setPedidoCopiavel("");setStatus("");}}
-        placeholder="Ex.: Quero 5 perguntas para entender o que os assinantes acham do Portal do Tutor."/>
+    {ativa===null?<p role="status">Conferindo conexão…</p>:!ativa?
+      <div className={estilos.aviso+" space-y-2"}><p>O Nico ainda não está conectado. Vincule ORICSE Pesquisas ao ChatGPT e ative o acompanhamento de pedidos.</p>
+      <button type="button" className={estilos.botao} onClick={()=>{setAtiva(null);setRevisao(x=>x+1);}}>Conferir conexão</button></div>:null}
+    {ativa&&<><label className="block space-y-1 text-sm font-semibold">O que você quer pesquisar?
+      <textarea className={estilos.campo} rows={3} value={texto} maxLength={LIMITE_PEDIDO_NICO} disabled={ocupado}
+        onChange={e=>setTexto(e.target.value)} placeholder="Ex.: Quero entender o que os assinantes acham do Portal do Tutor."/>
     </label>
-    <p className="text-xs text-muted-foreground">Não inclua dados de pacientes, tutores, senhas ou informações pessoais.</p>
-    {modo==="verificando"&&<p className="text-sm text-muted-foreground" role="status">Verificando o modo de geração…</p>}
-    {modo==="direto"&&<>
-      <p className="text-xs text-muted-foreground">Ao gerar, só o texto acima é enviado à OpenAI. Esta opção não acessa sua conversa com o Nico.</p>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={estilos.principal} disabled={!valido||gerando} onClick={()=>void gerar()}>{gerando?"Montando…":"Gerar rascunho"}</button>
-        {!mostrarManual&&<button type="button" disabled={gerando} className={estilos.botao} onClick={()=>setMostrarManual(true)}>Usar meu chat</button>}
-      </div>
-    </>}
+    <p className="text-xs text-muted-foreground">Não inclua dados de pacientes, tutores ou senhas.</p>
+    <button type="button" className={estilos.principal} disabled={ocupado||texto.trim().length<10} onClick={()=>void enviar()}>Enviar ao Nico</button></>}
     {erro&&<p className={estilos.aviso} role="alert">{erro}</p>}
-    {manual&&<div className="space-y-3 rounded-xl border p-3">
-      {modo==="manual"&&<p className="text-sm">A geração direta não está conectada. Você pode usar seu chat com o Nico e importar a resposta.</p>}
-      <button type="button" className={estilos.botao} disabled={!valido||gerando} onClick={()=>void copiar()}>Copiar pedido para o Nico</button>
-      {status&&<p className="text-sm" role="status">{status}</p>}
-      {pedidoCopiavel&&<textarea className={estilos.campo} value={pedidoCopiavel} rows={4} readOnly aria-label="Pedido para copiar" onFocus={e=>e.currentTarget.select()}/>}
-      <label className="block space-y-1 text-sm font-semibold">Resposta do Nico
-        <textarea className={estilos.campo} rows={3} maxLength={LIMITE_IMPORTACAO_NICO} value={resposta} disabled={gerando}
-          onChange={e=>setResposta(e.target.value)} placeholder="Cole aqui a resposta completa do chat."/>
-      </label>
-      <button type="button" className={estilos.principal} disabled={!resposta.trim()||gerando} onClick={importar}>Abrir rascunho no editor</button>
+    {pedido?.estado==="aguardando"&&<div className="space-y-2" role="status">
+      <p>{avisado?"Pedido recebido pelo ChatGPT. Aguardando o rascunho…":"Pedido guardado. Aguardando o rascunho…"}</p>
+      {!avisado&&ativa&&<button type="button" className={estilos.botao} disabled={ocupado} onClick={()=>void tentarDeNovo(pedido.id)}>Tentar avisar o Nico de novo</button>}
     </div>}
+    {pedido?.estado==="pronto"&&<button type="button" className={estilos.principal} onClick={abrir}>Abrir rascunho no editor</button>}
   </section>;
 }

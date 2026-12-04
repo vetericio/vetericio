@@ -143,6 +143,14 @@ export default {
     setDriveCoordinatorBinding(getWorkerBindings(env)?.ORICSE_WRITE_COORDINATOR);
     try {
       const url = new URL(request.url);
+      if (url.pathname.startsWith("/api/integracoes/nico-pesquisas/") ||
+          url.pathname.startsWith("/.well-known/oauth-protected-resource/api/integracoes/nico-pesquisas/") ||
+          url.pathname.startsWith("/.well-known/oauth-authorization-server/api/integracoes/nico-pesquisas/")) {
+        const {respostaNicoMcp} = await import("./lib/oricse-nico-mcp.server");
+        const nico = await respostaNicoMcp(request);
+        if (nico) return securityHeaders(nico, url.pathname);
+      }
+
       if (request.method === "GET" || request.method === "HEAD") {
         const destino = destinoPortalLegado(url.pathname, url.search);
         if (destino) {

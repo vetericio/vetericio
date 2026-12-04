@@ -110,6 +110,7 @@ const ERRO_MODULO = /failed to fetch dynamically imported module|importing a mod
 let recargaVersaoEmAndamento = false;
 
 const ROTAS_PUBLICAS = new Set([
+  "/autorizar-nico",
   "/", "/login", "/modelos", "/solucoes", "/planos", "/contratar",
   "/contratacao-recebida", "/termos-de-uso", "/politica-de-privacidade",
   "/demo-portal-tutor", "/portaldotutor", "/demonstracao", "/solicitar-demonstracao",
