@@ -23,6 +23,25 @@ const texto = (value: unknown) =>
 export const chave = (value: unknown) =>
   texto(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
 
+function separarRepetidosNaLista(linhas: LinhaContato[]) {
+  const novos: LinhaContato[] = [];
+  const repetidosNaLista: { linha: LinhaContato; email?: LinhaContato; whatsapp?: LinhaContato }[] = [];
+  const emails = new Map<string, LinhaContato>();
+  const numeros = new Map<string, LinhaContato>();
+  for (const linha of linhas) {
+    const email = emails.get(linha.email);
+    const whatsapp = linha.whatsapp ? numeros.get(linha.whatsapp) : undefined;
+    if (email || whatsapp) {
+      repetidosNaLista.push({ linha, email, whatsapp });
+      continue;
+    }
+    emails.set(linha.email, linha);
+    if (linha.whatsapp) numeros.set(linha.whatsapp, linha);
+    novos.push(linha);
+  }
+  return { novos, repetidosNaLista };
+}
+
 export function lerLinhasComerciais(rows: readonly (readonly unknown[])[]) {
   const index = rows.findIndex((r, i) => i < 12 && r.some((c) => ["email", "emailcomercial"].includes(chave(c))));
   if (index < 0) throw new Error("Não encontrei a linha de cabeçalho com a coluna E-mail.");
@@ -36,11 +55,8 @@ export function lerLinhasComerciais(rows: readonly (readonly unknown[])[]) {
   const whatsCol = col("whatsapp");
   const dados = rows.slice(index + 1).filter((r) => r.some((v) => texto(v)));
   if (!dados.length || dados.length > 1500) throw new Error("A planilha deve ter de 1 a 1.500 contatos.");
-  const validos: LinhaContato[] = [];
+  const candidatos: LinhaContato[] = [];
   let invalidos = 0;
-  let duplicados = 0;
-  const emails = new Set<string>();
-  const numeros = new Set<string>();
   for (const row of dados) {
     const email = texto(row[emailCol]).toLowerCase();
     const nome = texto(row[nomeCol]) || email;
@@ -61,15 +77,10 @@ export function lerLinhasComerciais(rows: readonly (readonly unknown[])[]) {
       invalidos++;
       continue;
     }
-    if (emails.has(email) || (whatsapp && numeros.has(whatsapp))) {
-      duplicados++;
-      continue;
-    }
-    emails.add(email);
-    if (whatsapp) numeros.add(whatsapp);
-    validos.push({ nome, cidade: cidade || null, uf: uf || null, email, whatsapp: whatsapp || null });
+    candidatos.push({ nome, cidade: cidade || null, uf: uf || null, email, whatsapp: whatsapp || null });
   }
-  return { validos, invalidos, duplicados };
+  const { novos: validos, repetidosNaLista } = separarRepetidosNaLista(candidatos);
+  return { validos, invalidos, duplicados: repetidosNaLista.length, candidatos };
 }
 
 
@@ -124,13 +135,14 @@ export async function conferirDuplicadosComerciais(linhas: LinhaContato[], busca
   }
   await Promise.all(Array.from({ length: Math.min(4, consultas.length) }, processarConsultas));
 
-  const novos: LinhaContato[] = [];
+  const candidatosNovos: LinhaContato[] = [];
   const existentes: { linha: LinhaContato; email?: ContatoCadastrado; whatsapp?: ContatoCadastrado }[] = [];
   for (const linha of linhas) {
     const email = porEmail.get(linha.email);
     const whatsapp = linha.whatsapp ? porWhatsApp.get(linha.whatsapp) : undefined;
     if (email || whatsapp) existentes.push({ linha, email, whatsapp });
-    else novos.push(linha);
+    else candidatosNovos.push(linha);
   }
-  return { novos, existentes };
+  // Só descarta repetições internas depois de retirar os registros existentes.
+  return { ...separarRepetidosNaLista(candidatosNovos), existentes };
 }
