@@ -95,3 +95,29 @@ test("falha de consulta não classifica um e-mail como novo", async () => {
     throw new Error("Consulta indisponível");
   }), /Consulta indisponível/);
 });
+
+test("mostra os dois e-mails distintos que compartilham o WhatsApp", async () => {
+  const { candidatos } = lerLinhasComerciais([
+    ["Nome", "E-mail", "WhatsApp"],
+    ["Unidade A", "unidade-a@example.test", "(31) 99999-1234"],
+    ["Unidade B", "unidade-b@example.test", "+55 (31) 99999-1234"],
+  ]);
+  const resultado = await conferirDuplicadosComerciais(candidatos, async () => []);
+  assert.deepEqual(resultado.novos, [candidatos[0]]);
+  assert.deepEqual(resultado.repetidosNaLista, [{ linha: candidatos[1], email: undefined, whatsapp: candidatos[0] }]);
+});
+
+test("unidade já cadastrada sem WhatsApp não esconde outro e-mail com o telefone da lista", async () => {
+  const { candidatos } = lerLinhasComerciais([
+    ["Nome", "E-mail", "WhatsApp"],
+    ["Unidade A", "unidade-a@example.test", "(31) 99999-1234"],
+    ["Unidade B", "unidade-b@example.test", "+55 (31) 99999-1234"],
+  ]);
+  const existente = { id: "1", nome: "Unidade A", email: "unidade-a@example.test", whatsapp: null, excluido_em: null };
+  const resultado = await conferirDuplicadosComerciais(candidatos, async (campo, valores) =>
+    campo === "email" && valores.includes(existente.email) ? [existente] : [],
+  );
+  assert.deepEqual(resultado.novos, [candidatos[1]]);
+  assert.deepEqual(resultado.repetidosNaLista, []);
+  assert.deepEqual(resultado.existentes.map((item) => item.email), [existente]);
+});
