@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, Check, CheckCheck, ChevronLeft, ChevronRight, MessageCircle, Plus, Search, Send, WifiOff } from "lucide-react";
+import { ArrowLeft, Check, CheckCheck, ChevronLeft, ChevronRight, Download, MessageCircle, Paperclip, Plus, Search, Send, WifiOff, X } from "lucide-react";
 import { supabaseBanco } from "@/integrations/supabase/client";
 
 type Props = { admin?: boolean; clinicaId?: string | null; children?: ReactNode };
-type Mensagem = { id: string; lado: "usuario" | "oricse"; texto: string; criada_em: string; lida: boolean };
+type Anexo = { id: string; nome: string; mime: string; tamanho: number };
+type Mensagem = { id: string; lado: "usuario" | "oricse"; texto: string; criada_em: string; lida: boolean; anexos?: Anexo[] };
 type Destino = { clinica_id: string; clinica_nome: string; usuario_id: string; usuario_nome: string };
 type Conversa = Destino & { id: string; atualizada_em: string; previa: string; nao_lidas: number };
 type Selecao = { id: string; titulo: string; subtitulo: string };
@@ -13,6 +14,11 @@ const HORA = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digi
 const DATA = new Intl.DateTimeFormat("pt-BR", { dateStyle: "medium" });
 const PAGINA = 30;
 const TAMANHO_HISTORICO = 50;
+const BALDE = "oricse-mensagens";
+const MIME = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp", "text/plain",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"]);
+const ACEITOS = ".pdf,.jpg,.jpeg,.png,.webp,.txt,.docx,.xlsx";
 const INPUT = "w-full rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const BOTAO = "inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
 const BOTAO_BORDA = BOTAO + " border border-border hover:bg-muted";
@@ -70,12 +76,14 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
   const [anteriores, setAnteriores] = useState(false);
   const [lendoAnteriores, setLendoAnteriores] = useState(false);
   const [texto, setTexto] = useState("");
+  const [arquivos, setArquivos] = useState<File[]>([]);
   const [enviando, setEnviando] = useState(false);
+  const seletor = useRef<HTMLInputElement>(null);
   const historicoRef = useRef<HTMLDivElement>(null);
   const leitura = useRef<{ id: string; ate: string } | null>(null);
   const leituraPendente = useRef(false);
   const emSelecao = useRef<Selecao | null>(null);
-  const envio = useRef<{ id: string; corpo: string; chave: string } | null>(null);
+  const envio = useRef<{ id: string; corpo: string; chave: string; arquivos: File[]; ids: string[] } | null>(null);
   const ocupado = useRef(false);
   const meuLado = admin ? "oricse" : "usuario";
   const id = selecao?.id ?? null;
@@ -86,6 +94,7 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
     envio.current = null;
     setHistorico([]);
     setTexto("");
+    setArquivos([]);
     setAnteriores(false);
     setLendoAnteriores(false);
     setErro("");
@@ -256,27 +265,77 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
   async function enviar(e: FormEvent) {
     e.preventDefault();
     const corpo = texto.trim();
-    if (!id || !corpo || !online || ocupado.current) return;
+    if (!id || (!corpo && !arquivos.length) || !online || ocupado.current) return;
     ocupado.current = true;
-    const tentativa = envio.current?.id === id && envio.current.corpo === corpo
-      ? envio.current : { id, corpo, chave: crypto.randomUUID() };
+    const tentativa = envio.current?.id === id && envio.current.corpo === corpo &&
+      envio.current.arquivos.length === arquivos.length && envio.current.arquivos.every((f, i) => f === arquivos[i])
+      ? envio.current : { id, corpo, chave: crypto.randomUUID(), arquivos: [...arquivos], ids: [] };
     envio.current = tentativa;
     setErro("");
     setEnviando(true);
     try {
-      const item = await chamar<Mensagem>("oricse_mensagens_enviar", {
-        p_conversa: id, p_admin: admin, p_texto: corpo, p_chave: tentativa.chave,
-      });
+      for (let indice = tentativa.ids.length; indice < tentativa.arquivos.length; indice++) {
+        const arquivo = tentativa.arquivos[indice];
+        const nome = arquivo.name.replace(/[\x00-\x1f\x7f/\\]/g, "_").trim().slice(0, 160) || "arquivo";
+        const anexoId = await chamar<string>("oricse_mensagens_anexo_reservar", {
+          p_conversa: id, p_admin: admin, p_nome: nome, p_mime: arquivo.type, p_tamanho: arquivo.size,
+        });
+        const caminho = `${id}/${anexoId}`;
+        const { error: erroUpload } = await supabaseBanco.storage.from(BALDE).upload(caminho, arquivo, {
+          contentType: arquivo.type, upsert: false,
+        });
+        if (erroUpload) {
+          await supabaseBanco.storage.from(BALDE).remove([caminho]);
+          await chamar<boolean>("oricse_mensagens_anexo_cancelar", { p_conversa: id, p_admin: admin, p_anexo: anexoId }).catch(() => false);
+          throw new Error("Não foi possível anexar o arquivo. Tente novamente.");
+        }
+        tentativa.ids.push(anexoId);
+      }
+      const item = tentativa.ids.length
+        ? await chamar<Mensagem>("oricse_mensagens_enviar_com_anexos", {
+          p_conversa: id, p_admin: admin, p_texto: corpo, p_chave: tentativa.chave, p_anexos: tentativa.ids,
+        })
+        : await chamar<Mensagem>("oricse_mensagens_enviar", {
+          p_conversa: id, p_admin: admin, p_texto: corpo, p_chave: tentativa.chave,
+        });
       if (emSelecao.current?.id === id) {
         envio.current = null;
         setHistorico((prev) => juntar(prev, [item]));
         setTexto((prev) => prev.trim() === corpo ? "" : prev);
+        setArquivos([]);
+        if (seletor.current) seletor.current.value = "";
         requestAnimationFrame(() => {
           if (emSelecao.current?.id === id && historicoRef.current) historicoRef.current.scrollTop = historicoRef.current.scrollHeight;
         });
       }
-    } catch (e) { if (emSelecao.current?.id === id) setErro(falha(e)); }
+    } catch (e) { if (emSelecao.current?.id === id) setErro(e instanceof Error && !(e instanceof CaixaErro) ? e.message : falha(e)); }
     finally { ocupado.current = false; setEnviando(false); }
+  }
+
+  function selecionarArquivos(lista: FileList | null) {
+    if (!lista?.length) return;
+    const novos = [...lista];
+    if (arquivos.length + novos.length > 3) { setErro("Selecione até 3 arquivos por mensagem."); return; }
+    if (novos.some((f) => !MIME.has(f.type) || f.size < 1 || f.size > 10 * 1024 * 1024)) {
+      setErro("Use PDF, imagem, TXT, DOCX ou XLSX, com até 10 MB por arquivo."); return;
+    }
+    envio.current = null;
+    setArquivos((prev) => [...prev, ...novos]);
+    setErro("");
+    if (seletor.current) seletor.current.value = "";
+  }
+
+  async function baixar(anexo: Anexo, conversaId: string) {
+    const { data, error } = await supabaseBanco.storage.from(BALDE).download(`${conversaId}/${anexo.id}`);
+    if (error || !data) { setErro("Não foi possível baixar o anexo."); return; }
+    const url = URL.createObjectURL(data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = anexo.nome;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
 
   function alternarNova() { setNova((v) => !v); setBusca(""); setPagina(0); setErro(""); }
@@ -364,7 +423,16 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
                         {novoDia && <p className="my-3 text-center text-xs font-medium text-muted-foreground"><time dateTime={item.criada_em}>{DATA.format(data)}</time></p>}
                         <div className={"flex " + (minha ? "justify-end" : "justify-start")}>
                           <div className={"max-w-[88%] rounded-2xl px-3 py-2 text-sm shadow-sm sm:max-w-[75%] " + (minha ? "rounded-br-sm bg-primary text-primary-foreground" : "rounded-bl-sm border border-border bg-card text-card-foreground")}>
-                            <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{item.texto}</p>
+                            {item.texto && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{item.texto}</p>}
+                            {!!item.anexos?.length && <div className="mt-1 grid gap-1">
+                              {item.anexos.map((anexo) => <button key={anexo.id} type="button"
+                                className="flex min-w-0 items-center gap-2 rounded-lg border border-current/30 px-2 py-2 text-left hover:bg-muted/20"
+                                title={`Baixar ${anexo.nome}`} onClick={() => { void baixar(anexo, selecao.id); }}>
+                                <Download className="size-4 shrink-0" aria-hidden="true" />
+                                <span className="min-w-0 truncate">{anexo.nome}</span>
+                                <span className="shrink-0 text-xs opacity-75">{Math.ceil(anexo.tamanho / 1024)} KB</span>
+                              </button>)}
+                            </div>}
                             <p className="mt-1 flex items-center justify-end gap-1 text-[11px] opacity-85">
                               <time dateTime={item.criada_em}>{HORA.format(data)}</time>
                               {minha && (item.lida ? <CheckCheck className="size-3.5" aria-label="Lida" /> : <Check className="size-3.5" aria-label="Enviada" />)}
@@ -375,10 +443,23 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
                     })}
                   </ol>}
             </div>
-            <form className="flex shrink-0 items-end gap-2 border-t bg-card p-3 sm:p-4" onSubmit={(event) => { void enviar(event); }}>
+            <form className="flex shrink-0 flex-wrap items-end gap-2 border-t bg-card p-3 sm:p-4" onSubmit={(event) => { void enviar(event); }}>
+              {!!arquivos.length && <div className="flex w-full flex-wrap gap-2" aria-label="Arquivos selecionados">
+                {arquivos.map((arquivo, indice) => <span key={indice} className="inline-flex max-w-full items-center gap-1 rounded-lg border px-2 py-1 text-xs">
+                  <Paperclip className="size-3.5 shrink-0" aria-hidden="true" /><span className="max-w-48 truncate">{arquivo.name}</span>
+                  <button type="button" className="rounded p-1 hover:bg-muted" aria-label={`Remover ${arquivo.name}`} disabled={enviando}
+                    onClick={() => { envio.current = null; setArquivos((prev) => prev.filter((_, i) => i !== indice)); }}><X className="size-3.5" /></button>
+                </span>)}
+              </div>}
+              <input ref={seletor} type="file" className="sr-only" multiple accept={ACEITOS} aria-label="Selecionar arquivos"
+                onChange={(event) => selecionarArquivos(event.target.files)} />
+              <button type="button" className={BOTAO_BORDA + " min-h-11 shrink-0"} title="Anexar arquivos" aria-label="Anexar arquivos"
+                disabled={enviando || !online || arquivos.length >= 3} onClick={() => seletor.current?.click()}>
+                <Paperclip className="size-4" aria-hidden="true" />
+              </button>
               <label className="min-w-0 flex-1">
                 <span className="sr-only">Mensagem</span>
-                <textarea autoComplete="off" className={INPUT + " block min-h-11 resize-none"} placeholder="Escreva sua mensagem" rows={2} maxLength={4000} value={texto}
+                <textarea autoComplete="off" className={INPUT + " block min-h-11 resize-none"} placeholder="Escreva sua mensagem" rows={2} maxLength={4000} value={texto} disabled={enviando}
                   onChange={(event) => setTexto(event.target.value)}
                   onKeyDown={(event) => {
                     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -387,7 +468,7 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
                     }
                   }} />
               </label>
-              <button type="submit" className={BOTAO_PRIMARIO + " min-h-11 shrink-0"} aria-label={enviando ? "Enviando" : "Enviar mensagem"} disabled={!texto.trim() || enviando || !online}>
+              <button type="submit" className={BOTAO_PRIMARIO + " min-h-11 shrink-0"} aria-label={enviando ? "Enviando" : "Enviar mensagem"} disabled={(!texto.trim() && !arquivos.length) || enviando || !online}>
                 <Send className="size-4" aria-hidden="true" /><span className="hidden sm:inline">{enviando ? "Enviando" : "Enviar"}</span>
               </button>
             </form>
