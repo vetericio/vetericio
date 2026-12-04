@@ -71,25 +71,33 @@ async function enviarAoDrive(data: z.infer<typeof uploadSchema>, userId: string,
 
 async function enviarMensagemPrivadaAoDrive(data: z.infer<typeof envioMensagem>, clinicaId: string,
   userId: string, bytes: Buffer, token: string) {
-  // Pasta do serviço, fora das pastas das clínicas. Bloqueia uploads quando
-  // a raiz tiver compartilhamento herdável com qualquer terceiro.
-  const raizResposta = await gfetch(token,
-    `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(rootFolderId())}?fields=owners(emailAddress),permissions(type,emailAddress,role)`);
-  const raizInfo = await raizResposta.json() as {
-    owners?: Array<{emailAddress?:string}>;
-    permissions?: Array<{type:string;emailAddress?:string;role:string}>;
+  // A identidade do proprietário é configurada fora do código. Nunca deduzir
+  // confiança a partir de um owner retornado por uma pasta de terceiros.
+  const proprietario = (process.env["ORICSE_MENSAGENS_DRIVE_OWNER_EMAIL"] ||
+    process.env["GOOGLE_DRIVE_SERVICE_ACCOUNT_EMAIL"])?.trim().toLowerCase();
+  if (!proprietario) throw new Error("Configure o proprietário do Drive privado de mensagens.");
+  const permitidos = new Set([proprietario,
+    process.env["GOOGLE_DRIVE_SERVICE_ACCOUNT_EMAIL"]?.toLowerCase()].filter(Boolean));
+  const confirmarPastaPrivada = async (id: string) => {
+    const resposta = await gfetch(token,
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?fields=owners(emailAddress),permissions(type,emailAddress,role)`);
+    const info = await resposta.json() as {
+      owners?: Array<{emailAddress?:string}>;
+      permissions?: Array<{type:string;emailAddress?:string;role:string}>;
+    };
+    if (!info.owners?.length || info.owners.some(p => !p.emailAddress || !permitidos.has(p.emailAddress.toLowerCase())) ||
+      !info.permissions?.length || info.permissions.some(p =>
+        p.type !== "user" || !p.emailAddress || !permitidos.has(p.emailAddress.toLowerCase()))) {
+      throw new Error("A pasta do Drive tem compartilhamento incompatível com anexos privados.");
+    }
   };
-  const permitidos = new Set([
-    ...(raizInfo.owners || []).map(p => p.emailAddress?.toLowerCase()),
-    process.env["GOOGLE_DRIVE_SERVICE_ACCOUNT_EMAIL"]?.toLowerCase(),
-  ].filter(Boolean));
-  if (!raizInfo.permissions?.length || !permitidos.size || raizInfo.permissions.some(p =>
-    p.type !== "user" || !p.emailAddress || !permitidos.has(p.emailAddress.toLowerCase()))) {
-    throw new Error("A raiz do Drive tem compartilhamento incompatível com anexos privados.");
-  }
+  await confirmarPastaPrivada(rootFolderId());
   const raiz = await buscarOuCriarPasta(token, rootFolderId(), "Mensagens-Privadas");
+  await confirmarPastaPrivada(raiz);
   const clinica = await buscarOuCriarPasta(token, raiz, `clinica-${clinicaId}`);
+  await confirmarPastaPrivada(clinica);
   const pasta = await buscarOuCriarPasta(token, clinica, `conversa-${data.conversaId}`);
+  await confirmarPastaPrivada(pasta);
   const metadata = { name: data.nome, parents: [pasta], appProperties: {
     oricseRegistroId: data.anexoId, clinicaId, visibilidade: "interno",
     entidadeTipo: data.interno ? "mensagem-interna" : "mensagem-suporte",
@@ -215,7 +223,25 @@ export const baixarAnexoMensagemDrive = createServerFn({ method: "POST" })
   .validator((input: unknown) => identidadeMensagem.parse(input))
   .handler(async ({ data }) => {
     const { anexo, clinicaId } = await acessoAnexoMensagem(data, "ler");
-    if (!anexo.drive_arquivo_id) throw new Error("Anexo ainda não confirmado no Drive.");
+    if (!anexo.drive_arquivo_id) {
+      // Compatibilidade para anexos enviados antes da migração ou por uma aba
+      // antiga. A política RLS do bucket também confere o JWT do usuário.
+      const urlBase = process.env["ORICSE_SUPABASE_URL"] || process.env["SUPABASE_URL"] ||
+        "https://mwrmfcyrdxfxssebgknz.supabase.co";
+      const chavePublica = process.env["ORICSE_SUPABASE_PUBLISHABLE_KEY"] ||
+        process.env["SUPABASE_PUBLISHABLE_KEY"] || process.env["VITE_SUPABASE_PUBLISHABLE_KEY"] ||
+        "sb_publishable_Y5qsG-0F69poaQjUnWxGKw_8WOydkZc";
+      const bucket = data.interno ? "oricse-mensagens-internas" : "oricse-mensagens";
+      const url = new URL(`/storage/v1/object/authenticated/${bucket}/${data.conversaId}/${data.anexoId}`, urlBase);
+      const resposta = await fetch(url, { headers: { apikey: chavePublica,
+        authorization: `Bearer ${data.accessToken}` }, signal: AbortSignal.timeout(15000) });
+      if (!resposta.ok) throw new Error("Anexo legado não está disponível.");
+      const bytes = Buffer.from(await resposta.arrayBuffer());
+      if (bytes.length !== anexo.tamanho || bytes.length > 10 * 1024 * 1024) {
+        throw new Error("Tamanho do anexo legado não confere.");
+      }
+      return { dataUrl: `data:${anexo.mime};base64,${bytes.toString("base64")}` };
+    }
     const token = await accessTokenGoogle();
     const respostaArquivo = await gfetch(token,
       `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(anexo.drive_arquivo_id)}?fields=id,mimeType,size,appProperties`);
