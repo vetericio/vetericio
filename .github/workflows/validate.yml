@@ -85,7 +85,7 @@ jobs:
         run: node --import tsx --test tests/oricse-creditos-institucionais.test.mjs
 
       - name: ORICSE survey validation and private attachment regression
-        run: node --test tests/oricse-pesquisas-ui.test.mjs
+        run: node --test tests/oricse-pesquisas-ui.test.mjs tests/oricse-pesquisas-nico.test.mjs
 
       - name: Build
         run: npm run build
