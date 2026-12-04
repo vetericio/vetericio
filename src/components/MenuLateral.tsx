@@ -12,6 +12,7 @@ import {
   Instagram,
   LogOut,
   Menu,
+  MessageSquare,
   Package,
   PanelLeftClose,
   PanelLeftOpen,
@@ -24,7 +25,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, supabaseBanco } from "@/integrations/supabase/client";
+import { useTenantContext } from "@/lib/tenant-context";
 import { ManualSistemaMenu } from "@/components/ManualSistemaMenu";
 import { DialogoTurno } from "@/components/DialogoTurno";
 import { usePlantaoAtual } from "@/hooks/usePlantaoAtual";
@@ -318,6 +320,8 @@ export function MenuLateral({
   const [aberto, setAberto] = useState(false);
   const [expandido, setExpandido] = useState<string | null>("Recepção");
   const [maisOpcoesAberto, setMaisOpcoesAberto] = useState(false);
+  const [mensagensNaoLidas,setMensagensNaoLidas]=useState(0);
+  const {portal}=useTenantContext();
   const [turnoAberto, setTurnoAberto] = useState(false);
   const [saindo, setSaindo] = useState(false);
   const [profissional, setProfissional] = useState<{ id: string; nome: string } | null>(null);
@@ -335,6 +339,24 @@ export function MenuLateral({
   const podeGerenciarPlantao = carregandoPermissoes || pode("internacao.plantoes");
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(()=>{
+    setMensagensNaoLidas(0);
+    if(!portal?.clinica_id||!maisOpcoesAberto||adminGlobal||!usuarioId)return;
+    let ativo=true;
+    const clinicaId=portal.clinica_id;
+    const cliente=supabaseBanco as unknown as {rpc(nome:string,args:Record<string,unknown>):Promise<{data:unknown;error:unknown}>};
+    async function conferir(){
+      if(document.visibilityState!=="visible")return;
+      try{
+        const {data,error}=await cliente.rpc("oricse_mensagens_nao_lidas",{p_clinica:clinicaId});
+        if(ativo&&!error&&typeof data==="number")setMensagensNaoLidas(data);
+      }catch{/* A caixa de mensagens continua disponível. */}
+    }
+    void conferir();
+    const timer=setInterval(()=>{void conferir();},45_000);
+    return ()=>{ativo=false;clearInterval(timer);};
+  },[portal?.clinica_id,maisOpcoesAberto,adminGlobal,usuarioId,location.pathname]);
 
   useEffect(() => {
     if (!usuarioId) return;
@@ -627,6 +649,15 @@ export function MenuLateral({
             {maisOpcoesAberto && (
               <div id="oricse-menu-mais-opcoes" className="oricse-menu-panel ml-5 space-y-2 border-l-[3px] border-border py-3 pl-3 pr-2">
                 {areasOpcionais.map(renderArea)}
+                <Link
+                  to="/caixa-de-mensagens"
+                  onClick={() => setAberto(false)}
+                  className="oricse-menu-item flex min-h-12 w-full items-center gap-3 rounded-xl border border-border/70 px-3 text-left text-sm font-semibold"
+                >
+                  <MessageSquare className="h-5 w-5 shrink-0" />
+                  <span className="flex-1">Caixa de mensagens</span>
+                  {mensagensNaoLidas>0&&<span className="rounded-full bg-primary px-2 py-0.5 text-xs text-primary-foreground" aria-label={`${mensagensNaoLidas} mensagens não lidas`}>{mensagensNaoLidas>=100?"99+":mensagensNaoLidas}</span>}
+                </Link>
                 <ManualSistemaMenu admin={adminGlobal} />
                 <button
                   type="button"

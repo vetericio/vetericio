@@ -31,6 +31,7 @@ import { Route as AvaliarAtendimentoRouteImport } from './routes/avaliar-atendim
 import { Route as BancoHorasRouteImport } from './routes/banco-horas'
 import { Route as BanhoTosaRouteImport } from './routes/banho-tosa'
 import { Route as BuscaInteligenteRouteImport } from './routes/busca-inteligente'
+import { Route as CaixaDeMensagensRouteImport } from './routes/caixa-de-mensagens'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as ComandasRouteImport } from './routes/comandas'
 import { Route as ConfiguracaoSiteRouteImport } from './routes/configuracao-site'
@@ -216,6 +217,11 @@ const BanhoTosaRoute = BanhoTosaRouteImport.update({
 const BuscaInteligenteRoute = BuscaInteligenteRouteImport.update({
   id: '/busca-inteligente',
   path: '/busca-inteligente',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CaixaDeMensagensRoute = CaixaDeMensagensRouteImport.update({
+  id: '/caixa-de-mensagens',
+  path: '/caixa-de-mensagens',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CatalogoRoute = CatalogoRouteImport.update({
@@ -624,6 +630,7 @@ export interface FileRoutesByFullPath {
   '/banco-horas': typeof BancoHorasRoute
   '/banho-tosa': typeof BanhoTosaRoute
   '/busca-inteligente': typeof BuscaInteligenteRoute
+  '/caixa-de-mensagens': typeof CaixaDeMensagensRoute
   '/catalogo': typeof CatalogoRoute
   '/comandas': typeof ComandasRoute
   '/configuracao-site': typeof ConfiguracaoSiteRoute
@@ -723,6 +730,7 @@ export interface FileRoutesByTo {
   '/banco-horas': typeof BancoHorasRoute
   '/banho-tosa': typeof BanhoTosaRoute
   '/busca-inteligente': typeof BuscaInteligenteRoute
+  '/caixa-de-mensagens': typeof CaixaDeMensagensRoute
   '/catalogo': typeof CatalogoRoute
   '/comandas': typeof ComandasRoute
   '/configuracao-site': typeof ConfiguracaoSiteRoute
@@ -823,6 +831,7 @@ export interface FileRoutesById {
   '/banco-horas': typeof BancoHorasRoute
   '/banho-tosa': typeof BanhoTosaRoute
   '/busca-inteligente': typeof BuscaInteligenteRoute
+  '/caixa-de-mensagens': typeof CaixaDeMensagensRoute
   '/catalogo': typeof CatalogoRoute
   '/comandas': typeof ComandasRoute
   '/configuracao-site': typeof ConfiguracaoSiteRoute
@@ -924,6 +933,7 @@ export interface FileRouteTypes {
     | '/banco-horas'
     | '/banho-tosa'
     | '/busca-inteligente'
+    | '/caixa-de-mensagens'
     | '/catalogo'
     | '/comandas'
     | '/configuracao-site'
@@ -1023,6 +1033,7 @@ export interface FileRouteTypes {
     | '/banco-horas'
     | '/banho-tosa'
     | '/busca-inteligente'
+    | '/caixa-de-mensagens'
     | '/catalogo'
     | '/comandas'
     | '/configuracao-site'
@@ -1122,6 +1133,7 @@ export interface FileRouteTypes {
     | '/banco-horas'
     | '/banho-tosa'
     | '/busca-inteligente'
+    | '/caixa-de-mensagens'
     | '/catalogo'
     | '/comandas'
     | '/configuracao-site'
@@ -1222,6 +1234,7 @@ export interface RootRouteChildren {
   BancoHorasRoute: typeof BancoHorasRoute
   BanhoTosaRoute: typeof BanhoTosaRoute
   BuscaInteligenteRoute: typeof BuscaInteligenteRoute
+  CaixaDeMensagensRoute: typeof CaixaDeMensagensRoute
   CatalogoRoute: typeof CatalogoRoute
   ComandasRoute: typeof ComandasRoute
   ConfiguracaoSiteRoute: typeof ConfiguracaoSiteRoute
@@ -1453,6 +1466,13 @@ declare module '@tanstack/react-router' {
       path: '/busca-inteligente'
       fullPath: '/busca-inteligente'
       preLoaderRoute: typeof BuscaInteligenteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/caixa-de-mensagens': {
+      id: '/caixa-de-mensagens'
+      path: '/caixa-de-mensagens'
+      fullPath: '/caixa-de-mensagens'
+      preLoaderRoute: typeof CaixaDeMensagensRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/catalogo': {
@@ -2006,6 +2026,7 @@ const rootRouteChildren: RootRouteChildren = {
   BancoHorasRoute: BancoHorasRoute,
   BanhoTosaRoute: BanhoTosaRoute,
   BuscaInteligenteRoute: BuscaInteligenteRoute,
+  CaixaDeMensagensRoute: CaixaDeMensagensRoute,
   CatalogoRoute: CatalogoRoute,
   ComandasRoute: ComandasRoute,
   ConfiguracaoSiteRoute: ConfiguracaoSiteRoute,

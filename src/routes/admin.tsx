@@ -43,8 +43,15 @@ import { dominiosUnicosPorClinica, normalizarDominio, rotuloDisponibilidadeDomin
 import { normalizeClinicMediaUrl, prestigeDefault } from "@/lib/clinic-site";
 import { enviarArquivoPublicoPlataforma } from "@/lib/platform-drive.functions";
 import { Button } from "@/components/ui/button";
-import { useAdminNavigation } from "@/components/admin/AdminShell";
+import { useAdminNavigation, type AdminAba } from "@/components/admin/AdminShell";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+
+const MensagensOricse = lazy(async () => ({
+  default: (await import("@/components/MensagensOricse")).MensagensOricse,
+}));
+const PesquisasAdmin = lazy(async () => ({
+  default: (await import("@/components/PesquisasOricse")).PesquisasAdmin,
+}));
 
 const CrmComercialPanel = lazy(async () => ({
   default: (await import("@/components/admin/CrmComercialPanel")).CrmComercialPanel,
@@ -65,8 +72,9 @@ const ClinicRegistrationData = lazy(async () => ({
 
 export const Route = createFileRoute("/admin")({
   component: Admin,
-  validateSearch: (search: Record<string, unknown>): { visualizacao?: "site" } => ({
+  validateSearch: (search: Record<string, unknown>): { visualizacao?: "site"; comunicacao?: "mensagens" | "pesquisas" } => ({
     visualizacao: search.visualizacao === "site" ? "site" as const : undefined,
+    comunicacao: search.comunicacao==="mensagens" || search.comunicacao==="pesquisas" ? search.comunicacao : undefined,
   }),
 });
 
@@ -494,7 +502,7 @@ function Admin() {
     setUltimaAtualizacao(new Date().toISOString());
   }
 
-  async function carregarExtras(abaAtual: Aba | "visualizacao-site") {
+  async function carregarExtras(abaAtual: AdminAba) {
     if (abaAtual === "lixeira") {
       const {data,error} = await (supabaseBanco as any).from("clinicas").select(CAMPOS_CLINICA)
         .not("excluido_em", "is", null).order("nome");
@@ -2627,6 +2635,8 @@ function Admin() {
                 <CrmComercialPanel />
               </Suspense>
             )}
+            {aba === "mensagens" && <Suspense fallback={<p role="status">Carregando caixa de mensagens…</p>}><MensagensOricse admin /></Suspense>}
+            {aba === "pesquisas" && <Suspense fallback={<p role="status">Carregando pesquisas…</p>}><PesquisasAdmin /></Suspense>}
             {aba === "novas" && renderClinicasNovas()}
             {aba === "lixeira" && renderLixeira()}
             {aba === "clinicas" && renderClinicas()}
