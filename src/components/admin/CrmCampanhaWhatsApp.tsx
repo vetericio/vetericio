@@ -1,10 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ClipboardCheck, MessageCircle, RefreshCw, ShieldCheck, UsersRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, MessageCircle, RefreshCw, ShieldCheck, UsersRound } from "lucide-react";
 import { AdminProgress } from "@/components/admin/AdminProgress";
-import {
-  AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter,
-  AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { linkWhatsAppComercial, MENSAGEM_ORICSE_WHATSAPP, STATUS_WHATSAPP, type StatusWhatsApp } from "@/lib/oricse-crm-whatsapp";
 
 export type ContatoCampanhaWhatsApp = {
@@ -56,17 +52,25 @@ export function CrmCampanhaWhatsApp({
   const [navegacao, setNavegacao] = useState<{ chave: string; pagina: number } | null>(null);
   const [revisao, setRevisao] = useState(0);
   const [carga, setCarga] = useState<Carga | null>(null);
-  const [pendente, setPendente] = useState<{ chave: string; contato: ContatoCampanhaWhatsApp } | null>(null);
+  const [movidos, setMovidos] = useState<{ chave: string; ids: string[] } | null>(null);
   const [salvando, setSalvando] = useState(false);
   const travaRegistro = useRef(false);
-  const [retorno, setRetorno] = useState<{ chave: string; texto: string } | null>(null);
-  const [falhaRegistro, setFalhaRegistro] = useState("");
+  const [retorno, setRetorno] = useState<{ chave: string; texto: string; falha?: boolean } | null>(null);
+  const resolverAtual = useRef(resolverPagina);
+  useEffect(() => { resolverAtual.current = resolverPagina; }, [resolverPagina]);
   const barraLista = useRef<HTMLElement>(null);
   const pagina = chavePublico && navegacao?.chave === chavePublico ? navegacao.pagina : 1;
   const atual = carga?.chave === chavePublico && carga.pagina === pagina &&
     carga.limite === limitePagina && carga.revisao === revisao ? carga : null;
   const aguardando = Boolean(chavePublico && !atual);
-  const contatos = atual?.resultado?.contatos ?? [];
+  const daPagina = atual?.resultado?.contatos ?? [];
+  const idsMovidos = movidos?.chave === chavePublico ? movidos?.ids ?? [] : [];
+  const posicoes = new Map(idsMovidos.map((id, indice) => [id, indice]));
+  const contatos = [...daPagina].sort((a, b) => {
+    const posicao = (c: ContatoCampanhaWhatsApp) =>
+      posicoes.has(c.id) ? 2 + posicoes.get(c.id)! : c.status_whatsapp === "enviado" ? 1 : 0;
+    return posicao(a) - posicao(b);
+  });
   const total = atual?.resultado?.total ?? totalElegiveis;
   const totalPaginas = Math.max(1, Math.ceil(total / limitePagina));
 
@@ -76,7 +80,7 @@ export function CrmCampanhaWhatsApp({
     const base = { chave: chavePublico, pagina, limite: limitePagina, revisao };
     void (async () => {
       try {
-        const resultado = await resolverPagina({ pagina, limite: limitePagina });
+        const resultado = await resolverAtual.current({ pagina, limite: limitePagina });
         if (!Array.isArray(resultado.contatos) || !Number.isSafeInteger(resultado.total) || resultado.total < 0) throw new Error();
         if (!ativo) return;
         const ultima = Math.max(1, Math.ceil(resultado.total / limitePagina));
@@ -90,33 +94,35 @@ export function CrmCampanhaWhatsApp({
       }
     })();
     return () => { ativo = false; };
-  }, [chavePublico, pagina, limitePagina, revisao, resolverPagina]);
+  }, [chavePublico, pagina, revisao]);
 
   function mudarPagina(proxima: number) {
     if (!chavePublico || proxima < 1 || proxima > totalPaginas || proxima === pagina || salvando) return;
     setNavegacao({ chave: chavePublico, pagina: proxima });
     barraLista.current?.focus({ preventScroll: true });
   }
-  function pedirRegistro(contato: ContatoCampanhaWhatsApp) {
-    if (!chavePublico || contato.nao_contatar || contato.status_whatsapp !== "nao_enviado" ||
-        !linkWhatsAppComercial(contato.whatsapp, "Registro manual", true, contato.nao_contatar) || salvando) return;
-    setFalhaRegistro("");
-    setPendente({ chave: chavePublico, contato });
-  }
-  async function registrarEnvio() {
-    const envio = pendente;
-    if (!envio || travaRegistro.current || envio.chave !== chavePublico || envio.contato.nao_contatar) return;
+  async function registrarEnvio(contato: ContatoCampanhaWhatsApp) {
+    if (!chavePublico || !campanhaAtiva || travaRegistro.current || contato.nao_contatar ||
+        contato.status_whatsapp !== "nao_enviado" || posicoes.has(contato.id) ||
+        !linkWhatsAppComercial(contato.whatsapp, "Registro manual", true, contato.nao_contatar)) return;
+    const chave = chavePublico;
+    const nome = nomePessoa(contato);
     travaRegistro.current = true;
     setSalvando(true);
-    setFalhaRegistro("");
     setRetorno(null);
+    setMovidos(anterior => ({
+      chave, ids: [...(anterior?.chave === chave ? anterior.ids : []), contato.id],
+    }));
+    // O botão desaparece ao mover a linha. Mantém o foco na lista, sem rolar a tela.
+    barraLista.current?.focus({ preventScroll: true });
     try {
-      await marcarComoEnviado(envio.contato.id);
-      setRetorno({ chave: envio.chave, texto: nomePessoa(envio.contato) + ": envio registrado no CRM." });
-      setPendente(null);
-      setRevisao(n => n + 1);
+      await marcarComoEnviado(contato.id);
+      setRetorno({ chave, texto: nome + ": envio registrado no CRM." });
     } catch {
-      setFalhaRegistro("Não foi possível registrar. Atualize a lista para conferir se o contato continua disponível.");
+      setMovidos(anterior => anterior?.chave === chave
+        ? { chave, ids: anterior.ids.filter(id => id !== contato.id) }
+        : anterior);
+      setRetorno({ chave, texto: nome + ": não foi possível registrar. Confira em Atualizar antes de tentar de novo.", falha: true });
     } finally {
       travaRegistro.current = false;
       setSalvando(false);
@@ -130,7 +136,6 @@ export function CrmCampanhaWhatsApp({
     finally { setSalvandoCampanha(false); }
   }
 
-  const modalAtivo = pendente !== null && pendente.chave === chavePublico;
   return <section className="grid min-w-0 gap-4" aria-labelledby={id + "-titulo"}>
     <header className="overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-950 via-teal-950 to-slate-950 px-5 py-5 text-white sm:px-6 sm:py-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -190,9 +195,9 @@ export function CrmCampanhaWhatsApp({
           {chavePublico && <button type="button" className={acao} disabled={aguardando || salvando}
             onClick={() => setRevisao(n => n + 1)}><RefreshCw size={15} aria-hidden="true" /> Atualizar</button>}
         </div>
-        {retorno?.chave === chavePublico && <p role="status" className="flex items-start gap-2 rounded-lg border border-emerald-700/20 bg-emerald-500/5 p-3 text-xs font-semibold">
-          <ClipboardCheck size={15} className="shrink-0" aria-hidden="true" /> <span className="min-w-0 break-words">{retorno.texto}</span>
-        </p>}
+        {retorno?.chave === chavePublico && (retorno.falha
+          ? <p role="alert" className="rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-xs text-destructive">{retorno.texto}</p>
+          : <p role="status" className="sr-only">{retorno.texto}</p>)}
         {!chavePublico && <div className="flex items-start gap-3 rounded-xl border border-dashed bg-muted/30 px-3 py-4 text-sm text-muted-foreground">
           <UsersRound size={16} className="mt-0.5 shrink-0" aria-hidden="true" /> Selecione e confirme o público no filtro para ver os contatos aqui.
         </div>}
@@ -202,10 +207,10 @@ export function CrmCampanhaWhatsApp({
         {atual?.resultado && contatos.length > 0 && <>
           <ul className="grid gap-2">
             {contatos.map(contato => {
-              const autorizado = Boolean(chavePublico) && !salvando && campanhaAtiva;
+              const autorizado = Boolean(chavePublico) && campanhaAtiva;
               const valido = linkWhatsAppComercial(contato.whatsapp, "Registro manual", true, contato.nao_contatar) !== null;
               const href = linkWhatsAppComercial(contato.whatsapp, mensagem, autorizado, contato.nao_contatar);
-              const enviado = contato.status_whatsapp === "enviado";
+              const enviado = contato.status_whatsapp === "enviado" || posicoes.has(contato.id);
               const nome = nomePessoa(contato);
               const local = [contato.cidade, contato.uf].filter(Boolean).join(" • ");
               return <li key={contato.id} className="grid min-w-0 gap-3 rounded-xl border bg-background/80 p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
@@ -229,7 +234,7 @@ export function CrmCampanhaWhatsApp({
                     ? <a href={href} target="_blank" rel="noopener noreferrer" className={abrir}
                         aria-label={"Abrir conversa no WhatsApp com " + nome + " em nova aba"}>Abrir WhatsApp <ArrowUpRight size={15} aria-hidden="true" /></a>
                     : <button disabled type="button" className={acao}>Abrir WhatsApp</button>}
-                  {!enviado && <button type="button" disabled={!autorizado} className={acao} onClick={() => pedirRegistro(contato)}
+                  {!enviado && <button type="button" disabled={!autorizado || salvando} className={acao} onClick={() => void registrarEnvio(contato)}
                     aria-label={"Marcar envio para " + nome + " como enviado"}>Marcar como enviado</button>}
                 </div>}
               </li>;
@@ -248,21 +253,5 @@ export function CrmCampanhaWhatsApp({
       </section>
     </div>
 
-    <AlertDialog open={modalAtivo} onOpenChange={open => { if (!open && !salvando) setPendente(null); }}>
-      <AlertDialogContent onCloseAutoFocus={event => { event.preventDefault(); barraLista.current?.focus({ preventScroll: true }); }}>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Você já enviou pelo WhatsApp?</AlertDialogTitle>
-          <AlertDialogDescription>{pendente ? nomePessoa(pendente.contato) + ": " : ""}confirme somente depois de enviar pelo WhatsApp da empresa. O CRM vai registrar a confirmação, sem enviar outra mensagem.</AlertDialogDescription>
-        </AlertDialogHeader>
-        {salvando && <AdminProgress label="Registrando envio manual…" />}
-        {falhaRegistro && <p role="alert" className="text-sm text-destructive">{falhaRegistro}</p>}
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={salvando}>Voltar</AlertDialogCancel>
-          <button type="button" className={abrir} disabled={salvando} onClick={() => void registrarEnvio()}>
-            {salvando ? "Registrando…" : "Sim, já enviei"}
-          </button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   </section>;
 }
