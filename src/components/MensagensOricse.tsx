@@ -49,7 +49,10 @@ function juntar(anteriores: Mensagem[], novas: Mensagem[]) {
 function iniciais(nome: string) {
   return nome.trim().split(/\s+/).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("") || "O";
 }
-function Avatar({ nome }: { nome: string }) {
+function Avatar({ nome, oricse = false }: { nome: string; oricse?: boolean }) {
+  if (oricse) return <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border border-border bg-white p-1" aria-label="ORICSE">
+    <img src="/oricse-favicon-192.png" alt="" className="size-full object-contain" />
+  </span>;
   return <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary">{iniciais(nome)}</span>;
 }
 
@@ -406,7 +409,7 @@ function Caixa({ admin, clinicaId, children }: { admin: boolean; clinicaId: stri
           <div className="flex h-[min(72dvh,46rem)] min-h-[23rem] min-w-0 flex-col">
             <header className="flex min-w-0 items-center gap-3 border-b bg-card px-3 py-3 sm:px-5">
               {admin && <button type="button" aria-label="Voltar às conversas" className={BOTAO_BORDA + " md:hidden"} onClick={() => abrir(null)}><ArrowLeft className="size-4" aria-hidden="true" /></button>}
-              <Avatar nome={selecao.titulo} />
+              <Avatar nome={selecao.titulo} oricse={!admin} />
               <div className="min-w-0"><h2 className="truncate text-sm font-semibold sm:text-base">{selecao.titulo}</h2><p className="truncate text-xs text-muted-foreground">{selecao.subtitulo}</p></div>
             </header>
             <div ref={historicoRef} onScroll={() => { if (online) marcarSeVisivel(maisRecente); }} className="min-h-0 flex-1 overflow-y-auto bg-muted/35 px-3 py-4 sm:px-6">
