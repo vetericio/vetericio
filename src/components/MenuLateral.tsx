@@ -332,6 +332,7 @@ export function MenuLateral({
     podeAlguma,
     bloqueadaPeloPlano,
     adminGlobal,
+    clinicaId: clinicaDaSessao,
     clinicaNome,
     clinicaSlug,
     usuarioId,
@@ -342,9 +343,9 @@ export function MenuLateral({
 
   useEffect(()=>{
     setMensagensNaoLidas(0);
-    if(!portal?.clinica_id||!maisOpcoesAberto||adminGlobal||!usuarioId)return;
+    if(carregandoPermissoes||!clinicaDaSessao||!maisOpcoesAberto||adminGlobal||!usuarioId||(portal&&portal.clinica_id!==clinicaDaSessao))return;
     let ativo=true;
-    const clinicaId=portal.clinica_id;
+    const clinicaId=clinicaDaSessao;
     const cliente=supabaseBanco as unknown as {rpc(nome:string,args:Record<string,unknown>):Promise<{data:unknown;error:unknown}>};
     async function conferir(){
       if(document.visibilityState!=="visible")return;
@@ -356,7 +357,7 @@ export function MenuLateral({
     void conferir();
     const timer=setInterval(()=>{void conferir();},45_000);
     return ()=>{ativo=false;clearInterval(timer);};
-  },[portal?.clinica_id,maisOpcoesAberto,adminGlobal,usuarioId,location.pathname]);
+  },[portal?.clinica_id,clinicaDaSessao,carregandoPermissoes,maisOpcoesAberto,adminGlobal,usuarioId,location.pathname]);
 
   useEffect(() => {
     if (!usuarioId) return;
