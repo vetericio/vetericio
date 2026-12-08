@@ -15,6 +15,7 @@ import { useAnamneses } from "@/hooks/useAnamneses";
 import { lerSelos, type TipoSelo } from "@/lib/assinatura";
 import { racasParaEspecie, type EspecieReceituario } from "@/lib/racas";
 import { abrirEdicaoReceita, enviarAnexoPortal, salvarEdicaoReceita } from "@/lib/drive.functions";
+import { contatosParaDocumento } from "@/lib/dados-clinica-documentos";
 import { obterModeloDocumentoEmissao } from "@/lib/configuracoes-clinica.functions";
 import { formatarDataDocumento, limparOrientacoesPadraoReceita, preencherTextoDocumento, valoresModeloDocumento } from "@/lib/modelos-documentos";
 import { hojeNoBrasil } from "@/lib/dados-preventivos";
@@ -93,10 +94,10 @@ type ReceitaGerada = {
 
 type PerfilEmissor = Awaited<ReturnType<typeof obterPerfilPessoa>>;
 
-function identificarProfissional(perfil: PerfilEmissor | null, email?: string): DadosReceituario["profissional"] {
+function identificarProfissional(perfil: PerfilEmissor | null, contatos?: ReturnType<typeof contatosParaDocumento>): DadosReceituario["profissional"] {
   if (!perfil?.nome_completo || !perfil.crmv || !perfil.crmv_uf) return undefined;
   return { nomeCompleto: perfil.nome_completo, crmv: perfil.crmv, crmvUf: perfil.crmv_uf,
-    mapa: perfil.mapa, telefone: perfil.telefone, email };
+    mapa: perfil.mapa, telefone: contatos?.telefone, email: contatos?.email };
 }
 
 function especieDaAnamnese(valor: string): EspecieReceituario {
@@ -236,7 +237,7 @@ export function Receituario({
           } });
           if (ativo) {
             setPadraoReceita(padrao);
-            if (padrao.identidade.endereco) setEndereco(padrao.identidade.endereco);
+            setEndereco(contatosParaDocumento(padrao.identidade).endereco);
           }
         }
         if (editar) {
@@ -259,7 +260,7 @@ export function Receituario({
           setPaciente(f.paciente); setTutor(f.tutor); setTelefoneTutor(f.telefoneTutor);
           setNascimentoTutor(f.nascimentoTutor); setCpfTutor(f.cpfTutor); setEnderecoTutor(f.enderecoTutor);
           setIdade(f.idade); setEspecie(f.especie as EspecieReceituario); setOutraEspecie(f.outraEspecie);
-          setRaca(f.raca); setSexo(f.sexo); setPeso(f.peso); setData(f.data); setEndereco(f.endereco);
+          setRaca(f.raca); setSexo(f.sexo); setPeso(f.peso); setData(f.data);
           setPelagem(f.pelagem); setCastrado(f.castrado); setMicrochip(f.microchip);
           setItens(f.itens); setObservacoes(f.observacoes);
           setMensagemDados("Edite a receita comum em até 24 horas. O QR já entregue passa a abrir só o PDF atualizado.");
@@ -357,7 +358,7 @@ export function Receituario({
     tipo: tipoReceita,
     data,
     endereco,
-    profissional: identificarProfissional(perfilEmissor, padraoReceita?.identidade.email),
+    profissional: identificarProfissional(perfilEmissor, padraoReceita ? contatosParaDocumento(padraoReceita.identidade) : undefined),
     papel: tipoReceita === "normal" && padraoReceita
       ? { clinica: padraoReceita.identidade, fundo: null, logo: "" }
       : undefined,
@@ -391,7 +392,7 @@ export function Receituario({
     if (processando.current || carregandoDados || !vinculo || (edicaoId && !edicao)) return;
     if (originalEdicao && !viOriginal) return void informarErroReceita("Confira o PDF original antes de salvar a alteração.");
     if (!paciente.trim()) return void informarErroReceita("Informe o nome do paciente.");
-    if (!endereco.trim()) return void informarErroReceita("Confirme o endereço da clínica para o rodapé do receituário.");
+    if (!endereco.trim()) return void informarErroReceita("Preencha o endereço em Configurações → Clínica e reabra o receituário.");
     if (!telefoneTutor.trim()) return void informarErroReceita("Informe o telefone do tutor.");
     if (!itens.some((item) => item.medicamento.trim())) return void informarErroReceita("Informe ao menos um medicamento.");
     if (itens.some((item) => item.medicamento.trim() && item.intervalo === "outro" && !item.intervaloOutro?.trim())) {
@@ -430,7 +431,7 @@ export function Receituario({
         if (!token) throw new Error("Entre novamente para salvar a receita.");
         if (receita?.chave !== chave) {
           const perfil = perfilEmissor ?? await obterPerfilPessoa({ data: { accessToken: token } });
-          const profissional = identificarProfissional(perfil, padraoReceita?.identidade.email);
+          const profissional = identificarProfissional(perfil, contatosParaDocumento(padraoReceita.identidade));
           if (!profissional) {
             throw new Error("Cadastre nome completo, CRMV e UF no cadastro pessoal antes de emitir receitas.");
           }
@@ -706,7 +707,7 @@ export function Receituario({
           {!selos.assinatura && !selos.carimbo && <p className="mt-2 text-xs text-muted-foreground">Cadastre a assinatura e o carimbo em Assinar um documento.</p>}
         </section>
 
-        <section className="rounded-2xl border border-border bg-card p-4 shadow-sm"><h2 className="font-display font-semibold text-foreground">Final da receita</h2><div className="mt-3 grid gap-3 sm:grid-cols-[0.7fr_1.3fr]"><label><span className={rotulo}>Data</span><input value={data} readOnly={Boolean(edicao)} onChange={(e) => setData(e.target.value)} className={campo} placeholder="dd/mm/aaaa" /></label><label><span className={rotulo}>Endereço da clínica</span><textarea value={endereco} onChange={(e) => setEndereco(e.target.value)} rows={2} className={campo} placeholder="Endereço cadastrado da clínica" /></label></div><p className="mt-2 text-xs text-muted-foreground">A data e o endereço da clínica aparecem no PDF. O endereço pessoal do profissional não é utilizado.</p></section>
+        <section className="rounded-2xl border border-border bg-card p-4 shadow-sm"><h2 className="font-display font-semibold text-foreground">Final da receita</h2><div className="mt-3 grid gap-3 sm:grid-cols-[0.7fr_1.3fr]"><label><span className={rotulo}>Data</span><input value={data} readOnly={Boolean(edicao)} onChange={(e) => setData(e.target.value)} className={campo} placeholder="dd/mm/aaaa" /></label><label><span className={rotulo}>Endereço da clínica</span><textarea value={endereco} readOnly rows={2} className={campo} placeholder="Endereço cadastrado da clínica" /></label></div><p className="mt-2 text-xs text-muted-foreground">O PDF usa os contatos de Configurações → Clínica. Os dados pessoais do profissional não são utilizados como contato.</p></section>
 
       </fieldset>
       {vinculo && !demoAlvorada && <div className={embutido ? "mt-4 grid w-full grid-cols-2 sm:flex sm:flex-wrap sm:justify-end gap-1.5 rounded-2xl border bg-card p-1.5 shadow-sm sm:gap-2 sm:p-2" : "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-3xl grid-cols-2 sm:flex sm:flex-wrap sm:justify-end gap-1.5 rounded-2xl border bg-card p-1.5 shadow-lg sm:gap-2 sm:p-2"}>

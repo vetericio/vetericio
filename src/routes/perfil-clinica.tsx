@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CalendarDays, ChevronRight, Download, FileText, LockKeyhole, Save, Upload, MessageSquareText, Users } from "lucide-react";
+import { CalendarDays, ChevronRight, Download, FileText, LockKeyhole, Save, Upload, MessageSquareText, Users, Building2 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { PerfisEquipeClinica } from "@/components/PerfisEquipeClinica";
 import { PadroesDocumentosClinica } from "@/components/PadroesDocumentosClinica";
 import { ConfiguracaoModelosDocumentos } from "@/components/ConfiguracaoModelosDocumentos";
 import { TextosParaTermos } from "@/components/TextosParaTermos";
+import { DadosClinicaDocumentos } from "@/components/DadosClinicaDocumentos";
 import { TextoFinalReceitaClinica } from "@/components/TextoFinalReceitaClinica";
 import { LIMITE_PDF_TERMO, TIPOS_ATENDIMENTO } from "@/lib/configuracoes-clinica";
 import { salvarCopiaPdfPadrao, tokenConfiguracoesClinica } from "@/lib/configuracoes-clinica-ui";
@@ -22,9 +23,10 @@ export const Route = createFileRoute("/perfil-clinica")({
 type Configuracoes = Awaited<ReturnType<typeof obterConfiguracoesClinica>>;
 const categorias = [
   { id: "agenda", titulo: "Agenda", icone: CalendarDays },
+  { id: "clinica", titulo: "Clínica", icone: Building2 },
   { id: "protecao", titulo: "Assinatura e receituário", icone: LockKeyhole },
   { id: "documentos", titulo: "Termos e documentos", icone: FileText },
-  { id: "texto-final-receita", titulo: "Texto final da receita", icone: MessageSquareText, Users },
+  { id: "texto-final-receita", titulo: "Texto final da receita", icone: MessageSquareText, Users, Building2 },
   { id: "textos-termos", titulo: "Textos para Termos", icone: FileText },
 ] as const;
 const campo = "mt-1 min-h-11 w-full rounded-lg border bg-background px-3 font-normal disabled:opacity-70";
@@ -74,6 +76,7 @@ function PerfilClinica() {
             ))}
           </nav>
           <div className="min-w-0">
+            {config.podeEditarDocumentos && categoria === "clinica" && <DadosClinicaDocumentos key={config.id} clinicaId={config.id} />}
             {config.podeGerenciarPerfis && categoria === "perfis" && <PerfisEquipeClinica key={config.id} clinicaId={config.id} />}
             <div hidden={categoria !== "agenda"}><ConfigAgenda config={config} /></div>
             {config.protecao && (

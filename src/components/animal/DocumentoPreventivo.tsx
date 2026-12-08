@@ -3,6 +3,7 @@ import { Download, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { obterDocumentoPreventivo } from "@/lib/documento-preventivo.functions";
 import type { DadosDocumentoPreventivo } from "@/lib/documento-preventivo-pdf";
+import { contatosParaDocumento } from "@/lib/dados-clinica-documentos";
 import { obterModeloDocumentoEmissao } from "@/lib/configuracoes-clinica.functions";
 import type { TipoPreventivo } from "@/lib/dados-preventivos";
 
@@ -33,6 +34,12 @@ export function DocumentoPreventivo({ clinicaId, animalId, registroId, tipo, onC
   const [gerando, setGerando] = useState(false);
   const [padrao, setPadrao] = useState<Awaited<ReturnType<typeof obterModeloDocumentoEmissao>> | null>(null);
   const [orientacoes, setOrientacoes] = useState("");
+  const contatosClinica = padrao ? contatosParaDocumento(padrao.identidade) : null;
+  const contatosEmissao = comEstabelecimento && contatosClinica ? {
+    enderecoProfissional: contatosClinica.endereco,
+    telefoneProfissional: contatosClinica.telefone,
+    emailProfissional: contatosClinica.email,
+  } : identificacao;
   const titulo = tipo === "vacina" ? "Atestado de vacinação" : "Comprovante de vermifugação";
 
   useEffect(() => {
@@ -51,7 +58,7 @@ export function DocumentoPreventivo({ clinicaId, animalId, registroId, tipo, onC
           municipio: modelo.identidade.municipio || resposta.estabelecimento.municipio,
           razaoSocial: modelo.identidade.razaoSocial || resposta.estabelecimento.nome,
           cnpj: modelo.identidade.cnpj || resposta.estabelecimento.cnpj,
-          endereco: modelo.identidade.endereco || resposta.estabelecimento.endereco,
+          endereco: modelo.identidade.endereco,
           crmv: modelo.identidade.crmv || resposta.estabelecimento.crmv,
           inscricaoEstadual: resposta.estabelecimento.inscricaoEstadual,
           enderecoProfissional: resposta.profissional.endereco,
@@ -79,8 +86,8 @@ export function DocumentoPreventivo({ clinicaId, animalId, registroId, tipo, onC
       setErro("Complete os dados de identificação do estabelecimento.");
       return;
     }
-    if (!identificacao.municipio.trim() || contatos.some(([chave]) => !identificacao[chave].trim())) {
-      setErro("Informe o município de emissão e complete os contatos no cadastro do seu perfil.");
+    if (!identificacao.municipio.trim() || contatos.some(([chave]) => !contatosEmissao[chave].trim())) {
+      setErro(comEstabelecimento ? "Complete os contatos em Configurações → Clínica." : "Complete os contatos no cadastro do seu perfil.");
       return;
     }
     setGerando(true);
@@ -89,7 +96,7 @@ export function DocumentoPreventivo({ clinicaId, animalId, registroId, tipo, onC
       const { criarDocumentoPreventivoPdf } = await import("@/lib/documento-preventivo-pdf");
       const { prepararPapelDocumento } = await import("@/lib/modelos-documentos-pdf");
       const papel = await prepararPapelDocumento(padrao.identidade, { ...padrao.modelo, usarLogo: comEstabelecimento && padrao.modelo.usarLogo });
-      const pdf = await criarDocumentoPreventivoPdf(dados, { ...identificacao, comEstabelecimento }, papel, orientacoes);
+      const pdf = await criarDocumentoPreventivoPdf(dados, { ...identificacao, ...contatosEmissao, comEstabelecimento }, papel, orientacoes);
       pdf.save(`${tipo === "vacina" ? "atestado-vacinacao" : "comprovante-vermifugacao"}-${registroId.slice(0, 8)}.pdf`);
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível gerar o PDF.");
@@ -124,13 +131,13 @@ export function DocumentoPreventivo({ clinicaId, animalId, registroId, tipo, onC
               </label>
               {contatos.map(([chave, rotulo]) => (
                 <label key={chave} className="text-sm font-bold">
-                  {rotulo}
-                  <input value={identificacao[chave]} readOnly
+                  {comEstabelecimento ? rotulo.replace("profissional", "da clínica") : rotulo}
+                  <input value={contatosEmissao[chave]} readOnly
                     className="mt-1 min-h-11 w-full rounded-xl border bg-muted/30 px-3 font-normal" />
                 </label>
               ))}
-              {contatos.some(([chave]) => !identificacao[chave]) && (
-                <p className="text-sm text-destructive sm:col-span-2">Complete os contatos no cadastro profissional do seu perfil.</p>
+              {contatos.some(([chave]) => !contatosEmissao[chave]) && (
+                <p className="text-sm text-destructive sm:col-span-2">{comEstabelecimento ? "Complete os contatos em Configurações → Clínica." : "Complete os contatos no cadastro profissional do seu perfil."}</p>
               )}
             </div>
             <label className="flex items-center gap-2 text-sm font-bold">
@@ -141,7 +148,7 @@ export function DocumentoPreventivo({ clinicaId, animalId, registroId, tipo, onC
               {campos.map(([chave, rotulo]) => (
                 <label key={chave} className={`text-sm font-bold ${chave === "endereco" || chave === "razaoSocial" ? "sm:col-span-2" : ""}`}>
                   {rotulo}
-                  <input value={identificacao[chave]} maxLength={220} required={chave !== "inscricaoEstadual"}
+                  <input value={identificacao[chave]} readOnly={chave === "endereco"} maxLength={350} required={chave !== "inscricaoEstadual"}
                     onChange={e => setIdentificacao(atual => ({ ...atual, [chave]: e.target.value }))}
                     className="mt-1 min-h-11 w-full rounded-xl border px-3 font-normal" />
                 </label>
@@ -151,7 +158,7 @@ export function DocumentoPreventivo({ clinicaId, animalId, registroId, tipo, onC
               <textarea rows={3} value={orientacoes} onChange={e => setOrientacoes(e.target.value)}
                 maxLength={25000} className="mt-1 w-full rounded-xl border p-3 font-normal" />
             </label>
-            <button type="submit" disabled={gerando || contatos.some(([chave]) => !identificacao[chave])}
+            <button type="submit" disabled={gerando || contatos.some(([chave]) => !contatosEmissao[chave])}
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 font-bold text-primary-foreground disabled:opacity-60">
               <Download size={16} /> {gerando ? "Gerando…" : "Baixar PDF para assinatura"}
             </button>
