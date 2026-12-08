@@ -115,8 +115,6 @@ function linhasProfissional(dados: DadosRodape): string[] {
     profissional.nomeCompleto,
     `Médico-Veterinário · CRMV-${profissional.crmvUf} ${profissional.crmv}`,
     profissional.mapa ? `Registro MAPA ${profissional.mapa}` : "",
-    profissional.telefone ? `Telefone: ${profissional.telefone}` : "",
-    ...(dados.papel ? [profissional.endereco || "", profissional.email || ""] : []),
   ].filter(Boolean);
 }
 
@@ -232,7 +230,12 @@ function layoutRodapeReceituario(doc: DocumentoPDF, dados: DadosRodape) {
   const rodapeY = personalizado ? altura - 62 : altura - margem - (Math.max(endereco.length, 1) + 1) * 12 - 8;
   doc.setFontSize(9);
   const contatos = linhasProfissional(dados).flatMap((linha) => doc.splitTextToSize(linha, largura) as string[]);
-  const alturaIdentificacao = 24 + 11 * contatos.length;
+  // Os contatos obrigatórios permanecem no documento, separados da assinatura.
+  doc.setFontSize(8.5);
+  const contatoEmissor = [dados.profissional?.endereco, dados.profissional?.telefone, dados.profissional?.email]
+    .map((valor) => valor?.trim()).filter(Boolean).join(" · ");
+  const linhasContato = contatoEmissor ? doc.splitTextToSize(contatoEmissor, largura) as string[] : [];
+  const alturaIdentificacao = 14 + 11 * contatos.length + (linhasContato.length ? 8 + 10 * linhasContato.length : 0);
   const linhaY = rodapeY - alturaIdentificacao;
   // A prévia completa do rodapé é a área interativa.
   // A reserva de conteúdo da receita permanece independente da edição.
@@ -246,9 +249,12 @@ function layoutRodapeReceituario(doc: DocumentoPDF, dados: DadosRodape) {
   const textos = [
     { valor: `${municipio ? municipio + ", " : ""}${data}.`, x: personalizado ? centro : margem + largura,
       y: linhaY - 5 - ALTURA_SELOS - 10, tamanho: 10, alinhamento },
-    { valor: "Assinatura do médico-veterinário", x: centro, y: linhaY + 12, tamanho: 9, alinhamento: "center" as const },
     ...contatos.map((valor, indice) => ({
-      valor, x: centro, y: linhaY + 24 + indice * 11, tamanho: 9, alinhamento: "center" as const,
+      valor, x: centro, y: linhaY + 13 + indice * 11, tamanho: 9, alinhamento: "center" as const,
+    })),
+    ...linhasContato.map((valor, indice) => ({
+      valor, x: centro, y: linhaY + 13 + contatos.length * 11 + 7 + indice * 10,
+      tamanho: 8.5, alinhamento: "center" as const,
     })),
   ].map((texto) => {
     doc.setFontSize(texto.tamanho);
@@ -271,12 +277,29 @@ function sexoPacienteNoDocumento(sexo: string) {
   return sexo;
 }
 
+class ReceitaNaoCabeEmUmaPagina extends Error {}
+
 export async function criarReceituario(dados: DadosReceituario) {
+  for (const tamanho of [11, 10, 9]) {
+    try {
+      return await renderizarReceituario(dados, tamanho);
+    } catch (erro) {
+      if (!(erro instanceof ReceitaNaoCabeEmUmaPagina)) throw erro;
+    }
+  }
+  throw new Error("A receita não cabe em uma página de forma legível. Divida a prescrição em duas receitas, sem cortar as orientações.");
+}
+
+async function renderizarReceituario(dados: DadosReceituario, tamanho: number) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const rodape = layoutRodapeReceituario(doc, dados);
   const { personalizado, margem, largura, endereco, rodapeY, areaSelos } = rodape;
   const limiteConteudo = rodape.linhaY - 5 - ALTURA_SELOS - 28;
+  const passo = tamanho + 4;
+  const exigirEspaco = (altura = passo) => {
+    if (y + altura > limiteConteudo) throw new ReceitaNaoCabeEmUmaPagina();
+  };
   let y = margem;
 
   const cabecalho = () => {
@@ -388,22 +411,17 @@ export async function criarReceituario(dados: DadosReceituario) {
     if (y + 40 > limiteConteudo) throw new Error("Os dados de identificação são longos demais para o receituário. Revise o cadastro.");
   };
 
-  const novaPagina = () => {
-    doc.addPage();
-    cabecalho();
-  };
-
   const escrever = (texto: string, recuo = 0, negrito = false) => {
     doc.setFont("helvetica", negrito ? "bold" : "normal");
-    doc.setFontSize(11);
+    doc.setFontSize(tamanho);
     const linhas = doc.splitTextToSize(texto, largura - recuo) as string[];
     linhas.forEach((linha) => {
-      if (y + 16 > limiteConteudo) novaPagina();
+      exigirEspaco();
       doc.setFont("helvetica", negrito ? "bold" : "normal");
-      doc.setFontSize(11);
+      doc.setFontSize(tamanho);
       doc.setTextColor(0);
       doc.text(linha, margem + recuo, y);
-      y += 16;
+      y += passo;
     });
   };
 
@@ -413,12 +431,12 @@ export async function criarReceituario(dados: DadosReceituario) {
   dados.itens
     .filter((item) => item.medicamento.trim())
     .forEach((item, indice) => {
-      if (y + 52 > limiteConteudo) novaPagina();
+      exigirEspaco();
       const nome = item.medicamento.trim();
       const rotuloMedicamento = String(indice + 1) + ". " + nome;
       const apresentacao = item.apresentacao.trim();
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(11);
+      doc.setFontSize(tamanho);
       const larguraApresentacao = apresentacao ? doc.getTextWidth(apresentacao) : 0;
       const espacoNome = Math.max(
         100,
@@ -426,9 +444,9 @@ export async function criarReceituario(dados: DadosReceituario) {
       );
       const linhasNome = doc.splitTextToSize(rotuloMedicamento, espacoNome) as string[];
       linhasNome.forEach((linha, linhaIndice) => {
-        if (y + 16 > limiteConteudo) novaPagina();
+        exigirEspaco();
         doc.setFont("helvetica", "bold");
-        doc.setFontSize(11);
+        doc.setFontSize(tamanho);
         doc.text(linha, margem, y);
         if (linhaIndice === 0) {
           const inicioTraco = margem + doc.getTextWidth(linha) + 6;
@@ -444,22 +462,22 @@ export async function criarReceituario(dados: DadosReceituario) {
             doc.text(apresentacao, margem + largura, y, { align: "right" });
           }
         }
-        y += 16;
+        y += passo;
       });
       const posologia = montarPosologia(item);
       if (posologia) escrever(posologia, 18);
-      y += 12;
+      y += tamanho - 2;
     });
 
   if (dados.observacoes.trim()) {
-    if (y + 48 > limiteConteudo) novaPagina();
+    exigirEspaco(passo * 2);
     escrever("Orientações gerais", 0, true);
     y += 5;
     escrever(dados.observacoes.trim());
   }
 
   if (dados.textoFinalReceita?.trim()) {
-    y += 12;
+    y += tamanho - 2;
     escrever(dados.textoFinalReceita.trim());
   }
 
@@ -497,12 +515,6 @@ export async function criarReceituario(dados: DadosReceituario) {
       doc.text(linha, margem + largura / 2, rodapeY + 14 + indice * 12, {
         align: "center",
       }),
-    );
-    doc.text(
-      dados.profissional?.telefone ? "Telefone do médico-veterinário: " + dados.profissional.telefone : "",
-      margem + largura / 2,
-      rodapeY + 14 + Math.max(endereco.length, 1) * 12,
-      { align: "center" },
     );
   }
   return doc;

@@ -366,13 +366,14 @@ export function Receituario({
           const logoClinica = especial && padraoReceita
             ? await prepararLogoDocumento(padraoReceita.identidade, padraoReceita.modelo.usarLogo)
             : undefined;
-          const numero = especial ? await emitirReceitaControladaNoBanco(dadosEmissao) : undefined;
           const dadosPdf = {
-            ...dadosEmissao, observacoes: observacoes.trim(), textoFinalReceita: textoPadraoSelecionado, tipo: tipoReceita, numero, profissional,
+            ...dadosEmissao, observacoes: observacoes.trim(), textoFinalReceita: textoPadraoSelecionado, tipo: tipoReceita, profissional,
             especie: especie === "Outro" ? outraEspecie.trim() : especie, posicoesSelos, selos, papel,
             logoClinica, nomeClinica: padraoReceita?.identidade.nome,
           };
-          const documento = await criarReceituario(dadosPdf);
+          const previa = await criarReceituario({ ...dadosPdf, numero: especial ? "000000/0000" : undefined });
+          const numero = especial ? await emitirReceitaControladaNoBanco(dadosEmissao) : undefined;
+          const documento = especial ? await criarReceituario({ ...dadosPdf, numero }) : previa;
           const pacienteArquivo = paciente.trim().replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 120).toLowerCase();
           const titulo = especial ? "Receita de controle especial" : "Receita veterinária";
           const nome = `${especial ? "receita-controle-especial" : "receituario"}-${pacienteArquivo || "oricse"}.pdf`;
