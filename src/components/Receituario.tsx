@@ -155,6 +155,7 @@ export function Receituario({
   const [selos, setSelos] = useState<Record<TipoSelo, string | null>>({ assinatura: null, carimbo: null });
   const [posicoesSelos, setPosicoesSelos] = useState<Partial<Record<TipoSelo, PosicaoSeloReceituario>>>({});
   const [acaoComVias, setAcaoComVias] = useState<AcaoComVias | null>(null);
+  const [feedbackSalvar, setFeedbackSalvar] = useState("");
   const [acaoAtual, setAcaoAtual] = useState<AcaoReceita | null>(null);
   const [tipoReceita, setTipoReceita] = useState<TipoReceita>("normal");
   const [enviarPortal, setEnviarPortal] = useState(true);
@@ -381,6 +382,7 @@ export function Receituario({
     : "";
 
   function informarErroReceita(mensagem: string) {
+    setFeedbackSalvar("");
     setErroRegistro(mensagem);
   }
 
@@ -417,8 +419,10 @@ export function Receituario({
     processando.current = true;
     setAcaoAtual(acao);
     setErroRegistro("");
+    setFeedbackSalvar("");
     try {
       let receita = receitaGerada.current;
+      const jaSalva = receita?.chave === chave && receita.salva;
       let pdfVias: Uint8Array<ArrayBuffer> | undefined;
       if (receita?.chave !== chave || !receita.salva) {
         const { data: sessaoPerfil } = await supabase.auth.getSession();
@@ -489,6 +493,10 @@ export function Receituario({
           ? "Receita salva no prontuário e disponível no Portal do Tutor."
           : "Receita salva no prontuário com acesso interno.");
       }
+      if (acao === "salvar") {
+        setFeedbackSalvar(jaSalva ? "Esta receita já está salva no prontuário." :
+          edicao ? "Alterações salvas no prontuário." : "Receita salva no prontuário.");
+      }
       if (vias && !pdfVias) pdfVias = await criarViasReceituario(receita.dadosPdf, vias);
       if (acao === "imprimir" && pdfVias) {
         await imprimirPdfReceita(pdfVias);
@@ -557,7 +565,7 @@ export function Receituario({
         <label className="mt-3 flex items-start gap-2 text-sm font-medium"><input type="checkbox" className="mt-1" checked={viOriginal} onChange={e => setViOriginal(e.target.checked)} /> Conferi o PDF original e revisei o que será corrigido.</label>
       </section>}
 
-      <fieldset disabled={Boolean(acaoAtual) || Boolean(edicaoId && !edicao)} className="min-w-0 space-y-4">
+      <fieldset onChangeCapture={() => setFeedbackSalvar("")} onClickCapture={() => setFeedbackSalvar("")} onPointerDownCapture={() => setFeedbackSalvar("")} disabled={Boolean(acaoAtual) || Boolean(edicaoId && !edicao)} className="min-w-0 space-y-4">
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <h2 className="font-display font-semibold text-foreground">Tipo de receita</h2>
           <div className="mt-3 flex gap-2">
@@ -702,6 +710,9 @@ export function Receituario({
 
       </fieldset>
       {vinculo && !demoAlvorada && <div className={embutido ? "mt-4 grid w-full grid-cols-2 sm:flex sm:flex-wrap sm:justify-end gap-1.5 rounded-2xl border bg-card p-1.5 shadow-sm sm:gap-2 sm:p-2" : "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-3xl grid-cols-2 sm:flex sm:flex-wrap sm:justify-end gap-1.5 rounded-2xl border bg-card p-1.5 shadow-lg sm:gap-2 sm:p-2"}>
+        {feedbackSalvar && <p role="status" className="col-span-full w-full basis-full rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-950">
+          {feedbackSalvar}
+        </p>}
         {erroRegistro && <p role="alert" className="col-span-full w-full basis-full rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
           {erroRegistro}
         </p>}
