@@ -298,13 +298,30 @@ export async function criarViasReceituario(dados: DadosReceituario, vias: 1 | 2)
   return (await saida.save()).slice();
 }
 
-export async function criarReceituario(dados: DadosReceituario, rotulo?: RotuloVia) {
+/** Remove apenas o texto automático completo e idêntico ao final das orientações. */
+export function omitirRodapeRepetidoReceita(observacoes: string, textoFinal?: string) {
+  const automatico = textoFinal?.trim();
+  const manual = observacoes.trimEnd();
+  if (!automatico || !manual.endsWith(automatico)) return observacoes;
+  const inicio = manual.length - automatico.length;
+  if (inicio > 0 && !/\s/.test(manual[inicio - 1])) return observacoes;
+  return manual.slice(0, inicio).trimEnd();
+}
+
+export async function criarReceituario(entrada: DadosReceituario, rotulo?: RotuloVia) {
+  const dados = entrada.tipo === "especial" ? entrada : {
+    ...entrada,
+    observacoes: omitirRodapeRepetidoReceita(entrada.observacoes, entrada.textoFinalReceita),
+  };
   const qr = dados.urlConsultaPublica && !dados.demonstrativo
     ? await (await import("qrcode")).toDataURL(dados.urlConsultaPublica, { errorCorrectionLevel: "M", margin: 4 })
     : undefined;
-  for (const tamanho of [11, 10, 9]) {
+  const formatos = dados.tipo === "especial"
+    ? [[11, false], [10, false], [9, false]] as const
+    : [[11, false], [10, false], [9, false], [9, true]] as const;
+  for (const [tamanho, compacto] of formatos) {
     try {
-      return await renderizarReceituario(dados, tamanho, qr, rotulo);
+      return await renderizarReceituario(dados, tamanho, qr, rotulo, compacto);
     } catch (erro) {
       if (!(erro instanceof ReceitaNaoCabeEmUmaPagina)) throw erro;
     }
@@ -312,14 +329,14 @@ export async function criarReceituario(dados: DadosReceituario, rotulo?: RotuloV
   throw new Error("A receita não cabe em uma página de forma legível. Divida a prescrição em duas receitas, sem cortar as orientações.");
 }
 
-async function renderizarReceituario(dados: DadosReceituario, tamanho: number, qr?: string, rotulo?: RotuloVia) {
+async function renderizarReceituario(dados: DadosReceituario, tamanho: number, qr?: string, rotulo?: RotuloVia, compacto = false) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const rodape = layoutRodapeReceituario(doc, { ...dados, reservarQr: Boolean(qr) });
   const { personalizado, margem, largura, endereco, rodapeY, areaSelos } = rodape;
   const limiteAssinatura = rodape.linhaY - 5 - ALTURA_SELOS - 28;
   const limiteConteudo = limiteAssinatura;
-  const passo = tamanho + 4;
+  const passo = tamanho + (compacto ? 2 : 4);
   const exigirEspaco = (altura = passo) => {
     if (y + altura > limiteConteudo) throw new ReceitaNaoCabeEmUmaPagina();
   };
@@ -455,7 +472,7 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number, q
 
   cabecalho();
   escrever("Prescrição", 0, true);
-  y += 7;
+  y += compacto ? 3 : 7;
   dados.itens
     .filter((item) => item.medicamento.trim())
     .forEach((item, indice) => {
@@ -494,18 +511,18 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number, q
       }
       const posologia = montarPosologia(item);
       if (posologia) escrever(posologia, 18);
-      y += tamanho - 2;
+      y += compacto ? 2 : tamanho - 2;
     });
 
   if (dados.observacoes.trim()) {
     exigirEspaco(passo * 2);
     escrever("Orientações gerais", 0, true);
-    y += 5;
+    y += compacto ? 2 : 5;
     escrever(dados.observacoes.trim());
   }
 
   if (dados.textoFinalReceita?.trim()) {
-    y += tamanho - 2;
+    y += compacto ? 3 : tamanho - 2;
     escrever(dados.textoFinalReceita.trim());
   }
 
