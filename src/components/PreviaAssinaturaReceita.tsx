@@ -134,7 +134,7 @@ export function PreviaAssinaturaReceita({
   if (!layout)
     return <p className="mt-3 text-xs text-muted-foreground">Carregando a prévia da assinatura.</p>;
 
-  const { areaSelos: area, larguraPagina, topo, fim, centro, linhaY, textos } = layout;
+  const { areaSelos: area, larguraPagina, topo, fim, centro, linhaY, textos, qrRodape } = layout;
   const alturaPrevia = fim - topo;
   return (
     <div
@@ -156,6 +156,14 @@ export function PreviaAssinaturaReceita({
           stroke="#5a5a5a"
           strokeWidth={0.5}
         />
+        {qrRodape && <g>
+          <rect x={qrRodape.x} y={qrRodape.y} width={qrRodape.tamanho} height={qrRodape.tamanho}
+            rx={4} fill="#f5f5f5" stroke="#aaa" strokeDasharray="3 2" />
+          <text x={qrRodape.x + qrRodape.tamanho / 2} y={qrRodape.y + qrRodape.tamanho / 2 + 4}
+            textAnchor="middle" fontSize={12} fontWeight="bold">QR Code</text>
+          {qrRodape.textos.map((texto, i) => <text key={texto} x={qrRodape.x + qrRodape.tamanho / 2}
+            y={qrRodape.y + qrRodape.tamanho + 7 + i * 8.28} textAnchor="middle" fontSize={7.2}>{texto}</text>)}
+        </g>}
         {textos.map((texto, indice) => (
           <text
             key={indice}

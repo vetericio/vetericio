@@ -1,4 +1,4 @@
-import { hashesQrDaReceita, noPrazoParaEditarReceita, receitaEditavelSchema } from "@/lib/receita-edicao";
+import { estadoQrNaEdicao, hashesQrDaReceita, noPrazoParaEditarReceita, receitaEditavelSchema } from "@/lib/receita-edicao";
 import { clinicaComQrReceita, formatoSegredoReceita, hashReceita } from "@/lib/receita-consulta";
 import { contaDemoAlvorada, exigirEmissaoDisponivel } from "@/lib/demo-alvorada";
 import { createServerFn } from "@tanstack/react-start";
@@ -416,11 +416,11 @@ export const abrirEdicaoReceita = createServerFn({ method: "POST" })
       nome: String(arquivo.nome || "receita-original.pdf"),
       base64: await lerOriginalParaEditar(arquivo.drive_file_id, Number(arquivo.tamanho_bytes)),
     };
+    const estadoQr = estadoQrNaEdicao(data.clinicaId, metadata, receita);
     return {
       ficha, revisao, original, dataEmissao: String(receita.emitida_em || "").slice(0, 10), animalId: String(receita.animal_id), tutorId: String(receita.tutor_id),
       visivelTutor: Boolean(receita.visivel_tutor), motivoOcultacao: String(receita.motivo_ocultacao || ""),
-      motivoOutro: String(receita.motivo_outro || ""), comQr: receita.visivel_tutor === true &&
-        !metadata.consulta_receita_revogada_em && hashesQrDaReceita(metadata).length > 0,
+      motivoOutro: String(receita.motivo_outro || ""), comQr: estadoQr !== "nenhum", qrNovo: estadoQr === "gerar",
     };
   });
 
@@ -447,7 +447,8 @@ export const salvarEdicaoReceita = createServerFn({ method: "POST" })
       throw new Error("A data original da receita não pode ser alterada.");
     }
     const hashes = hashesQrDaReceita(metadata);
-    const qrAtivo = receita.visivel_tutor === true && !metadata.consulta_receita_revogada_em && hashes.length > 0;
+    const estadoQr = estadoQrNaEdicao(data.clinicaId, metadata, receita);
+    const qrAtivo = estadoQr !== "nenhum";
     if (qrAtivo !== Boolean(data.hashConsulta)) throw new Error("O estado do QR mudou. Abra a receita novamente.");
     const bytes = Buffer.from(data.base64.replace(/^data:[^,]*;base64,/i, ""), "base64");
     if (bytes.byteLength > PORTAL_PDF_MAX_BYTES || bytes.subarray(0, 5).toString("ascii") !== "%PDF-")
@@ -462,7 +463,8 @@ export const salvarEdicaoReceita = createServerFn({ method: "POST" })
     const segundaLeitura = await receitaComumParaEditar(data).catch(() => null);
     if (!segundaLeitura || segundaLeitura.revisao !== revisao ||
         segundaLeitura.receita.visivel_tutor !== receita.visivel_tutor ||
-        segundaLeitura.metadata.consulta_receita_revogada_em !== metadata.consulta_receita_revogada_em) {
+        segundaLeitura.metadata.consulta_receita_revogada_em !== metadata.consulta_receita_revogada_em ||
+        estadoQrNaEdicao(data.clinicaId, segundaLeitura.metadata, segundaLeitura.receita) !== estadoQr) {
       await lixeiraPdfSubstituido(substituto.driveId);
       throw new Error("O prazo ou o estado da receita mudou. Abra novamente.");
     }
@@ -470,6 +472,14 @@ export const salvarEdicaoReceita = createServerFn({ method: "POST" })
     const dadosArquivo = {
       ...metadata, receita_edicao_v1: data.dadosEditaveis, receita_edicao_revisao: atual,
       receita_edicao_em: atualizado, receita_edicao_por: userId,
+      ...(data.hashConsulta && estadoQr === "gerar" ? {
+        consulta_receita_hash: data.hashConsulta,
+        consulta_receita_emissao: {
+          versao: 1, tutor_id: receita.tutor_id, tipo: receita.tipo,
+          registrada_por: userId, registrada_em: receita.created_at,
+        },
+        consulta_receita_ativada_em: atualizado,
+      } : {}),
       ...(data.hashConsulta ? {
         consulta_receita_hashes: [...new Set([...hashes, data.hashConsulta])],
         consulta_receita_pdf_sha256: await hashReceita(Uint8Array.from(bytes).buffer),
