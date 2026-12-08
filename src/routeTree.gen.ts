@@ -96,6 +96,7 @@ import { Route as VendaExpressaRouteImport } from './routes/venda-expressa'
 import { Route as TipoSlugRouteImport } from './routes/$tipo.$slug'
 import { Route as CSlugRouteImport } from './routes/c.$slug'
 import { Route as ContratoTokenRouteImport } from './routes/contrato.$token'
+import { Route as ReceitaConsultaRouteImport } from './routes/receita/consulta'
 import { Route as VetSlugRouteImport } from './routes/vet.$slug'
 import { Route as ApiComercialDescadastrarRouteImport } from './routes/api/comercial/descadastrar'
 import { Route as ApiMercadopagoCallbackRouteImport } from './routes/api/mercadopago/callback'
@@ -545,6 +546,11 @@ const ContratoTokenRoute = ContratoTokenRouteImport.update({
   path: '/contrato/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReceitaConsultaRoute = ReceitaConsultaRouteImport.update({
+  id: '/receita/consulta',
+  path: '/receita/consulta',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VetSlugRoute = VetSlugRouteImport.update({
   id: '/vet/$slug',
   path: '/vet/$slug',
@@ -701,6 +707,7 @@ export interface FileRoutesByFullPath {
   '/$tipo/$slug': typeof TipoSlugRoute
   '/c/$slug': typeof CSlugRoute
   '/contrato/$token': typeof ContratoTokenRoute
+  '/receita/consulta': typeof ReceitaConsultaRoute
   '/vet/$slug': typeof VetSlugRoute
   '/api/comercial/descadastrar': typeof ApiComercialDescadastrarRoute
   '/api/mercadopago/callback': typeof ApiMercadopagoCallbackRoute
@@ -802,6 +809,7 @@ export interface FileRoutesByTo {
   '/$tipo/$slug': typeof TipoSlugRoute
   '/c/$slug': typeof CSlugRoute
   '/contrato/$token': typeof ContratoTokenRoute
+  '/receita/consulta': typeof ReceitaConsultaRoute
   '/vet/$slug': typeof VetSlugRoute
   '/api/comercial/descadastrar': typeof ApiComercialDescadastrarRoute
   '/api/mercadopago/callback': typeof ApiMercadopagoCallbackRoute
@@ -904,6 +912,7 @@ export interface FileRoutesById {
   '/$tipo/$slug': typeof TipoSlugRoute
   '/c/$slug': typeof CSlugRoute
   '/contrato/$token': typeof ContratoTokenRoute
+  '/receita/consulta': typeof ReceitaConsultaRoute
   '/vet/$slug': typeof VetSlugRoute
   '/api/comercial/descadastrar': typeof ApiComercialDescadastrarRoute
   '/api/mercadopago/callback': typeof ApiMercadopagoCallbackRoute
@@ -1007,6 +1016,7 @@ export interface FileRouteTypes {
     | '/$tipo/$slug'
     | '/c/$slug'
     | '/contrato/$token'
+    | '/receita/consulta'
     | '/vet/$slug'
     | '/api/comercial/descadastrar'
     | '/api/mercadopago/callback'
@@ -1108,6 +1118,7 @@ export interface FileRouteTypes {
     | '/$tipo/$slug'
     | '/c/$slug'
     | '/contrato/$token'
+    | '/receita/consulta'
     | '/vet/$slug'
     | '/api/comercial/descadastrar'
     | '/api/mercadopago/callback'
@@ -1209,6 +1220,7 @@ export interface FileRouteTypes {
     | '/$tipo/$slug'
     | '/c/$slug'
     | '/contrato/$token'
+    | '/receita/consulta'
     | '/vet/$slug'
     | '/api/comercial/descadastrar'
     | '/api/mercadopago/callback'
@@ -1311,6 +1323,7 @@ export interface RootRouteChildren {
   TipoSlugRoute: typeof TipoSlugRoute
   CSlugRoute: typeof CSlugRoute
   ContratoTokenRoute: typeof ContratoTokenRoute
+  ReceitaConsultaRoute: typeof ReceitaConsultaRoute
   VetSlugRoute: typeof VetSlugRoute
   ApiComercialDescadastrarRoute: typeof ApiComercialDescadastrarRoute
   ApiMercadopagoCallbackRoute: typeof ApiMercadopagoCallbackRoute
@@ -1936,6 +1949,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContratoTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/receita/consulta': {
+      id: '/receita/consulta'
+      path: '/receita/consulta'
+      fullPath: '/receita/consulta'
+      preLoaderRoute: typeof ReceitaConsultaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vet/$slug': {
       id: '/vet/$slug'
       path: '/vet/$slug'
@@ -2111,6 +2131,7 @@ const rootRouteChildren: RootRouteChildren = {
   TipoSlugRoute: TipoSlugRoute,
   CSlugRoute: CSlugRoute,
   ContratoTokenRoute: ContratoTokenRoute,
+  ReceitaConsultaRoute: ReceitaConsultaRoute,
   VetSlugRoute: VetSlugRoute,
   ApiComercialDescadastrarRoute: ApiComercialDescadastrarRoute,
   ApiMercadopagoCallbackRoute: ApiMercadopagoCallbackRoute,

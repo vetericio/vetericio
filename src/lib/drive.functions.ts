@@ -1,3 +1,4 @@
+import { formatoSegredoReceita } from "@/lib/receita-consulta";
 import { contaDemoAlvorada, exigirEmissaoDisponivel } from "@/lib/demo-alvorada";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -260,7 +261,9 @@ const anexoPortalSchema = uploadSchema.pick({ accessToken: true, clinicaId: true
   animalId: z.string().uuid(),
   categoria: z.enum(["documentos", "exames", "receitas"]),
   tutorId: z.string().uuid().optional(),
-}).refine(dados => dados.categoria !== "receitas" || Boolean(dados.tutorId), "Confirme o tutor da receita.");
+  hashConsulta: z.string().regex(formatoSegredoReceita).optional(),
+}).refine(dados => dados.categoria !== "receitas" || Boolean(dados.tutorId), "Confirme o tutor da receita.")
+  .refine(dados => !dados.hashConsulta || dados.categoria === "receitas", "QR disponível apenas para receitas.");
 
 export const enviarAnexoPortal = createServerFn({ method: "POST" })
   .validator((input: unknown) => anexoPortalSchema.parse(input))
@@ -318,7 +321,12 @@ export const enviarAnexoPortal = createServerFn({ method: "POST" })
           ...data, mimeType: "application/pdf", visibilidade: "interno",
           entidadeTipo: "animal", entidadeId: data.animalId,
         }, userId, bytes, data.registroId)).arquivo;
+    const metadata = data.hashConsulta ? {
+      consulta_receita_hash: data.hashConsulta,
+      consulta_receita_pdf_sha256: (await import("node:crypto")).createHash("sha256").update(bytes).digest("hex"),
+    } : undefined;
     const { error } = await admin.from("drive_arquivos").insert({
+      ...(metadata ? { metadata } : {}),
       id: data.registroId, clinica_id: data.clinicaId, categoria: data.categoria,
       nome: arquivo.nome, mime_type: "application/pdf", tamanho_bytes: bytes.byteLength,
       drive_file_id: arquivo.driveId, drive_folder_id: arquivo.pastaId,

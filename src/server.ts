@@ -26,28 +26,32 @@ let serverEntryPromise: Promise<ServerEntry> | undefined;
 
 function securityHeaders(response: Response, pathname?: string): Response {
   const headers = new Headers(response.headers);
+  const consultaReceita = pathname === "/receita/consulta" || pathname === "/receita/consulta/";
   const paginaNico = pathname === "/autorizar-nico" || pathname === "/autorizar-nico/";
   headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
   // O teste HTTPS do Admin pode partir de outra origem da plataforma, inclusive após
   // navegação interna. Liberar só o favicon usado na sonda, em subdomínios Oricse.
-  if (!["/api/public/clinic-image","/api/comercial/descadastrar"].includes(pathname ?? "") || !headers.has("content-security-policy")) headers.set(
+  if ((!consultaReceita && !["/api/public/clinic-image","/api/comercial/descadastrar"].includes(pathname ?? "")) || !headers.has("content-security-policy")) headers.set(
     "content-security-policy",
     "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://oricse.com.br/api/public/clinic-image https://*.oricse.com.br/favicon-oricse.png https://*.supabase.co https://drive.google.com https://drive.usercontent.google.com https://lh3.googleusercontent.com https://images.unsplash.com; connect-src 'self' https://*.supabase.co https://fonts.googleapis.com; frame-ancestors '" + (paginaNico ? "none" : "self") + "'; base-uri 'self'; form-action 'self'",
   );
   // Prévias do editor são sempre no mesmo domínio; sites externos continuam bloqueados.
-  headers.set("x-frame-options", pathname === "/api/comercial/descadastrar" || paginaNico ? "DENY" : "SAMEORIGIN");
+  headers.set("x-frame-options", pathname === "/api/comercial/descadastrar" || paginaNico || consultaReceita ? "DENY" : "SAMEORIGIN");
   headers.set("x-content-type-options", "nosniff");
   // O retorno do Google tem um código de uso único na URL. O redirecionamento
   // para o Admin não deve reenviá-lo no cabeçalho Referer nem reutilizar o retorno.
   const retornoGmailCrm = pathname === "/api/admin/crm-gmail/callback" || pathname === "/api/admin/crm-gmail/iniciar" || pathname === "/api/comercial/descadastrar" || paginaNico;
-  headers.set("referrer-policy", retornoGmailCrm ? "no-referrer" : "strict-origin-when-cross-origin");
+  headers.set("referrer-policy", retornoGmailCrm || consultaReceita ? "no-referrer" : "strict-origin-when-cross-origin");
   // A câmera só pode ser solicitada em páginas da própria origem (PDV/leitor).
   // O navegador continua obrigado a pedir consentimento ao usuário.
   headers.set("permissions-policy", "camera=(self), microphone=(), geolocation=()");
   // O HTML aponta para chunks com hash. Mantê-lo em cache depois de um deploy
   // faz o navegador pedir chunks que já não existem e quebra a navegação.
   const contentType = headers.get("content-type") ?? "";
-  if (retornoGmailCrm) {
+  if (consultaReceita) {
+    headers.set("cache-control", "private, no-store, max-age=0");
+    headers.set("x-robots-tag", "noindex, nofollow, noarchive");
+  } else if (retornoGmailCrm) {
     headers.set("cache-control", "no-store");
   } else if (pathname === "/sw.js") {
     headers.set("cache-control", "no-store, max-age=0");
