@@ -48,7 +48,7 @@ import { ObservacoesAnimal } from "@/components/animal/ObservacoesAnimal";
 import { TermosDoPaciente } from "@/components/animal/TermosDoPaciente";
 import { codigoPublicoTutor } from "@/lib/codigo-tutor";
 import { supabase, supabaseBanco } from "@/integrations/supabase/client";
-import { enviarAnexoPortal } from "@/lib/drive.functions";
+import { enviarAnexoPortal, revogarQrReceita } from "@/lib/drive.functions";
 import { PORTAL_PDF_MAX_BYTES } from "@/lib/drive-storage";
 import { registrarRetornoClinico } from "@/lib/crm-retornos.functions";
 import { calcularDataRetorno, formatarDataRetorno, OPCOES_DIAS_RETORNO } from "@/lib/crm-prazos-retorno";
@@ -812,6 +812,19 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
     }
   }
 
+  async function revogarConsultaReceita(registro: Registro) {
+    if (!clinicaId || !window.confirm("Desativar o QR desta receita? O PDF vai continuar arquivado e a visibilidade no Portal não muda.")) return;
+    try {
+      const token = (await supabaseBanco.auth.getSession()).data.session?.access_token;
+      if (!token) throw new Error("Sessão expirada.");
+      const { revogado } = await revogarQrReceita({ data: { accessToken: token, clinicaId, registroId: registro.id } });
+      if (revogado) toast.success("QR desativado. O PDF continua arquivado.");
+      else toast.info("Esta receita não possui QR ativo.");
+    } catch (erro) {
+      toast.error(erro instanceof Error ? erro.message : "Não foi possível desativar o QR.");
+    }
+  }
+
   function editarPreventivo(registro: Registro) {
     const item = registro.preventivo;
     if (!item || item.linha.animal_id !== animalId) return;
@@ -1370,6 +1383,7 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
               onAnexar={abrirAnexoTermo}
             />}
             <SecaoCompleta
+              onRevogarQr={!demoAlvorada && (adminGlobal || pode("consultorio.receituario")) ? (registro) => void revogarConsultaReceita(registro) : undefined}
               onBaixarDocumento={(registro) => void abrirDocumento(registro, "baixar")}
               onVisualizarDocumento={(registro) => void abrirDocumento(registro, "visualizar")}
               onExcluir={solicitarExclusao}
@@ -2041,6 +2055,7 @@ function SecaoCompleta({
   registros,
   onAdd,
   onBaixarDocumento,
+  onRevogarQr,
   onVisualizarDocumento,
   onExcluir,
   podeExcluirComoRt,
@@ -2052,6 +2067,7 @@ function SecaoCompleta({
   registros: Registro[];
   onAdd: () => void;
   onBaixarDocumento: (registro: Registro) => void;
+  onRevogarQr?: (registro: Registro) => void;
   onVisualizarDocumento: (registro: Registro) => void;
   onExcluir: (registro: Registro) => void;
   podeExcluirComoRt: boolean;
@@ -2101,6 +2117,12 @@ function SecaoCompleta({
                       </button>
                     </> : (["Receitas", "Exames", "Documentos", "Termos"].includes(aba)
                         ? <span className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">Sem arquivo anexado</span> : null)}
+                    {onRevogarQr && r.fontePortal === "receita" && r.driveArquivoId === r.id && (
+                      <button type="button" onClick={() => onRevogarQr(r)}
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold hover:bg-muted">
+                        Desativar QR
+                      </button>
+                    )}
                     {podeExcluirComoRt && ["Termos", "Receitas"].includes(aba) &&
                       ((aba === "Termos" && r.fontePortal === "documento") ||
                        (aba === "Receitas" && r.fontePortal === "receita")) && (

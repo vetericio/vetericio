@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { criarReceituario, prepararPreviaRodapeReceituario, type DadosReceituario } from "../src/lib/receituario.ts";
-import { formatoChaveReceita, formatoSegredoReceita, gerarSegredoReceita, hashReceita, RECEITA_CONSULTA_BASE } from "../src/lib/receita-consulta.ts";
+import { consultaReceitaAutorizada, RECEITA_QR_PRAZO_MS, formatoChaveReceita, formatoSegredoReceita, gerarSegredoReceita, hashReceita, RECEITA_CONSULTA_BASE } from "../src/lib/receita-consulta.ts";
 
 const dados: DadosReceituario = {
   paciente: "Animal de teste", especie: "Canina", raca: "SRD", sexo: "Macho", peso: "7", tutor: "Tutor de teste",
@@ -45,4 +45,20 @@ test("receita excessiva falha sem cortar texto nem gerar segunda página", async
     criarReceituario({ ...dados, observacoes: "Orientação fictícia de validação. ".repeat(1100) }),
     /não cabe em uma página/,
   );
+});
+
+test("autorização guardada é exigida e limitada à receita e ao tutor", () => {
+  const inicio = Date.parse("2026-12-08T12:00:00Z");
+  const comum = { tutor_id: "tutor-teste", tipo: "normal" };
+  const metadados = { consulta_receita_autorizacao: {
+    versao: 1, ...comum, registrada_por: "vet-teste", registrada_em: new Date(inicio).toISOString(),
+  }};
+  assert.equal(consultaReceitaAutorizada(metadados, comum, inicio), true);
+  assert.equal(consultaReceitaAutorizada({}, comum, inicio), false);
+  assert.equal(consultaReceitaAutorizada(metadados, { ...comum, tipo: "especial" }, inicio), false);
+  assert.equal(consultaReceitaAutorizada(metadados, { ...comum, tutor_id: "outro-tutor" }, inicio), false);
+  assert.equal(consultaReceitaAutorizada(metadados, comum, inicio + RECEITA_QR_PRAZO_MS - 1), true);
+  assert.equal(consultaReceitaAutorizada(metadados, comum, inicio + RECEITA_QR_PRAZO_MS), false);
+  assert.equal(consultaReceitaAutorizada({ ...metadados, consulta_receita_revogada_em: "2026-12-08T12:01:00Z" },
+    comum, inicio + 60000), false);
 });

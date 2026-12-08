@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { formatoChaveReceita, formatoSegredoReceita, hashReceita } from "@/lib/receita-consulta";
+import { consultaReceitaAutorizada, formatoChaveReceita, formatoSegredoReceita, hashReceita } from "@/lib/receita-consulta";
 import { PORTAL_PDF_MAX_BYTES } from "@/lib/drive-storage";
 
 const headers = {
@@ -8,7 +8,6 @@ const headers = {
   "X-Content-Type-Options": "nosniff",
   "X-Robots-Tag": "noindex, nofollow, noarchive",
 };
-const expiraEm = 30 * 24 * 60 * 60 * 1000;
 
 function indisponivel() {
   return new Response("Receita indisponível. Confira o QR ou solicite a via válida à clínica.", {
@@ -73,15 +72,15 @@ async function consultarPdf(request: Request) {
     const tamanho = Number(arquivo?.tamanho_bytes);
     if (erroArquivo || !arquivo?.drive_file_id || !arquivo.entidade_id || arquivo.mime_type !== "application/pdf"
       || !Number.isSafeInteger(tamanho) || tamanho < 5 || tamanho > PORTAL_PDF_MAX_BYTES) return indisponivel();
-    const digest = (arquivo.metadata as Record<string, unknown> | null)?.consulta_receita_pdf_sha256;
+    const metadata = arquivo.metadata as Record<string, unknown> | null;
+    const digest = metadata?.consulta_receita_pdf_sha256;
     if (typeof digest !== "string" || !formatoSegredoReceita.test(digest)) return indisponivel();
     const { data: receita, error } = await supabaseAdmin.from("oricse_portal_receitas")
-      .select("id")
+      .select("id,tutor_id,tipo")
       .eq("id", arquivo.id).eq("drive_arquivo_id", arquivo.id)
       .eq("clinica_id", arquivo.clinica_id).eq("animal_id", arquivo.entidade_id)
-      .eq("visivel_tutor", true).is("excluido_em", null)
-      .gte("created_at", new Date(Date.now() - expiraEm).toISOString()).maybeSingle();
-    if (error || !receita) return indisponivel();
+      .eq("visivel_tutor", true).is("excluido_em", null).maybeSingle();
+    if (error || !receita || !metadata || !consultaReceitaAutorizada(metadata, receita)) return indisponivel();
 
     const { driveAccessToken, driveFetch } = await import("@/lib/drive-kv.server");
     const token = await driveAccessToken("https://www.googleapis.com/auth/drive.readonly");

@@ -1,4 +1,4 @@
-import { formatoSegredoReceita } from "@/lib/receita-consulta";
+import { formatoSegredoReceita, hashReceita } from "@/lib/receita-consulta";
 import { contaDemoAlvorada, exigirEmissaoDisponivel } from "@/lib/demo-alvorada";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -262,8 +262,10 @@ const anexoPortalSchema = uploadSchema.pick({ accessToken: true, clinicaId: true
   categoria: z.enum(["documentos", "exames", "receitas"]),
   tutorId: z.string().uuid().optional(),
   hashConsulta: z.string().regex(formatoSegredoReceita).optional(),
+  tipoReceitaQr: z.enum(["normal", "especial"]).optional(),
 }).refine(dados => dados.categoria !== "receitas" || Boolean(dados.tutorId), "Confirme o tutor da receita.")
-  .refine(dados => !dados.hashConsulta || dados.categoria === "receitas", "QR disponível apenas para receitas.");
+  .refine(dados => Boolean(dados.hashConsulta) === Boolean(dados.tipoReceitaQr) &&
+    (!dados.hashConsulta || dados.categoria === "receitas"), "Confirme a autorização para esta receita.");
 
 export const enviarAnexoPortal = createServerFn({ method: "POST" })
   .validator((input: unknown) => anexoPortalSchema.parse(input))
@@ -323,7 +325,11 @@ export const enviarAnexoPortal = createServerFn({ method: "POST" })
         }, userId, bytes, data.registroId)).arquivo;
     const metadata = data.hashConsulta ? {
       consulta_receita_hash: data.hashConsulta,
-      consulta_receita_pdf_sha256: (await import("node:crypto")).createHash("sha256").update(bytes).digest("hex"),
+      consulta_receita_autorizacao: {
+        versao: 1, tutor_id: data.tutorId!, tipo: data.tipoReceitaQr!,
+        registrada_por: userId, registrada_em: new Date().toISOString(),
+      },
+      consulta_receita_pdf_sha256: await hashReceita(Uint8Array.from(bytes).buffer),
     } : undefined;
     const { error } = await admin.from("drive_arquivos").insert({
       ...(metadata ? { metadata } : {}),
@@ -334,6 +340,38 @@ export const enviarAnexoPortal = createServerFn({ method: "POST" })
     });
     if (error) throw new Error("O PDF foi enviado, mas não foi possível vinculá-lo ao cadastro do animal. Tente salvar novamente.");
     return { arquivoId: data.registroId };
+  });
+
+// Invalida o QR de forma permanente sem mudar a via privada no prontuário ou no Portal.
+export const revogarQrReceita = createServerFn({ method: "POST" })
+  .validator((input: unknown) => authSchema.extend({
+    clinicaId: z.string().uuid(), registroId: z.string().uuid(),
+  }).parse(input))
+  .handler(async ({ data }) => {
+    const admin = await carregarSupabaseAdmin();
+    const { userId, demo } = await usuarioAutorizado(admin, data.accessToken, data.clinicaId);
+    exigirEmissaoDisponivel(demo);
+    await exigirPermissaoClinica(admin, userId, data.clinicaId, ["consultorio.receituario"], data.accessToken);
+    const { data: receita, error: erroReceita } = await admin.from("oricse_portal_receitas")
+      .select("animal_id,drive_arquivo_id").eq("id", data.registroId).eq("clinica_id", data.clinicaId).maybeSingle();
+    if (erroReceita || !receita || receita.drive_arquivo_id !== data.registroId) throw new Error("Receita não encontrada.");
+    const arquivoDaReceita = () => admin.from("drive_arquivos");
+    const { data: arquivo, error: erroArquivo } = await arquivoDaReceita().select("metadata")
+      .eq("id", data.registroId).eq("clinica_id", data.clinicaId).eq("entidade_id", receita.animal_id)
+      .eq("entidade_tipo", "animal").eq("categoria", "receitas").eq("visibilidade", "interno").maybeSingle();
+    if (erroArquivo || !arquivo) throw new Error("PDF arquivado não encontrado.");
+    const metadata = arquivo.metadata as Record<string, import("@/integrations/supabase/types").Json> | null;
+    if (metadata?.consulta_receita_revogada_em) return { revogado: true };
+    const hash = metadata?.consulta_receita_hash;
+    if (typeof hash !== "string" || !formatoSegredoReceita.test(hash)) return { revogado: false };
+    const { consulta_receita_hash: _hash, ...auditoria } = metadata!;
+    const { data: atualizado, error } = await arquivoDaReceita().update({ metadata: {
+      ...auditoria, consulta_receita_revogada_em: new Date().toISOString(), consulta_receita_revogada_por: userId,
+    } }).eq("id", data.registroId).eq("clinica_id", data.clinicaId).eq("entidade_id", receita.animal_id)
+      .eq("entidade_tipo", "animal").eq("categoria", "receitas").eq("visibilidade", "interno")
+      .eq("metadata->>consulta_receita_hash", hash).select("id").maybeSingle();
+    if (error || !atualizado) throw new Error("Não foi possível confirmar a revogação. Tente novamente.");
+    return { revogado: true };
   });
 
 export const localizarArquivoDrive=createServerFn({method:"POST"}).validator((i:unknown)=>arquivoSchema.parse(i)).handler(async({data})=>{const admin=await carregarSupabaseAdmin();await usuarioAutorizado(admin,data.accessToken,data.clinicaId);const token=await accessTokenGoogle();const a=await localizarPorRegistro(token,data.registroId);if(!a)throw new Error("Arquivo não encontrado no Google Drive.");if(a.appProperties?.clinicaId!==data.clinicaId || String(a.appProperties?.entidadeTipo||"").startsWith("mensagem-"))throw new Error("Arquivo não disponível por esta rota.");return{registroId:data.registroId,driveId:a.id,nome:a.name,mimeType:a.mimeType,size:a.size?Number(a.size):null,url:a.webViewLink||`https://drive.google.com/open?id=${a.id}`,appProperties:a.appProperties||{}};});

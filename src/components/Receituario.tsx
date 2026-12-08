@@ -141,7 +141,7 @@ export function Receituario({
   const [posicoesSelos, setPosicoesSelos] = useState<Partial<Record<TipoSelo, PosicaoSeloReceituario>>>({});
   const [acaoAtual, setAcaoAtual] = useState<AcaoReceita | null>(null);
   const [tipoReceita, setTipoReceita] = useState<TipoReceita>("normal");
-  const chaveVinculoQr = vinculo ? `${vinculo.clinicaId}:${vinculo.animalId}:${vinculo.tutorId}` : "";
+  const chaveVinculoQr = vinculo ? `${vinculo.clinicaId}:${vinculo.animalId}:${vinculo.tutorId}:${tipoReceita}` : "";
   const [vinculoAutorizadoQr, setVinculoAutorizadoQr] = useState("");
   const autorizarQr = Boolean(chaveVinculoQr && vinculoAutorizadoQr === chaveVinculoQr);
   const [enviarPortal, setEnviarPortal] = useState(true);
@@ -306,7 +306,8 @@ export function Receituario({
   async function registrarReceita({ registro, nome, documento, hashConsulta }: ReceitaGerada, accessToken: string) {
     const anexo = await enviarAnexoPortal({ data: {
       accessToken, clinicaId: registro.clinica_id, animalId: registro.animal_id, registroId: registro.id,
-      categoria: "receitas", tutorId: registro.tutor_id, nome, hashConsulta, base64: documento.output("datauristring"),
+      categoria: "receitas", tutorId: registro.tutor_id, nome, hashConsulta,
+      tipoReceitaQr: hashConsulta ? (registro.tipo === "especial" ? "especial" : "normal") : undefined, base64: documento.output("datauristring"),
     } });
     const { error } = await supabaseBanco.from("oricse_portal_receitas").upsert({
       ...registro, drive_arquivo_id: anexo.arquivoId,
@@ -348,6 +349,9 @@ export function Receituario({
     const chave = JSON.stringify([
       vinculo, tipoReceita, dadosEmissao, selos, posicoesSelos, enviarPortal, autorizarQr, motivoOcultacao, motivoOutro,
     ]);
+    if (autorizarQr && receitaGerada.current?.chave !== chave && !window.confirm(
+      `O tutor autorizou o acesso sem login ao PDF completo desta receita ${tipoReceita === "especial" ? "de controle especial" : "normal"}? Qualquer pessoa com o QR poderá ver o conteúdo e os dados nela incluídos.`,
+    )) return;
     processando.current = true;
     setAcaoAtual(acao);
     setErroRegistro("");
@@ -436,7 +440,7 @@ export function Receituario({
           <h2 className="font-display font-semibold text-foreground">Tipo de receita</h2>
           <div className="mt-3 flex gap-2">
             {([ ["normal", "Normal"], ["especial", "Controle especial"] ] as const).map(([valor, nome]) => (
-              <label key={valor} className={escolha}><input type="radio" name="tipo-receita" className="sr-only" checked={tipoReceita === valor} onChange={() => setTipoReceita(valor)} />{nome}</label>
+              <label key={valor} className={escolha}><input type="radio" name="tipo-receita" className="sr-only" checked={tipoReceita === valor} onChange={() => { setTipoReceita(valor); setVinculoAutorizadoQr(""); }} />{nome}</label>
             ))}
           </div>
           {tipoReceita === "especial" && <p className="mt-2 text-xs text-muted-foreground">Sai com número sequencial (ano) e exige tutor, CPF/CNPJ e endereço do tutor.</p>}
@@ -450,7 +454,7 @@ export function Receituario({
           </div>
           {enviarPortal && <label className="mt-3 flex items-start gap-3 rounded-xl border p-3 text-sm">
             <input type="checkbox" checked={autorizarQr} onChange={(e) => setVinculoAutorizadoQr(e.target.checked ? chaveVinculoQr : "")} className="mt-1 h-5 w-5 shrink-0 accent-primary" />
-            <span><strong>Gerar QR para abrir o PDF original</strong><br/>Qualquer pessoa que tiver o QR poderá ver a receita inteira por 30 dias, sem login. Marque só com autorização do tutor. Não serve para venda ou dispensação.</span>
+            <span><strong>Gerar QR para abrir o PDF original</strong><br/>Qualquer pessoa que tiver o QR poderá ver a receita inteira por 30 dias, sem login. Confirme a autorização para cada nova receita. Não serve para venda ou dispensação.</span>
           </label>}
           <div className={`mt-3 rounded-xl border p-3 ${enviarPortal ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}`}>
             <strong className="text-sm">Enviar para o Portal do Tutor: {enviarPortal ? "Sim" : "Não"}</strong>
