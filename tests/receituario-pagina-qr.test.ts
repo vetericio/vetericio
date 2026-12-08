@@ -8,18 +8,38 @@ const dados: DadosReceituario = {
   telefoneTutor: "3100000000", data: "08/12/2026", endereco: "Endereço fictício, 100", observacoes: "",
   posicoesSelos: {}, selos: { assinatura: null, carimbo: null },
   profissional: { nomeCompleto: "Exemplo de Profissional", crmv: "12345", crmvUf: "MG", mapa: "MV00000000000",
-    telefone: "3100000000", endereco: "Endereço profissional de teste", email: "exemplo@example.com" },
+    telefone: "3100000000", email: "exemplo@example.com" },
   itens: [{ id: "1", medicamento: "Medicamento de teste", apresentacao: "10 mg", quantidade: "1",
     forma: "comprimido", intervalo: "12", dias: "7", observacao: "" }],
 };
 
-test("identificação em três linhas mantém contatos em bloco separado", async () => {
-  const { textos } = await prepararPreviaRodapeReceituario(dados);
+test("assinatura termina no MAPA e não usa endereço pessoal do cadastro antigo", async () => {
+  const legado = { ...dados, profissional: { ...dados.profissional!, endereco: "ENDERECO-PESSOAL-NAO-IMPRIMIR" } };
+  const { textos, endereco } = await prepararPreviaRodapeReceituario(legado);
   assert.deepEqual(textos.slice(1, 4).map(x => x.valor), [
     "Exemplo de Profissional", "Médico-Veterinário · CRMV-MG 12345", "Registro MAPA MV00000000000",
   ]);
-  assert.match(textos[4].valor, /exemplo@example.com/);
-  assert.ok(textos[4].y > textos[3].y);
+  assert.equal(textos.length, 4);
+  assert.ok(endereco.includes(dados.endereco));
+  assert.match(endereco.join(" "), /exemplo@example.com/);
+  const doc = await criarReceituario(legado);
+  assert.doesNotMatch(doc.output(), /ENDERECO-PESSOAL-NAO-IMPRIMIR/);
+  assert.match(doc.output(), /exemplo@example.com/);
+});
+
+test("papel personalizado conserva endereço da clínica no cabeçalho e não repete contatos na assinatura", async () => {
+  const papel = { clinica: { nome: "Clinica de teste", razaoSocial: "", cnpj: "", crmv: "", municipio: "BH",
+    endereco: "ENDERECO-DA-CLINICA", telefone: "3100000000", email: "clinica@example.com", logoUrl: "" },
+    fundo: null, logo: "" };
+  const comPapel = { ...dados, papel,
+    profissional: { ...dados.profissional!, endereco: "ENDERECO-PESSOAL-NAO-IMPRIMIR" } };
+  const previa = await prepararPreviaRodapeReceituario(comPapel);
+  assert.equal(previa.textos.at(-1)?.valor, "Registro MAPA MV00000000000");
+  const doc = await criarReceituario(comPapel);
+  assert.equal(doc.getNumberOfPages(), 1);
+  assert.match(doc.output(), /ENDERECO-DA-CLINICA/);
+  assert.match(doc.output(), /clinica@example.com/);
+  assert.doesNotMatch(doc.output(), /ENDERECO-PESSOAL-NAO-IMPRIMIR|exemplo@example.com/);
 });
 
 test("receita comum e controlada com QR ficam em uma página com os mesmos bytes para arquivar", async () => {

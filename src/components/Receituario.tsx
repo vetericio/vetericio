@@ -85,7 +85,7 @@ type PerfilEmissor = Awaited<ReturnType<typeof obterPerfilPessoa>>;
 function identificarProfissional(perfil: PerfilEmissor | null, email?: string): DadosReceituario["profissional"] {
   if (!perfil?.nome_completo || !perfil.crmv || !perfil.crmv_uf) return undefined;
   return { nomeCompleto: perfil.nome_completo, crmv: perfil.crmv, crmvUf: perfil.crmv_uf,
-    mapa: perfil.mapa, telefone: perfil.telefone, endereco: perfil.endereco, email };
+    mapa: perfil.mapa, telefone: perfil.telefone, email };
 }
 
 function especieDaAnamnese(valor: string): EspecieReceituario {
@@ -660,7 +660,7 @@ export function Receituario({
           {!selos.assinatura && !selos.carimbo && <p className="mt-2 text-xs text-muted-foreground">Cadastre a assinatura e o carimbo em Assinar um documento.</p>}
         </section>
 
-        <section className="rounded-2xl border border-border bg-card p-4 shadow-sm"><h2 className="font-display font-semibold text-foreground">Final da receita</h2><div className="mt-3 grid gap-3 sm:grid-cols-[0.7fr_1.3fr]"><label><span className={rotulo}>Data</span><input value={data} readOnly={Boolean(edicao)} onChange={(e) => setData(e.target.value)} className={campo} placeholder="dd/mm/aaaa" /></label><label><span className={rotulo}>Endereço da clínica</span><textarea value={endereco} onChange={(e) => setEndereco(e.target.value)} rows={2} className={campo} placeholder="Endereço cadastrado da clínica" /></label></div><p className="mt-2 text-xs text-muted-foreground">A data e o endereço da clínica aparecem no rodapé do PDF. O endereço pessoal do profissional não é utilizado.</p></section>
+        <section className="rounded-2xl border border-border bg-card p-4 shadow-sm"><h2 className="font-display font-semibold text-foreground">Final da receita</h2><div className="mt-3 grid gap-3 sm:grid-cols-[0.7fr_1.3fr]"><label><span className={rotulo}>Data</span><input value={data} readOnly={Boolean(edicao)} onChange={(e) => setData(e.target.value)} className={campo} placeholder="dd/mm/aaaa" /></label><label><span className={rotulo}>Endereço da clínica</span><textarea value={endereco} onChange={(e) => setEndereco(e.target.value)} rows={2} className={campo} placeholder="Endereço cadastrado da clínica" /></label></div><p className="mt-2 text-xs text-muted-foreground">A data e o endereço da clínica aparecem no PDF. O endereço pessoal do profissional não é utilizado.</p></section>
 
       </fieldset>
       {vinculo && !demoAlvorada && <div className={embutido ? "mt-4 grid w-full grid-cols-[1fr_1.45fr_1fr] gap-1.5 rounded-2xl border bg-card p-1.5 shadow-sm sm:gap-2 sm:p-2" : "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-3xl grid-cols-[1fr_1.45fr_1fr] gap-1.5 rounded-2xl border bg-card p-1.5 shadow-lg sm:gap-2 sm:p-2"}>
