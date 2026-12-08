@@ -406,12 +406,6 @@ export function Receituario({
     const chave = JSON.stringify([
       vinculo, tipoReceita, dadosEmissao, selos, posicoesSelos, enviarPortal, motivoOcultacao, motivoOutro,
     ]);
-    const janela = acao === "imprimir" ? window.open("", "_blank") : null;
-    if (acao === "imprimir" && !janela) return void toast.error("Permita pop-ups para abrir a impressão.");
-    if (janela) {
-      janela.document.title = "Preparando impressão";
-      janela.document.body.textContent = "Preparando impressão da receita…";
-    }
     processando.current = true;
     setAcaoAtual(acao);
     setErroRegistro("");
@@ -486,14 +480,13 @@ export function Receituario({
           : "Receita salva no prontuário com acesso interno.");
       }
       if (vias && !pdfVias) pdfVias = await criarViasReceituario(receita.dadosPdf, vias);
-      if (janela && pdfVias) {
-        await imprimirPdfReceita(janela, pdfVias);
+      if (acao === "imprimir" && pdfVias) {
+        await imprimirPdfReceita(pdfVias);
       } else if (acao !== "salvar") {
         if (pdfVias) baixarPdfReceita(pdfVias, receita.nome);
         else receita.documento.save(receita.nome);
       }
     } catch (erro) {
-      janela?.close();
       setErroRegistro(erro instanceof Error ? erro.message : "Não foi possível concluir a emissão da receita.");
     } finally {
       processando.current = false;
@@ -706,7 +699,7 @@ export function Receituario({
           <button key={acao} type="button" onClick={() => solicitarAcao(acao)} disabled={Boolean(acaoAtual) || carregandoDados || Boolean(originalEdicao && !viOriginal)}
             className={`flex min-h-11 items-center justify-center gap-1 rounded-xl px-1 text-xs font-semibold disabled:opacity-60 sm:gap-2 sm:px-3 sm:text-sm ${acao === "salvar" ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border hover:bg-muted"}`}>
             <Icone className="hidden size-4 shrink-0 sm:block" aria-hidden="true" />
-            {acaoAtual === acao ? "Salvando…" : edicao && acao === "salvar" ? "Salvar alterações" : rotuloAcao}
+            {acaoAtual === acao ? (acao === "imprimir" ? "Preparando…" : "Salvando…") : edicao && acao === "salvar" ? "Salvar alterações" : rotuloAcao}
           </button>
         ))}
       </div>}
