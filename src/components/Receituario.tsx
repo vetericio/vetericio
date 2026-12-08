@@ -141,9 +141,6 @@ export function Receituario({
   const [posicoesSelos, setPosicoesSelos] = useState<Partial<Record<TipoSelo, PosicaoSeloReceituario>>>({});
   const [acaoAtual, setAcaoAtual] = useState<AcaoReceita | null>(null);
   const [tipoReceita, setTipoReceita] = useState<TipoReceita>("normal");
-  const chaveVinculoQr = vinculo ? `${vinculo.clinicaId}:${vinculo.animalId}:${vinculo.tutorId}:${tipoReceita}` : "";
-  const [vinculoAutorizadoQr, setVinculoAutorizadoQr] = useState("");
-  const autorizarQr = Boolean(chaveVinculoQr && vinculoAutorizadoQr === chaveVinculoQr);
   const [enviarPortal, setEnviarPortal] = useState(true);
   const [motivoOcultacao, setMotivoOcultacao] = useState("");
   const [motivoOutro, setMotivoOutro] = useState("");
@@ -347,11 +344,8 @@ export function Receituario({
       raca, sexo, peso, data, itens, observacoes: textoFinal, endereco, pelagem, castrado, microchip,
     };
     const chave = JSON.stringify([
-      vinculo, tipoReceita, dadosEmissao, selos, posicoesSelos, enviarPortal, autorizarQr, motivoOcultacao, motivoOutro,
+      vinculo, tipoReceita, dadosEmissao, selos, posicoesSelos, enviarPortal, motivoOcultacao, motivoOutro,
     ]);
-    if (autorizarQr && receitaGerada.current?.chave !== chave && !window.confirm(
-      `O tutor autorizou o acesso sem login ao PDF completo desta receita ${tipoReceita === "especial" ? "de controle especial" : "normal"}? Qualquer pessoa com o QR poderá ver o conteúdo e os dados nela incluídos.`,
-    )) return;
     processando.current = true;
     setAcaoAtual(acao);
     setErroRegistro("");
@@ -376,7 +370,7 @@ export function Receituario({
             ? await prepararLogoDocumento(padraoReceita.identidade, padraoReceita.modelo.usarLogo)
             : undefined;
           const registroId = crypto.randomUUID();
-          const segredo = enviarPortal && autorizarQr ? gerarSegredoReceita() : null;
+          const segredo = enviarPortal ? gerarSegredoReceita() : null;
           const dadosPdf = {
             ...dadosEmissao, observacoes: observacoes.trim(), textoFinalReceita: textoPadraoSelecionado, tipo: tipoReceita, profissional,
             especie: especie === "Outro" ? outraEspecie.trim() : especie, posicoesSelos, selos, papel,
@@ -440,7 +434,7 @@ export function Receituario({
           <h2 className="font-display font-semibold text-foreground">Tipo de receita</h2>
           <div className="mt-3 flex gap-2">
             {([ ["normal", "Normal"], ["especial", "Controle especial"] ] as const).map(([valor, nome]) => (
-              <label key={valor} className={escolha}><input type="radio" name="tipo-receita" className="sr-only" checked={tipoReceita === valor} onChange={() => { setTipoReceita(valor); setVinculoAutorizadoQr(""); }} />{nome}</label>
+              <label key={valor} className={escolha}><input type="radio" name="tipo-receita" className="sr-only" checked={tipoReceita === valor} onChange={() => setTipoReceita(valor)} />{nome}</label>
             ))}
           </div>
           {tipoReceita === "especial" && <p className="mt-2 text-xs text-muted-foreground">Sai com número sequencial (ano) e exige tutor, CPF/CNPJ e endereço do tutor.</p>}
@@ -450,12 +444,11 @@ export function Receituario({
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <div><h2 className="font-display font-semibold text-foreground">Portal do Tutor</h2><p className="mt-1 text-sm text-muted-foreground">Toda receita é salva no prontuário. Marque para liberar o PDF ao tutor deste animal.</p></div>
-            <input type="checkbox" checked={enviarPortal} onChange={(e) => { setEnviarPortal(e.target.checked); if (!e.target.checked) setVinculoAutorizadoQr(""); if (e.target.checked) { setMotivoOcultacao(""); setMotivoOutro(""); } }} className="h-5 w-5 accent-primary" aria-label="Enviar para o Portal do Tutor" />
+            <input type="checkbox" checked={enviarPortal} onChange={(e) => { setEnviarPortal(e.target.checked); if (e.target.checked) { setMotivoOcultacao(""); setMotivoOutro(""); } }} className="h-5 w-5 accent-primary" aria-label="Enviar para o Portal do Tutor" />
           </div>
-          {enviarPortal && <label className="mt-3 flex items-start gap-3 rounded-xl border p-3 text-sm">
-            <input type="checkbox" checked={autorizarQr} onChange={(e) => setVinculoAutorizadoQr(e.target.checked ? chaveVinculoQr : "")} className="mt-1 h-5 w-5 shrink-0 accent-primary" />
-            <span><strong>Gerar QR para abrir o PDF original</strong><br/>Qualquer pessoa que tiver o QR poderá ver a receita inteira por 30 dias, sem login. Confirme a autorização para cada nova receita. Não serve para venda ou dispensação.</span>
-          </label>}
+          {enviarPortal && <p className="mt-3 rounded-xl border p-3 text-sm">
+            <strong>QR automático por 30 dias.</strong> Quem tiver o QR pode abrir o PDF inteiro, sem login. Não serve para venda ou dispensação.
+          </p>}
           <div className={`mt-3 rounded-xl border p-3 ${enviarPortal ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}`}>
             <strong className="text-sm">Enviar para o Portal do Tutor: {enviarPortal ? "Sim" : "Não"}</strong>
             {!enviarPortal && <div className="mt-3 space-y-3"><label className="block"><span className={rotulo}>Motivo obrigatório</span><select value={motivoOcultacao} onChange={(e) => { setMotivoOcultacao(e.target.value); if (e.target.value !== "outro") setMotivoOutro(""); }} className={campo}><option value="">Selecione o motivo</option>{MOTIVOS_OCULTACAO.map(([valor,nome]) => <option key={valor} value={valor}>{nome}</option>)}</select></label>{motivoOcultacao === "outro" && <label className="block"><span className={rotulo}>Explique o motivo</span><textarea value={motivoOutro} onChange={(e) => setMotivoOutro(e.target.value)} rows={3} className={campo} placeholder="Descreva por que esta receita não deve aparecer no portal" /></label>}</div>}

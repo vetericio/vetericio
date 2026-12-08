@@ -265,7 +265,7 @@ const anexoPortalSchema = uploadSchema.pick({ accessToken: true, clinicaId: true
   tipoReceitaQr: z.enum(["normal", "especial"]).optional(),
 }).refine(dados => dados.categoria !== "receitas" || Boolean(dados.tutorId), "Confirme o tutor da receita.")
   .refine(dados => Boolean(dados.hashConsulta) === Boolean(dados.tipoReceitaQr) &&
-    (!dados.hashConsulta || dados.categoria === "receitas"), "Confirme a autorização para esta receita.");
+    (!dados.hashConsulta || dados.categoria === "receitas"), "QR disponível apenas para emissão de receitas.");
 
 export const enviarAnexoPortal = createServerFn({ method: "POST" })
   .validator((input: unknown) => anexoPortalSchema.parse(input))
@@ -325,7 +325,7 @@ export const enviarAnexoPortal = createServerFn({ method: "POST" })
         }, userId, bytes, data.registroId)).arquivo;
     const metadata = data.hashConsulta ? {
       consulta_receita_hash: data.hashConsulta,
-      consulta_receita_autorizacao: {
+      consulta_receita_emissao: {
         versao: 1, tutor_id: data.tutorId!, tipo: data.tipoReceitaQr!,
         registrada_por: userId, registrada_em: new Date().toISOString(),
       },

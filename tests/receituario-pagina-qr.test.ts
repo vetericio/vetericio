@@ -47,10 +47,10 @@ test("receita excessiva falha sem cortar texto nem gerar segunda página", async
   );
 });
 
-test("autorização guardada é exigida e limitada à receita e ao tutor", () => {
+test("a emissão do QR é limitada à receita e ao tutor", () => {
   const inicio = Date.parse("2026-12-08T12:00:00Z");
   const comum = { tutor_id: "tutor-teste", tipo: "normal" };
-  const metadados = { consulta_receita_autorizacao: {
+  const metadados = { consulta_receita_emissao: {
     versao: 1, ...comum, registrada_por: "vet-teste", registrada_em: new Date(inicio).toISOString(),
   }};
   assert.equal(consultaReceitaAutorizada(metadados, comum, inicio), true);

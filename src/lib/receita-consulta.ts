@@ -13,11 +13,11 @@ export const RECEITA_QR_PRAZO_MS = 30 * 24 * 60 * 60 * 1000;
 export function consultaReceitaAutorizada(
   metadata: Record<string, unknown>, receita: { tutor_id: string | null; tipo: string }, now = Date.now(),
 ) {
-  const consentimento = metadata.consulta_receita_autorizacao as Record<string, unknown> | undefined;
-  if (!consentimento || consentimento.versao !== 1 || metadata.consulta_receita_revogada_em != null
-      || !receita.tutor_id || consentimento.tutor_id !== receita.tutor_id || consentimento.tipo !== receita.tipo
-      || typeof consentimento.registrada_por !== "string" || !consentimento.registrada_por
-      || typeof consentimento.registrada_em !== "string") return false;
-  const idade = now - Date.parse(consentimento.registrada_em);
+  const emissao = metadata.consulta_receita_emissao as Record<string, unknown> | undefined;
+  if (!emissao || emissao.versao !== 1 || metadata.consulta_receita_revogada_em != null
+      || !receita.tutor_id || emissao.tutor_id !== receita.tutor_id || emissao.tipo !== receita.tipo
+      || typeof emissao.registrada_por !== "string" || !emissao.registrada_por
+      || typeof emissao.registrada_em !== "string") return false;
+  const idade = now - Date.parse(emissao.registrada_em);
   return idade >= 0 && idade < RECEITA_QR_PRAZO_MS;
 }
