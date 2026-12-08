@@ -1,10 +1,12 @@
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { baixarPdfReceita, imprimirPdfReceita } from "@/lib/receita-saida";
 import { PaginasArquivoPdf } from "@/components/PaginasArquivoPdf";
 import type { ReceitaEditavel } from "@/lib/receita-edicao";
 import { clinicaComQrReceita, RECEITA_CONSULTA_BASE, gerarSegredoReceita, hashReceita } from "@/lib/receita-consulta";
 import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
 import { AVISO_DEMO_DOCUMENTOS } from "@/lib/demo-alvorada";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Download, FileDown, Plus, Save, Trash2 } from "lucide-react";
+import { ChevronDown, Download, FileDown, Plus, Printer, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase, supabaseBanco } from "@/integrations/supabase/client";
 import { obterDadosReceituario } from "@/lib/receituario-contexto.functions";
@@ -21,6 +23,7 @@ import { PreviaAssinaturaReceita } from "@/components/PreviaAssinaturaReceita";
 import { prepararLogoDocumento, prepararPapelDocumento } from "@/lib/modelos-documentos-pdf";
 import {
   criarReceituario,
+  criarViasReceituario,
   FORMAS_MEDICAMENTO,
   INTERVALOS_RECEITUARIO,
   frasePosologia,
@@ -68,10 +71,18 @@ const POSICOES_PADRAO: Record<TipoSelo, PosicaoSeloReceituario> = {
   carimbo: { x: 0.58, y: 0.14, largura: 0.24 },
 };
 
-type AcaoReceita = "download" | "baixar-e-salvar" | "salvar";
+type AcaoReceita = "download" | "baixar-e-salvar" | "imprimir" | "salvar";
+type AcaoComVias = Exclude<AcaoReceita, "salvar">;
+const ACOES_RECEITA = [
+  ["imprimir", "Imprimir", Printer],
+  ["download", "Download", Download],
+  ["baixar-e-salvar", "Download e salvar", FileDown],
+  ["salvar", "Salvar", Save],
+] as const;
 
 type ReceitaGerada = {
   chave: string;
+  dadosPdf: DadosReceituario;
   documento: Awaited<ReturnType<typeof criarReceituario>>;
   salva: boolean;
   registro: Database["public"]["Tables"]["oricse_portal_receitas"]["Insert"] & { id: string };
@@ -143,6 +154,7 @@ export function Receituario({
   const [erroRegistro, setErroRegistro] = useState("");
   const [selos, setSelos] = useState<Record<TipoSelo, string | null>>({ assinatura: null, carimbo: null });
   const [posicoesSelos, setPosicoesSelos] = useState<Partial<Record<TipoSelo, PosicaoSeloReceituario>>>({});
+  const [acaoComVias, setAcaoComVias] = useState<AcaoComVias | null>(null);
   const [acaoAtual, setAcaoAtual] = useState<AcaoReceita | null>(null);
   const [tipoReceita, setTipoReceita] = useState<TipoReceita>("normal");
   const [enviarPortal, setEnviarPortal] = useState(true);
@@ -364,7 +376,7 @@ export function Receituario({
       }))
     : "";
 
-  const gerar = async (acao: AcaoReceita) => {
+  const gerar = async (acao: AcaoReceita, vias?: 1 | 2) => {
     if (demoAlvorada) return void toast.info(AVISO_DEMO_DOCUMENTOS);
     if (processando.current || carregandoDados || !vinculo || (edicaoId && !edicao)) return;
     if (originalEdicao && !viOriginal) return void toast.error("Confira o PDF original antes de salvar a alteração.");
@@ -394,11 +406,18 @@ export function Receituario({
     const chave = JSON.stringify([
       vinculo, tipoReceita, dadosEmissao, selos, posicoesSelos, enviarPortal, motivoOcultacao, motivoOutro,
     ]);
+    const janela = acao === "imprimir" ? window.open("", "_blank") : null;
+    if (acao === "imprimir" && !janela) return void toast.error("Permita pop-ups para abrir a impressão.");
+    if (janela) {
+      janela.document.title = "Preparando impressão";
+      janela.document.body.textContent = "Preparando impressão da receita…";
+    }
     processando.current = true;
     setAcaoAtual(acao);
     setErroRegistro("");
     try {
       let receita = receitaGerada.current;
+      let pdfVias: Uint8Array<ArrayBuffer> | undefined;
       if (receita?.chave !== chave || !receita.salva) {
         const { data: sessaoPerfil } = await supabase.auth.getSession();
         const token = sessaoPerfil.session?.access_token;
@@ -435,7 +454,7 @@ export function Receituario({
           const titulo = especial ? "Receita de controle especial" : "Receita veterinária";
           const nome = `${especial ? "receita-controle-especial" : "receituario"}-${pacienteArquivo || "oricse"}.pdf`;
           receita = {
-            chave, documento, nome, hashConsulta, salva: false,
+            chave, dadosPdf, documento, nome, hashConsulta, salva: false,
             dadosEditaveis: !especial && clinicaComQrReceita(vinculo.clinicaId) ? dadosEditaveis : undefined,
             registro: {
               id: registroId, clinica_id: vinculo.clinicaId, animal_id: vinculo.animalId,
@@ -448,6 +467,7 @@ export function Receituario({
           };
           receitaGerada.current = receita;
         }
+        if (vias) pdfVias = await criarViasReceituario(receita.dadosPdf, vias);
         if (edicao) {
           const resultado = await salvarEdicaoReceita({ data: {
             accessToken: token, clinicaId: vinculo.clinicaId, registroId: edicaoId, revisao: edicao.revisao,
@@ -465,14 +485,32 @@ export function Receituario({
           ? "Receita salva no prontuário e disponível no Portal do Tutor."
           : "Receita salva no prontuário com acesso interno.");
       }
-      if (acao !== "salvar") receita.documento.save(receita.nome);
+      if (vias && !pdfVias) pdfVias = await criarViasReceituario(receita.dadosPdf, vias);
+      if (janela && pdfVias) {
+        await imprimirPdfReceita(janela, pdfVias);
+      } else if (acao !== "salvar") {
+        if (pdfVias) baixarPdfReceita(pdfVias, receita.nome);
+        else receita.documento.save(receita.nome);
+      }
     } catch (erro) {
+      janela?.close();
       setErroRegistro(erro instanceof Error ? erro.message : "Não foi possível concluir a emissão da receita.");
     } finally {
       processando.current = false;
       setAcaoAtual(null);
     }
   };
+
+  function solicitarAcao(acao: AcaoReceita) {
+    if (tipoReceita === "especial" || acao === "salvar") void gerar(acao);
+    else setAcaoComVias(acao);
+  }
+
+  function confirmarVias(vias: 1 | 2) {
+    const acao = acaoComVias;
+    setAcaoComVias(null);
+    if (acao && tipoReceita === "normal") void gerar(acao, vias);
+  }
 
   const racas = racasParaEspecie(especie);
   const termoBuscaRaca = buscaRaca.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
@@ -663,19 +701,32 @@ export function Receituario({
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm"><h2 className="font-display font-semibold text-foreground">Final da receita</h2><div className="mt-3 grid gap-3 sm:grid-cols-[0.7fr_1.3fr]"><label><span className={rotulo}>Data</span><input value={data} readOnly={Boolean(edicao)} onChange={(e) => setData(e.target.value)} className={campo} placeholder="dd/mm/aaaa" /></label><label><span className={rotulo}>Endereço da clínica</span><textarea value={endereco} onChange={(e) => setEndereco(e.target.value)} rows={2} className={campo} placeholder="Endereço cadastrado da clínica" /></label></div><p className="mt-2 text-xs text-muted-foreground">A data e o endereço da clínica aparecem no PDF. O endereço pessoal do profissional não é utilizado.</p></section>
 
       </fieldset>
-      {vinculo && !demoAlvorada && <div className={embutido ? "mt-4 grid w-full grid-cols-[1fr_1.45fr_1fr] gap-1.5 rounded-2xl border bg-card p-1.5 shadow-sm sm:gap-2 sm:p-2" : "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-3xl grid-cols-[1fr_1.45fr_1fr] gap-1.5 rounded-2xl border bg-card p-1.5 shadow-lg sm:gap-2 sm:p-2"}>
-        {([
-          ["download", "Download", Download],
-          ["baixar-e-salvar", "Download e salvar", FileDown],
-          ["salvar", "Salvar", Save],
-        ] as const).map(([acao, rotuloAcao, Icone]) => (
-          <button key={acao} type="button" onClick={() => void gerar(acao)} disabled={Boolean(acaoAtual) || carregandoDados || Boolean(originalEdicao && !viOriginal)}
+      {vinculo && !demoAlvorada && <div className={embutido ? "mt-4 grid w-full grid-cols-2 sm:flex sm:justify-end gap-1.5 rounded-2xl border bg-card p-1.5 shadow-sm sm:gap-2 sm:p-2" : "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-3xl grid-cols-2 sm:flex sm:justify-end gap-1.5 rounded-2xl border bg-card p-1.5 shadow-lg sm:gap-2 sm:p-2"}>
+        {ACOES_RECEITA.filter(([acao]) => tipoReceita === "normal" || acao !== "imprimir").map(([acao, rotuloAcao, Icone]) => (
+          <button key={acao} type="button" onClick={() => solicitarAcao(acao)} disabled={Boolean(acaoAtual) || carregandoDados || Boolean(originalEdicao && !viOriginal)}
             className={`flex min-h-11 items-center justify-center gap-1 rounded-xl px-1 text-xs font-semibold disabled:opacity-60 sm:gap-2 sm:px-3 sm:text-sm ${acao === "salvar" ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border hover:bg-muted"}`}>
             <Icone className="hidden size-4 shrink-0 sm:block" aria-hidden="true" />
             {acaoAtual === acao ? "Salvando…" : edicao && acao === "salvar" ? "Salvar alterações" : rotuloAcao}
           </button>
         ))}
       </div>}
+
+      <Dialog open={Boolean(acaoComVias)} onOpenChange={aberto => { if (!aberto) setAcaoComVias(null); }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogTitle>Quantas vias?</DialogTitle>
+          <DialogDescription>
+            {acaoComVias === "imprimir" ? "Escolha quantas vias deseja imprimir." : "Escolha quantas vias deseja baixar no PDF."}
+          </DialogDescription>
+          <div className="grid gap-2">
+            <button type="button" className="rounded-xl border p-3 text-left hover:bg-muted" onClick={() => confirmarVias(1)}>
+              <strong className="block">1 via</strong><span className="text-sm">Via única - Tutor</span>
+            </button>
+            <button type="button" className="rounded-xl border p-3 text-left hover:bg-muted" onClick={() => confirmarVias(2)}>
+              <strong className="block">2 vias</strong><span className="text-sm">1ª via - Farmácia · 2ª via - Tutor</span>
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
     </Container>
   );
