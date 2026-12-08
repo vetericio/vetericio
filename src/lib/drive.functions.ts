@@ -447,29 +447,20 @@ export const salvarEdicaoReceita = createServerFn({ method: "POST" })
         consulta_receita_pdf_sha256: await hashReceita(Uint8Array.from(bytes).buffer),
       } : {}),
     };
-    let comparacao = admin.from("drive_arquivos").update({
-      drive_file_id: substituto.driveId, drive_folder_id: substituto.pastaId,
-      tamanho_bytes: bytes.byteLength, metadata: dadosArquivo,
-    }).eq("id", receita.id).eq("clinica_id", data.clinicaId).eq("entidade_id", receita.animal_id)
-      .eq("enviado_por", userId).eq("drive_file_id", arquivo.drive_file_id);
-    comparacao = revisao === null
-      ? comparacao.is("metadata->>receita_edicao_revisao", null)
-      : comparacao.eq("metadata->>receita_edicao_revisao", revisao);
-    // Compare-and-swap também protege uma revogação concorrente.
-    comparacao = metadata.consulta_receita_revogada_em == null
-      ? comparacao.is("metadata->>consulta_receita_revogada_em", null)
-      : comparacao.eq("metadata->>consulta_receita_revogada_em", metadata.consulta_receita_revogada_em);
-    const { data: gravado, error: erroGravacao } = await comparacao.select("id").maybeSingle();
-    if (erroGravacao || !gravado) {
+    const { data: gravado, error: erroGravacao } = await admin.rpc("oricse_confirmar_correcao_receita", {
+      p_clinica: data.clinicaId, p_receita: receita.id, p_emissor: userId,
+      p_drive_antigo: arquivo.drive_file_id, p_revisao: revisao,
+      p_revogada_em: metadata.consulta_receita_revogada_em ?? null, p_visivel: receita.visivel_tutor,
+      p_drive_novo: substituto.driveId, p_pasta_nova: substituto.pastaId, p_tamanho: bytes.byteLength,
+      p_metadata: dadosArquivo, p_resumo: data.dadosEditaveis.itens.map(item => item.medicamento.trim()).filter(Boolean).join(", "),
+    });
+    if (erroGravacao || gravado !== true) {
       // Não apagar o novo arquivo se a confirmação do banco foi ambígua.
       if (!erroGravacao) await lixeiraPdfSubstituido(substituto.driveId);
       throw new Error("Não foi possível confirmar a edição da receita. Reabra para conferir.");
     }
-    const { error: erroResumo } = await admin.from("oricse_portal_receitas").update({
-      resumo: data.dadosEditaveis.itens.map(item => item.medicamento.trim()).filter(Boolean).join(", "),
-    }).eq("id", receita.id).eq("clinica_id", data.clinicaId).is("excluido_em", null);
     const somenteAtual = await lixeiraPdfSubstituido(arquivo.drive_file_id);
-    return { revisao: atual, somenteAtual, resumoAtualizado: !erroResumo };
+    return { revisao: atual, somenteAtual };
   });
 
 // Invalida o QR de forma permanente sem mudar a via privada no prontuário ou no Portal.

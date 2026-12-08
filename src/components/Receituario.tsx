@@ -438,7 +438,6 @@ export function Receituario({
             dadosEditaveis, hashConsulta: receita.hashConsulta, base64: receita.documento.output("datauristring"),
           }});
           setEdicao({ ...edicao, revisao: resultado.revisao, ficha: dadosEditaveis });
-          if (!resultado.resumoAtualizado) toast.warning("PDF atualizado, mas não foi possível atualizar o resumo da ficha.");
           if (!resultado.somenteAtual) toast.warning("PDF atualizado. A cópia substituída não saiu da pasta do Drive; o ORICSE já mostra só a nova.");
         } else {
           await registrarReceita(receita, token);
