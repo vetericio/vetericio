@@ -50,6 +50,7 @@ export type ItemReceituario = {
   id: string;
   medicamento: string;
   apresentacao: string;
+  quantidadeDispensar?: string;
   quantidade: string;
   forma: string;
   intervalo: string;
@@ -438,37 +439,37 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number, q
     .forEach((item, indice) => {
       exigirEspaco();
       const nome = item.medicamento.trim();
-      const rotuloMedicamento = String(indice + 1) + ". " + nome;
       const apresentacao = item.apresentacao.trim();
+      const especial = dados.tipo === "especial";
+      const linhaPrincipal = especial ? nome : [nome, apresentacao].filter(Boolean).join(" ");
+      const rotuloMedicamento = String(indice + 1) + ". " + linhaPrincipal;
+      // A quantidade por dose continua sendo usada só na posologia.
+      const colunaDireita = especial ? apresentacao : (item.quantidadeDispensar ?? "").trim();
       doc.setFont("helvetica", "bold");
       doc.setFontSize(tamanho);
-      const larguraApresentacao = apresentacao ? doc.getTextWidth(apresentacao) : 0;
-      const espacoNome = Math.max(
-        100,
-        largura - larguraApresentacao - (apresentacao ? 62 : 50),
-      );
-      const linhasNome = doc.splitTextToSize(rotuloMedicamento, espacoNome) as string[];
-      linhasNome.forEach((linha, linhaIndice) => {
+      const linhasDireita = colunaDireita
+        ? (especial ? [colunaDireita] : doc.splitTextToSize(colunaDireita, largura * 0.33) as string[]) : [];
+      const larguraDireita = Math.max(0, ...linhasDireita.map(linha => doc.getTextWidth(linha)));
+      const linhasNome = doc.splitTextToSize(rotuloMedicamento, Math.max(100,
+        largura - larguraDireita - (especial ? (linhasDireita.length ? 62 : 50) : (linhasDireita.length ? 64 : 10)))) as string[];
+      for (let i = 0; i < Math.max(linhasNome.length, linhasDireita.length); i++) {
         exigirEspaco();
         doc.setFont("helvetica", "bold");
         doc.setFontSize(tamanho);
-        doc.text(linha, margem, y);
-        if (linhaIndice === 0) {
-          const inicioTraco = margem + doc.getTextWidth(linha) + 6;
-          const fimTraco = apresentacao
-            ? margem + largura - larguraApresentacao - 8
-            : margem + largura - 4;
+        const linha = linhasNome[i];
+        if (linha) doc.text(linha, margem, y);
+        if (i === 0) {
+          const inicioTraco = margem + doc.getTextWidth(linha || "") + 6;
+          const fimTraco = margem + largura - (linhasDireita.length ? larguraDireita + 8 : 4);
           if (fimTraco - inicioTraco >= 18) {
             doc.setDrawColor(0);
             doc.setLineWidth(0.5);
             doc.line(inicioTraco, y + 2, fimTraco, y + 2);
           }
-          if (apresentacao) {
-            doc.text(apresentacao, margem + largura, y, { align: "right" });
-          }
         }
+        if (linhasDireita[i]) doc.text(linhasDireita[i], margem + largura, y, { align: "right" });
         y += passo;
-      });
+      }
       const posologia = montarPosologia(item);
       if (posologia) escrever(posologia, 18);
       y += tamanho - 2;

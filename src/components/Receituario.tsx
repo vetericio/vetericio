@@ -55,6 +55,7 @@ const novoItem = (): ItemReceituario => ({
   id: crypto.randomUUID(),
   medicamento: "",
   apresentacao: "",
+  quantidadeDispensar: "",
   quantidade: "",
   forma: "comprimido",
   intervalo: "12",
@@ -591,13 +592,14 @@ export function Receituario({
                     </button>
                   )}
                 </div>
-                <div className="mt-2 grid gap-2 sm:grid-cols-[1fr_0.48fr]">
+                <div className={"mt-2 grid gap-2 " + (tipoReceita === "normal" ? "sm:grid-cols-[1.8fr_1fr_1.15fr]" : "sm:grid-cols-[1fr_0.48fr]")}>
                   <label><span className={rotulo}>Medicamento</span><input value={item.medicamento} onChange={(e) => atualizarItem(item.id, "medicamento", e.target.value)} className={campo} placeholder="Nome do medicamento" /></label>
                   <label><span className={rotulo}>Apresentação</span><input value={item.apresentacao} onChange={(e) => atualizarItem(item.id, "apresentacao", e.target.value)} className={campo} placeholder="Ex.: 500 mg" /></label>
+                  {tipoReceita === "normal" && <label><span className={rotulo}>Quantidade a dispensar</span><input value={item.quantidadeDispensar ?? ""} onChange={(e) => atualizarItem(item.id, "quantidadeDispensar", e.target.value)} className={campo} placeholder="Ex.: 1 frasco" maxLength={80} /></label>}
                 </div>
                 <p className={"mt-4 " + rotulo}>Posologia</p>
                 <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  <label><span className="text-xs text-muted-foreground">Quantidade</span><input value={item.quantidade} onChange={(e) => atualizarItem(item.id, "quantidade", e.target.value)} inputMode="decimal" className={campo} placeholder="1" /></label>
+                  <label><span className="text-xs text-muted-foreground">Quantidade por dose</span><input value={item.quantidade} onChange={(e) => atualizarItem(item.id, "quantidade", e.target.value)} inputMode="decimal" className={campo} placeholder="1" /></label>
                   <label>
                     <span className="text-xs text-muted-foreground">Forma</span>
                     <select value={item.forma} onChange={(e) => atualizarItem(item.id, "forma", e.target.value)} className={campo}>
