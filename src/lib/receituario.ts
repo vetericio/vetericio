@@ -273,13 +273,30 @@ function sexoPacienteNoDocumento(sexo: string) {
 
 class ReceitaNaoCabeEmUmaPagina extends Error {}
 
-export async function criarReceituario(dados: DadosReceituario) {
+const ROTULOS_VIAS = ["Via única - Tutor", "1ª via - Farmácia", "2ª via - Tutor"] as const;
+type RotuloVia = typeof ROTULOS_VIAS[number];
+
+export async function criarViasReceituario(dados: DadosReceituario, vias: 1 | 2) {
+  if (dados.tipo === "especial") throw new Error("A receita de controle especial mantém seu formato próprio.");
+  const rotulos = vias === 2 ? ROTULOS_VIAS.slice(1) : ROTULOS_VIAS.slice(0, 1);
+  const { PDFDocument } = await import("pdf-lib");
+  const saida = await PDFDocument.create();
+  for (const rotulo of rotulos) {
+    const via = await criarReceituario(dados, rotulo);
+    const original = await PDFDocument.load(via.output("arraybuffer"));
+    const [pagina] = await saida.copyPages(original, [0]);
+    saida.addPage(pagina);
+  }
+  return (await saida.save()).slice();
+}
+
+export async function criarReceituario(dados: DadosReceituario, rotulo?: RotuloVia) {
   const qr = dados.urlConsultaPublica && !dados.demonstrativo
     ? await (await import("qrcode")).toDataURL(dados.urlConsultaPublica, { errorCorrectionLevel: "M", margin: 4 })
     : undefined;
   for (const tamanho of [11, 10, 9]) {
     try {
-      return await renderizarReceituario(dados, tamanho, qr);
+      return await renderizarReceituario(dados, tamanho, qr, rotulo);
     } catch (erro) {
       if (!(erro instanceof ReceitaNaoCabeEmUmaPagina)) throw erro;
     }
@@ -287,7 +304,7 @@ export async function criarReceituario(dados: DadosReceituario) {
   throw new Error("A receita não cabe em uma página de forma legível. Divida a prescrição em duas receitas, sem cortar as orientações.");
 }
 
-async function renderizarReceituario(dados: DadosReceituario, tamanho: number, qr?: string) {
+async function renderizarReceituario(dados: DadosReceituario, tamanho: number, qr?: string, rotulo?: RotuloVia) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const rodape = layoutRodapeReceituario(doc, dados);
@@ -300,6 +317,15 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number, q
   };
   let y = margem;
 
+  const escreverVia = (baseTitulo: number, centralizado = false) => {
+    if (!rotulo) return;
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(13);
+    doc.setTextColor(0);
+    doc.text(rotulo, centralizado ? margem + largura / 2 : margem, baseTitulo + 19,
+      { align: centralizado ? "center" : "left" });
+  };
+
   const cabecalho = () => {
     y = margem;
     doc.setTextColor(0);
@@ -311,18 +337,12 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number, q
         const tema = dados.papel.tema;
         const centro = doc.internal.pageSize.getWidth() / 2;
         const centralizado = tema.id === "14";
-        const titulo = tema.id === "15" || tema.id === "17" ? "Receituário veterinário"
-          : tema.id === "14" ? "R E C E I T U Á R I O"
-          : tema.id === "13" ? "RECEITUÁRIO" : "Receituário";
         doc.setFont("times", "bold");
         doc.setFontSize(centralizado ? 22 : tema.id === "15" ? 24 : 27);
         doc.setTextColor(tema.texto);
-        doc.text(titulo, centralizado ? centro : margem, y + 12, { align: centralizado ? "center" : "left" });
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(8.5);
-        doc.setTextColor(tema.acento);
-        const legenda = centralizado ? "ATENDIMENTO CLÍNICO VETERINÁRIO" : "VETERINÁRIO";
-        doc.text(legenda, centralizado ? centro : margem, y + 29, { align: centralizado ? "center" : "left" });
+        doc.text("Receituário Veterinário", centralizado ? centro : margem, y + 12,
+          { align: centralizado ? "center" : "left" });
+        escreverVia(y + 12, centralizado);
         y += 44;
         if (dados.demonstrativo) {
           doc.setFont("helvetica", "normal");
@@ -356,8 +376,9 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number, q
       }, margem, y, fator, dados.papel.corQuadros, "receita");
       doc.setFont("helvetica", "bold");
       doc.setFontSize(19);
-      doc.text("Receita veterinária", margem, y);
-      y += 27;
+      doc.text("Receituário Veterinário", margem, y);
+      escreverVia(y);
+      y += rotulo ? 42 : 27;
       if (y + 40 > limiteConteudo) throw new Error("Os dados de identificação são longos demais para o receituário. Revise o cadastro.");
       return;
     }
@@ -387,12 +408,13 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number, q
     y += 28;
     doc.setFont("helvetica", "bold");
     doc.setFontSize(18);
-    doc.text(dados.tipo === "especial" ? "RECEITA DE CONTROLE ESPECIAL" : "RECEITUÁRIO VETERINÁRIO", margem, y);
+    doc.text(dados.tipo === "especial" ? "RECEITA DE CONTROLE ESPECIAL" : "Receituário Veterinário", margem, y);
+    escreverVia(y);
     if (dados.tipo === "especial" && dados.numero) {
       doc.setFontSize(10);
       doc.text(`Nº ${dados.numero}`, margem + largura, y, { align: "right" });
     }
-    y += 22;
+    y += rotulo ? 37 : 22;
     if (dados.demonstrativo) {
       doc.setFontSize(9);
       doc.setTextColor("#612b40");
