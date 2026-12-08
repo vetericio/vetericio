@@ -1,3 +1,4 @@
+import { noPrazoParaEditarReceita } from "@/lib/receita-edicao";
 import { clinicaComQrReceita } from "@/lib/receita-consulta";
 import { PainelExamesLaboratoriais } from "@/components/animal/PainelExamesLaboratoriais";
 import { permissoesDaRota, usePermissoes } from "@/hooks/usePermissoes";
@@ -113,6 +114,7 @@ type RegistroTipo =
   | "Galeria";
 type FontePortal = "vacina" | "vermifugo" | "exame" | "documento" | "receita";
 type Registro = {
+  receitaComum?: boolean;
   id: string;
   animalId: string;
   tipo: RegistroTipo;
@@ -611,6 +613,7 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
           criadoEm: r.created_at,
           visivelTutor: r.visivel_tutor,
           fontePortal: "receita" as const,
+          receitaComum: r.tipo === "normal" && !r.numero,
           motivoOcultacao: r.motivo_ocultacao,
           driveArquivoId: r.drive_arquivo_id,
         })),
@@ -1384,6 +1387,10 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
               onAnexar={abrirAnexoTermo}
             />}
             <SecaoCompleta
+              onEditarReceita={!demoAlvorada && clinicaComQrReceita(clinicaId) && (adminGlobal || pode("consultorio.receituario")) ? (registro) => {
+                const params = new URLSearchParams({ animalId: animal.id, tutorId: animal.tutorId || "", editarReceita: registro.id });
+                window.location.href = "/receituario?" + params;
+              } : undefined}
               onRevogarQr={!demoAlvorada && clinicaComQrReceita(clinicaId) && (adminGlobal || pode("consultorio.receituario")) ? (registro) => void revogarConsultaReceita(registro) : undefined}
               onBaixarDocumento={(registro) => void abrirDocumento(registro, "baixar")}
               onVisualizarDocumento={(registro) => void abrirDocumento(registro, "visualizar")}
@@ -2057,6 +2064,7 @@ function SecaoCompleta({
   onAdd,
   onBaixarDocumento,
   onRevogarQr,
+  onEditarReceita,
   onVisualizarDocumento,
   onExcluir,
   podeExcluirComoRt,
@@ -2069,6 +2077,7 @@ function SecaoCompleta({
   onAdd: () => void;
   onBaixarDocumento: (registro: Registro) => void;
   onRevogarQr?: (registro: Registro) => void;
+  onEditarReceita?: (registro: Registro) => void;
   onVisualizarDocumento: (registro: Registro) => void;
   onExcluir: (registro: Registro) => void;
   podeExcluirComoRt: boolean;
@@ -2118,6 +2127,12 @@ function SecaoCompleta({
                       </button>
                     </> : (["Receitas", "Exames", "Documentos", "Termos"].includes(aba)
                         ? <span className="rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">Sem arquivo anexado</span> : null)}
+                    {onEditarReceita && r.receitaComum && r.driveArquivoId === r.id && noPrazoParaEditarReceita(r.criadoEm) && (
+                      <button type="button" onClick={() => onEditarReceita(r)}
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold hover:bg-muted">
+                        <Pencil size={15} /> Editar receita
+                      </button>
+                    )}
                     {onRevogarQr && r.fontePortal === "receita" && r.driveArquivoId === r.id && (
                       <button type="button" onClick={() => onRevogarQr(r)}
                         className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold hover:bg-muted">

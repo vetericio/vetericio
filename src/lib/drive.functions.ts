@@ -1,3 +1,4 @@
+import { hashesQrDaReceita, noPrazoParaEditarReceita, receitaEditavelSchema } from "@/lib/receita-edicao";
 import { clinicaComQrReceita, formatoSegredoReceita, hashReceita } from "@/lib/receita-consulta";
 import { contaDemoAlvorada, exigirEmissaoDisponivel } from "@/lib/demo-alvorada";
 import { createServerFn } from "@tanstack/react-start";
@@ -263,7 +264,9 @@ const anexoPortalSchema = uploadSchema.pick({ accessToken: true, clinicaId: true
   tutorId: z.string().uuid().optional(),
   hashConsulta: z.string().regex(formatoSegredoReceita).optional(),
   tipoReceitaQr: z.enum(["normal", "especial"]).optional(),
+  dadosEditaveis: receitaEditavelSchema.optional(),
 }).refine(dados => dados.categoria !== "receitas" || Boolean(dados.tutorId), "Confirme o tutor da receita.")
+  .refine(dados => !dados.dadosEditaveis || (dados.categoria === "receitas" && dados.tipoReceitaQr !== "especial"), "Somente receitas comuns podem ser editadas.")
   .refine(dados => Boolean(dados.hashConsulta) === Boolean(dados.tipoReceitaQr) &&
     (!dados.hashConsulta || dados.categoria === "receitas"), "QR disponível apenas para emissão de receitas.");
 
@@ -326,16 +329,21 @@ export const enviarAnexoPortal = createServerFn({ method: "POST" })
           ...data, mimeType: "application/pdf", visibilidade: "interno",
           entidadeTipo: "animal", entidadeId: data.animalId,
         }, userId, bytes, data.registroId)).arquivo;
-    const metadata = data.hashConsulta ? {
+    const metadata = {
+      ...(data.dadosEditaveis && clinicaComQrReceita(data.clinicaId) ? {
+        receita_edicao_v1: data.dadosEditaveis, receita_edicao_revisao: "0",
+      } : {}),
+      ...(data.hashConsulta ? {
       consulta_receita_hash: data.hashConsulta,
       consulta_receita_emissao: {
         versao: 1, tutor_id: data.tutorId!, tipo: data.tipoReceitaQr!,
         registrada_por: userId, registrada_em: new Date().toISOString(),
       },
       consulta_receita_pdf_sha256: await hashReceita(Uint8Array.from(bytes).buffer),
-    } : undefined;
+      } : {}),
+    };
     const { error } = await admin.from("drive_arquivos").insert({
-      ...(metadata ? { metadata } : {}),
+      ...(Object.keys(metadata).length ? { metadata } : {}),
       id: data.registroId, clinica_id: data.clinicaId, categoria: data.categoria,
       nome: arquivo.nome, mime_type: "application/pdf", tamanho_bytes: bytes.byteLength,
       drive_file_id: arquivo.driveId, drive_folder_id: arquivo.pastaId,
@@ -343,6 +351,125 @@ export const enviarAnexoPortal = createServerFn({ method: "POST" })
     });
     if (error) throw new Error("O PDF foi enviado, mas não foi possível vinculá-lo ao cadastro do animal. Tente salvar novamente.");
     return { arquivoId: data.registroId };
+  });
+
+const editarReceitaSchema = clinicaSchema.extend({ registroId: z.string().uuid() });
+
+async function receitaComumParaEditar(data: z.infer<typeof editarReceitaSchema>) {
+  if (!clinicaComQrReceita(data.clinicaId)) throw new Error("Edição de receitas ainda indisponível nesta clínica.");
+  const admin = await carregarSupabaseAdmin();
+  const { userId, demo } = await usuarioAutorizado(admin, data.accessToken, data.clinicaId);
+  exigirEmissaoDisponivel(demo);
+  await exigirPermissaoClinica(admin, userId, data.clinicaId, ["consultorio.receituario"], data.accessToken);
+  const { data: receita, error } = await admin.from("oricse_portal_receitas")
+    .select("id,animal_id,tutor_id,drive_arquivo_id,tipo,numero,emitida_em,created_at,visivel_tutor,motivo_ocultacao,motivo_outro")
+    .eq("id", data.registroId).eq("clinica_id", data.clinicaId).eq("tipo", "normal")
+    .is("numero", null).is("excluido_em", null).maybeSingle();
+  if (error || !receita || receita.drive_arquivo_id !== data.registroId) throw new Error("Receita comum não encontrada.");
+  if (!noPrazoParaEditarReceita(receita.created_at)) throw new Error("O prazo de 24 horas para editar esta receita terminou.");
+  const { data: animal, error: erroAnimal } = await admin.from("oricse_animais").select("tutor_id")
+    .eq("id", receita.animal_id).eq("clinica_id", data.clinicaId).maybeSingle();
+  if (erroAnimal || !animal || !receita.tutor_id || animal.tutor_id !== receita.tutor_id)
+    throw new Error("O tutor ou o vínculo da ficha mudou. Não é possível editar esta receita.");
+  const { data: arquivo, error: erroArquivo } = await admin.from("drive_arquivos")
+    .select("metadata,drive_file_id,nome,enviado_por")
+    .eq("id", receita.id).eq("clinica_id", data.clinicaId).eq("entidade_id", receita.animal_id)
+    .eq("entidade_tipo", "animal").eq("categoria", "receitas").eq("visibilidade", "interno")
+    .eq("mime_type", "application/pdf").eq("enviado_por", userId).maybeSingle();
+  if (erroArquivo || !arquivo?.drive_file_id) throw new Error("Apenas o veterinário que emitiu esta receita pode editá-la.");
+  const metadata = (arquivo.metadata || {}) as Record<string, import("@/integrations/supabase/types").Json>;
+  const ficha = receitaEditavelSchema.safeParse(metadata.receita_edicao_v1);
+  const revisao = typeof metadata.receita_edicao_revisao === "string" ? metadata.receita_edicao_revisao : null;
+  if (revisao !== null && !ficha.success) throw new Error("Não foi possível carregar o formulário da receita.");
+  return { admin, userId, receita, arquivo, metadata, ficha: ficha.success ? ficha.data : null, revisao };
+}
+
+export const abrirEdicaoReceita = createServerFn({ method: "POST" })
+  .validator((input: unknown) => editarReceitaSchema.parse(input))
+  .handler(async ({data}) => {
+    const { receita, ficha, revisao, metadata } = await receitaComumParaEditar(data);
+    return {
+      ficha, revisao, dataEmissao: String(receita.emitida_em || "").slice(0, 10), animalId: String(receita.animal_id), tutorId: String(receita.tutor_id),
+      visivelTutor: Boolean(receita.visivel_tutor), motivoOcultacao: String(receita.motivo_ocultacao || ""),
+      motivoOutro: String(receita.motivo_outro || ""), comQr: receita.visivel_tutor === true &&
+        !metadata.consulta_receita_revogada_em && hashesQrDaReceita(metadata).length > 0,
+    };
+  });
+
+async function lixeiraPdfSubstituido(driveId: string) {
+  try {
+    await gfetch(await accessTokenGoogle(), "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(driveId), {
+      method: "PATCH", headers: { "content-type": "application/json" }, body: JSON.stringify({ trashed: true }),
+    });
+    return true;
+  } catch { return false; }
+}
+
+export const salvarEdicaoReceita = createServerFn({ method: "POST" })
+  .validator((input: unknown) => editarReceitaSchema.extend({
+    revisao: z.string().min(1).max(40).nullable(), dadosEditaveis: receitaEditavelSchema,
+    base64: uploadSchema.shape.base64, hashConsulta: z.string().regex(formatoSegredoReceita).optional(),
+  }).parse(input))
+  .handler(async ({data}) => {
+    const contexto = await receitaComumParaEditar(data);
+    const { admin, userId, receita, arquivo, metadata, revisao } = contexto;
+    if (revisao !== data.revisao) throw new Error("A receita foi alterada em outra tela. Abra novamente.");
+    const dataEsperada = contexto.ficha?.data || String(receita.emitida_em || "").slice(0, 10).split("-").reverse().join("/");
+    if (data.dadosEditaveis.data !== dataEsperada) {
+      throw new Error("A data original da receita não pode ser alterada.");
+    }
+    const hashes = hashesQrDaReceita(metadata);
+    const qrAtivo = receita.visivel_tutor === true && !metadata.consulta_receita_revogada_em && hashes.length > 0;
+    if (qrAtivo !== Boolean(data.hashConsulta)) throw new Error("O estado do QR mudou. Abra a receita novamente.");
+    const bytes = Buffer.from(data.base64.replace(/^data:[^,]*;base64,/i, ""), "base64");
+    if (bytes.byteLength > PORTAL_PDF_MAX_BYTES || bytes.subarray(0, 5).toString("ascii") !== "%PDF-")
+      throw new Error("PDF inválido.");
+    const atual = crypto.randomUUID();
+    const substituto = (await enviarAoDrive({
+      accessToken: data.accessToken, clinicaId: data.clinicaId, categoria: "receitas", nome: arquivo.nome,
+      base64: data.base64, mimeType: "application/pdf", visibilidade: "interno",
+      entidadeTipo: "animal", entidadeId: receita.animal_id,
+    }, userId, bytes, atual)).arquivo;
+    // Não publicar edições feitas depois das 24 horas ou com dados de ficha alterados durante o upload.
+    const segundaLeitura = await receitaComumParaEditar(data).catch(() => null);
+    if (!segundaLeitura || segundaLeitura.revisao !== revisao ||
+        segundaLeitura.receita.visivel_tutor !== receita.visivel_tutor ||
+        segundaLeitura.metadata.consulta_receita_revogada_em !== metadata.consulta_receita_revogada_em) {
+      await lixeiraPdfSubstituido(substituto.driveId);
+      throw new Error("O prazo ou o estado da receita mudou. Abra novamente.");
+    }
+    const atualizado = new Date().toISOString();
+    const dadosArquivo = {
+      ...metadata, receita_edicao_v1: data.dadosEditaveis, receita_edicao_revisao: atual,
+      receita_edicao_em: atualizado, receita_edicao_por: userId,
+      ...(data.hashConsulta ? {
+        consulta_receita_hashes: [...new Set([...hashes, data.hashConsulta])],
+        consulta_receita_pdf_sha256: await hashReceita(Uint8Array.from(bytes).buffer),
+      } : {}),
+    };
+    let comparacao = admin.from("drive_arquivos").update({
+      drive_file_id: substituto.driveId, drive_folder_id: substituto.pastaId,
+      tamanho_bytes: bytes.byteLength, metadata: dadosArquivo,
+    }).eq("id", receita.id).eq("clinica_id", data.clinicaId).eq("entidade_id", receita.animal_id)
+      .eq("enviado_por", userId).eq("drive_file_id", arquivo.drive_file_id);
+    comparacao = revisao === null
+      ? comparacao.is("metadata->>receita_edicao_revisao", null)
+      : comparacao.eq("metadata->>receita_edicao_revisao", revisao);
+    // Compare-and-swap também protege uma revogação concorrente.
+    comparacao = metadata.consulta_receita_revogada_em == null
+      ? comparacao.is("metadata->>consulta_receita_revogada_em", null)
+      : comparacao.eq("metadata->>consulta_receita_revogada_em", metadata.consulta_receita_revogada_em);
+    const { data: gravado, error: erroGravacao } = await comparacao.select("id").maybeSingle();
+    if (erroGravacao || !gravado) {
+      // Não apagar o novo arquivo se a confirmação do banco foi ambígua.
+      if (!erroGravacao) await lixeiraPdfSubstituido(substituto.driveId);
+      throw new Error("Não foi possível confirmar a edição da receita. Reabra para conferir.");
+    }
+    const { error: erroResumo } = await admin.from("oricse_portal_receitas").update({
+      resumo: data.dadosEditaveis.itens.map(item => item.medicamento.trim()).filter(Boolean).join(", "),
+    }).eq("id", receita.id).eq("clinica_id", data.clinicaId).is("excluido_em", null);
+    const somenteAtual = await lixeiraPdfSubstituido(arquivo.drive_file_id);
+    return { revisao: atual, somenteAtual, resumoAtualizado: !erroResumo };
   });
 
 // Invalida o QR de forma permanente sem mudar a via privada no prontuário ou no Portal.
@@ -367,12 +494,16 @@ export const revogarQrReceita = createServerFn({ method: "POST" })
     if (metadata?.consulta_receita_revogada_em) return { revogado: true };
     const hash = metadata?.consulta_receita_hash;
     if (typeof hash !== "string" || !formatoSegredoReceita.test(hash)) return { revogado: false };
-    const { consulta_receita_hash: _hash, ...auditoria } = metadata!;
-    const { data: atualizado, error } = await arquivoDaReceita().update({ metadata: {
+    const { consulta_receita_hash: _hash, consulta_receita_hashes: _hashes, ...auditoria } = metadata!;
+    let revogar = arquivoDaReceita().update({ metadata: {
       ...auditoria, consulta_receita_revogada_em: new Date().toISOString(), consulta_receita_revogada_por: userId,
     } }).eq("id", data.registroId).eq("clinica_id", data.clinicaId).eq("entidade_id", receita.animal_id)
       .eq("entidade_tipo", "animal").eq("categoria", "receitas").eq("visibilidade", "interno")
-      .eq("metadata->>consulta_receita_hash", hash).select("id").maybeSingle();
+      .eq("metadata->>consulta_receita_hash", hash);
+    revogar = typeof metadata?.receita_edicao_revisao === "string"
+      ? revogar.eq("metadata->>receita_edicao_revisao", metadata.receita_edicao_revisao)
+      : revogar.is("metadata->>receita_edicao_revisao", null);
+    const { data: atualizado, error } = await revogar.select("id").maybeSingle();
     if (error || !atualizado) throw new Error("Não foi possível confirmar a revogação. Tente novamente.");
     return { revogado: true };
   });

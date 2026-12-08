@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { clinicaComQrReceita, consultaReceitaAutorizada, formatoChaveReceita, formatoSegredoReceita, hashReceita } from "@/lib/receita-consulta";
+import { hashesQrDaReceita } from "@/lib/receita-edicao";
 import { PORTAL_PDF_MAX_BYTES } from "@/lib/drive-storage";
 
 const headers = {
@@ -67,14 +68,15 @@ async function consultarPdf(request: Request) {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: arquivo, error: erroArquivo } = await supabaseAdmin.from("drive_arquivos")
       .select("id,clinica_id,entidade_id,drive_file_id,tamanho_bytes,mime_type,metadata")
-      .eq("id", registroId).eq("metadata->>consulta_receita_hash", await hashReceita(segredo))
+      .eq("id", registroId)
       .eq("entidade_tipo", "animal").eq("categoria", "receitas").eq("visibilidade", "interno").maybeSingle();
     if (!clinicaComQrReceita(arquivo?.clinica_id)) return indisponivel();
     const tamanho = Number(arquivo?.tamanho_bytes);
     if (erroArquivo || !arquivo?.drive_file_id || !arquivo.entidade_id || arquivo.mime_type !== "application/pdf"
       || !Number.isSafeInteger(tamanho) || tamanho < 5 || tamanho > PORTAL_PDF_MAX_BYTES) return indisponivel();
     const metadata = arquivo.metadata as Record<string, unknown> | null;
-    const digest = metadata?.consulta_receita_pdf_sha256;
+    if (!metadata || !hashesQrDaReceita(metadata).includes(await hashReceita(segredo))) return indisponivel();
+    const digest = metadata.consulta_receita_pdf_sha256;
     if (typeof digest !== "string" || !formatoSegredoReceita.test(digest)) return indisponivel();
     const { data: receita, error } = await supabaseAdmin.from("oricse_portal_receitas")
       .select("id,tutor_id,tipo")
@@ -99,6 +101,13 @@ async function consultarPdf(request: Request) {
     }
     if (lidos !== tamanho || new TextDecoder().decode(original.subarray(0, 5)) !== "%PDF-"
       || await hashReceita(original.buffer) !== digest) return indisponivel();
+    if (typeof metadata.receita_edicao_revisao === "string") {
+      const { data: atual, error: erroAtual } = await supabaseAdmin.from("drive_arquivos")
+        .select("id").eq("id", arquivo.id).eq("drive_file_id", arquivo.drive_file_id)
+        .eq("metadata->>receita_edicao_revisao", metadata.receita_edicao_revisao)
+        .is("metadata->>consulta_receita_revogada_em", null).maybeSingle();
+      if (erroAtual || !atual) return indisponivel();
+    }
     return new Response(original, {
       headers: {
         ...headers, "Content-Type": "application/pdf",
