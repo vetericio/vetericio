@@ -6,9 +6,6 @@ import { lerSelos, type TipoSelo } from "./assinatura";
 import { desenharIdentidadeDocumento, desenharIdentificacaoDocumento, desenharPapelDocumento, type PapelDocumento } from "@/lib/modelos-documentos-pdf";
 import { formatarDataExtensoDocumento } from "@/lib/modelos-documentos";
 
-export const ENDERECO_RECEITUARIO =
-  "Rua Tenente Marino Freire, 444 - Paraúna / Belo Horizonte - MG\n31680-120";
-
 export const FORMAS_MEDICAMENTO = [
   { valor: "comprimido", singular: "comprimido", plural: "comprimidos" },
   { valor: "cápsula", singular: "cápsula", plural: "cápsulas" },
@@ -95,7 +92,6 @@ export type DadosReceituario = {
     crmvUf: string;
     mapa?: string | null;
     telefone?: string | null;
-    endereco?: string | null;
     email?: string | null;
   };
   posicoesSelos: Partial<Record<TipoSelo, PosicaoSeloReceituario>>;
@@ -228,16 +224,16 @@ function layoutRodapeReceituario(doc: DocumentoPDF, dados: DadosRodape) {
   const altura = doc.internal.pageSize.getHeight();
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
-  const endereco = doc.splitTextToSize(dados.endereco.trim(), largura) as string[];
+  // No papel personalizado os dados da clínica já estão no cabeçalho.
+  // Nos demais, separe os contatos da identificação do prescritor.
+  const contato = [dados.profissional?.telefone, dados.profissional?.email]
+    .map((valor) => valor?.trim()).filter(Boolean).join(" · ");
+  const endereco = [dados.endereco.trim(), contato].filter(Boolean)
+    .flatMap((linha) => doc.splitTextToSize(linha, largura) as string[]);
   const rodapeY = personalizado ? altura - 62 : altura - margem - (Math.max(endereco.length, 1) + 1) * 12 - 8;
   doc.setFontSize(9);
   const contatos = linhasProfissional(dados).flatMap((linha) => doc.splitTextToSize(linha, largura) as string[]);
-  // Os contatos obrigatórios permanecem no documento, separados da assinatura.
-  doc.setFontSize(8.5);
-  const contatoEmissor = [dados.profissional?.endereco, dados.profissional?.telefone, dados.profissional?.email]
-    .map((valor) => valor?.trim()).filter(Boolean).join(" · ");
-  const linhasContato = contatoEmissor ? doc.splitTextToSize(contatoEmissor, largura) as string[] : [];
-  const alturaIdentificacao = 14 + 11 * contatos.length + (linhasContato.length ? 8 + 10 * linhasContato.length : 0);
+  const alturaIdentificacao = 14 + 11 * contatos.length;
   const linhaY = rodapeY - alturaIdentificacao;
   // A prévia completa do rodapé é a área interativa.
   // A reserva de conteúdo da receita permanece independente da edição.
@@ -253,10 +249,6 @@ function layoutRodapeReceituario(doc: DocumentoPDF, dados: DadosRodape) {
       y: linhaY - 5 - ALTURA_SELOS - 10, tamanho: 10, alinhamento },
     ...contatos.map((valor, indice) => ({
       valor, x: centro, y: linhaY + 13 + indice * 11, tamanho: 9, alinhamento: "center" as const,
-    })),
-    ...linhasContato.map((valor, indice) => ({
-      valor, x: centro, y: linhaY + 13 + contatos.length * 11 + 7 + indice * 10,
-      tamanho: 8.5, alinhamento: "center" as const,
     })),
   ].map((texto) => {
     doc.setFontSize(texto.tamanho);
