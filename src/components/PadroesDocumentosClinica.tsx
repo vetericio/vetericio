@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, ImagePlus, Save } from "lucide-react";
 import { toast } from "sonner";
 import {
-  obterModelosDocumentoClinica, salvarDadosDocumentoClinica, salvarLogoDocumentoClinica, salvarModeloDocumentoClinica,
+  obterModelosDocumentoClinica, salvarLogoDocumentoClinica, salvarModeloDocumentoClinica,
 } from "@/lib/configuracoes-clinica.functions";
 import { tokenConfiguracoesClinica } from "@/lib/configuracoes-clinica-ui";
 import {
@@ -32,11 +32,6 @@ const identificacaoExemplo = {
     telefone: "Telefone fictício", endereco: "Rua de Exemplo, 100" },
 };
 const profissionalExemplo = "Dra. Ana Exemplo · CRMV-MG fictício";
-const camposIdentidade = [
-  ["nome", "Nome da clínica", 160], ["razaoSocial", "Razão social", 220], ["cnpj", "CNPJ", 40],
-  ["crmv", "Registro do estabelecimento no CRMV", 70], ["endereco", "Endereço completo", 350],
-  ["municipio", "Município/UF", 120], ["telefone", "Telefone", 70], ["email", "E-mail da clínica", 160],
-] as const;
 const campos = [
   ["paciente", "Animal"], ["especie", "Espécie"], ["raca", "Raça"], ["tutor", "Responsável"],
   ["clinica", "Clínica"], ["endereco_clinica", "Endereço da clínica"], ["cnpj_clinica", "CNPJ"],
@@ -49,7 +44,7 @@ export function PadroesDocumentosClinica({ clinicaId }: { clinicaId: string }) {
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [logoDocumentoPreview, setLogoDocumentoPreview] = useState("");
-  const [dadosEditados, setDadosEditados] = useState<Partial<Omit<NonNullable<typeof dados>["identidade"], "logoUrl" | "logoAlternativa">>>({});
+
 
   useEffect(() => {
     let ativo = true;
@@ -84,7 +79,7 @@ export function PadroesDocumentosClinica({ clinicaId }: { clinicaId: string }) {
   </p>;
 
   const { modelos } = dados;
-  const identidade = { ...dados.identidade, ...dadosEditados };
+  const { identidade } = dados;
   const modelo = modelos[tipo];
   const categoria = DOCUMENTOS[tipo];
   const usaTextoPadrao = tipo === "pedido" || tipo === "documento" || tipo === "termo";
@@ -145,25 +140,9 @@ export function PadroesDocumentosClinica({ clinicaId }: { clinicaId: string }) {
           {identidade.logoUrl.startsWith("data:") && <button type="button" className={botao}
             onClick={() => void executar(() => trocarLogo(null))}>Usar logo do cadastro</button>}
         </div>
-        <details className="rounded-lg border p-3">
-          <summary className="cursor-pointer text-sm font-semibold">Dados impressos da clínica</summary>
-          <p className="mt-2 text-xs text-muted-foreground">Os dados vêm do cadastro. Salve aqui ajustes que devem aparecer apenas nos documentos.</p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            {camposIdentidade.map(([chave, rotulo, max]) => <label key={chave} className="text-sm font-medium">
-              {rotulo}
-              <input className="mt-1 min-h-10 w-full rounded-lg border bg-background px-2 font-normal" maxLength={max}
-                value={identidade[chave]} onChange={e => setDadosEditados(atual => ({ ...atual, [chave]: e.target.value }))} />
-            </label>)}
-          </div>
-          <button type="button" className={botao + " mt-3"} disabled={!Object.keys(dadosEditados).length} onClick={() => void executar(async () => {
-            if (!identidade.nome.trim()) throw new Error("Informe o nome da clínica.");
-            const accessToken = await tokenConfiguracoesClinica();
-            await salvarDadosDocumentoClinica({ data: { accessToken, clinicaId, dados: dadosEditados } });
-            setDados(atual => atual && ({ ...atual, identidade }));
-            setDadosEditados({});
-            toast.success("Dados dos documentos salvos.");
-          })}><Save size={16} /> Salvar dados dos documentos</button>
-        </details>
+        <p className="rounded-lg border p-3 text-sm text-muted-foreground">
+          Para mudar os dados impressos, abra a aba Clínica nas configurações.
+        </p>
         <fieldset>
           <legend className="mb-2 text-sm font-semibold">Fundo e tema do documento</legend>
           <p className="mb-3 text-xs text-muted-foreground">

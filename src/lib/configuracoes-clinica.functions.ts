@@ -4,6 +4,8 @@ import { DURACOES_ATENDIMENTO, LIMITE_PDF_TERMO } from "@/lib/configuracoes-clin
 import { exigirPermissaoClinica, clienteSupabaseUsuario } from "@/lib/permissao-clinica.server";
 import { storedClinicLogoPreview } from "@/lib/clinic-logo-preview";
 import { vetericioBrand } from "@/lib/vetericio-brand";
+import { dadosPapelSchema, selecionarDadosClinica, validarAjustesDadosClinica } from "@/lib/dados-clinica-documentos";
+import { contaDemoAlvorada, exigirEmissaoDisponivel } from "@/lib/demo-alvorada";
 
 import {
   COR_QUADROS_PADRAO, FUNDOS_DOCUMENTOS, TIPOS_MODELO_DOCUMENTO,
@@ -59,7 +61,7 @@ async function contexto(accessToken: string) {
     .eq("id", clinicaId).maybeSingle();
   if (erroClinica || !clinica || clinica.status !== "ativa" || clinica.excluido_em) throw new Error("Clínica indisponível.");
   return {
-    admin, usuario, clinica, accessToken,
+    admin, usuario, clinica, accessToken, adminGeral,
     podeGerenciarPerfis: adminGeral || vinculo?.papel === "rt",
     podeEditarDocumentos: adminGeral || ["rt", "admin_clinica"].includes(vinculo?.papel || ""),
   };
@@ -268,19 +270,9 @@ async function lerModeloDocumento(ctx: Contexto, tipo: TipoModeloDocumento) {
   return valor === null ? { fundo: "", texto: "", usarLogo: true, corQuadros: COR_QUADROS_PADRAO } : modeloDocumentoSchema.parse(valor);
 }
 
-const dadosPapelSchema = z.object({
-  nome: z.string().trim().max(160),
-  razaoSocial: z.string().trim().max(220),
-  cnpj: z.string().trim().max(40),
-  crmv: z.string().trim().max(70),
-  endereco: z.string().trim().max(350),
-  telefone: z.string().trim().max(70),
-  email: z.string().trim().max(160),
-  municipio: z.string().trim().max(120),
-}).strict();
 const CHAVE_DADOS_DOCUMENTOS = "dados_documentos";
 
-async function identidadeDocumentos(ctx: Contexto): Promise<IdentidadeDocumento> {
+async function identidadeDocumentos(ctx: Contexto, incluirLogo = true): Promise<IdentidadeDocumento> {
   const [contrato, cadastro, site, logoSalva, dadosSalvos] = await Promise.all([
     ctx.admin.from("oricse_contratacoes")
       .select("razao_social,cnpj,clinica_telefone,clinica_email,clinica_endereco,clinica_numero,clinica_complemento,clinica_bairro,clinica_cidade,clinica_uf,clinica_cep,dados")
@@ -307,7 +299,7 @@ async function identidadeDocumentos(ctx: Contexto): Promise<IdentidadeDocumento>
   const logoPrevia = storedClinicLogoPreview(cadastro.data?.logo_previa, url);
   const logoAlternativa = logoPrevia || (cadastro.data?.slug === vetericioBrand.slug ? vetericioBrand.logo : "");
   let logoUrl = url;
-  if (logoSalva) {
+  if (incluirLogo && logoSalva) {
     const { driveId } = logoDocumentoSchema.parse(logoSalva);
     const { driveAccessToken, driveFetch } = await import("@/lib/drive-kv.server");
     try {
@@ -362,15 +354,41 @@ export const salvarModeloDocumentoClinica = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const obterDadosDocumentoClinica = createServerFn({ method: "POST" })
+  .validator((input: unknown) => clinicaSchema.parse(input))
+  .handler(async ({ data }) => {
+    const ctx = await contexto(data.accessToken);
+    exigirGestor(ctx, data.clinicaId);
+    return { dados: selecionarDadosClinica(await identidadeDocumentos(ctx, false)), podeEditarNome: ctx.adminGeral };
+  });
+
 export const salvarDadosDocumentoClinica = createServerFn({ method: "POST" })
   .validator((input: unknown) => clinicaSchema.extend({ dados: dadosPapelSchema.partial() }).parse(input))
   .handler(async ({ data }) => {
     const ctx = await contexto(data.accessToken);
-    exigirGestor(ctx, data.clinicaId);
-    const anteriores = await ler(ctx, CHAVE_DADOS_DOCUMENTOS);
-    await gravar(ctx, CHAVE_DADOS_DOCUMENTOS, {
-      ...(anteriores === null ? {} : dadosPapelSchema.partial().parse(anteriores)), ...data.dados,
-    });
+    exigirEmissaoDisponivel(contaDemoAlvorada(ctx.usuario));
+    const ajustes = validarAjustesDadosClinica({
+      clinicaAtiva: ctx.clinica.id, adminGeral: ctx.adminGeral, podeEditarDocumentos: ctx.podeEditarDocumentos,
+    }, data.clinicaId, data.dados);
+    if (!Object.keys(ajustes).length) return { ok: true };
+    const chave = chaveClinica(data.clinicaId, CHAVE_DADOS_DOCUMENTOS);
+    const registros = ctx.admin.from("oricse_config");
+    const anterior = await registros.select("valor,updated_at").eq("chave", chave).maybeSingle();
+    if (anterior.error) throw new Error("Não foi possível conferir os dados atuais.");
+    const valor = { ...dadosPapelSchema.partial().parse(anterior.data?.valor ?? {}), ...ajustes };
+    const updated_at = new Date(Math.max(Date.now(), Date.parse(anterior.data?.updated_at || "") + 1 || 0)).toISOString();
+    let gravacao;
+    if (anterior.data) {
+      const salvar = registros.update({ valor, updated_at }).eq("chave", chave);
+      gravacao = await (anterior.data.updated_at != null
+        ? salvar.eq("updated_at", anterior.data.updated_at)
+        : salvar.is("updated_at", null)).select("chave").maybeSingle();
+    } else {
+      gravacao = await registros.insert({ chave, valor, updated_at }).select("chave").maybeSingle();
+    }
+    if (gravacao.error?.code === "23505" || (!gravacao.error && !gravacao.data))
+      throw new Error("Os dados da clínica mudaram em outra tela. Reabra esta seção antes de salvar.");
+    if (gravacao.error) throw new Error("Não foi possível salvar os dados da clínica.");
     return { ok: true };
   });
 
