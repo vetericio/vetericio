@@ -1,4 +1,4 @@
-import { formatoSegredoReceita, hashReceita } from "@/lib/receita-consulta";
+import { clinicaComQrReceita, formatoSegredoReceita, hashReceita } from "@/lib/receita-consulta";
 import { contaDemoAlvorada, exigirEmissaoDisponivel } from "@/lib/demo-alvorada";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -278,6 +278,9 @@ export const enviarAnexoPortal = createServerFn({ method: "POST" })
     const admin = await carregarSupabaseAdmin();
     const { userId, demo } = await usuarioAutorizado(admin, data.accessToken, data.clinicaId);
     exigirEmissaoDisponivel(demo);
+    if (data.hashConsulta && !clinicaComQrReceita(data.clinicaId)) {
+      throw new Error("QR de receita ainda indisponível nesta clínica.");
+    }
     if (data.categoria === "receitas") {
       await exigirPermissaoClinica(admin, userId, data.clinicaId, ["consultorio.receituario"], data.accessToken);
     } else {

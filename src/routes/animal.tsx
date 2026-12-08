@@ -1,3 +1,4 @@
+import { clinicaComQrReceita } from "@/lib/receita-consulta";
 import { PainelExamesLaboratoriais } from "@/components/animal/PainelExamesLaboratoriais";
 import { permissoesDaRota, usePermissoes } from "@/hooks/usePermissoes";
 import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
@@ -1383,7 +1384,7 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
               onAnexar={abrirAnexoTermo}
             />}
             <SecaoCompleta
-              onRevogarQr={!demoAlvorada && (adminGlobal || pode("consultorio.receituario")) ? (registro) => void revogarConsultaReceita(registro) : undefined}
+              onRevogarQr={!demoAlvorada && clinicaComQrReceita(clinicaId) && (adminGlobal || pode("consultorio.receituario")) ? (registro) => void revogarConsultaReceita(registro) : undefined}
               onBaixarDocumento={(registro) => void abrirDocumento(registro, "baixar")}
               onVisualizarDocumento={(registro) => void abrirDocumento(registro, "visualizar")}
               onExcluir={solicitarExclusao}

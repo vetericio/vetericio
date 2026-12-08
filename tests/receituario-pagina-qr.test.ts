@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { criarReceituario, prepararPreviaRodapeReceituario, type DadosReceituario } from "../src/lib/receituario.ts";
-import { consultaReceitaAutorizada, RECEITA_QR_PRAZO_MS, formatoChaveReceita, formatoSegredoReceita, gerarSegredoReceita, hashReceita, RECEITA_CONSULTA_BASE } from "../src/lib/receita-consulta.ts";
+import { clinicaComQrReceita, consultaReceitaAutorizada, RECEITA_QR_PRAZO_MS, formatoChaveReceita, formatoSegredoReceita, gerarSegredoReceita, hashReceita, RECEITA_CONSULTA_BASE } from "../src/lib/receita-consulta.ts";
 
 const dados: DadosReceituario = {
   paciente: "Animal de teste", especie: "Canina", raca: "SRD", sexo: "Macho", peso: "7", tutor: "Tutor de teste",
@@ -61,4 +61,11 @@ test("a emissão do QR é limitada à receita e ao tutor", () => {
   assert.equal(consultaReceitaAutorizada(metadados, comum, inicio + RECEITA_QR_PRAZO_MS), false);
   assert.equal(consultaReceitaAutorizada({ ...metadados, consulta_receita_revogada_em: "2026-12-08T12:01:00Z" },
     comum, inicio + 60000), false);
+});
+
+test("QR limitado à clínica piloto e fechado para toda outra clínica", () => {
+  assert.equal(clinicaComQrReceita("64a1566c-b4b6-4c2f-90f7-4b02a6cb38af"), true);
+  assert.equal(clinicaComQrReceita("vetericio"), false);
+  assert.equal(clinicaComQrReceita(crypto.randomUUID()), false);
+  assert.equal(clinicaComQrReceita(null), false);
 });

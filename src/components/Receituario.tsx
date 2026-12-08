@@ -1,4 +1,4 @@
-import { RECEITA_CONSULTA_BASE, gerarSegredoReceita, hashReceita } from "@/lib/receita-consulta";
+import { clinicaComQrReceita, RECEITA_CONSULTA_BASE, gerarSegredoReceita, hashReceita } from "@/lib/receita-consulta";
 import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
 import { AVISO_DEMO_DOCUMENTOS } from "@/lib/demo-alvorada";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -370,7 +370,7 @@ export function Receituario({
             ? await prepararLogoDocumento(padraoReceita.identidade, padraoReceita.modelo.usarLogo)
             : undefined;
           const registroId = crypto.randomUUID();
-          const segredo = enviarPortal ? gerarSegredoReceita() : null;
+          const segredo = enviarPortal && clinicaComQrReceita(vinculo.clinicaId) ? gerarSegredoReceita() : null;
           const dadosPdf = {
             ...dadosEmissao, observacoes: observacoes.trim(), textoFinalReceita: textoPadraoSelecionado, tipo: tipoReceita, profissional,
             especie: especie === "Outro" ? outraEspecie.trim() : especie, posicoesSelos, selos, papel,
@@ -446,7 +446,7 @@ export function Receituario({
             <div><h2 className="font-display font-semibold text-foreground">Portal do Tutor</h2><p className="mt-1 text-sm text-muted-foreground">Toda receita é salva no prontuário. Marque para liberar o PDF ao tutor deste animal.</p></div>
             <input type="checkbox" checked={enviarPortal} onChange={(e) => { setEnviarPortal(e.target.checked); if (e.target.checked) { setMotivoOcultacao(""); setMotivoOutro(""); } }} className="h-5 w-5 accent-primary" aria-label="Enviar para o Portal do Tutor" />
           </div>
-          {enviarPortal && <p className="mt-3 rounded-xl border p-3 text-sm">
+          {enviarPortal && clinicaComQrReceita(vinculo.clinicaId) && <p className="mt-3 rounded-xl border p-3 text-sm">
             <strong>QR automático por 30 dias.</strong> Quem tiver o QR pode abrir o PDF inteiro, sem login. Não serve para venda ou dispensação.
           </p>}
           <div className={`mt-3 rounded-xl border p-3 ${enviarPortal ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}`}>

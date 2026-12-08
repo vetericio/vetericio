@@ -1,3 +1,10 @@
+// Piloto autorizado pela Veterício. Não habilitar outra clínica sem revisão de privacidade.
+const CLINICA_VETERICIO = "64a1566c-b4b6-4c2f-90f7-4b02a6cb38af";
+
+export function clinicaComQrReceita(clinicaId: string | null | undefined): boolean {
+  return clinicaId === CLINICA_VETERICIO;
+}
+
 export const RECEITA_CONSULTA_BASE = "https://oricse.com.br/receita/consulta";
 export const formatoChaveReceita = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.[a-f0-9]{64}$/;
 export const formatoSegredoReceita = /^[a-f0-9]{64}$/;

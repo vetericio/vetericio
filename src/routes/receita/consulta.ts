@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { consultaReceitaAutorizada, formatoChaveReceita, formatoSegredoReceita, hashReceita } from "@/lib/receita-consulta";
+import { clinicaComQrReceita, consultaReceitaAutorizada, formatoChaveReceita, formatoSegredoReceita, hashReceita } from "@/lib/receita-consulta";
 import { PORTAL_PDF_MAX_BYTES } from "@/lib/drive-storage";
 
 const headers = {
@@ -69,6 +69,7 @@ async function consultarPdf(request: Request) {
       .select("id,clinica_id,entidade_id,drive_file_id,tamanho_bytes,mime_type,metadata")
       .eq("id", registroId).eq("metadata->>consulta_receita_hash", await hashReceita(segredo))
       .eq("entidade_tipo", "animal").eq("categoria", "receitas").eq("visibilidade", "interno").maybeSingle();
+    if (!clinicaComQrReceita(arquivo?.clinica_id)) return indisponivel();
     const tamanho = Number(arquivo?.tamanho_bytes);
     if (erroArquivo || !arquivo?.drive_file_id || !arquivo.entidade_id || arquivo.mime_type !== "application/pdf"
       || !Number.isSafeInteger(tamanho) || tamanho < 5 || tamanho > PORTAL_PDF_MAX_BYTES) return indisponivel();
