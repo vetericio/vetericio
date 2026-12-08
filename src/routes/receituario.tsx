@@ -21,7 +21,7 @@ function PaginaReceituario() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    setTemAnimal(Boolean(params.get("animalId")));
+    setTemAnimal(Boolean(params.get("animalId")) && !params.has("editarReceita"));
   }, []);
 
   return (

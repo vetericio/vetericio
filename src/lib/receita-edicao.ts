@@ -3,7 +3,7 @@ import { formatoSegredoReceita } from "@/lib/receita-consulta";
 
 const campo = z.string().max(500);
 const item = z.object({
-  id: campo, medicamento: campo, apresentacao: campo, quantidade: campo,
+  id: campo, medicamento: campo, apresentacao: campo, quantidadeDispensar: z.string().max(80).optional(), quantidade: campo,
   forma: campo, intervalo: campo, intervaloOutro: campo.optional(),
   posologiaEditada: z.string().max(2500).optional(), dias: campo, observacao: z.string().max(2500),
 });
