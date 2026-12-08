@@ -372,7 +372,7 @@ async function receitaComumParaEditar(data: z.infer<typeof editarReceitaSchema>)
   if (erroAnimal || !animal || !receita.tutor_id || animal.tutor_id !== receita.tutor_id)
     throw new Error("O tutor ou o vínculo da ficha mudou. Não é possível editar esta receita.");
   const { data: arquivo, error: erroArquivo } = await admin.from("drive_arquivos")
-    .select("metadata,drive_file_id,nome,enviado_por")
+    .select("metadata,drive_file_id,nome,enviado_por,tamanho_bytes")
     .eq("id", receita.id).eq("clinica_id", data.clinicaId).eq("entidade_id", receita.animal_id)
     .eq("entidade_tipo", "animal").eq("categoria", "receitas").eq("visibilidade", "interno")
     .eq("mime_type", "application/pdf").eq("enviado_por", userId).maybeSingle();
@@ -384,12 +384,40 @@ async function receitaComumParaEditar(data: z.infer<typeof editarReceitaSchema>)
   return { admin, userId, receita, arquivo, metadata, ficha: ficha.success ? ficha.data : null, revisao };
 }
 
+async function lerOriginalParaEditar(driveId: string, tamanho: number) {
+  if (!Number.isSafeInteger(tamanho) || tamanho < 5 || tamanho > PORTAL_PDF_MAX_BYTES)
+    throw new Error("Não foi possível conferir o PDF original. Abra a via na ficha antes de corrigir.");
+  const resposta = await gfetch(await accessTokenGoogle(),
+    "https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(driveId) + "?alt=media");
+  const leitor = resposta.body?.getReader();
+  if (!leitor) throw new Error("PDF original indisponível.");
+  const bytes = Buffer.alloc(tamanho);
+  let offset = 0;
+  for (;;) {
+    const parte = await leitor.read();
+    if (parte.done) break;
+    if (offset + parte.value.byteLength > tamanho) {
+      await leitor.cancel();
+      throw new Error("Não foi possível conferir o PDF original.");
+    }
+    bytes.set(parte.value, offset);
+    offset += parte.value.byteLength;
+  }
+  if (offset !== tamanho || bytes.subarray(0, 5).toString("ascii") !== "%PDF-")
+    throw new Error("PDF original inválido ou incompleto.");
+  return bytes.toString("base64");
+}
+
 export const abrirEdicaoReceita = createServerFn({ method: "POST" })
   .validator((input: unknown) => editarReceitaSchema.parse(input))
   .handler(async ({data}) => {
-    const { receita, ficha, revisao, metadata } = await receitaComumParaEditar(data);
+    const { receita, ficha, revisao, metadata, arquivo } = await receitaComumParaEditar(data);
+    const original = ficha ? null : {
+      nome: String(arquivo.nome || "receita-original.pdf"),
+      base64: await lerOriginalParaEditar(arquivo.drive_file_id, Number(arquivo.tamanho_bytes)),
+    };
     return {
-      ficha, revisao, dataEmissao: String(receita.emitida_em || "").slice(0, 10), animalId: String(receita.animal_id), tutorId: String(receita.tutor_id),
+      ficha, revisao, original, dataEmissao: String(receita.emitida_em || "").slice(0, 10), animalId: String(receita.animal_id), tutorId: String(receita.tutor_id),
       visivelTutor: Boolean(receita.visivel_tutor), motivoOcultacao: String(receita.motivo_ocultacao || ""),
       motivoOutro: String(receita.motivo_outro || ""), comQr: receita.visivel_tutor === true &&
         !metadata.consulta_receita_revogada_em && hashesQrDaReceita(metadata).length > 0,

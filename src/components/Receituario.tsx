@@ -1,3 +1,4 @@
+import { PaginasArquivoPdf } from "@/components/PaginasArquivoPdf";
 import type { ReceitaEditavel } from "@/lib/receita-edicao";
 import { clinicaComQrReceita, RECEITA_CONSULTA_BASE, gerarSegredoReceita, hashReceita } from "@/lib/receita-consulta";
 import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
@@ -148,6 +149,10 @@ export function Receituario({
   const [motivoOutro, setMotivoOutro] = useState("");
   const [edicaoId, setEdicaoId] = useState("");
   const [edicao, setEdicao] = useState<Awaited<ReturnType<typeof abrirEdicaoReceita>> | null>(null);
+  const [erroEdicao, setErroEdicao] = useState("");
+  const [originalEdicao, setOriginalEdicao] = useState<{ nome: string; bytes: Uint8Array<ArrayBuffer> } | null>(null);
+  const [viOriginal, setViOriginal] = useState(false);
+  const [mostrarOriginal, setMostrarOriginal] = useState(true);
 
   useEffect(() => {
     let ativo = true;
@@ -229,6 +234,10 @@ export function Receituario({
           if (ed.animalId !== animalId || (tutorId && ed.tutorId !== tutorId))
             throw new Error("A receita não pertence a esta ficha.");
           const f = ed.ficha;
+          if (!ed.ficha && !ed.original?.base64) throw new Error("O PDF original não está disponível para correção.");
+          if (ed.original) setOriginalEdicao({
+            nome: ed.original.nome, bytes: Uint8Array.from(atob(ed.original.base64), letra => letra.charCodeAt(0)),
+          });
           setEdicao(ed);
           setTipoReceita("normal"); setEnviarPortal(ed.visivelTutor);
           setMotivoOcultacao(ed.motivoOcultacao); setMotivoOutro(ed.motivoOutro);
@@ -242,15 +251,20 @@ export function Receituario({
           setMensagemDados("Edite a receita comum em até 24 horas. O QR já entregue passa a abrir só o PDF atualizado.");
           } else {
             setData(ed.dataEmissao.split("-").reverse().join("/"));
-            setMensagemDados("Esta receita foi emitida sem formulário salvo. Consulte o PDF anterior e preencha novamente os medicamentos antes de salvar a correção.");
+            setMensagemDados("A data, o paciente e o registro são os da receita original.");
           }
         }
         const perfil = await consultaPerfil;
         if (ativo) setPerfilEmissor(perfil);
       } catch (error) {
         if (ativo) {
-          setMensagemDados(error instanceof Error ? error.message : "Não foi possível preencher os dados do atendimento.");
-          toast.error("Preenchimento automático indisponível. Confira os dados antes de emitir.");
+          const mensagem = error instanceof Error ? error.message : "Não foi possível preencher os dados do atendimento.";
+          if (editar) {
+            setEdicao(null); setOriginalEdicao(null); setErroEdicao(mensagem);
+          } else {
+            setMensagemDados(mensagem);
+            toast.error("Preenchimento automático indisponível. Confira os dados antes de emitir.");
+          }
         }
       } finally {
         if (ativo) setCarregandoDados(false);
@@ -352,6 +366,7 @@ export function Receituario({
   const gerar = async (acao: AcaoReceita) => {
     if (demoAlvorada) return void toast.info(AVISO_DEMO_DOCUMENTOS);
     if (processando.current || carregandoDados || !vinculo || (edicaoId && !edicao)) return;
+    if (originalEdicao && !viOriginal) return void toast.error("Confira o PDF original antes de salvar a alteração.");
     if (!paciente.trim()) return void toast.error("Informe o nome do paciente.");
     if (!endereco.trim()) return void toast.error("Confirme o endereço da clínica para o rodapé do receituário.");
     if (!telefoneTutor.trim()) return void toast.error("Informe o telefone do tutor.");
@@ -437,7 +452,8 @@ export function Receituario({
             accessToken: token, clinicaId: vinculo.clinicaId, registroId: edicaoId, revisao: edicao.revisao,
             dadosEditaveis, hashConsulta: receita.hashConsulta, base64: receita.documento.output("datauristring"),
           }});
-          setEdicao({ ...edicao, revisao: resultado.revisao, ficha: dadosEditaveis });
+          setEdicao({ ...edicao, revisao: resultado.revisao, ficha: dadosEditaveis, original: null });
+          setOriginalEdicao(null);
           if (!resultado.somenteAtual) toast.warning("PDF atualizado. A cópia substituída não saiu da pasta do Drive; o ORICSE já mostra só a nova.");
         } else {
           await registrarReceita(receita, token);
@@ -462,16 +478,46 @@ export function Receituario({
   const racasFiltradas = racas.filter((opcao) => opcao.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR").includes(termoBuscaRaca));
   const escolherRaca = (opcao: string) => { setRaca(opcao); setBuscaRaca(""); setRacaAberta(false); };
 
+  function baixarPdfOriginal() {
+    if (!originalEdicao) return;
+    const url = URL.createObjectURL(new Blob([originalEdicao.bytes], { type: "application/pdf" }));
+    const link = document.createElement("a");
+    link.href = url; link.download = originalEdicao.nome;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  }
+
+  if (edicaoId && !edicao) return (
+    <Container className="mx-auto w-full max-w-3xl space-y-3 px-4 py-5">
+      <h1 className="font-display text-xl font-semibold">Editar receita existente</h1>
+      {carregandoDados ? <p role="status">Localizando a receita na ficha…</p> :
+        <p role="alert" className="rounded-xl border p-3">{erroEdicao || "Não foi possível abrir esta receita para edição."}</p>}
+    </Container>
+  );
+
   return (
     <Container className={embutido ? "mx-auto w-full max-w-3xl space-y-4 py-2 pb-5" : "mx-auto w-full max-w-3xl space-y-4 px-4 py-5 pb-28"}>
       {!embutido && <section>
-        <h1 className="font-display text-xl font-semibold text-foreground">{edicaoId ? "Editar receita" : "Receituário"}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Preencha somente o necessário e a receita sai completa.</p>
+        <h1 className="font-display text-xl font-semibold text-foreground">{edicaoId ? "Editar receita existente" : "Receituário"}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{edicao ? (edicao.comQr ? "As alterações ficam no mesmo registro. O QR já entregue não muda." : "As alterações ficam no mesmo registro.") : "Preencha somente o necessário e a receita sai completa."}</p>
       </section>}
 
       {erroRegistro && <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
         {erroRegistro}
       </p>}
+      {originalEdicao && <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+        <h2 className="font-display font-semibold">PDF original desta receita</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Este arquivo foi emitido sem formulário salvo. Confira a prescrição abaixo e preencha os campos da correção. Ao salvar, o PDF será substituído na mesma receita.</p>
+        <div className="my-3 flex flex-wrap gap-2">
+          <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={() => setMostrarOriginal(v => !v)}>{mostrarOriginal ? "Recolher PDF" : "Ver PDF original"}</button>
+          <button type="button" className="rounded-lg border px-3 py-2 text-sm" onClick={baixarPdfOriginal}>Baixar PDF original</button>
+        </div>
+        {mostrarOriginal && <div className="max-h-[55vh] overflow-y-auto rounded-xl border bg-muted/20 p-2">
+          <PaginasArquivoPdf bytes={originalEdicao.bytes} rotulo="PDF original da receita em edição" />
+        </div>}
+        <label className="mt-3 flex items-start gap-2 text-sm font-medium"><input type="checkbox" className="mt-1" checked={viOriginal} onChange={e => setViOriginal(e.target.checked)} /> Conferi o PDF original e revisei o que será corrigido.</label>
+      </section>}
+
       <fieldset disabled={Boolean(acaoAtual) || Boolean(edicaoId && !edicao)} className="min-w-0 space-y-4">
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <h2 className="font-display font-semibold text-foreground">Tipo de receita</h2>
@@ -621,10 +667,10 @@ export function Receituario({
           ["baixar-e-salvar", "Download e salvar", FileDown],
           ["salvar", "Salvar", Save],
         ] as const).map(([acao, rotuloAcao, Icone]) => (
-          <button key={acao} type="button" onClick={() => void gerar(acao)} disabled={Boolean(acaoAtual) || carregandoDados}
+          <button key={acao} type="button" onClick={() => void gerar(acao)} disabled={Boolean(acaoAtual) || carregandoDados || Boolean(originalEdicao && !viOriginal)}
             className={`flex min-h-11 items-center justify-center gap-1 rounded-xl px-1 text-xs font-semibold disabled:opacity-60 sm:gap-2 sm:px-3 sm:text-sm ${acao === "salvar" ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border hover:bg-muted"}`}>
             <Icone className="hidden size-4 shrink-0 sm:block" aria-hidden="true" />
-            {acaoAtual === acao ? "Salvando…" : rotuloAcao}
+            {acaoAtual === acao ? "Salvando…" : edicao && acao === "salvar" ? "Salvar alterações" : rotuloAcao}
           </button>
         ))}
       </div>}
