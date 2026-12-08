@@ -1,3 +1,4 @@
+import type { ReceitaEditavel } from "@/lib/receita-edicao";
 import { clinicaComQrReceita, RECEITA_CONSULTA_BASE, gerarSegredoReceita, hashReceita } from "@/lib/receita-consulta";
 import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
 import { AVISO_DEMO_DOCUMENTOS } from "@/lib/demo-alvorada";
@@ -10,7 +11,7 @@ import { obterPerfilPessoa } from "@/lib/admin-users.functions";
 import { useAnamneses } from "@/hooks/useAnamneses";
 import { lerSelos, type TipoSelo } from "@/lib/assinatura";
 import { racasParaEspecie, type EspecieReceituario } from "@/lib/racas";
-import { enviarAnexoPortal } from "@/lib/drive.functions";
+import { abrirEdicaoReceita, enviarAnexoPortal, salvarEdicaoReceita } from "@/lib/drive.functions";
 import { obterModeloDocumentoEmissao } from "@/lib/configuracoes-clinica.functions";
 import { formatarDataDocumento, limparOrientacoesPadraoReceita, preencherTextoDocumento, valoresModeloDocumento } from "@/lib/modelos-documentos";
 import { hojeNoBrasil } from "@/lib/dados-preventivos";
@@ -74,6 +75,7 @@ type ReceitaGerada = {
   registro: Database["public"]["Tables"]["oricse_portal_receitas"]["Insert"] & { id: string };
   nome: string;
   hashConsulta?: string;
+  dadosEditaveis?: ReceitaEditavel;
 };
 
 type PerfilEmissor = Awaited<ReturnType<typeof obterPerfilPessoa>>;
@@ -144,11 +146,15 @@ export function Receituario({
   const [enviarPortal, setEnviarPortal] = useState(true);
   const [motivoOcultacao, setMotivoOcultacao] = useState("");
   const [motivoOutro, setMotivoOutro] = useState("");
+  const [edicaoId, setEdicaoId] = useState("");
+  const [edicao, setEdicao] = useState<Awaited<ReturnType<typeof abrirEdicaoReceita>> | null>(null);
 
   useEffect(() => {
     let ativo = true;
     async function preencher() {
       const params = new URLSearchParams(window.location.search);
+      const editar = params.get("editarReceita") || "";
+      setEdicaoId(editar);
       const animalId = animalIdInicial || params.get("animalId") || "";
       const tutorId = tutorIdInicial || params.get("tutorId") || "";
       try {
@@ -212,6 +218,31 @@ export function Receituario({
           if (ativo) {
             setPadraoReceita(padrao);
             if (padrao.identidade.endereco) setEndereco(padrao.identidade.endereco);
+          }
+        }
+        if (editar) {
+          if (!dados.clinicaId) throw new Error("Clínica não encontrada.");
+          const ed = await abrirEdicaoReceita({ data: {
+            accessToken: sessao.session.access_token, clinicaId: dados.clinicaId, registroId: editar,
+          }});
+          if (!ativo) return;
+          if (ed.animalId !== animalId || (tutorId && ed.tutorId !== tutorId))
+            throw new Error("A receita não pertence a esta ficha.");
+          const f = ed.ficha;
+          setEdicao(ed);
+          setTipoReceita("normal"); setEnviarPortal(ed.visivelTutor);
+          setMotivoOcultacao(ed.motivoOcultacao); setMotivoOutro(ed.motivoOutro);
+          if (f) {
+          setPaciente(f.paciente); setTutor(f.tutor); setTelefoneTutor(f.telefoneTutor);
+          setNascimentoTutor(f.nascimentoTutor); setCpfTutor(f.cpfTutor); setEnderecoTutor(f.enderecoTutor);
+          setIdade(f.idade); setEspecie(f.especie as EspecieReceituario); setOutraEspecie(f.outraEspecie);
+          setRaca(f.raca); setSexo(f.sexo); setPeso(f.peso); setData(f.data); setEndereco(f.endereco);
+          setPelagem(f.pelagem); setCastrado(f.castrado); setMicrochip(f.microchip);
+          setItens(f.itens); setObservacoes(f.observacoes);
+          setMensagemDados("Edite a receita comum em até 24 horas. O QR já entregue passa a abrir só o PDF atualizado.");
+          } else {
+            setData(ed.dataEmissao.split("-").reverse().join("/"));
+            setMensagemDados("Esta receita foi emitida sem formulário salvo. Consulte o PDF anterior e preencha novamente os medicamentos antes de salvar a correção.");
           }
         }
         const perfil = await consultaPerfil;
@@ -300,11 +331,11 @@ export function Receituario({
       : undefined,
   }), [tipoReceita, data, endereco, perfilEmissor, padraoReceita]);
 
-  async function registrarReceita({ registro, nome, documento, hashConsulta }: ReceitaGerada, accessToken: string) {
+  async function registrarReceita({ registro, nome, documento, hashConsulta, dadosEditaveis }: ReceitaGerada, accessToken: string) {
     const anexo = await enviarAnexoPortal({ data: {
       accessToken, clinicaId: registro.clinica_id, animalId: registro.animal_id, registroId: registro.id,
       categoria: "receitas", tutorId: registro.tutor_id, nome, hashConsulta,
-      tipoReceitaQr: hashConsulta ? (registro.tipo === "especial" ? "especial" : "normal") : undefined, base64: documento.output("datauristring"),
+      tipoReceitaQr: hashConsulta ? (registro.tipo === "especial" ? "especial" : "normal") : undefined, dadosEditaveis, base64: documento.output("datauristring"),
     } });
     const { error } = await supabaseBanco.from("oricse_portal_receitas").upsert({
       ...registro, drive_arquivo_id: anexo.arquivoId,
@@ -320,7 +351,7 @@ export function Receituario({
 
   const gerar = async (acao: AcaoReceita) => {
     if (demoAlvorada) return void toast.info(AVISO_DEMO_DOCUMENTOS);
-    if (processando.current || carregandoDados || !vinculo) return;
+    if (processando.current || carregandoDados || !vinculo || (edicaoId && !edicao)) return;
     if (!paciente.trim()) return void toast.error("Informe o nome do paciente.");
     if (!endereco.trim()) return void toast.error("Confirme o endereço da clínica para o rodapé do receituário.");
     if (!telefoneTutor.trim()) return void toast.error("Informe o telefone do tutor.");
@@ -343,6 +374,7 @@ export function Receituario({
       paciente, tutor, telefoneTutor, nascimentoTutor, cpfTutor, enderecoTutor, idade, especie, outraEspecie,
       raca, sexo, peso, data, itens, observacoes: textoFinal, endereco, pelagem, castrado, microchip,
     };
+    const dadosEditaveis = { ...dadosEmissao, observacoes };
     const chave = JSON.stringify([
       vinculo, tipoReceita, dadosEmissao, selos, posicoesSelos, enviarPortal, motivoOcultacao, motivoOutro,
     ]);
@@ -362,15 +394,16 @@ export function Receituario({
             throw new Error("Cadastre nome completo, CRMV e UF no cadastro pessoal antes de emitir receitas.");
           }
           if (!perfilEmissor) setPerfilEmissor(perfil);
-          const especial = tipoReceita === "especial";
+          const especial = !edicao && tipoReceita === "especial";
           const papel = !especial && padraoReceita
             ? await prepararPapelDocumento({ ...padraoReceita.identidade, endereco }, padraoReceita.modelo)
             : undefined;
           const logoClinica = especial && padraoReceita
             ? await prepararLogoDocumento(padraoReceita.identidade, padraoReceita.modelo.usarLogo)
             : undefined;
-          const registroId = crypto.randomUUID();
-          const segredo = enviarPortal && clinicaComQrReceita(vinculo.clinicaId) ? gerarSegredoReceita() : null;
+          const registroId = edicao ? edicaoId : crypto.randomUUID();
+          const segredo = (edicao ? edicao.comQr : enviarPortal && clinicaComQrReceita(vinculo.clinicaId))
+            ? gerarSegredoReceita() : null;
           const dadosPdf = {
             ...dadosEmissao, observacoes: observacoes.trim(), textoFinalReceita: textoPadraoSelecionado, tipo: tipoReceita, profissional,
             especie: especie === "Outro" ? outraEspecie.trim() : especie, posicoesSelos, selos, papel,
@@ -387,6 +420,7 @@ export function Receituario({
           const nome = `${especial ? "receita-controle-especial" : "receituario"}-${pacienteArquivo || "oricse"}.pdf`;
           receita = {
             chave, documento, nome, hashConsulta, salva: false,
+            dadosEditaveis: !especial && clinicaComQrReceita(vinculo.clinicaId) ? dadosEditaveis : undefined,
             registro: {
               id: registroId, clinica_id: vinculo.clinicaId, animal_id: vinculo.animalId,
               tutor_id: vinculo.tutorId, tipo: tipoReceita, numero: numero || null, titulo,
@@ -398,10 +432,19 @@ export function Receituario({
           };
           receitaGerada.current = receita;
         }
-        await registrarReceita(receita, token);
+        if (edicao) {
+          const resultado = await salvarEdicaoReceita({ data: {
+            accessToken: token, clinicaId: vinculo.clinicaId, registroId: edicaoId, revisao: edicao.revisao,
+            dadosEditaveis, hashConsulta: receita.hashConsulta, base64: receita.documento.output("datauristring"),
+          }});
+          setEdicao({ ...edicao, revisao: resultado.revisao, ficha: dadosEditaveis });
+          if (!resultado.somenteAtual) toast.warning("PDF atualizado. A cópia substituída não saiu da pasta do Drive; o ORICSE já mostra só a nova.");
+        } else {
+          await registrarReceita(receita, token);
+        }
         receita.salva = true;
         onSalva?.();
-        toast.success(receita.registro.visivel_tutor
+        toast.success(edicao ? "Receita atualizada. O QR já entregue abre o PDF novo." : receita.registro.visivel_tutor
           ? "Receita salva no prontuário e disponível no Portal do Tutor."
           : "Receita salva no prontuário com acesso interno.");
       }
@@ -422,19 +465,19 @@ export function Receituario({
   return (
     <Container className={embutido ? "mx-auto w-full max-w-3xl space-y-4 py-2 pb-5" : "mx-auto w-full max-w-3xl space-y-4 px-4 py-5 pb-28"}>
       {!embutido && <section>
-        <h1 className="font-display text-xl font-semibold text-foreground">Receituário</h1>
+        <h1 className="font-display text-xl font-semibold text-foreground">{edicaoId ? "Editar receita" : "Receituário"}</h1>
         <p className="mt-1 text-sm text-muted-foreground">Preencha somente o necessário e a receita sai completa.</p>
       </section>}
 
       {erroRegistro && <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
         {erroRegistro}
       </p>}
-      <fieldset disabled={Boolean(acaoAtual)} className="min-w-0 space-y-4">
+      <fieldset disabled={Boolean(acaoAtual) || Boolean(edicaoId && !edicao)} className="min-w-0 space-y-4">
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <h2 className="font-display font-semibold text-foreground">Tipo de receita</h2>
           <div className="mt-3 flex gap-2">
             {([ ["normal", "Normal"], ["especial", "Controle especial"] ] as const).map(([valor, nome]) => (
-              <label key={valor} className={escolha}><input type="radio" name="tipo-receita" className="sr-only" checked={tipoReceita === valor} onChange={() => setTipoReceita(valor)} />{nome}</label>
+              <label key={valor} className={escolha}><input type="radio" name="tipo-receita" className="sr-only" disabled={Boolean(edicao)} checked={tipoReceita === valor} onChange={() => setTipoReceita(valor)} />{nome}</label>
             ))}
           </div>
           {tipoReceita === "especial" && <p className="mt-2 text-xs text-muted-foreground">Sai com número sequencial (ano) e exige tutor, CPF/CNPJ e endereço do tutor.</p>}
@@ -444,7 +487,7 @@ export function Receituario({
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div className="flex items-center justify-between gap-3">
             <div><h2 className="font-display font-semibold text-foreground">Portal do Tutor</h2><p className="mt-1 text-sm text-muted-foreground">Toda receita é salva no prontuário. Marque para liberar o PDF ao tutor deste animal.</p></div>
-            <input type="checkbox" checked={enviarPortal} onChange={(e) => { setEnviarPortal(e.target.checked); if (e.target.checked) { setMotivoOcultacao(""); setMotivoOutro(""); } }} className="h-5 w-5 accent-primary" aria-label="Enviar para o Portal do Tutor" />
+            <input type="checkbox" disabled={Boolean(edicao)} checked={enviarPortal} onChange={(e) => { setEnviarPortal(e.target.checked); if (e.target.checked) { setMotivoOcultacao(""); setMotivoOutro(""); } }} className="h-5 w-5 accent-primary" aria-label="Enviar para o Portal do Tutor" />
           </div>
           {enviarPortal && clinicaComQrReceita(vinculo.clinicaId) && <p className="mt-3 rounded-xl border p-3 text-sm">
             <strong>QR automático por 30 dias.</strong> Quem tiver o QR pode abrir o PDF inteiro, sem login. Não serve para venda ou dispensação.
@@ -569,7 +612,7 @@ export function Receituario({
           {!selos.assinatura && !selos.carimbo && <p className="mt-2 text-xs text-muted-foreground">Cadastre a assinatura e o carimbo em Assinar um documento.</p>}
         </section>
 
-        <section className="rounded-2xl border border-border bg-card p-4 shadow-sm"><h2 className="font-display font-semibold text-foreground">Final da receita</h2><div className="mt-3 grid gap-3 sm:grid-cols-[0.7fr_1.3fr]"><label><span className={rotulo}>Data</span><input value={data} onChange={(e) => setData(e.target.value)} className={campo} placeholder="dd/mm/aaaa" /></label><label><span className={rotulo}>Endereço da clínica</span><textarea value={endereco} onChange={(e) => setEndereco(e.target.value)} rows={2} className={campo} placeholder="Endereço cadastrado da clínica" /></label></div><p className="mt-2 text-xs text-muted-foreground">A data e o endereço da clínica aparecem no rodapé do PDF. O endereço pessoal do profissional não é utilizado.</p></section>
+        <section className="rounded-2xl border border-border bg-card p-4 shadow-sm"><h2 className="font-display font-semibold text-foreground">Final da receita</h2><div className="mt-3 grid gap-3 sm:grid-cols-[0.7fr_1.3fr]"><label><span className={rotulo}>Data</span><input value={data} readOnly={Boolean(edicao)} onChange={(e) => setData(e.target.value)} className={campo} placeholder="dd/mm/aaaa" /></label><label><span className={rotulo}>Endereço da clínica</span><textarea value={endereco} onChange={(e) => setEndereco(e.target.value)} rows={2} className={campo} placeholder="Endereço cadastrado da clínica" /></label></div><p className="mt-2 text-xs text-muted-foreground">A data e o endereço da clínica aparecem no rodapé do PDF. O endereço pessoal do profissional não é utilizado.</p></section>
 
       </fieldset>
       {vinculo && !demoAlvorada && <div className={embutido ? "mt-4 grid w-full grid-cols-[1fr_1.45fr_1fr] gap-1.5 rounded-2xl border bg-card p-1.5 shadow-sm sm:gap-2 sm:p-2" : "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-3xl grid-cols-[1fr_1.45fr_1fr] gap-1.5 rounded-2xl border bg-card p-1.5 shadow-lg sm:gap-2 sm:p-2"}>
