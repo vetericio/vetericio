@@ -10,7 +10,7 @@ test("deduplica somente o texto final automático inteiro quando for idêntico",
 });
 
 test("receita mais longa continua em uma página sem cortar os itens", async () => {
-  const itens = Array.from({ length: 12 }, (_, i) => ({
+  const itens = Array.from({ length: 15 }, (_, i) => ({
     id: String(i), medicamento: "Medicação fictícia " + (i + 1), apresentacao: "Teste", quantidade: "1",
     forma: "comprimido", intervalo: "12", dias: "7", observacao: "Dado fictício.", quantidadeDispensar: "1 frasco",
   }));
@@ -26,7 +26,7 @@ test("receita mais longa continua em uma página sem cortar os itens", async () 
   const pdf = await criarReceituario(dados);
   const bruto = pdf.output();
   assert.equal(pdf.getNumberOfPages(), 1);
-  assert.match(bruto, /Medica.{1,4}o fict.cia 12/);
+  assert.match(bruto, /Medica.{1,4}o fict.cia 15/);
   assert.equal(bruto.split("Rodape padrao ficticio").length, 2);
   assert.match(bruto, /Orientacao adicional ficticia/);
 });

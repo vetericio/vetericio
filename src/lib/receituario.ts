@@ -318,7 +318,7 @@ export async function criarReceituario(entrada: DadosReceituario, rotulo?: Rotul
     : undefined;
   const formatos = dados.tipo === "especial"
     ? [[11, false], [10, false], [9, false]] as const
-    : [[11, false], [10, false], [9, false], [9, true]] as const;
+    : [[11, false], [10, false], [9, true], [8, true]] as const;
   for (const [tamanho, compacto] of formatos) {
     try {
       return await renderizarReceituario(dados, tamanho, qr, rotulo, compacto);
@@ -336,7 +336,8 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number, q
   const { personalizado, margem, largura, endereco, rodapeY, areaSelos } = rodape;
   const limiteAssinatura = rodape.linhaY - 5 - ALTURA_SELOS - 28;
   const limiteConteudo = limiteAssinatura;
-  const passo = tamanho + (compacto ? 2 : 4);
+  const reduzir = dados.tipo === "especial" ? 0 : 11 - tamanho;
+  const passo = tamanho + Math.max(1.5, 4 - reduzir);
   const exigirEspaco = (altura = passo) => {
     if (y + altura > limiteConteudo) throw new ReceitaNaoCabeEmUmaPagina();
   };
@@ -345,7 +346,7 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number, q
   const escreverVia = (baseTitulo: number, centralizado = false) => {
     if (!rotulo) return;
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(13);
+    doc.setFontSize(13 - reduzir);
     doc.setTextColor(0);
     doc.text(rotulo, centralizado ? margem + largura / 2 : margem, baseTitulo + 19,
       { align: centralizado ? "center" : "left" });
@@ -363,7 +364,7 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number, q
         const centro = doc.internal.pageSize.getWidth() / 2;
         const centralizado = tema.id === "14";
         doc.setFont("times", "bold");
-        doc.setFontSize(centralizado ? 22 : tema.id === "15" ? 24 : 27);
+        doc.setFontSize((centralizado ? 22 : tema.id === "15" ? 24 : 27) - reduzir);
         doc.setTextColor(tema.texto);
         doc.text("Receituário Veterinário", centralizado ? centro : margem, y + 12,
           { align: centralizado ? "center" : "left" });
@@ -381,8 +382,8 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number, q
             idade: dados.idade, peso: dados.peso ? dados.peso + " kg" : "", pelagem: dados.pelagem, castrado: dados.castrado, microchip: dados.microchip },
           tutor: { nome: dados.tutor, cpf: dados.cpfTutor, telefone: dados.telefoneTutor,
             endereco: dados.enderecoTutor, nascimento: dados.nascimentoTutor },
-        }, margem, y, fator, tema.acento, "receita", tema);
-        y += 17;
+        }, margem, y, compacto ? fator * 0.83 : fator, tema.acento, "receita", tema);
+        y += compacto ? 10 : 17;
         doc.setTextColor(0);
         if (y + 40 > limiteConteudo) throw new Error("Os dados de identificação são longos demais para o receituário. Revise o cadastro.");
         return;
@@ -398,12 +399,12 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number, q
           idade: dados.idade, peso: dados.peso ? dados.peso + " kg" : "", pelagem: dados.pelagem, castrado: dados.castrado, microchip: dados.microchip },
         tutor: { nome: dados.tutor, cpf: dados.cpfTutor, telefone: dados.telefoneTutor,
           endereco: dados.enderecoTutor, nascimento: dados.nascimentoTutor },
-      }, margem, y, fator, dados.papel.corQuadros, "receita");
+      }, margem, y, compacto ? fator * 0.83 : fator, dados.papel.corQuadros, "receita");
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(19);
+      doc.setFontSize(19 - reduzir);
       doc.text("Receituário Veterinário", margem, y);
       escreverVia(y);
-      y += rotulo ? 42 : 27;
+      y += rotulo ? (compacto ? 34 : 42) : (compacto ? 21 : 27);
       if (y + 40 > limiteConteudo) throw new Error("Os dados de identificação são longos demais para o receituário. Revise o cadastro.");
       return;
     }
@@ -430,16 +431,16 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number, q
     doc.setDrawColor(20, 130, 116);
     doc.setLineWidth(1.2);
     doc.line(margem, y, margem + largura, y);
-    y += 28;
+    y += compacto ? 22 : 28;
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(18);
+    doc.setFontSize(18 - reduzir);
     doc.text(dados.tipo === "especial" ? "RECEITA DE CONTROLE ESPECIAL" : "Receituário Veterinário", margem, y);
     escreverVia(y);
     if (dados.tipo === "especial" && dados.numero) {
       doc.setFontSize(10);
       doc.text(`Nº ${dados.numero}`, margem + largura, y, { align: "right" });
     }
-    y += rotulo ? 37 : 22;
+    y += rotulo ? (compacto ? 31 : 37) : (compacto ? 17 : 22);
     if (dados.demonstrativo) {
       doc.setFontSize(9);
       doc.setTextColor("#612b40");
@@ -452,7 +453,7 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number, q
         idade: dados.idade, peso: dados.peso ? dados.peso + " kg" : "", pelagem: dados.pelagem, castrado: dados.castrado, microchip: dados.microchip },
       tutor: { nome: dados.tutor, cpf: dados.cpfTutor, telefone: dados.telefoneTutor,
         endereco: dados.enderecoTutor, nascimento: dados.nascimentoTutor },
-    }, margem, y, 72 / 25.4, undefined, "receita");
+    }, margem, y, (72 / 25.4) * (compacto ? 0.83 : 1), undefined, "receita");
     if (y + 40 > limiteConteudo) throw new Error("Os dados de identificação são longos demais para o receituário. Revise o cadastro.");
   };
 
@@ -511,7 +512,7 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number, q
       }
       const posologia = montarPosologia(item);
       if (posologia) escrever(posologia, 18);
-      y += compacto ? 2 : tamanho - 2;
+      y += compacto ? 1 : tamanho - 2;
     });
 
   if (dados.observacoes.trim()) {
