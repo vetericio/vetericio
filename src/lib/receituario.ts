@@ -106,6 +106,7 @@ export type DadosReceituario = {
   castrado?: string;
   microchip?: string;
   demonstrativo?: boolean;
+  urlConsultaPublica?: string;
 };
 
 function linhasProfissional(dados: DadosRodape): string[] {
@@ -280,9 +281,12 @@ function sexoPacienteNoDocumento(sexo: string) {
 class ReceitaNaoCabeEmUmaPagina extends Error {}
 
 export async function criarReceituario(dados: DadosReceituario) {
+  const qr = dados.urlConsultaPublica && !dados.demonstrativo
+    ? await (await import("qrcode")).toDataURL(dados.urlConsultaPublica, { errorCorrectionLevel: "M", margin: 4 })
+    : undefined;
   for (const tamanho of [11, 10, 9]) {
     try {
-      return await renderizarReceituario(dados, tamanho);
+      return await renderizarReceituario(dados, tamanho, qr);
     } catch (erro) {
       if (!(erro instanceof ReceitaNaoCabeEmUmaPagina)) throw erro;
     }
@@ -290,12 +294,13 @@ export async function criarReceituario(dados: DadosReceituario) {
   throw new Error("A receita não cabe em uma página de forma legível. Divida a prescrição em duas receitas, sem cortar as orientações.");
 }
 
-async function renderizarReceituario(dados: DadosReceituario, tamanho: number) {
+async function renderizarReceituario(dados: DadosReceituario, tamanho: number, qr?: string) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a4" });
   const rodape = layoutRodapeReceituario(doc, dados);
   const { personalizado, margem, largura, endereco, rodapeY, areaSelos } = rodape;
-  const limiteConteudo = rodape.linhaY - 5 - ALTURA_SELOS - 28;
+  const limiteAssinatura = rodape.linhaY - 5 - ALTURA_SELOS - 28;
+  const limiteConteudo = limiteAssinatura - (qr ? 84 : 0);
   const passo = tamanho + 4;
   const exigirEspaco = (altura = passo) => {
     if (y + altura > limiteConteudo) throw new ReceitaNaoCabeEmUmaPagina();
@@ -479,6 +484,19 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number) {
   if (dados.textoFinalReceita?.trim()) {
     y += tamanho - 2;
     escrever(dados.textoFinalReceita.trim());
+  }
+
+  if (qr) {
+    const qrY = limiteAssinatura - 74;
+    doc.addImage(qr, "PNG", margem + largura - 72, qrY, 72, 72);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    doc.setTextColor(0);
+    doc.text([
+      "QR de consulta ao PDF original.",
+      "Não substitui a via válida da receita e não autoriza",
+      "venda ou dispensação de medicamentos.",
+    ], margem + largura - 80, qrY + 20, { align: "right" });
   }
 
   const paginaFinal = doc.getNumberOfPages();

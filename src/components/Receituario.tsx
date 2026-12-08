@@ -1,3 +1,4 @@
+import { clinicaComQrReceita, RECEITA_CONSULTA_BASE, gerarSegredoReceita, hashReceita } from "@/lib/receita-consulta";
 import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
 import { AVISO_DEMO_DOCUMENTOS } from "@/lib/demo-alvorada";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -72,6 +73,7 @@ type ReceitaGerada = {
   salva: boolean;
   registro: Database["public"]["Tables"]["oricse_portal_receitas"]["Insert"] & { id: string };
   nome: string;
+  hashConsulta?: string;
 };
 
 type PerfilEmissor = Awaited<ReturnType<typeof obterPerfilPessoa>>;
@@ -298,10 +300,11 @@ export function Receituario({
       : undefined,
   }), [tipoReceita, data, endereco, perfilEmissor, padraoReceita]);
 
-  async function registrarReceita({ registro, nome, documento }: ReceitaGerada, accessToken: string) {
+  async function registrarReceita({ registro, nome, documento, hashConsulta }: ReceitaGerada, accessToken: string) {
     const anexo = await enviarAnexoPortal({ data: {
       accessToken, clinicaId: registro.clinica_id, animalId: registro.animal_id, registroId: registro.id,
-      categoria: "receitas", tutorId: registro.tutor_id, nome, base64: documento.output("datauristring"),
+      categoria: "receitas", tutorId: registro.tutor_id, nome, hashConsulta,
+      tipoReceitaQr: hashConsulta ? (registro.tipo === "especial" ? "especial" : "normal") : undefined, base64: documento.output("datauristring"),
     } });
     const { error } = await supabaseBanco.from("oricse_portal_receitas").upsert({
       ...registro, drive_arquivo_id: anexo.arquivoId,
@@ -366,21 +369,26 @@ export function Receituario({
           const logoClinica = especial && padraoReceita
             ? await prepararLogoDocumento(padraoReceita.identidade, padraoReceita.modelo.usarLogo)
             : undefined;
+          const registroId = crypto.randomUUID();
+          const segredo = enviarPortal && clinicaComQrReceita(vinculo.clinicaId) ? gerarSegredoReceita() : null;
           const dadosPdf = {
             ...dadosEmissao, observacoes: observacoes.trim(), textoFinalReceita: textoPadraoSelecionado, tipo: tipoReceita, profissional,
             especie: especie === "Outro" ? outraEspecie.trim() : especie, posicoesSelos, selos, papel,
             logoClinica, nomeClinica: padraoReceita?.identidade.nome,
+            urlConsultaPublica: segredo ? `${RECEITA_CONSULTA_BASE}#${registroId}.${segredo}` : undefined,
           };
+          // Conferir a página antes de consumir um número oficial de receita controlada.
           const previa = await criarReceituario({ ...dadosPdf, numero: especial ? "000000/0000" : undefined });
           const numero = especial ? await emitirReceitaControladaNoBanco(dadosEmissao) : undefined;
           const documento = especial ? await criarReceituario({ ...dadosPdf, numero }) : previa;
+          const hashConsulta = segredo ? await hashReceita(segredo) : undefined;
           const pacienteArquivo = paciente.trim().replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 120).toLowerCase();
           const titulo = especial ? "Receita de controle especial" : "Receita veterinária";
           const nome = `${especial ? "receita-controle-especial" : "receituario"}-${pacienteArquivo || "oricse"}.pdf`;
           receita = {
-            chave, documento, nome, salva: false,
+            chave, documento, nome, hashConsulta, salva: false,
             registro: {
-              id: crypto.randomUUID(), clinica_id: vinculo.clinicaId, animal_id: vinculo.animalId,
+              id: registroId, clinica_id: vinculo.clinicaId, animal_id: vinculo.animalId,
               tutor_id: vinculo.tutorId, tipo: tipoReceita, numero: numero || null, titulo,
               prescritor_nome: profissional.nomeCompleto, prescritor_crmv: `CRMV-${profissional.crmvUf} ${profissional.crmv}`,
               emitida_em: hojeNoBrasil(), resumo: itens.map(item => item.medicamento.trim()).filter(Boolean).join(", ") || null,
@@ -438,6 +446,9 @@ export function Receituario({
             <div><h2 className="font-display font-semibold text-foreground">Portal do Tutor</h2><p className="mt-1 text-sm text-muted-foreground">Toda receita é salva no prontuário. Marque para liberar o PDF ao tutor deste animal.</p></div>
             <input type="checkbox" checked={enviarPortal} onChange={(e) => { setEnviarPortal(e.target.checked); if (e.target.checked) { setMotivoOcultacao(""); setMotivoOutro(""); } }} className="h-5 w-5 accent-primary" aria-label="Enviar para o Portal do Tutor" />
           </div>
+          {enviarPortal && clinicaComQrReceita(vinculo.clinicaId) && <p className="mt-3 rounded-xl border p-3 text-sm">
+            <strong>QR automático por 30 dias.</strong> Quem tiver o QR pode abrir o PDF inteiro, sem login. Não serve para venda ou dispensação.
+          </p>}
           <div className={`mt-3 rounded-xl border p-3 ${enviarPortal ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}`}>
             <strong className="text-sm">Enviar para o Portal do Tutor: {enviarPortal ? "Sim" : "Não"}</strong>
             {!enviarPortal && <div className="mt-3 space-y-3"><label className="block"><span className={rotulo}>Motivo obrigatório</span><select value={motivoOcultacao} onChange={(e) => { setMotivoOcultacao(e.target.value); if (e.target.value !== "outro") setMotivoOutro(""); }} className={campo}><option value="">Selecione o motivo</option>{MOTIVOS_OCULTACAO.map(([valor,nome]) => <option key={valor} value={valor}>{nome}</option>)}</select></label>{motivoOcultacao === "outro" && <label className="block"><span className={rotulo}>Explique o motivo</span><textarea value={motivoOutro} onChange={(e) => setMotivoOutro(e.target.value)} rows={3} className={campo} placeholder="Descreva por que esta receita não deve aparecer no portal" /></label>}</div>}
