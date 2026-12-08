@@ -1,3 +1,4 @@
+import { decodificarImagemDaAssinatura } from "@/lib/assinatura-imagens";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ChevronLeft, ChevronRight, Trash2, X } from "lucide-react";
@@ -217,10 +218,8 @@ export function AssinarDocumento() {
       } else {
         pdf = await PDFDocument.create();
         const dataUrl = doc.imagem!;
-        const bin = await (await fetch(dataUrl)).arrayBuffer();
-        const img = /^data:image\/png/i.test(dataUrl)
-          ? await pdf.embedPng(bin)
-          : await pdf.embedJpg(bin);
+        const imagem = decodificarImagemDaAssinatura(dataUrl);
+        const img = imagem.tipo === "png" ? await pdf.embedPng(imagem.bytes) : await pdf.embedJpg(imagem.bytes);
         const p = pdf.addPage([img.width, img.height]);
         p.drawImage(img, { x: 0, y: 0, width: img.width, height: img.height });
       }
@@ -231,8 +230,8 @@ export function AssinarDocumento() {
         if (!url) continue;
         let img = cache.get(item.tipo);
         if (!img) {
-          const bin = await (await fetch(url)).arrayBuffer();
-          img = await pdf.embedPng(bin);
+          const imagem = decodificarImagemDaAssinatura(url);
+          img = imagem.tipo === "png" ? await pdf.embedPng(imagem.bytes) : await pdf.embedJpg(imagem.bytes);
           cache.set(item.tipo, img);
         }
         const p = pdf.getPage(item.pagina);
@@ -248,11 +247,15 @@ export function AssinarDocumento() {
       const a = document.createElement("a");
       a.href = url;
       a.download = nomePdfComImagens(doc.nome);
+      document.body.appendChild(a);
       a.click();
+      a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       toast.success("PDF com imagem de assinatura ou carimbo gerado. Não foi assinado digitalmente.");
-    } catch {
-      toast.error("Não foi possível gerar o PDF com as imagens.");
+    } catch (erro) {
+      const detalhe = erro instanceof Error && /imagem PNG ou JPEG|formato informado/.test(erro.message)
+        ? erro.message : "";
+      toast.error(detalhe || "Não foi possível gerar o PDF com as imagens. Confira se o PDF permite alterações e tente novamente.");
     } finally {
       setSalvando(false);
     }
