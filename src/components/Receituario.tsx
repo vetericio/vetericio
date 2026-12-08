@@ -348,7 +348,11 @@ export function Receituario({
     setPosicoesSelos((atual) => ({ ...atual, [tipo]: atual[tipo] ?? POSICOES_PADRAO[tipo] }));
   };
 
+  const comQrNaEmissao = Boolean(vinculo &&
+    (edicao ? edicao.comQr : enviarPortal && clinicaComQrReceita(vinculo.clinicaId)));
+
   const rodapePrevia = useMemo(() => ({
+    reservarQr: comQrNaEmissao,
     tipo: tipoReceita,
     data,
     endereco,
@@ -356,7 +360,7 @@ export function Receituario({
     papel: tipoReceita === "normal" && padraoReceita
       ? { clinica: padraoReceita.identidade, fundo: null, logo: "" }
       : undefined,
-  }), [tipoReceita, data, endereco, perfilEmissor, padraoReceita]);
+  }), [tipoReceita, data, endereco, perfilEmissor, padraoReceita, comQrNaEmissao]);
 
   async function registrarReceita({ registro, nome, documento, hashConsulta, dadosEditaveis }: ReceitaGerada, accessToken: string) {
     const anexo = await enviarAnexoPortal({ data: {
@@ -431,8 +435,7 @@ export function Receituario({
             ? await prepararLogoDocumento(padraoReceita.identidade, padraoReceita.modelo.usarLogo)
             : undefined;
           const registroId = edicao ? edicaoId : crypto.randomUUID();
-          const segredo = (edicao ? edicao.comQr : enviarPortal && clinicaComQrReceita(vinculo.clinicaId))
-            ? gerarSegredoReceita() : null;
+          const segredo = comQrNaEmissao ? gerarSegredoReceita() : null;
           const dadosPdf = {
             ...dadosEmissao, observacoes: observacoes.trim(), textoFinalReceita: textoPadraoSelecionado, tipo: tipoReceita, profissional,
             especie: especie === "Outro" ? outraEspecie.trim() : especie, posicoesSelos, selos, papel,
@@ -467,7 +470,7 @@ export function Receituario({
             accessToken: token, clinicaId: vinculo.clinicaId, registroId: edicaoId, revisao: edicao.revisao,
             dadosEditaveis, hashConsulta: receita.hashConsulta, base64: receita.documento.output("datauristring"),
           }});
-          setEdicao({ ...edicao, revisao: resultado.revisao, ficha: dadosEditaveis, original: null });
+          setEdicao({ ...edicao, revisao: resultado.revisao, ficha: dadosEditaveis, original: null, qrNovo: false });
           setOriginalEdicao(null);
           if (!resultado.somenteAtual) toast.warning("PDF atualizado. A cópia substituída não saiu da pasta do Drive; o ORICSE já mostra só a nova.");
         } else {
@@ -475,7 +478,10 @@ export function Receituario({
         }
         receita.salva = true;
         onSalva?.();
-        toast.success(edicao ? "Receita atualizada. O QR já entregue abre o PDF novo." : receita.registro.visivel_tutor
+        toast.success(edicao
+          ? edicao.qrNovo ? "Receita atualizada com QR no mesmo registro."
+            : edicao.comQr ? "Receita atualizada. O QR já entregue abre o PDF novo." : "Receita atualizada."
+          : receita.registro.visivel_tutor
           ? "Receita salva no prontuário e disponível no Portal do Tutor."
           : "Receita salva no prontuário com acesso interno.");
       }
@@ -531,7 +537,7 @@ export function Receituario({
     <Container className={embutido ? "mx-auto w-full max-w-3xl space-y-4 py-2 pb-5" : "mx-auto w-full max-w-3xl space-y-4 px-4 py-5 pb-28"}>
       {!embutido && <section>
         <h1 className="font-display text-xl font-semibold text-foreground">{edicaoId ? "Editar receita existente" : "Receituário"}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{edicao ? (edicao.comQr ? "As alterações ficam no mesmo registro. O QR já entregue não muda." : "As alterações ficam no mesmo registro.") : "Preencha somente o necessário e a receita sai completa."}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{edicao ? (edicao.qrNovo ? "Ao salvar, esta receita ganha um QR de consulta no mesmo registro." : edicao.comQr ? "As alterações ficam no mesmo registro. O QR já entregue continua válido." : "As alterações ficam no mesmo registro.") : "Preencha somente o necessário e a receita sai completa."}</p>
       </section>}
 
       {erroRegistro && <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
@@ -567,8 +573,8 @@ export function Receituario({
             <div><h2 className="font-display font-semibold text-foreground">Portal do Tutor</h2><p className="mt-1 text-sm text-muted-foreground">Toda receita é salva no prontuário. Marque para liberar o PDF ao tutor deste animal.</p></div>
             <input type="checkbox" disabled={Boolean(edicao)} checked={enviarPortal} onChange={(e) => { setEnviarPortal(e.target.checked); if (e.target.checked) { setMotivoOcultacao(""); setMotivoOutro(""); } }} className="h-5 w-5 accent-primary" aria-label="Enviar para o Portal do Tutor" />
           </div>
-          {enviarPortal && clinicaComQrReceita(vinculo.clinicaId) && <p className="mt-3 rounded-xl border p-3 text-sm">
-            <strong>QR automático por 30 dias.</strong> Quem tiver o QR pode abrir o PDF inteiro, sem login. Não serve para venda ou dispensação.
+          {comQrNaEmissao && <p className="mt-3 rounded-xl border p-3 text-sm">
+            <strong>QR automático por 30 dias a partir da emissão original.</strong> Quem tiver o QR pode abrir o PDF inteiro, sem login. Não serve para venda ou dispensação.
           </p>}
           <div className={`mt-3 rounded-xl border p-3 ${enviarPortal ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}`}>
             <strong className="text-sm">Enviar para o Portal do Tutor: {enviarPortal ? "Sim" : "Não"}</strong>

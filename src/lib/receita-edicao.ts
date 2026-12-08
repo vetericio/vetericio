@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { formatoSegredoReceita } from "@/lib/receita-consulta";
+import { clinicaComQrReceita, consultaReceitaAutorizada, formatoSegredoReceita } from "@/lib/receita-consulta";
 
 const campo = z.string().max(500);
 const item = z.object({
@@ -26,4 +26,19 @@ export function noPrazoParaEditarReceita(criadaEm: unknown, agora = Date.now()):
 export function hashesQrDaReceita(metadata: Record<string, unknown>): string[] {
   const lista = [metadata.consulta_receita_hash, ...(Array.isArray(metadata.consulta_receita_hashes) ? metadata.consulta_receita_hashes : [])];
   return [...new Set(lista.filter((v): v is string => typeof v === "string" && formatoSegredoReceita.test(v)))];
+}
+
+/** Nunca reativa um QR revogado, vencido ou com metadados parciais. */
+export function estadoQrNaEdicao(
+  clinicaId: string, metadata: Record<string, unknown>,
+  receita: { tutor_id: string | null; tipo: string; visivel_tutor: boolean | null; created_at: string | null },
+  agora = Date.now(),
+): "manter" | "gerar" | "nenhum" {
+  if (!clinicaComQrReceita(clinicaId) || receita.tipo !== "normal" || !receita.tutor_id ||
+    receita.visivel_tutor !== true || !noPrazoParaEditarReceita(receita.created_at, agora) ||
+    metadata.consulta_receita_revogada_em != null || metadata.consulta_receita_revogada_por != null) return "nenhum";
+  if (hashesQrDaReceita(metadata).length > 0) {
+    return consultaReceitaAutorizada(metadata, receita, agora) ? "manter" : "nenhum";
+  }
+  return Object.keys(metadata).some(chave => chave.startsWith("consulta_receita_")) ? "nenhum" : "gerar";
 }

@@ -214,7 +214,9 @@ function desenharSelo(
   }
 }
 
-type DadosRodape = Pick<DadosReceituario, "tipo" | "endereco" | "data" | "profissional" | "papel">;
+type DadosRodape = Pick<DadosReceituario, "tipo" | "endereco" | "data" | "profissional" | "papel"> & { reservarQr?: boolean };
+
+const AVISOS_QR = ["QR de consulta ao PDF original.", "Não substitui a receita.", "Não autoriza venda ou dispensação."];
 
 function layoutRodapeReceituario(doc: DocumentoPDF, dados: DadosRodape) {
   const personalizado = Boolean(dados.papel && dados.tipo !== "especial");
@@ -231,21 +233,27 @@ function layoutRodapeReceituario(doc: DocumentoPDF, dados: DadosRodape) {
   const endereco = [dados.endereco.trim(), contato].filter(Boolean)
     .flatMap((linha) => doc.splitTextToSize(linha, largura) as string[]);
   const rodapeY = personalizado ? altura - 62 : altura - margem - (Math.max(endereco.length, 1) + 1) * 12 - 8;
+  const qrX = larguraPagina - margem - 136;
+  const larguraSelos = dados.reservarQr ? qrX - 6 : larguraPagina;
   doc.setFontSize(9);
-  const contatos = linhasProfissional(dados).flatMap((linha) => doc.splitTextToSize(linha, largura) as string[]);
-  const alturaIdentificacao = 14 + 11 * contatos.length;
+  const contatos = linhasProfissional(dados).flatMap((linha) =>
+    doc.splitTextToSize(linha, Math.min(largura, larguraSelos - 22)) as string[]);
+  const alturaIdentificacao = Math.max(14 + 11 * contatos.length, dados.reservarQr ? 47 : 0);
   const linhaY = rodapeY - alturaIdentificacao;
   // A prévia completa do rodapé é a área interativa.
   // A reserva de conteúdo da receita permanece independente da edição.
   const topo = linhaY - 5 - ALTURA_SELOS - 23;
   const fim = rodapeY - 7;
-  const areaSelos = { x: 0, y: topo, largura: larguraPagina, altura: fim - topo };
-  const centro = larguraPagina / 2;
+  const areaSelos = { x: 0, y: topo, largura: larguraSelos, altura: fim - topo };
+  const centro = larguraSelos / 2;
+  const qrRodape = dados.reservarQr ? {
+    x: qrX + 33, y: linhaY - 56, tamanho: 70, textos: AVISOS_QR,
+  } : null;
   const municipio = dados.papel ? dados.papel.clinica.municipio : "Belo Horizonte";
   const data = formatarDataExtensoDocumento(dados.data.trim() || new Date().toLocaleDateString("pt-BR")).replace(/\.$/, "");
   const alinhamento = personalizado ? "center" : "right";
   const textos = [
-    { valor: `${municipio ? municipio + ", " : ""}${data}.`, x: personalizado ? centro : margem + largura,
+    { valor: `${municipio ? municipio + ", " : ""}${data}.`, x: personalizado ? larguraPagina / 2 : margem + largura,
       y: linhaY - 5 - ALTURA_SELOS - 10, tamanho: 10, alinhamento },
     ...contatos.map((valor, indice) => ({
       valor, x: centro, y: linhaY + 13 + indice * 11, tamanho: 9, alinhamento: "center" as const,
@@ -256,7 +264,7 @@ function layoutRodapeReceituario(doc: DocumentoPDF, dados: DadosRodape) {
       largura: doc.getTextWidth(texto.valor) };
   });
   return { areaSelos, margem, largura, larguraPagina, endereco, rodapeY, linhaY, centro, textos, personalizado,
-    topo, fim };
+    topo, fim, qrRodape };
 }
 
 export async function prepararPreviaRodapeReceituario(dados: DadosRodape) {
@@ -307,10 +315,10 @@ export async function criarReceituario(dados: DadosReceituario, rotulo?: RotuloV
 async function renderizarReceituario(dados: DadosReceituario, tamanho: number, qr?: string, rotulo?: RotuloVia) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a4" });
-  const rodape = layoutRodapeReceituario(doc, dados);
+  const rodape = layoutRodapeReceituario(doc, { ...dados, reservarQr: Boolean(qr) });
   const { personalizado, margem, largura, endereco, rodapeY, areaSelos } = rodape;
   const limiteAssinatura = rodape.linhaY - 5 - ALTURA_SELOS - 28;
-  const limiteConteudo = limiteAssinatura - (qr ? 84 : 0);
+  const limiteConteudo = limiteAssinatura;
   const passo = tamanho + 4;
   const exigirEspaco = (altura = passo) => {
     if (y + altura > limiteConteudo) throw new ReceitaNaoCabeEmUmaPagina();
@@ -501,17 +509,13 @@ async function renderizarReceituario(dados: DadosReceituario, tamanho: number, q
     escrever(dados.textoFinalReceita.trim());
   }
 
-  if (qr) {
-    const qrY = limiteAssinatura - 74;
-    doc.addImage(qr, "PNG", margem + largura - 72, qrY, 72, 72);
+  if (qr && rodape.qrRodape) {
+    const pos = rodape.qrRodape;
+    doc.addImage(qr, "PNG", pos.x, pos.y, pos.tamanho, pos.tamanho);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(9);
+    doc.setFontSize(7.2);
     doc.setTextColor(0);
-    doc.text([
-      "QR de consulta ao PDF original.",
-      "Não substitui a via válida da receita e não autoriza",
-      "venda ou dispensação de medicamentos.",
-    ], margem + largura - 80, qrY + 20, { align: "right" });
+    doc.text(pos.textos, pos.x + pos.tamanho / 2, pos.y + pos.tamanho + 7, { align: "center" });
   }
 
   const paginaFinal = doc.getNumberOfPages();
