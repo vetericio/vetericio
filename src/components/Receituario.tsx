@@ -380,26 +380,30 @@ export function Receituario({
       }))
     : "";
 
+  function informarErroReceita(mensagem: string) {
+    setErroRegistro(mensagem);
+  }
+
   const gerar = async (acao: AcaoReceita, vias?: 1 | 2) => {
     if (demoAlvorada) return void toast.info(AVISO_DEMO_DOCUMENTOS);
     if (processando.current || carregandoDados || !vinculo || (edicaoId && !edicao)) return;
-    if (originalEdicao && !viOriginal) return void toast.error("Confira o PDF original antes de salvar a alteração.");
-    if (!paciente.trim()) return void toast.error("Informe o nome do paciente.");
-    if (!endereco.trim()) return void toast.error("Confirme o endereço da clínica para o rodapé do receituário.");
-    if (!telefoneTutor.trim()) return void toast.error("Informe o telefone do tutor.");
-    if (!itens.some((item) => item.medicamento.trim())) return void toast.error("Informe ao menos um medicamento.");
+    if (originalEdicao && !viOriginal) return void informarErroReceita("Confira o PDF original antes de salvar a alteração.");
+    if (!paciente.trim()) return void informarErroReceita("Informe o nome do paciente.");
+    if (!endereco.trim()) return void informarErroReceita("Confirme o endereço da clínica para o rodapé do receituário.");
+    if (!telefoneTutor.trim()) return void informarErroReceita("Informe o telefone do tutor.");
+    if (!itens.some((item) => item.medicamento.trim())) return void informarErroReceita("Informe ao menos um medicamento.");
     if (itens.some((item) => item.medicamento.trim() && item.intervalo === "outro" && !item.intervaloOutro?.trim())) {
-      return void toast.error("Digite o intervalo dos medicamentos marcados como Outro.");
+      return void informarErroReceita("Digite o intervalo dos medicamentos marcados como Outro.");
     }
-    if (!especie) return void toast.error("Selecione a espécie.");
-    if (especie === "Outro" && !outraEspecie.trim()) return void toast.error("Informe a outra espécie.");
-    if (tipoReceita === "especial" && (!tutor.trim() || !enderecoTutor.trim() || !cpfTutor.trim())) return void toast.error("Receita de controle especial exige tutor, CPF/CNPJ e endereço do tutor.");
-    if (!enviarPortal && !motivoOcultacao) return void toast.error("Selecione o motivo para não enviar a receita ao Portal do Tutor.");
-    if (!enviarPortal && motivoOcultacao === "outro" && motivoOutro.trim().length < 3) return void toast.error("Explique o motivo em pelo menos 3 caracteres.");
-    if (!padraoReceita) return void toast.error("Não foi possível carregar o padrão da clínica. Reabra a receita antes de emitir.");
+    if (!especie) return void informarErroReceita("Selecione a espécie.");
+    if (especie === "Outro" && !outraEspecie.trim()) return void informarErroReceita("Informe a outra espécie.");
+    if (tipoReceita === "especial" && (!tutor.trim() || !enderecoTutor.trim() || !cpfTutor.trim())) return void informarErroReceita("Receita de controle especial exige tutor, CPF/CNPJ e endereço do tutor.");
+    if (!enviarPortal && !motivoOcultacao) return void informarErroReceita("Selecione o motivo para não enviar a receita ao Portal do Tutor.");
+    if (!enviarPortal && motivoOcultacao === "outro" && motivoOutro.trim().length < 3) return void informarErroReceita("Explique o motivo em pelo menos 3 caracteres.");
+    if (!padraoReceita) return void informarErroReceita("Não foi possível carregar o padrão da clínica. Reabra a receita antes de emitir.");
     const textoPadraoSelecionado = orientacoesPadrao;
     if (/\{\{[a-z_]+\}\}/.test(textoPadraoSelecionado)) {
-      return void toast.error("Revise o texto final da receita nas Configurações da clínica.");
+      return void informarErroReceita("Revise o texto final da receita nas Configurações da clínica.");
     }
     const textoFinal = [observacoes.trim(), textoPadraoSelecionado].filter(Boolean).join("\n\n");
     const dadosEmissao = {
@@ -493,7 +497,7 @@ export function Receituario({
         else receita.documento.save(receita.nome);
       }
     } catch (erro) {
-      setErroRegistro(erro instanceof Error ? erro.message : "Não foi possível concluir a emissão da receita.");
+      informarErroReceita(erro instanceof Error && erro.message ? erro.message : "O servidor não confirmou a receita. O formulário continua aberto; confira no prontuário antes de tentar de novo.");
     } finally {
       processando.current = false;
       setAcaoAtual(null);
@@ -540,9 +544,6 @@ export function Receituario({
         <p className="mt-1 text-sm text-muted-foreground">{edicao ? (edicao.qrNovo ? "Ao salvar, esta receita ganha um QR de consulta no mesmo registro." : edicao.comQr ? "As alterações ficam no mesmo registro. O QR já entregue continua válido." : "As alterações ficam no mesmo registro.") : "Preencha somente o necessário e a receita sai completa."}</p>
       </section>}
 
-      {erroRegistro && <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
-        {erroRegistro}
-      </p>}
       {originalEdicao && <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
         <h2 className="font-display font-semibold">PDF original desta receita</h2>
         <p className="mt-1 text-sm text-muted-foreground">Este arquivo foi emitido sem formulário salvo. Confira a prescrição abaixo e preencha os campos da correção. Ao salvar, o PDF será substituído na mesma receita.</p>
@@ -700,7 +701,10 @@ export function Receituario({
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm"><h2 className="font-display font-semibold text-foreground">Final da receita</h2><div className="mt-3 grid gap-3 sm:grid-cols-[0.7fr_1.3fr]"><label><span className={rotulo}>Data</span><input value={data} readOnly={Boolean(edicao)} onChange={(e) => setData(e.target.value)} className={campo} placeholder="dd/mm/aaaa" /></label><label><span className={rotulo}>Endereço da clínica</span><textarea value={endereco} onChange={(e) => setEndereco(e.target.value)} rows={2} className={campo} placeholder="Endereço cadastrado da clínica" /></label></div><p className="mt-2 text-xs text-muted-foreground">A data e o endereço da clínica aparecem no PDF. O endereço pessoal do profissional não é utilizado.</p></section>
 
       </fieldset>
-      {vinculo && !demoAlvorada && <div className={embutido ? "mt-4 grid w-full grid-cols-2 sm:flex sm:justify-end gap-1.5 rounded-2xl border bg-card p-1.5 shadow-sm sm:gap-2 sm:p-2" : "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-3xl grid-cols-2 sm:flex sm:justify-end gap-1.5 rounded-2xl border bg-card p-1.5 shadow-lg sm:gap-2 sm:p-2"}>
+      {vinculo && !demoAlvorada && <div className={embutido ? "mt-4 grid w-full grid-cols-2 sm:flex sm:flex-wrap sm:justify-end gap-1.5 rounded-2xl border bg-card p-1.5 shadow-sm sm:gap-2 sm:p-2" : "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-3xl grid-cols-2 sm:flex sm:flex-wrap sm:justify-end gap-1.5 rounded-2xl border bg-card p-1.5 shadow-lg sm:gap-2 sm:p-2"}>
+        {erroRegistro && <p role="alert" className="col-span-full w-full basis-full rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
+          {erroRegistro}
+        </p>}
         {ACOES_RECEITA.filter(([acao]) => tipoReceita === "normal" || acao !== "imprimir").map(([acao, rotuloAcao, Icone]) => (
           <button key={acao} type="button" onClick={() => solicitarAcao(acao)} disabled={Boolean(acaoAtual) || carregandoDados || Boolean(originalEdicao && !viOriginal)}
             className={`flex min-h-11 items-center justify-center gap-1 rounded-xl px-1 text-xs font-semibold disabled:opacity-60 sm:gap-2 sm:px-3 sm:text-sm ${acao === "salvar" ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border hover:bg-muted"}`}>
