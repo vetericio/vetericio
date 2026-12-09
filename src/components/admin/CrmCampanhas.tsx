@@ -40,7 +40,6 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
   const revisaoFinal=useRef<{id:string;hash:string;total:number}|null>(null);
   const total=previaPublico?.total??0;
   const [emailPronto,setEmailPronto]=useState(false);
-  const [pendenciasEmail,setPendenciasEmail]=useState<string[]>([]);
   const [espelhos,setEspelhos]=useState<Record<string,string>>({});
   const [campanhas,setCampanhas]=useState<Campanha[]>([]);
   const [campanhasWhatsApp,setCampanhasWhatsApp]=useState<CampanhaWhatsAppSalva[]>([]);
@@ -73,7 +72,7 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
           consulta ? chama("oricse_crm_whatsapp_listar") : {data:[],error:null},
         ]);
         if(d.error||c.error||w.error) throw new Error();
-        if(ativo){setLinhas(d.data??[]);setCampanhas(c.data??[]);setCampanhasWhatsApp(w.data??[]);setEspelhos(Object.fromEntries((g.data??[]).map((x:{campanha_id:string;google_estado:string})=>[x.campanha_id,x.google_estado])));setEmailPronto(conexaoEmail?.campanhas===true && conexaoEmail.remetentePronto===true);setPendenciasEmail(conexaoEmail?.pendencias??[]);}
+        if(ativo){setLinhas(d.data??[]);setCampanhas(c.data??[]);setCampanhasWhatsApp(w.data??[]);setEspelhos(Object.fromEntries((g.data??[]).map((x:{campanha_id:string;google_estado:string})=>[x.campanha_id,x.google_estado])));setEmailPronto(conexaoEmail?.campanhas===true && conexaoEmail.remetentePronto===true);}
       } catch {if(ativo)setErro("Não foi possível carregar as campanhas.");}
       finally {if(ativo)setCarregando(false);}
     })();
@@ -283,7 +282,7 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
       {canal==="email" && <p className="rounded-xl border bg-card px-4 py-3 text-sm">
         <strong>De:</strong> {REMETENTE_CAMPANHAS_ORICSE} · Envio pela conta Gmail comercial. Use o remetente configurado para o Resend. Até 100 destinatários por lote, sujeitos à cota diária da conta e ao estado da fila.
         {total>maxDestinosEmail && <span className="mt-1 block text-destructive">Divida a campanha em lotes de até 100 destinatários.</span>}
-        {!carregando && !emailPronto && <span className="mt-1 block text-destructive">{pendenciasEmail.join(" ")||"Confira a autorização e o remetente no Gmail comercial."}</span>}
+        {!carregando && !emailPronto && <span className="mt-1 block text-destructive">Confira a autorização e o remetente no Gmail comercial.</span>}
       </p>}
       <div hidden={!mensagemLiberada || canal!=="email"}>
         <CrmCampanhaEditor key={chaveEditor} abrirDireto rascunhoInicial={aberto?.dados} totalElegiveis={total} permitirArquivos permitirImagens
