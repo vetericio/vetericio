@@ -4,8 +4,7 @@ import { REMETENTE_CAMPANHAS_ORICSE } from "@/lib/oricse-crm-remetente";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, FileText, Mail, MessageCircle, UsersRound } from "lucide-react";
 import { supabaseBanco } from "@/integrations/supabase/client";
-import { importarAssinaturaGoogleCrm } from "@/lib/oricse-crm-gmail.functions";
-import { consultarStatusSenderCrm } from "@/lib/oricse-crm-sender.functions";
+import { consultarStatusGmailCrm, importarAssinaturaGoogleCrm } from "@/lib/oricse-crm-gmail.functions";
 import { AdminProgress } from "@/components/admin/AdminProgress";
 import { CrmCampanhaEditor, type DadosCrmCampanhaEditor } from "./CrmCampanhaEditor";
 import { CrmPublicoCampanha, type PreviaPublicoCrmCampanha, type PublicoCrmCampanha } from "./CrmPublicoCampanha";
@@ -15,6 +14,7 @@ import { CrmCampanhaWhatsApp } from "./CrmCampanhaWhatsApp";
 const rascunhos = () => (supabaseBanco as any).from("oricse_crm_campanhas_rascunhos");
 const contatos = () => (supabaseBanco as any).from("oricse_crm_comercial_contatos");
 const maxAnexos = LIMITE_ARQUIVOS_CAMPANHA;
+const maxDestinosEmail = 100;
 type Linha = { id: string; assunto: string; criado_em: string };
 type Campanha = {campanha_id:string; assunto:string; horario:string; estado:string; total:number; enviados:number;
   provedor?:"gmail"|"sender";sender_estado?:string|null;
@@ -39,8 +39,8 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
   const versaoConsulta=useRef(0);
   const revisaoFinal=useRef<{id:string;hash:string;total:number}|null>(null);
   const total=previaPublico?.total??0;
-  const [senderPronto,setSenderPronto]=useState(false);
-  const [pendenciasSender,setPendenciasSender]=useState<string[]>([]);
+  const [emailPronto,setEmailPronto]=useState(false);
+  const [pendenciasEmail,setPendenciasEmail]=useState<string[]>([]);
   const [espelhos,setEspelhos]=useState<Record<string,string>>({});
   const [campanhas,setCampanhas]=useState<Campanha[]>([]);
   const [campanhasWhatsApp,setCampanhasWhatsApp]=useState<CampanhaWhatsAppSalva[]>([]);
@@ -64,16 +64,16 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
     setErro("");
     void (async ()=>{
       try {
-        const [d,c,g,sender,w]=await Promise.all([
+        const [d,c,g,conexaoEmail,w]=await Promise.all([
           consulta ? {data:[],error:null} : rascunhos().select("id,assunto,criado_em").is("lote_origem_id",null).order("criado_em",{ ascending:false }).order("id",{ ascending:false }).limit(20),
           consulta ? chama("oricse_crm_campanha_listar") : {data:[],error:null},
           consulta ? chama("oricse_crm_campanha_espelhos") : {data:[],error:null},
           consulta ? null : supabaseBanco.auth.getSession().then(({data})=>data.session?.access_token
-            ? consultarStatusSenderCrm({data:{accessToken:data.session.access_token}}).catch(()=>null) : null),
+            ? consultarStatusGmailCrm({data:{accessToken:data.session.access_token}}).catch(()=>null) : null),
           consulta ? chama("oricse_crm_whatsapp_listar") : {data:[],error:null},
         ]);
         if(d.error||c.error||w.error) throw new Error();
-        if(ativo){setLinhas(d.data??[]);setCampanhas(c.data??[]);setCampanhasWhatsApp(w.data??[]);setEspelhos(Object.fromEntries((g.data??[]).map((x:{campanha_id:string;google_estado:string})=>[x.campanha_id,x.google_estado])));setSenderPronto(sender?.pronto===true);setPendenciasSender(sender?.pendencias??[]);}
+        if(ativo){setLinhas(d.data??[]);setCampanhas(c.data??[]);setCampanhasWhatsApp(w.data??[]);setEspelhos(Object.fromEntries((g.data??[]).map((x:{campanha_id:string;google_estado:string})=>[x.campanha_id,x.google_estado])));setEmailPronto(conexaoEmail?.campanhas===true && conexaoEmail.remetentePronto===true);setPendenciasEmail(conexaoEmail?.pendencias??[]);}
       } catch {if(ativo)setErro("Não foi possível carregar as campanhas.");}
       finally {if(ativo)setCarregando(false);}
     })();
@@ -184,12 +184,7 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
   async function prepararRevisao(dados:DadosCrmCampanhaEditor) {
     revisaoFinal.current=null;
     if(!publico||!mensagemLiberada||!total)throw new Error();
-    if(total>2500)throw new Error("O Sender gratuito aceita até 2.500 destinatários por campanha.");
-    if(dados.anexos.length)
-      throw new Error("Campanhas pelo Sender aceitam imagens no e-mail, mas não arquivos anexos.");
-    const imagens=[...(dados.assinaturaImagens??[]),...(dados.imagensMensagem??[])];
-    if(imagens.some(a=>tamanhoBase64(a.base64)>2_500_000)||imagens.reduce((n,a)=>n+tamanhoBase64(a.base64),0)>5_000_000)
-      throw new Error("Imagens do Sender: até 2,5 MB por imagem e 5 MB no total.");
+    if(total>maxDestinosEmail)throw new Error("Divida a campanha em lotes de até 100 destinatários.");
     const id=await salvar(dados);
     const {data,error}=await chama("oricse_crm_campanha_revisar_publico",{p_rascunho:id});
     const previa=data?.[0];
@@ -199,8 +194,8 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
   }
   async function agendar(dados: DadosCrmCampanhaEditor) {
     const r=revisaoFinal.current;
-    if(!senderPronto||!dados.agendadoPara||!r||r.total!==total)throw new Error("O Sender ainda não está pronto. Revise novamente antes de agendar.");
-    const final=await chama("oricse_crm_campanha_agendar_sender_lotes",{p_rascunho:r.id,p_assinatura_revisao:r.hash,p_total:r.total});
+    if(!emailPronto||!dados.agendadoPara||!r||r.total!==total||r.total>maxDestinosEmail)throw new Error("O canal de e-mail ainda não está pronto. Revise novamente antes de agendar.");
+    const final=await chama("oricse_crm_campanha_agendar",{p_rascunho:r.id,p_assinatura_revisao:r.hash,p_total:r.total});
     if(final.error||typeof final.data!=="string")throw new Error("Agendamento não confirmado. Confira a lista antes de tentar de novo.");
     setAberto(null);alterarPublico(null);irParaConsulta?.();
     setAtualizacao(n=>n+1);
@@ -276,7 +271,7 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
           <button type="button" className="rounded-full border bg-card px-3 py-1.5 hover:border-primary" onClick={()=>alterarPublico({modo:"segmento",resposta:"sem_resposta"})}>Sem resposta por e-mail</button>
         </div>
         <CrmPublicoCampanha canal={canal} valor={publico} onChange={alterarPublico} onConsultar={consultarPublico} aConsultar={consultaPublico} previa={previaPublico} erro={erroPublico} />
-        <button type="button" disabled={!total||total>(canal==="whatsapp"?100_000:2500)||!!erroPublico||consultaPublico} onClick={()=>setMensagemLiberada(true)}
+        <button type="button" disabled={!total||total>(canal==="whatsapp"?100_000:maxDestinosEmail)||!!erroPublico||consultaPublico} onClick={()=>setMensagemLiberada(true)}
           className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-xl bg-primary px-4 text-sm font-black text-primary-foreground disabled:opacity-45">
           Continuar com {total.toLocaleString("pt-BR")} {total===1?"contato":"contatos"} <ArrowRight size={17} aria-hidden="true"/>
         </button>
@@ -286,14 +281,14 @@ export function CrmCampanhas({ revisao, canalInicial="email", emailInicial, cons
         <button type="button" className="inline-flex items-center gap-1 font-bold text-primary" onClick={()=>{setMensagemLiberada(false);revisaoFinal.current=null;}}><ArrowLeft size={15} aria-hidden="true"/> Alterar público</button>
       </div>}
       {canal==="email" && <p className="rounded-xl border bg-card px-4 py-3 text-sm">
-        <strong>De:</strong> {REMETENTE_CAMPANHAS_ORICSE} · Até 2.500 destinatários por campanha no Sender gratuito, em lotes de até 500, com 500 por hora e 1.500 em 24 horas. Envios das 8h às 21h de Brasília, com imagens e sem arquivos anexos. Um código de acompanhamento será acrescentado ao assunto para identificar as respostas no Gmail.
-        {total>2500 && <span className="mt-1 block text-destructive">O Sender gratuito aceita até 2.500 destinatários por campanha.</span>}
-        {!carregando && !senderPronto && <span className="mt-1 block text-destructive">{pendenciasSender.join(" ")||"O Sender ainda não está pronto para campanhas."}</span>}
+        <strong>De:</strong> {REMETENTE_CAMPANHAS_ORICSE} · Envio pela conta Gmail comercial. Use o remetente configurado para o Resend. Até 100 destinatários por lote, sujeitos à cota diária da conta e ao estado da fila.
+        {total>maxDestinosEmail && <span className="mt-1 block text-destructive">Divida a campanha em lotes de até 100 destinatários.</span>}
+        {!carregando && !emailPronto && <span className="mt-1 block text-destructive">{pendenciasEmail.join(" ")||"Confira a autorização e o remetente no Gmail comercial."}</span>}
       </p>}
       <div hidden={!mensagemLiberada || canal!=="email"}>
-        <CrmCampanhaEditor key={chaveEditor} abrirDireto rascunhoInicial={aberto?.dados} totalElegiveis={total} permitirArquivos={false} permitirImagens
+        <CrmCampanhaEditor key={chaveEditor} abrirDireto rascunhoInicial={aberto?.dados} totalElegiveis={total} permitirArquivos permitirImagens
           onSalvarRascunho={async d=>{await salvar(d)}} onImportarAssinatura={importarAssinatura} onPrepararRevisao={prepararRevisao}
-          onAgendar={agendar} podeAgendar={senderPronto && total<=2500 && !carregando && mensagemLiberada} />
+          onAgendar={agendar} podeAgendar={emailPronto && total<=maxDestinosEmail && !carregando && mensagemLiberada} />
       </div>
       {mensagemLiberada && canal==="whatsapp" && <CrmCampanhaWhatsApp chavePublico={JSON.stringify(publico)}
         totalElegiveis={total} resolverPagina={resolverWhatsApp} marcarComoEnviado={registrarWhatsApp}
