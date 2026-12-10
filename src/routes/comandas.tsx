@@ -44,6 +44,7 @@ import {
   proximoNumeroComanda,
   registrarLancamentoComanda,
   saldoComanda,
+  subtotalItemComanda,
   salvarComandas,
   textoEstoqueProduto,
   totalComanda,
@@ -960,7 +961,7 @@ export function Comandas() {
                       colunas: ["Item", "Quantidade", "Valor unitário", "Subtotal"],
                       itens: atual.itens.map(item => [item.descricao,
                         `${item.quantidade.toLocaleString("pt-BR")}${item.vendaPorPeso ? " kg" : ""}`,
-                        `${dinheiro(item.valorUnitario)}${item.vendaPorPeso ? "/kg" : ""}`, dinheiro(item.quantidade * item.valorUnitario)]),
+                        `${dinheiro(item.valorUnitario)}${item.vendaPorPeso ? "/kg" : ""}`, dinheiro(subtotalItemComanda(item))]),
                       totais: [["Total", dinheiro(totalComanda(atual))], ["Pago", dinheiro(totalPagoComanda(atual))], ["Em aberto", dinheiro(saldoComanda(atual))]],
                     };
                   }} />
