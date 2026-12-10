@@ -1,6 +1,6 @@
 import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
 import { AVISO_DEMO_COBRANCA } from "@/lib/demo-alvorada";
-import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, CalendarDays } from "lucide-react";
 import { AgendaDayBoard, AgendaErrorBoundary } from "@/components/agenda/AgendaDayBoard";
@@ -41,6 +41,8 @@ function BanhoTosa(){
  useEffect(()=>{if(location.hash.replace(/^#/,"")==="novo"){const qs=new URLSearchParams(typeof window!=="undefined"?window.location.search:"");const prof=qs.get("profissional"),hora=horaBanhoDoLink(qs.get("inicio"));if(prof)setProfissional(prof);if(hora){setInicio(hora);setPacoteId("");}}},[location.hash,location.search]);
  const [carregando,setCarregando]=useState(true),[salvando,setSalvando]=useState(false);
  const [erro,setErro]=useState("");
+ const [clinicaCarregada,setClinicaCarregada]=useState("");
+ const ultimaCarga=useRef(0);
  const [tutores,setTutores]=useState<Tutor[]>([]),[animais,setAnimais]=useState<Animal[]>([]);
  const [servicos,setServicos]=useState<Servico[]>([]),[atendimentos,setAtendimentos]=useState<Atendimento[]>([]);
  const [extras,setExtras]=useState<Extra[]>([]);
@@ -61,11 +63,13 @@ function BanhoTosa(){
  const retornoFocoEdicao = useRef<HTMLButtonElement | null>(null);
  const db=supabaseBanco as any;
  const podeOperar=adminGlobal||pode("hotelzinho.operar")||pode("recepcao.agenda");
+ const podeAbrirCatalogo=adminGlobal||(pode("estoque.catalogo.gerenciar")&&(pode("estoque.catalogo.visualizar")||pode("estoque.movimentar")));
  const podeVenderPacote=!demoAlvorada&&podeOperar&&(adminGlobal||pode("caixa.comandas")||pode("caixa.financeiro.gerenciar"));
  const nomesAnimais=useMemo(()=>new Map(animais.map(a=>[a.id,a])),[animais]);
  const nomesTutores=useMemo(()=>new Map(tutores.map(t=>[t.id,t.nome])),[tutores]);
  async function carregar(){
   if(!clinicaId)return;
+  const carga=++ultimaCarga.current;
   setCarregando(true);setErro("");
   try{
    const [ts,as,ss,ag,ex,pg]=await Promise.all([
@@ -76,14 +80,19 @@ function BanhoTosa(){
     db.from("oricse_banho_tosa_extras").select("*").eq("clinica_id",clinicaId).limit(1000),
     db.from("oricse_caixa_lancamentos").select("id,agendamento_banho_tosa_id,valor_centavos,forma_pagamento,registrado_em").eq("clinica_id",clinicaId).eq("setor","Banho e tosa").eq("status","pago").limit(1000),
    ]);
+   if(carga!==ultimaCarga.current)return;
    const falha=[ts,as,ss,ag,ex,pg].find(x=>x.error);
    if(falha)throw falha.error;
    setTutores(ts.data||[]);setAnimais(as.data||[]);setServicos(ss.data||[]);setAtendimentos(ag.data||[]);setExtras(ex.data||[]);setPagamentos(pg.data||[]);
-  }catch(e){setErro(e instanceof Error?e.message:"Erro ao carregar dados");}
-  finally{setCarregando(false);}
+   setClinicaCarregada(clinicaId);
+  }catch{if(carga===ultimaCarga.current){setClinicaCarregada("");setErro("Não foi possível carregar a agenda e os serviços. Clique em Atualizar para tentar de novo.");}}
+  finally{if(carga===ultimaCarga.current)setCarregando(false);}
  }
- useEffect(()=>{if(!carregandoPermissoes&&clinicaId)void carregar();else if(!carregandoPermissoes){setCarregando(false);setErro("Selecione uma clínica.");}},[clinicaId,carregandoPermissoes]);
- const selecionado=servicos.find(s=>s.id===servicoId);
+ useEffect(()=>{if(!carregandoPermissoes&&clinicaId)void carregar();else if(!carregandoPermissoes){setCarregando(false);setErro("Selecione uma clínica.");}return()=>{ultimaCarga.current++;};},[clinicaId,carregandoPermissoes]);
+ useEffect(()=>{setAnimalId("");setServicoId("");setPacoteId("");setDetalheId("");setEdicaoBanho(null);},[clinicaId]);
+ const servicosAtivos=servicos.filter(s=>s.ativo);
+ const selecionado=servicosAtivos.find(s=>s.id===servicoId);
+ const podeAgendar=podeOperar&&!salvando&&!carregando&&!erro&&clinicaCarregada===clinicaId&&Boolean(selecionado);
  const doDia=atendimentos.filter(a=>horaGradeBanho(a.inicio).slice(0,10)===data).sort((a,b)=>a.inicio.localeCompare(b.inicio));
  const datasAgenda=useMemo(()=>{
   const [ano,mes,diaMes]=data.split("-").map(Number);
@@ -107,7 +116,7 @@ function BanhoTosa(){
  const profissionaisAgenda=useMemo(()=>[...new Set(atendimentos.map(a=>a.profissional.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt-BR")),[atendimentos]);
  const ativos=atendimentos.filter(a=>!["entregue","cancelado"].includes(a.status));
  const encerrados=atendimentos.filter(a=>["entregue","cancelado"].includes(a.status));
- const detalhe=atendimentos.find(a=>a.id===detalheId);
+ const detalhe=clinicaCarregada===clinicaId?atendimentos.find(a=>a.id===detalheId):undefined;
  const podeEditarHorarioBanho=(a:Atendimento)=>podeOperar&&a.status==="agendado"&&Date.parse(a.inicio)>Date.now()&&!a.pago&&!a.pacote_id&&!pagamentos.some(p=>p.agendamento_banho_tosa_id===a.id);
  function abrirEdicaoBanho(item:Atendimento){
   setEdicaoBanho({item,inicio:horaGradeBanho(item.inicio),profissional:item.profissional,obs:item.observacoes||"",serie:false});
@@ -130,7 +139,7 @@ function BanhoTosa(){
   finally{setSalvando(false);}
  }
  async function agendar(e:FormEvent){
-  e.preventDefault();if(!clinicaId||!podeOperar||salvando)return;
+  e.preventDefault();if(!clinicaId||!podeAgendar)return;
   const animal=nomesAnimais.get(animalId),servico=selecionado;
   const comeco=instanteBanho(inicio);
   if(!animal||!servico||!Number.isFinite(comeco.getTime()))return toast.error("Selecione animal, serviço e horário.");
@@ -213,7 +222,7 @@ function BanhoTosa(){
  return <main className="mx-auto max-w-7xl space-y-5 p-4 pb-20 sm:p-6">
   <header className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold text-primary">ORICSE · Petshop</p><h1 className="text-3xl font-bold">Banho e tosa</h1><p className="text-muted-foreground">Agendamentos, atendimento, equipe e serviços</p></div><button onClick={()=>void carregar()} className="rounded-xl border px-4 py-2">Atualizar</button></header>
   <Dialog open={Boolean(edicaoBanho)} onOpenChange={aberto=>{if(!aberto&&!salvando)setEdicaoBanho(null);}}>
-   {edicaoBanho&&<DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-2xl bg-card p-5" onCloseAutoFocus={e=>{e.preventDefault();retornoFocoEdicao.current?.focus();}}>
+   {clinicaCarregada===clinicaId&&edicaoBanho&&<DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-2xl bg-card p-5" onCloseAutoFocus={e=>{e.preventDefault();retornoFocoEdicao.current?.focus();}}>
    <form onSubmit={salvarEdicaoBanho} className="space-y-3">
     <DialogTitle className="text-xl font-bold">Editar horário de banho e tosa</DialogTitle>
     <DialogDescription>{nomesAnimais.get(edicaoBanho.item.animal_id)?.nome||"Animal"} · {edicaoBanho.item.servico_nome}</DialogDescription>
@@ -272,12 +281,16 @@ function BanhoTosa(){
     <button type="button" disabled={!podeOperar} onClick={()=>void salvarFicha(detalhe,{observacoes_saida:saida})} className="rounded-xl border px-4 py-2">Salvar observações de saída</button>
   </section>}
   {erro&&<div role="alert" className="rounded-xl border border-destructive p-4 text-destructive">{erro}</div>}
-  {carregando?<p>Carregando registros…</p>:<>
+  {carregando||carregandoPermissoes||(!erro&&clinicaCarregada!==clinicaId)?<p>Carregando registros…</p>:!erro&&<>
    {aba==="painel"&&<section className="space-y-4"><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[["Agendados hoje",doDia.length],["Em atendimento",ativos.filter(x=>x.status==="em_execucao").length],["Prontos",ativos.filter(x=>x.status==="pronto").length],["Serviços cadastrados",servicos.filter(x=>x.ativo).length]].map(([nome,valor])=><div key={String(nome)} className={card}><p className="text-sm text-muted-foreground">{nome}</p><p className="text-3xl font-bold">{valor}</p></div>)}</div><h2 className="font-bold text-xl">Próximos serviços</h2>{ativos.slice(0,10).map(registro)}</section>}
    {aba==="agenda"&&<section className="space-y-4"><div className="flex justify-end"><button type="button" onClick={()=>setMostrarNovoAgendamento(v=>!v)} className="rounded-xl bg-primary px-4 py-2.5 font-semibold text-primary-foreground">{mostrarNovoAgendamento?"Fechar novo agendamento":"+ Novo agendamento"}</button></div><AgendaErrorBoundary><AgendaDayBoard mode="banho"/></AgendaErrorBoundary></section>}
    {aba==="agenda" && mostrarNovoAgendamento &&<form onSubmit={agendar} className={card+" grid gap-4 sm:grid-cols-2"}>
     <label>Animal<select required className={campo} value={animalId} onChange={e=>{setAnimalId(e.target.value);setPacoteId("");}}><option value="">Selecione</option>{animais.map(a=><option key={a.id} value={a.id}>{a.nome} — {nomesTutores.get(a.tutor_id)||"Tutor"}</option>)}</select></label>
-    <label>Serviço<select required className={campo} value={servicoId} onChange={e=>{setServicoId(e.target.value);setPacoteId("");}}><option value="">Selecione</option>{servicos.filter(x=>x.ativo).map(x=><option key={x.id} value={x.id}>{x.nome} · {dinheiro(x.preco_centavos)}</option>)}</select></label>
+    <label>Serviço<select required disabled={!servicosAtivos.length} className={campo} value={selecionado?.id??""} onChange={e=>{setServicoId(e.target.value);setPacoteId("");}}><option value="">{servicosAtivos.length?"Selecione":"Nenhum serviço disponível"}</option>{servicosAtivos.map(x=><option key={x.id} value={x.id}>{x.nome} · {dinheiro(x.preco_centavos)}</option>)}</select></label>
+    {!servicosAtivos.length&&<div role="status" className="rounded-xl border border-dashed p-3 text-sm sm:col-span-2">
+      <p className="font-semibold">Nenhum serviço ativo de Banho e Tosa nesta clínica.</p>
+      {podeAbrirCatalogo&&!demoAlvorada?<p className="mt-1">Em <Link to="/estoque" className="font-semibold text-primary underline">Estoque → Serviços e produtos</Link>, cadastre ou ative um serviço na categoria <strong>Banho e tosa</strong>. Depois, volte aqui para agendar.</p>:<p className="mt-1">Peça a quem gerencia o catálogo da clínica para cadastrar ou ativar um serviço na categoria <strong>Banho e tosa</strong>.</p>}
+    </div>}
     <label>Data e horário (Brasília)<input required type="datetime-local" className={campo} value={inicio} onChange={e=>{setInicio(e.target.value);setPacoteId("");}}/></label>
     <label>Profissional<input className={campo} value={profissional} onChange={e=>setProfissional(e.target.value)}/></label>
     <div className="sm:col-span-2 rounded-xl border p-3">
@@ -289,10 +302,10 @@ function BanhoTosa(){
       </div>}
     </div>
     <label className="sm:col-span-2">Observações<textarea className={campo} value={obs} onChange={e=>setObs(e.target.value)}/></label>
-    {!demoAlvorada&&podeOperar&&repeticoesBanho===1&&<div className="sm:col-span-2">
+    {!demoAlvorada&&podeOperar&&selecionado&&repeticoesBanho===1&&<div className="sm:col-span-2">
       <SelecionarPacoteBanho key={clinicaId} clinicaId={clinicaId} animalId={animalId} servicoId={servicoId} inicio={inicio} valor={pacoteId} onMudar={setPacoteId}/>
     </div>}
-    <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3"><strong>{pacoteId?"Serviço coberto por pacote":selecionado?`${selecionado.duracao_min} min · ${dinheiro(selecionado.preco_centavos)}`:"Selecione um serviço"}</strong><button disabled={!podeOperar||salvando} className="rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50">Agendar serviço</button></div>
+    <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3"><strong>{pacoteId?"Serviço coberto por pacote":selecionado?`${selecionado.duracao_min} min · ${dinheiro(selecionado.preco_centavos)}`:servicosAtivos.length?"Selecione um serviço":"Cadastre um serviço para agendar"}</strong><button disabled={!podeAgendar} className="rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50">Agendar serviço</button></div>
    </form>}
    {aba==="fila"&&<section className="space-y-3">{ativos.length?ativos.map(registro):<p className={card}>Nenhum atendimento ativo.</p>}</section>}
    {aba==="pacotes"&&clinicaId&&!demoAlvorada&&<PainelPacotesBanhoTosa clinicaId={clinicaId} podeVender={podeVenderPacote} animais={animais} tutores={tutores} servicos={servicos}/>}
