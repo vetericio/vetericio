@@ -13,6 +13,9 @@ type Animal={id:string;tutor_id:string;nome:string;especie:string};
 type Agenda={id:string;nome:string;responsavel:string;inicio:string;fim:string;dias_semana:number[];intervalo_min:number;timezone:string;tipo:string};
 type Agendamento={id:string;agenda_id:string;inicio:string;fim:string;estado:string;pagamento_expira_em:string|null};
 type Destino="agenda"|"fila";
+type ServicoClinico={id:string;nome:string};
+type CatalogoClinico={clinica:string;itens:ServicoClinico[];erro:boolean};
+const TIPOS_ATENDIMENTO=["Consulta","Retorno","Cirurgia","Vacina","Procedimento"] as const;
 
 function hojeIso(){return dataHoraNoFuso(new Date())?.data || isoLocalAgenda(new Date());}
 function minutos(hora:string){const[h="0",m="0"]=hora.split(":");return Number(h)*60+Number(m);}
@@ -30,6 +33,25 @@ function Encaminhar(){
 
   useEffect(()=>{let vivo=true;void(async()=>{setCarregando(true);try{if(!tutorId||!animalId){void navigate({to:"/fila-espera"});return;}const{data:cid,error:ctxError}=await(supabaseBanco as any).rpc("oricse_resolver_clinica_cadastro_animal",{p_tutor:tutorId,p_animal:animalId});if(ctxError||!cid)throw new Error(ctxError?.message||"Clínica do tutor não identificada.");const[t,a,g]=await Promise.all([(supabaseBanco as any).from("tutores").select("id,nome,telefone,codigo_publico").eq("clinica_id",cid).eq("id",tutorId).maybeSingle(),(supabaseBanco as any).from("oricse_animais").select("id,tutor_id,nome,especie").eq("clinica_id",cid).eq("id",animalId).eq("tutor_id",tutorId).maybeSingle(),(supabaseBanco as any).from("oricse_agendas_online").select("id,nome,responsavel,inicio,fim,dias_semana,intervalo_min,timezone,tipo").eq("clinica_id",cid).order("nome")]);for(const r of[t,a,g])if(r.error)throw r.error;if(!vivo)return;setClinicaId(cid);setTutor(t.data);setAnimal(a.data);setAgendas((g.data||[]).filter((agenda:Agenda)=>!categoriaAgendaBanhoTosa(agenda.tipo)));}catch(e){if(vivo)toast.error(e instanceof Error?e.message:"Não foi possível abrir o encaminhamento.");}finally{if(vivo)setCarregando(false);}})();return()=>{vivo=false};},[tutorId,animalId]);
 
+  const [tipoAtendimento,setTipoAtendimento]=useState<string>("Consulta");
+  const [servicoId,setServicoId]=useState("");
+  const [catalogo,setCatalogo]=useState<CatalogoClinico|null>(null);
+  useEffect(()=>{
+    if(!clinicaId||!animal||!tutor)return;
+    let vigente=true;
+    setCatalogo(null);setServicoId("");setTipoAtendimento("Consulta");
+    void(async()=>{
+      try{
+        const {data:lista,error}=await(supabaseBanco as any).rpc("oricse_agenda_listar_servicos_clinicos",{p_clinica:clinicaId});
+        if(error)throw error;
+        if(vigente)setCatalogo({clinica:clinicaId,itens:Array.isArray(lista)?lista:[],erro:false});
+      }catch{if(vigente)setCatalogo({clinica:clinicaId,itens:[],erro:true});}
+    })();
+    return()=>{vigente=false;};
+  },[clinicaId,animal,tutor]);
+  const catalogoAtual=catalogo?.clinica===clinicaId?catalogo:null;
+  const servico=catalogoAtual?.itens.find(s=>s.id===servicoId);
+  const parametrosBanho=new URLSearchParams({animalId:animalId,tutorId:tutorId,retorno:retorno==="animal"?"animal":"recepcao"});
   const agenda=agendas.find(a=>a.id===agendaId);
   const chaveHorarios=JSON.stringify([clinicaId,agendaId,data,versaoHorarios]);
 
@@ -97,11 +119,13 @@ function Encaminhar(){
       setHora("");
       return void toast.error("Esse horário não está mais disponível. Selecione outro.");
     }
+    if(servicoId&&!servico)return void toast.error("Selecione um serviço disponível ou continue sem serviço.");
     setSalvando(true);
     try{
-      const{data:quantidade,error}=await(supabaseBanco as any).rpc("oricse_agenda_salvar_horarios",{
+      const{data:quantidade,error}=await(supabaseBanco as any).rpc(servico?"oricse_agenda_salvar_horarios_catalogo":"oricse_agenda_salvar_horarios",{
         p_clinica:clinicaId,p_agenda:agenda.id,p_data:data,p_hora:hora,
-        p_duracao:agenda.intervalo_min,p_tipo:"Consulta",p_tutor:tutor.id,p_animal:animal.id,
+        p_duracao:agenda.intervalo_min,p_tipo:tipoAtendimento,p_tutor:tutor.id,p_animal:animal.id,
+        ...(servico?{p_servico:servico.id,p_alterar_servico:true}:{}),
       });
       if(error)throw error;
       if(quantidade!==1)throw new Error("A agenda não confirmou o agendamento.");
@@ -128,10 +152,25 @@ function Encaminhar(){
   if(carregando)return <main className="mx-auto max-w-3xl p-8 text-sm text-muted-foreground">Carregando...</main>;
   if(!tutor||!animal)return <main className="mx-auto min-h-screen w-full max-w-3xl px-4 py-8 sm:px-6"><Link to="/tutores" className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft size={18}/> Voltar</Link><div className="mt-5 rounded-2xl border border-destructive/30 bg-destructive/5 p-5">Tutor ou animal não encontrado no banco desta clínica.</div></main>;
 
-  return <main className="mx-auto min-h-screen w-full max-w-3xl px-4 pb-28 pt-6 sm:px-6"><button onClick={voltar} className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft size={18}/> Voltar</button><div className="mt-4"><p className="text-xs font-bold uppercase tracking-wider text-primary">Enviar para…</p><h1 className="mt-1 flex items-center gap-2 text-3xl font-black"><PawPrint className="text-primary"/> {animal.nome}</h1><p className="mt-1 text-sm text-muted-foreground">Tutor: <strong className="text-foreground">{tutor.nome}</strong> <span className="ml-2 font-mono font-semibold text-primary">{tutor.codigo_publico}</span>{tutor.telefone?` · ${tutor.telefone}`:""}</p></div><div className="mt-6 grid gap-3 sm:grid-cols-2"><button onClick={()=>setDestino("agenda")} className={`rounded-2xl border-2 p-4 text-left ${destino==="agenda"?"border-primary bg-primary/5":"border-slate-200 bg-white"}`}><CalendarDays className="text-primary"/><div className="mt-2 font-black">Agenda</div><div className="text-sm text-muted-foreground">Consulta na agenda clínica usada na Recepção e no Portal.</div></button><button onClick={()=>setDestino("fila")} className={`rounded-2xl border-2 p-4 text-left ${destino==="fila"?"border-primary bg-primary/5":"border-slate-200 bg-white"}`}><ListPlus className="text-primary"/><div className="mt-2 font-black">Fila de espera</div><div className="text-sm text-muted-foreground">Atendimento por ordem de chegada.</div></button></div>
+  return <main className="mx-auto min-h-screen w-full max-w-3xl px-4 pb-28 pt-6 sm:px-6"><button onClick={voltar} className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft size={18}/> Voltar</button><div className="mt-4"><p className="text-xs font-bold uppercase tracking-wider text-primary">Enviar para…</p><h1 className="mt-1 flex items-center gap-2 text-3xl font-black"><PawPrint className="text-primary"/> {animal.nome}</h1><p className="mt-1 text-sm text-muted-foreground">Tutor: <strong className="text-foreground">{tutor.nome}</strong> <span className="ml-2 font-mono font-semibold text-primary">{tutor.codigo_publico}</span>{tutor.telefone?` · ${tutor.telefone}`:""}</p></div><div className="mt-6 grid gap-3 sm:grid-cols-2"><button onClick={()=>setDestino("agenda")} className={`rounded-2xl border-2 p-4 text-left ${destino==="agenda"?"border-primary bg-primary/5":"border-slate-200 bg-white"}`}><CalendarDays className="text-primary"/><div className="mt-2 font-black">Agenda</div><div className="text-sm text-muted-foreground">Agende um atendimento para este animal na agenda da clínica.</div></button><button onClick={()=>setDestino("fila")} className={`rounded-2xl border-2 p-4 text-left ${destino==="fila"?"border-primary bg-primary/5":"border-slate-200 bg-white"}`}><ListPlus className="text-primary"/><div className="mt-2 font-black">Fila de espera</div><div className="text-sm text-muted-foreground">Atendimento por ordem de chegada.</div></button></div>
   {destino==="agenda"?<section className="mt-5 rounded-2xl border bg-white p-5 shadow-sm">
     <div className="space-y-5">
-      <p className="text-sm text-muted-foreground">Para banho ou tosa, use o <Link to="/banho-tosa" className="font-semibold text-primary underline">módulo de Banho e Tosa</Link>.</p>
+      <p className="text-sm text-muted-foreground">Para banho ou tosa, use o <a href={`/banho-tosa?${parametrosBanho.toString()}#novo`} className="font-semibold text-primary underline">módulo de Banho e Tosa</a>.</p>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <label className="block text-xs font-bold">Tipo de atendimento
+          <select value={tipoAtendimento} onChange={e=>setTipoAtendimento(e.target.value)} disabled={salvando} className="mt-1 h-11 w-full rounded-xl border bg-background px-3 text-sm font-normal">
+            {TIPOS_ATENDIMENTO.map(tipo=><option key={tipo}>{tipo}</option>)}
+          </select>
+        </label>
+        <label className="block text-xs font-bold">Serviço do catálogo (opcional)
+          <select value={servicoId} onChange={e=>setServicoId(e.target.value)} disabled={salvando||!catalogoAtual?.itens.length} className="mt-1 h-11 w-full rounded-xl border bg-background px-3 text-sm font-normal">
+            <option value="">Sem serviço específico</option>
+            {catalogoAtual?.itens.map(item=><option key={item.id} value={item.id}>{item.nome}</option>)}
+          </select>
+        </label>
+      </div>
+      {catalogoAtual?.erro&&<p role="status" className="mt-2 text-xs text-muted-foreground">Não foi possível carregar os serviços. Você pode agendar sem selecionar um.</p>}
+      {!catalogoAtual&&<p role="status" className="mt-2 text-xs text-muted-foreground">Carregando serviços do catálogo…</p>}
       <label className="block text-sm font-semibold">
         Data do atendimento
         <input type="date" value={data} min={hojeIso()} onChange={e=>{setData(e.target.value);setAgendaId("");setHora("");}} className="mt-2 min-h-12 w-full rounded-xl border bg-white px-3 text-base font-normal"/>

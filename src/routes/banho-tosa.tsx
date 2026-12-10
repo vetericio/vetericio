@@ -35,6 +35,12 @@ function BanhoTosa(){
   const demoAlvorada = useDemoAlvorada();
  const {clinicaId,carregando:carregandoPermissoes,adminGlobal,pode}=usePermissoes();
  const location=useLocation();
+ const parametrosFicha=new URLSearchParams(typeof window!=="undefined"?window.location.search:"");
+ const retornoFicha=parametrosFicha.get("retorno");
+ const veioDoAnimal=location.hash.replace(/^#/,"")==="novo"&&(retornoFicha==="animal"||retornoFicha==="recepcao")&&parametrosFicha.has("animalId")&&parametrosFicha.has("tutorId");
+ const idAnimalFicha=veioDoAnimal?parametrosFicha.get("animalId")||"":"";
+ const idTutorFicha=veioDoAnimal?parametrosFicha.get("tutorId")||"":"";
+ const voltaAoAnimal=retornoFicha==="animal"&&idAnimalFicha;
  const abaDaUrl=(hash:string):Aba=>hash.replace(/^#/, "")==="novo"?"agenda":abas.find(a=>a.id===hash.replace(/^#/, ""))?.id||"painel";
  const [aba,setAba]=useState<Aba>(()=>typeof window!=="undefined"?abaDaUrl(window.location.hash):"painel");
  const [mostrarNovoAgendamento,setMostrarNovoAgendamento]=useState(() => typeof window !== "undefined" && window.location.hash === "#novo");
@@ -97,9 +103,13 @@ function BanhoTosa(){
   return()=>{clinicaAtual.current="";ultimaCarga.current++;};
  },[clinicaId,carregandoPermissoes]);
  useEffect(()=>{setAnimalId("");setServicoId("");setPacoteId("");setDetalheId("");setEdicaoBanho(null);},[clinicaId]);
+ const animalFicha=veioDoAnimal&&clinicaCarregada===clinicaId?nomesAnimais.get(idAnimalFicha):undefined;
+ const animalDoAgendamento=veioDoAnimal
+  ? (animalFicha?.tutor_id===idTutorFicha?idAnimalFicha:"")
+  : animalId;
  const servicosAtivos=servicos.filter(s=>s.ativo);
  const selecionado=servicosAtivos.find(s=>s.id===servicoId);
- const podeAgendar=podeOperar&&!salvando&&!carregando&&!erro&&clinicaCarregada===clinicaId&&Boolean(selecionado);
+ const podeAgendar=podeOperar&&!salvando&&!carregando&&!erro&&clinicaCarregada===clinicaId&&Boolean(selecionado)&&(!veioDoAnimal||Boolean(animalDoAgendamento));
  const doDia=atendimentos.filter(a=>horaGradeBanho(a.inicio).slice(0,10)===data).sort((a,b)=>a.inicio.localeCompare(b.inicio));
  const datasAgenda=useMemo(()=>{
   const [ano,mes,diaMes]=data.split("-").map(Number);
@@ -147,7 +157,7 @@ function BanhoTosa(){
  }
  async function agendar(e:FormEvent){
   e.preventDefault();if(!clinicaId||!podeAgendar)return;
-  const animal=nomesAnimais.get(animalId),servico=selecionado;
+  const animal=nomesAnimais.get(animalDoAgendamento),servico=selecionado;
   const comeco=instanteBanho(inicio);
   if(!animal||!servico||!Number.isFinite(comeco.getTime()))return toast.error("Selecione animal, serviço e horário.");
   if(repeticoesBanho>1){
@@ -160,7 +170,7 @@ function BanhoTosa(){
     });
     if(error)throw error;
     setAnimalId("");setServicoId("");setObs("");setRepeticoesBanho(1);setPacoteId("");
-    toast.success(`${total} horários da série criados, sem cobrança.`);await carregar();
+    toast.success(`${total} horários da série criados, sem cobrança.`);if(voltaAoAnimal){window.location.assign(`/animal?animalId=${encodeURIComponent(idAnimalFicha)}`);return;}await carregar();
    }catch(error){toast.error(error&&typeof error==="object"&&"message" in error?String(error.message):"Não foi possível criar a série.");}
    finally{setSalvando(false);}
    return;
@@ -173,7 +183,7 @@ function BanhoTosa(){
   setSalvando(true);
   const {error}=await db.from("oricse_banho_tosa_agendamentos").insert({clinica_id:clinicaId,animal_id:animal.id,tutor_id:animal.tutor_id,servico_id:servico.id,servico_nome:servico.nome,inicio:comeco.toISOString(),fim:fim.toISOString(),profissional,observacoes:obs,valor_centavos:servico.preco_centavos,...(pacoteId&&!demoAlvorada?{pacote_id:pacoteId}:{})});
   setSalvando(false);if(error)return toast.error(error.message);
-  setAnimalId("");setServicoId("");setPacoteId("");setObs("");toast.success("Agendamento criado.");await carregar();
+  setAnimalId("");setServicoId("");setPacoteId("");setObs("");toast.success("Agendamento criado.");if(voltaAoAnimal){window.location.assign(`/animal?animalId=${encodeURIComponent(idAnimalFicha)}`);return;}await carregar();
  }
  async function mudarStatus(item:Atendimento,status:string){
   if(!podeOperar)return;
@@ -312,7 +322,11 @@ function BanhoTosa(){
   {carregando||carregandoPermissoes||(!erro&&clinicaCarregada!==clinicaId)?<p>Carregando registros…</p>:!erro&&<>
    {aba==="painel"&&<section className="space-y-4"><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[["Agendados hoje",doDia.length],["Em atendimento",ativos.filter(x=>x.status==="em_execucao").length],["Prontos",ativos.filter(x=>x.status==="pronto").length],["Serviços cadastrados",servicos.filter(x=>x.ativo).length]].map(([nome,valor])=><div key={String(nome)} className={card}><p className="text-sm text-muted-foreground">{nome}</p><p className="text-3xl font-bold">{valor}</p></div>)}</div><h2 className="font-bold text-xl">Próximos serviços</h2>{ativos.slice(0,10).map(registro)}</section>}
    {aba==="agenda" && mostrarNovoAgendamento &&<form onSubmit={agendar} className={card+" grid gap-4 sm:grid-cols-2"}>
-    <label>Animal<select required className={campo} value={animalId} onChange={e=>{setAnimalId(e.target.value);setPacoteId("");}}><option value="">Selecione</option>{animais.map(a=><option key={a.id} value={a.id}>{a.nome} — {nomesTutores.get(a.tutor_id)||"Tutor"}</option>)}</select></label>
+    {veioDoAnimal?<div className="sm:col-span-2">
+      {animalDoAgendamento?<p className="text-sm">Animal: <strong>{animalFicha?.nome}</strong> · Tutor: <strong>{nomesTutores.get(idTutorFicha)||"Tutor vinculado"}</strong></p>
+      :<p role="alert" className="text-sm text-destructive">O animal e o tutor da ficha não foram encontrados nesta clínica. Volte à ficha e confirme a clínica ativa.</p>}
+      {voltaAoAnimal&&animalDoAgendamento&&<a href={`/animal?animalId=${encodeURIComponent(idAnimalFicha)}`} className="text-sm font-semibold text-primary underline">Voltar à ficha do animal</a>}
+    </div>:<label>Animal<select required className={campo} value={animalId} onChange={e=>{setAnimalId(e.target.value);setPacoteId("");}}><option value="">Selecione</option>{animais.map(a=><option key={a.id} value={a.id}>{a.nome} — {nomesTutores.get(a.tutor_id)||"Tutor"}</option>)}</select></label>}
     <label>Serviço<select required disabled={!servicosAtivos.length} className={campo} value={selecionado?.id??""} onChange={e=>{setServicoId(e.target.value);setPacoteId("");}}><option value="">{servicosAtivos.length?"Selecione":"Nenhum serviço disponível"}</option>{servicosAtivos.map(x=><option key={x.id} value={x.id}>{x.nome} · {dinheiro(x.preco_centavos)}</option>)}</select></label>
     {!servicosAtivos.length&&<div role="status" className="rounded-xl border border-dashed p-3 text-sm sm:col-span-2">
       <p className="font-semibold">Nenhum serviço ativo de Banho e Tosa nesta clínica.</p>
@@ -330,7 +344,7 @@ function BanhoTosa(){
     </div>
     <label className="sm:col-span-2">Observações<textarea className={campo} value={obs} onChange={e=>setObs(e.target.value)}/></label>
     {!demoAlvorada&&podeOperar&&selecionado&&repeticoesBanho===1&&<div className="sm:col-span-2">
-      <SelecionarPacoteBanho key={clinicaId} clinicaId={clinicaId} animalId={animalId} servicoId={servicoId} inicio={inicio} valor={pacoteId} onMudar={setPacoteId}/>
+      <SelecionarPacoteBanho key={clinicaId} clinicaId={clinicaId} animalId={animalDoAgendamento} servicoId={servicoId} inicio={inicio} valor={pacoteId} onMudar={setPacoteId}/>
     </div>}
     <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-3"><strong>{pacoteId?"Serviço coberto por pacote":selecionado?`${selecionado.duracao_min} min · ${dinheiro(selecionado.preco_centavos)}`:servicosAtivos.length?"Selecione um serviço":"Cadastre um serviço para agendar"}</strong><button disabled={!podeAgendar} className="rounded-xl bg-primary px-5 py-3 font-semibold text-primary-foreground disabled:opacity-50">Agendar serviço</button></div>
    </form>}

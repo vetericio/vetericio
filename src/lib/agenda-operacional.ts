@@ -148,3 +148,8 @@ export const SIT_OPERACIONAL_OCUPA = new Set<StatusAgenda>([
   "Em atendimento",
   "Finalizado",
 ]);
+
+/** O nome salvo no horário é preservado se o serviço for atualizado ou arquivado. */
+export function nomeServicoAgendado(dados?:Record<string,unknown>|null){
+  return typeof dados?.servico_catalogo_nome==="string"?dados.servico_catalogo_nome.trim():"";
+}
