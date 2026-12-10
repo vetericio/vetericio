@@ -1,8 +1,9 @@
 import { ExtratoComissao } from "@/components/ExtratoComissao";
-import { oricseStorage, oricseSession } from "@/lib/oricse-storage";
+import { descarregarOricseStorage, oricseStorage } from "@/lib/oricse-storage";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { ArrowDown, ArrowLeft, ArrowUp, PackagePlus, Pencil, Plus, Trash2, Wrench, X } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { LeitorCodigoBarrasCamera } from "@/components/LeitorCodigoBarrasCamera";
@@ -82,16 +83,94 @@ function dinheiro(valor: number) {
   return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
-export function Estoque({ area = "estoque", abaInicial }: {area?: "estoque" | "rh";abaInicial?: Aba}) {
-  const [clinicaId, setClinicaId] = useState("");
-  const [usuarioId, setUsuarioId] = useState("");
-  const [adminGeral, setAdminGeral] = useState(false);
-  const [clinicasDisponiveis, setClinicasDisponiveis] = useState<{id: string; nome: string}[]>([]);
+type PropsEstoque = { area?: "estoque" | "rh"; abaInicial?: Aba };
+type ContextoEstoque = Pick<ReturnType<typeof usePermissoes>, "clinicaId" | "clinicaNome" | "usuarioId" | "adminGlobal" | "pode">;
+
+export function Estoque({ area = "estoque", abaInicial }: PropsEstoque) {
+  const contexto = usePermissoes();
+  const { clinicaId, usuarioId, adminGlobal, carregando, recarregar } = contexto;
+  const [trocando, setTrocando] = useState(false);
+  const trocaEmAndamento = useRef(false);
+  const clinicas = useQuery({
+    queryKey: ["estoque", "clinicas", usuarioId],
+    enabled: Boolean(usuarioId && adminGlobal && !carregando),
+    queryFn: async ({ signal }) => {
+      const { data, error } = await supabaseBanco.from("clinicas")
+        .select("id,nome").eq("status", "ativa").is("excluido_em", null)
+        .order("nome").abortSignal(signal);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
+  async function trocarClinica(novaClinica: string) {
+    if (!adminGlobal || trocaEmAndamento.current || novaClinica === clinicaId ||
+      !clinicas.data?.some((clinica) => clinica.id === novaClinica)) return;
+    trocaEmAndamento.current = true;
+    setTrocando(true);
+    try {
+      await descarregarOricseStorage();
+      const { data, error } = await supabaseBanco.rpc("oricse_clinica_ativa_definir", { p_clinica: novaClinica });
+      if (error || data !== novaClinica) throw new Error(error?.message || "A troca de clínica não foi confirmada.");
+      // Reabre a sessão visual usando o contexto que também orienta o Caixa.
+      window.location.reload();
+    } catch (error) {
+      trocaEmAndamento.current = false;
+      setTrocando(false);
+      toast.error(error instanceof Error ? error.message : "Não foi possível trocar a clínica.");
+    }
+  }
+
+  return (
+    <main className="mx-auto min-h-screen w-full max-w-5xl px-4 pb-24 pt-6 sm:px-6">
+      <Link to="/financeiro" className="mb-4 inline-flex items-center gap-2 text-sm text-muted-foreground">
+        <ArrowLeft size={17} /> Financeiro
+      </Link>
+      {adminGlobal && (
+        <div className="mb-5 rounded-2xl border bg-card p-4">
+          <label htmlFor="clinica-admin-estoque" className="mb-2 block text-sm font-semibold">
+            Administração geral · Clínica ativa
+          </label>
+          <select id="clinica-admin-estoque" value={clinicaId}
+            disabled={trocando || carregando || clinicas.isPending || clinicas.isError}
+            onChange={(evento) => void trocarClinica(evento.target.value)}
+            className="w-full rounded-xl border bg-background px-3 py-3 sm:max-w-md">
+            <option value="">Selecione a clínica</option>
+            {clinicaId && !clinicas.data?.some((clinica) => clinica.id === clinicaId) &&
+              <option value={clinicaId}>{contexto.clinicaNome || "Clínica ativa"}</option>}
+            {clinicas.data?.map((clinica) => <option key={clinica.id} value={clinica.id}>{clinica.nome}</option>)}
+          </select>
+          {clinicas.isError && <p role="alert" className="mt-2 text-sm text-destructive">
+            Falha ao carregar as clínicas.{" "}
+            <button type="button" className="underline" onClick={() => void clinicas.refetch()}>Tentar novamente</button>
+          </p>}
+        </div>
+      )}
+      {carregando || trocando ? (
+        <p role="status" className="py-2 text-sm text-muted-foreground">Carregando a clínica ativa…</p>
+      ) : clinicaId && usuarioId ? (
+        <EstoqueDaClinica key={usuarioId + ":" + clinicaId + ":" + area}
+          area={area} abaInicial={abaInicial} contexto={contexto} />
+      ) : (
+        <p role="alert" className="py-2 text-sm text-muted-foreground">
+          Selecione uma clínica ativa para acessar esta área.{" "}
+          <Link to="/inicio" className="underline">Ir para o início</Link>{" · "}
+          <button type="button" className="underline" onClick={() => void recarregar()}>Tentar novamente</button>
+        </p>
+      )}
+    </main>
+  );
+}
+
+function EstoqueDaClinica({ area, abaInicial, contexto }: PropsEstoque & { contexto: ContextoEstoque }) {
+  const { clinicaId, clinicaNome, usuarioId, pode, adminGlobal: eAdmin } = contexto;
   const [itens, setItens] = useState<ItemCatalogo[]>([]);
   const [regras, setRegras] = useState<RegraComissao[]>([]);
   const [profissionais, setProfissionais] = useState<ProfissionalClinica[]>([]);
   const [remuneracoes, setRemuneracoes] = useState<RemuneracaoFuncionario[]>([]);
   const [carregando, setCarregando] = useState(true);
+  const [erroDados, setErroDados] = useState("");
+  const [tentativa, setTentativa] = useState(0);
   const [modal, setModal] = useState<ItemForm | null>(null);
   const [agruparAberto, setAgruparAberto] = useState(false);
   const [nomeGrupo, setNomeGrupo] = useState("");
@@ -114,9 +193,6 @@ export function Estoque({ area = "estoque", abaInicial }: {area?: "estoque" | "r
   const [funcionarioId, setFuncionarioId] = useState("");
   const [servicoId, setServicoId] = useState("");
   const [percentualRemuneracao, setPercentualRemuneracao] = useState("");
-  const { carregando: carregandoPermissoes, pode, adminGlobal } = usePermissoes();
-
-  const eAdmin = adminGeral || adminGlobal;
   const podeGerenciarCatalogo = eAdmin || pode("estoque.catalogo.gerenciar");
   const podeMovimentarEstoque = eAdmin || pode("estoque.movimentar");
   const podeVerCatalogo = eAdmin || pode("estoque.catalogo.visualizar") || podeGerenciarCatalogo || podeMovimentarEstoque;
@@ -220,16 +296,20 @@ export function Estoque({ area = "estoque", abaInicial }: {area?: "estoque" | "r
     if (area === "estoque" && aba === "historico" && clinicaId && podeVerCatalogo) void carregarHistorico(clinicaId);
   }, [area, aba, clinicaId, podeVerCatalogo, podeVerCaixa]);
 
-  async function carregarDados(clinica: string, aindaAtivo: () => boolean = () => true) {
-    // Fonte canônica do catálogo: a mesma do PDV e do caixa operacional.
-    // O Drive continua atendendo os demais módulos legados, sem uma cadeia
-    // de leituras adicionais para cadastrar ou movimentar produtos.
-    const {data: itensResult, error: erroItens} = await supabaseBanco
-      .from("oricse_catalogo_itens").select("*")
-      .eq("clinica_id",clinica).order("nome").order("id");
-    if (erroItens) throw erroItens;
+  const carregarDados = useCallback(async (clinica: string, aindaAtivo: () => boolean = () => true) => {
+    const itensCarregados: ItemCatalogo[] = [];
+    const tamanhoPagina = 500;
+    for (let inicio = 0; aindaAtivo(); inicio += tamanhoPagina) {
+      const { data, error } = await supabaseBanco.from("oricse_catalogo_itens").select("*")
+        .eq("clinica_id", clinica).order("nome").order("id")
+        .range(inicio, inicio + tamanhoPagina - 1);
+      if (error) throw error;
+      const pagina = (data || []) as ItemCatalogo[];
+      itensCarregados.push(...pagina);
+      if (pagina.length < tamanhoPagina) break;
+    }
     if (!aindaAtivo()) return;
-    setItens((itensResult || []) as ItemCatalogo[]);
+    setItens(itensCarregados);
     if (area !== "rh") return;
 
     const [regrasResult, vinculosResult, remuneracoesResult] = await Promise.all([
@@ -246,6 +326,7 @@ export function Estoque({ area = "estoque", abaInicial }: {area?: "estoque" | "r
       ? await supabase.from("app_users").select("user_id,username,email").in("user_id",ids)
       : {data: [],error:null};
     if (erroPerfis) throw erroPerfis;
+    if (!aindaAtivo()) return;
     const papeis = new Map(vinculos.map(item=>[item.user_id,item.papel]));
     setRegras((regrasResult.data || []) as RegraComissao[]);
     setRemuneracoes((remuneracoesResult.data || []) as RemuneracaoFuncionario[]);
@@ -254,46 +335,22 @@ export function Estoque({ area = "estoque", abaInicial }: {area?: "estoque" | "r
       nome:perfil.username ? `@${perfil.username}` : perfil.email || "Funcionário",
       papel:String(papeis.get(perfil.user_id) || ""),
     })).sort((a:ProfissionalClinica,b:ProfissionalClinica)=>a.nome.localeCompare(b.nome,"pt-BR")));
-  }
+  }, [area]);
 
   useEffect(() => {
     let ativo = true;
-    async function iniciar() {
-      try {
-        const { data: auth } = await supabase.auth.getUser();
-        const userId = auth.user?.id;
-        if (!userId) throw new Error("Entre na sua conta para acessar os serviços e comissões.");
-        const { data: perfil, error: erroPerfil } = await supabase.from("app_users").select("role").eq("user_id", userId).maybeSingle();
-        if (erroPerfil) throw erroPerfil;
-        const eAdminGeral = perfil?.role === "admin";
-        const { data: vinculo, error } = await supabase.from("clinica_usuarios").select("clinica_id,papel").eq("user_id", userId).eq("ativo", true).limit(1).maybeSingle();
-        if (error) throw error;
-        let clinicaSelecionada = vinculo?.clinica_id || "";
-        if (eAdminGeral) {
-          const { data: clinicas, error: erroClinicas } = await supabase.from("clinicas").select("id,nome").order("nome");
-          if (erroClinicas) throw erroClinicas;
-          if (!ativo) return;
-          const disponiveis = clinicas || [];
-          setClinicasDisponiveis(disponiveis);
-          const salva = typeof window !== "undefined" ? oricseSession.getItem("oricse-admin-clinica-estoque") : null;
-          if (salva && disponiveis.some(c => c.id === salva)) clinicaSelecionada = salva;
-          else if (!clinicaSelecionada) clinicaSelecionada = disponiveis[0]?.id || "";
+    setCarregando(true);
+    setErroDados("");
+    void carregarDados(clinicaId, () => ativo)
+      .catch((error: unknown) => {
+        if (ativo) {
+          console.error("Falha ao carregar dados da clínica ativa:", error);
+          setErroDados("Não foi possível carregar os dados da clínica ativa.");
         }
-        if (!clinicaSelecionada) throw new Error("Nenhuma clínica disponível para este catálogo.");
-        if (!ativo) return;
-        setAdminGeral(eAdminGeral);
-        setClinicaId(clinicaSelecionada);
-        setUsuarioId(userId);
-        await carregarDados(clinicaSelecionada);
-      } catch (error) {
-        if (ativo) toast.error(error instanceof Error ? error.message : "Não foi possível carregar os dados.");
-      } finally {
-        if (ativo) setCarregando(false);
-      }
-    }
-    void iniciar();
+      })
+      .finally(() => { if (ativo) setCarregando(false); });
     return () => { ativo = false; };
-  }, []);
+  }, [carregarDados, clinicaId, tentativa]);
 
   function iniciarCadastro(tipo: ItemForm["tipo"]) {
     if (!podeGerenciarCatalogo) return void toast.error("Seu usuário não pode gerenciar o catálogo.");
@@ -484,40 +541,22 @@ export function Estoque({ area = "estoque", abaInicial }: {area?: "estoque" | "r
 
   const itemSelecionadoRegra = itens.find((item) => item.id === regraItemId);
 
-  if (carregando || carregandoPermissoes) {
-    return <main className="mx-auto max-w-5xl px-4 py-8 text-sm text-muted-foreground">Carregando catálogo e regras...</main>;
+  if (carregando) {
+    return <p role="status" className="py-2 text-sm text-muted-foreground">Carregando os dados da clínica ativa…</p>;
+  }
+
+  if (erroDados) {
+    return <p role="alert" className="py-2 text-sm text-destructive">
+      {erroDados}{" "}
+      <button type="button" className="underline" onClick={() => setTentativa((valor) => valor + 1)}>Tentar novamente</button>
+    </p>;
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-5xl px-4 pb-24 pt-6 sm:px-6">
-      <Link to="/financeiro" className="mb-4 inline-flex items-center gap-2 text-sm text-muted-foreground">
-        <ArrowLeft size={17} /> Financeiro
-      </Link>
-      {adminGeral && (
-        <div className="mb-5 rounded-2xl border bg-card p-4">
-          <label htmlFor="clinica-admin-estoque" className="mb-2 block text-sm font-semibold">Administração geral · Clínica selecionada</label>
-          <select id="clinica-admin-estoque" value={clinicaId} onChange={async event => {
-            const nova = event.target.value;
-            if (!clinicasDisponiveis.some(c => c.id === nova)) return;
-            setModal(null);
-            setCarregando(true);
-            try {
-              await carregarDados(nova);
-              setClinicaId(nova);
-              oricseSession.setItem("oricse-admin-clinica-estoque", nova);
-            } catch (error) {
-              toast.error(error instanceof Error ? error.message : "Não foi possível trocar a clínica.");
-            } finally { setCarregando(false); }
-          }} className="w-full rounded-xl border bg-background px-3 py-3 sm:max-w-md">
-            {clinicasDisponiveis.map(clinica => <option key={clinica.id} value={clinica.id}>{clinica.nome}</option>)}
-          </select>
-          <p className="mt-2 text-xs text-muted-foreground">As alterações serão feitas exclusivamente na clínica selecionada.</p>
-        </div>
-      )}
-
+    <>
       <header className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Perfil da clínica</p>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">{clinicaNome || "Clínica ativa"}</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight">{area === "rh" ? "Recursos humanos" : abasPermitidas.find(([id]) => id === aba)?.[1] || "Serviços, produtos e estoque"}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{area === "rh"
             ? "Jornada, comissões e pagamentos da equipe, separados por atividade."
@@ -993,7 +1032,7 @@ export function Estoque({ area = "estoque", abaInicial }: {area?: "estoque" | "r
         </div>,
         document.body
       )}
-    </main>
+    </>
   );
 }
 

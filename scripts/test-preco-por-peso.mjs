@@ -78,6 +78,10 @@ const [catalogo,consulta,comanda,aprovacao,banco,tipos] = await Promise.all([
   readFile("src/lib/comandas.ts","utf8"),
 ]);
 assert.match(catalogo,/Definir preços conforme o perfil do animal/);
+assert.match(catalogo,/const contexto = usePermissoes\(\);[\s\S]*?carregarDados\(clinicaId,/,
+  "O Estoque deve consultar o catálogo na clínica ativa da sessão");
+assert.doesNotMatch(catalogo,/oricse-admin-clinica-estoque|\.select\("clinica_id,papel"\).*\.limit\(1\)/,
+  "O Estoque não deve escolher uma clínica por estado local ou pelo primeiro vínculo");
 assert.match(catalogo,/Excluir \{modal\.tipo === "servico" \? "serviço" : "produto"\}/);
 assert.match(catalogo,/Espécie/);
 assert.match(catalogo,/Sexo/);
