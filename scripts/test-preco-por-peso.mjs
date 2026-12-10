@@ -98,6 +98,12 @@ assert.match(consulta,/itensSemPreco=itensComanda\.filter/);
 assert.match(comanda,/servicoComFaixas && \(!precoPesoAprovado/);
 assert.match(comanda,/precoPorPeso: precoPesoAprovado/);
 assert.match(comanda,/\.select\("id,nome,tutor_id,especie,sexo,peso_kg,dados"\)/);
+assert.match(comanda, /supabaseBanco\s*\.from\("oricse_catalogo_itens"\)[\s\S]*?\.eq\("clinica_id", clinicaId\)\s*\.eq\("ativo", true\)/,
+  "A Comanda deve listar os itens ativos do mesmo catálogo do Estoque e da clínica ativa");
+assert.match(comanda, /queryKey: \["comandas", "catalogo", usuarioId, clinicaId\]/,
+  "O catálogo da Comanda deve ser isolado por usuário e clínica");
+assert.match(comanda, /supabase\s*\.from\("oricse_regras_comissao"\)\s*\.select\("\*"\)\s*\.eq\("clinica_id", clinicaId\)/,
+  "As regras de comissão devem continuar vindo da fonte usada pelo RH, na clínica ativa");
 assert.match(aprovacao,/Aprovar valor/);
 assert.match(aprovacao,/faixasParaAnimal/);
 assert.match(aprovacao,/aprovadoPor, aprovadoEm: new Date/);

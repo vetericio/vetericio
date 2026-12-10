@@ -3,6 +3,7 @@ import { AVISO_DEMO_COBRANCA } from "@/lib/demo-alvorada";
 import { oricseStorage } from "@/lib/oricse-storage";
 import { ComandaAtendimento } from "@/components/ComandaAtendimento";
 import { OrcamentosPortal } from "@/components/PortalOrcamentos";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -23,7 +24,7 @@ import {
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { digitarCentavos } from "@/lib/moeda-centavos";
-import { supabase, supabaseBanco, supabaseConfigurado } from "@/integrations/supabase/client";
+import { supabase, supabaseBanco } from "@/integrations/supabase/client";
 import { usePermissoes } from "@/hooks/usePermissoes";
 import { AprovarPrecoPorPeso } from "@/components/AprovarPrecoPorPeso";
 import { faixasValidas, type AprovacaoPrecoPeso } from "@/lib/preco-por-peso";
@@ -98,7 +99,8 @@ export function Comandas() {
   const demoAlvorada = useDemoAlvorada();
   const [comandasCanonicas, setComandasCanonicas] = useState<Comanda[]>([]);
   const [comandas, setComandas] = useState<Comanda[]>(lerComandas);
-  const { clinicaId, carregando: carregandoPermissoes, pode } = usePermissoes();
+  const { clinicaId, usuarioId, adminGlobal, carregando: carregandoPermissoes, pode } =
+    usePermissoes();
   const [tutores, setTutores] = useState<Tutor[]>([]);
   const [carregandoCadastros, setCarregandoCadastros] = useState(true);
   const [erroCadastros, setErroCadastros] = useState("");
@@ -107,7 +109,6 @@ export function Comandas() {
     return tutor?.telefone || tutor?.outroTelefone || "Telefone não informado";
   };
   const [animais, setAnimais] = useState<Animal[]>([]);
-  const [responsavel, setResponsavel] = useState<Responsavel>({ id: "", nome: "Equipe clínica" });
   const [comandaSelecionadaId, setComandaSelecionadaId] = useState<string | null>(() => {
     if (typeof window === "undefined") return null;
     return new URLSearchParams(window.location.search).get("comandaId");
@@ -122,91 +123,100 @@ export function Comandas() {
   const [quantidadeItem, setQuantidadeItem] = useState("1");
   const [valorItem, setValorItem] = useState("");
   const [precoPesoAprovado, setPrecoPesoAprovado] = useState<AprovacaoPrecoPeso | null>(null);
-  const [catalogo, setCatalogo] = useState<ItemCatalogo[]>([]);
-  const [regrasComissao, setRegrasComissao] = useState<RegraComissao[]>([]);
-  const [carregandoConfiguracaoComissao, setCarregandoConfiguracaoComissao] = useState(true);
-  const [erroConfiguracaoComissao, setErroConfiguracaoComissao] = useState(false);
   const [valorPagamento, setValorPagamento] = useState("");
   const [formaPagamento, setFormaPagamento] = useState(FORMAS_PAGAMENTO[0] || "Pix");
   const [modalCortesia, setModalCortesia] = useState(false);
   const [justificativaCortesia, setJustificativaCortesia] = useState("");
-  const [carregandoResponsavel, setCarregandoResponsavel] = useState(true);
-  const [podeEditarFechada, setPodeEditarFechada] = useState(false);
+
+  const clinicaDisponivel = !carregandoPermissoes && Boolean(clinicaId && usuarioId);
+  const consultaCatalogo = useQuery({
+    queryKey: ["comandas", "catalogo", usuarioId, clinicaId],
+    enabled: clinicaDisponivel,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    queryFn: async ({ signal }) => {
+      const itens: ItemCatalogo[] = [];
+      const tamanhoPagina = 500;
+      for (let inicio = 0; ; inicio += tamanhoPagina) {
+        const { data, error } = await supabaseBanco
+          .from("oricse_catalogo_itens")
+          .select("id,clinica_id,tipo,nome,categoria,valor,estoque_atual,estoque_minimo,ativo,faixas_peso")
+          .eq("clinica_id", clinicaId)
+          .eq("ativo", true)
+          .order("nome")
+          .order("id")
+          .range(inicio, inicio + tamanhoPagina - 1)
+          .abortSignal(signal);
+        if (error) throw error;
+        const pagina = (data || []) as ItemCatalogo[];
+        itens.push(...pagina);
+        if (pagina.length < tamanhoPagina) return itens;
+      }
+    },
+  });
+  const consultaComissao = useQuery({
+    queryKey: ["comandas", "comissao", usuarioId, clinicaId],
+    enabled: clinicaDisponivel,
+    staleTime: 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("oricse_regras_comissao")
+        .select("*")
+        .eq("clinica_id", clinicaId);
+      if (error) throw error;
+      return (data || []) as RegraComissao[];
+    },
+  });
+  const consultaResponsavel = useQuery({
+    queryKey: ["comandas", "responsavel", usuarioId, clinicaId, adminGlobal],
+    enabled: clinicaDisponivel,
+    queryFn: async () => {
+      const [perfil, vinculo, sessao] = await Promise.all([
+        supabase.from("app_users").select("username,email").eq("user_id", usuarioId).maybeSingle(),
+        adminGlobal ? null : supabase.from("clinica_usuarios").select("papel")
+          .eq("clinica_id", clinicaId).eq("user_id", usuarioId).eq("ativo", true).maybeSingle(),
+        supabase.auth.getSession(),
+      ]);
+      if (perfil.error) throw perfil.error;
+      if (vinculo?.error) throw vinculo.error;
+      if (sessao.error) throw sessao.error;
+      const usuario = sessao.data.session?.user;
+      if (usuario?.id !== usuarioId) throw new Error("A sessão da comanda mudou.");
+      const responsavel: Responsavel = {
+        id: usuarioId,
+        nome: perfil.data?.username ? `@${perfil.data.username}` : perfil.data?.email || usuario.email || usuarioId,
+      };
+      return { responsavel, podeEditarFechada: adminGlobal || vinculo?.data?.papel === "rt" };
+    },
+  });
+
+  const catalogo = clinicaDisponivel ? consultaCatalogo.data ?? [] : [];
+  const regrasComissao = clinicaDisponivel ? consultaComissao.data ?? [] : [];
+  const responsavel = (clinicaDisponivel && consultaResponsavel.data?.responsavel) || {
+    id: "", nome: "Equipe clínica",
+  };
+  const podeEditarFechada =
+    clinicaDisponivel && (adminGlobal || consultaResponsavel.data?.podeEditarFechada === true);
+  const carregandoResponsavel = carregandoPermissoes ||
+    (clinicaDisponivel && consultaResponsavel.isPending);
+  const carregandoCatalogo = carregandoPermissoes || (clinicaDisponivel && consultaCatalogo.isPending);
+  const carregandoConfiguracaoComissao = carregandoPermissoes ||
+    (clinicaDisponivel && consultaComissao.isPending);
+  const erroConfiguracaoComissao = clinicaDisponivel && consultaComissao.isError;
 
   useEffect(() => {
-    let ativo = true;
-    async function carregarResponsavel() {
-      if (!supabaseConfigurado) {
-        setCarregandoResponsavel(false);
-        return;
-      }
-      try {
-        const { data, error } = await supabase.auth.getUser();
-        if (error) throw error;
-        if (!data.user)
-          throw new Error("Não há um usuário autenticado para registrar as ações da comanda.");
-        if (!ativo) return;
-        let nome = data.user.email || data.user.id;
-        const perfilBasico = await supabase
-          .from("app_users")
-          .select("username,email,role")
-          .eq("user_id", data.user.id)
-          .maybeSingle();
-        if (!ativo) return;
-        nome = perfilBasico.data?.username
-          ? `@${perfilBasico.data.username}`
-          : perfilBasico.data?.email || nome;
-        setResponsavel({ id: data.user.id, nome });
-        if (perfilBasico.data?.role === "admin") setPodeEditarFechada(true);
-        const { data: vinculo, error: erroVinculo } = await supabase
-          .from("clinica_usuarios")
-          .select("clinica_id,papel")
-          .eq("user_id", data.user.id)
-          .eq("ativo", true)
-          .limit(1)
-          .maybeSingle();
-        if (erroVinculo) throw erroVinculo;
-        if (vinculo?.papel === "rt") setPodeEditarFechada(true);
-        if (!vinculo?.clinica_id) {
-          setCatalogo([]);
-          setRegrasComissao([]);
-          setErroConfiguracaoComissao(false);
-          return;
-        }
-        const [itensResult, regrasResult] = await Promise.all([
-          (supabase as any)
-            .from("oricse_catalogo_itens")
-            .select("id,clinica_id,tipo,nome,categoria,valor,estoque_atual,estoque_minimo,ativo,faixas_peso")
-            .eq("clinica_id", vinculo.clinica_id)
-            .eq("ativo", true)
-            .order("nome"),
-          supabase.from("oricse_regras_comissao").select("*").eq("clinica_id", vinculo.clinica_id),
-        ]);
-        if (itensResult.error) throw itensResult.error;
-        if (regrasResult.error) throw regrasResult.error;
-        if (!ativo) return;
-        setCatalogo((itensResult.data || []) as ItemCatalogo[]);
-        setRegrasComissao((regrasResult.data || []) as RegraComissao[]);
-        setErroConfiguracaoComissao(false);
-      } catch (error) {
-        setErroConfiguracaoComissao(true);
-        console.error("Não foi possível identificar o responsável atual da comanda:", error);
-        toast.error(
-          "Não foi possível identificar o usuário responsável. Entre novamente no sistema.",
-        );
-      } finally {
-        if (ativo) {
-          setCarregandoResponsavel(false);
-          setCarregandoConfiguracaoComissao(false);
-        }
-      }
-    }
-    void carregarResponsavel();
+    setCatalogoItemId("");
+    setDescricaoItem("");
+    setQuantidadeItem("1");
+    setValorItem("");
+    setPrecoPesoAprovado(null);
+  }, [clinicaId, usuarioId]);
+
+  useEffect(() => {
     const atualizar = () => setComandas(lerComandas());
     window.addEventListener("storage", atualizar);
     window.addEventListener("oricse-comandas-atualizadas", atualizar);
     return () => {
-      ativo = false;
       window.removeEventListener("storage", atualizar);
       window.removeEventListener("oricse-comandas-atualizadas", atualizar);
     };
@@ -320,9 +330,9 @@ export function Comandas() {
   }, [busca, comandasVisiveis, mostrarHistorico]);
 
   const comandaSelecionada = comandasVisiveis.find((comanda) => comanda.id === comandaSelecionadaId);
-  const servicoComFaixas = catalogo.find(item =>
-    item.id === catalogoItemId && item.tipo === "servico" &&
-    faixasValidas(item.faixas_peso).length > 0);
+  const itemSelecionado = catalogo.find((item) => item.id === catalogoItemId);
+  const servicoComFaixas = itemSelecionado?.tipo === "servico" &&
+    faixasValidas(itemSelecionado.faixas_peso).length > 0 ? itemSelecionado : undefined;
 
   function salvarEstado(proximas: Comanda[]): boolean {
     try {
@@ -375,10 +385,11 @@ export function Comandas() {
   function adicionarItem(evento: FormEvent) {
     evento.preventDefault();
     if (!comandaSelecionada || comandaSelecionada.status !== "Aberta") return;
-    if (erroConfiguracaoComissao)
-      return void toast.error(
-        "Não foi possível carregar as regras de comissão. Atualize a página antes de incluir itens.",
-      );
+    if (!clinicaDisponivel || !responsavel.id)
+      return void toast.error("Não foi possível identificar o responsável da clínica ativa.");
+    if (carregandoConfiguracaoComissao || erroConfiguracaoComissao) return;
+    if (catalogoItemId && (!itemSelecionado || consultaCatalogo.isError))
+      return void toast.error("Selecione novamente um item disponível no catálogo.");
     if (servicoComFaixas && (!precoPesoAprovado ||
       !Number.isFinite(precoPesoAprovado.valorAprovado) ||
       Number(valorItem) !== precoPesoAprovado.valorAprovado)) {
@@ -406,7 +417,7 @@ export function Comandas() {
       criadoPor: responsavel.nome,
       ...(catalogoItemId ? { catalogoItemId } : {}),
       ...(servicoComFaixas && precoPesoAprovado ? { precoPorPeso: precoPesoAprovado } : {}),
-      tipo: catalogo.find((catalogoItem) => catalogoItem.id === catalogoItemId)?.tipo || "avulso",
+      tipo: itemSelecionado?.tipo || "avulso",
       diaComissao,
       percentualComissao: percentual,
       valorComissao,
@@ -866,7 +877,7 @@ export function Comandas() {
                     <h3 className="mb-2 text-sm font-bold">Adicionar serviço ou produto</h3>
                     <select
                       value={catalogoItemId}
-                      disabled={carregandoConfiguracaoComissao}
+                      disabled={!clinicaDisponivel || carregandoCatalogo || consultaCatalogo.isError || catalogo.length === 0}
                       onChange={(evento) => {
                         const id = evento.target.value;
                         const selecionado = catalogo.find((item) => item.id === id);
@@ -883,7 +894,13 @@ export function Comandas() {
                       aria-label="Selecionar serviço ou produto cadastrado"
                       className={`${inputClass} mb-2`}
                     >
-                      <option value="">Escolha do catálogo ou digite um item avulso</option>
+                      <option value="">
+                        {carregandoCatalogo ? "Carregando catálogo…"
+                          : !clinicaDisponivel ? "Selecione uma clínica para consultar o catálogo"
+                          : consultaCatalogo.isError ? "Catálogo indisponível"
+                          : catalogo.length === 0 ? "Nenhum serviço ou produto ativo no Estoque"
+                          : "Escolha do catálogo ou digite um item avulso"}
+                      </option>
                       {catalogo.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.nome} · {item.tipo === "servico" ? "Serviço" : "Produto"} ·{" "}
@@ -891,6 +908,16 @@ export function Comandas() {
                         </option>
                       ))}
                     </select>
+                    {clinicaDisponivel && consultaCatalogo.isError && (
+                      <p role="alert" className="mb-2 text-xs text-destructive">
+                        Não foi possível carregar o catálogo.{" "}
+                        <button type="button" className="font-semibold underline"
+                          disabled={consultaCatalogo.isFetching}
+                          onClick={() => void consultaCatalogo.refetch()}>
+                          Tentar novamente
+                        </button>
+                      </p>
+                    )}
                     <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_88px_120px_auto]">
                       <input
                         value={descricaoItem}
@@ -929,7 +956,9 @@ export function Comandas() {
                       />
                       <button
                         type="submit"
-                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 font-semibold text-primary-foreground"
+                        disabled={!clinicaDisponivel || !responsavel.id || carregandoConfiguracaoComissao ||
+                          erroConfiguracaoComissao || Boolean(catalogoItemId && (!itemSelecionado || consultaCatalogo.isError))}
+                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 font-semibold text-primary-foreground disabled:opacity-50"
                       >
                         <Plus size={16} /> Incluir
                       </button>
@@ -958,9 +987,22 @@ export function Comandas() {
                       </p>}
                     </div>}
                     {erroConfiguracaoComissao ? (
-                      <p className="mt-2 text-xs font-medium text-rose-700">
-                        Não foi possível carregar as regras. Atualize a página para adicionar itens
-                        com a comissão correta.
+                      <p role="alert" className="mt-2 text-xs text-destructive">
+                        Não foi possível carregar as regras de comissão.{" "}
+                        <button type="button" className="font-semibold underline"
+                          disabled={consultaComissao.isFetching}
+                          onClick={() => void consultaComissao.refetch()}>
+                          Tentar novamente
+                        </button>
+                      </p>
+                    ) : clinicaDisponivel && consultaResponsavel.isError ? (
+                      <p role="alert" className="mt-2 text-xs text-destructive">
+                        Não foi possível identificar o responsável da comanda.{" "}
+                        <button type="button" className="font-semibold underline"
+                          disabled={consultaResponsavel.isFetching}
+                          onClick={() => void consultaResponsavel.refetch()}>
+                          Tentar novamente
+                        </button>
                       </p>
                     ) : carregandoConfiguracaoComissao ? (
                       <p className="mt-2 text-xs text-muted-foreground">
