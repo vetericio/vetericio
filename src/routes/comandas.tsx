@@ -24,6 +24,7 @@ import {
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { digitarCentavos } from "@/lib/moeda-centavos";
+import { idAnimalDaFicha } from "@/lib/endereco-ficha-animal";
 import { supabase, supabaseBanco } from "@/integrations/supabase/client";
 import { usePermissoes } from "@/hooks/usePermissoes";
 import { AprovarPrecoPorPeso } from "@/components/AprovarPrecoPorPeso";
@@ -33,6 +34,7 @@ import {
   type Comanda,
   type ItemComanda,
   type OrigemComanda,
+  confirmarComandas,
   confirmarItensComanda,
   dataLocalISO,
   LANCAMENTOS_FINANCEIROS_KEY,
@@ -48,7 +50,14 @@ import {
   validarQuantidadeProduto,
 } from "@/lib/comandas";
 
-export const Route = createFileRoute("/comandas")({ component: Comandas });
+export const Route = createFileRoute("/comandas")({
+  component: Comandas,
+  validateSearch: (search: Record<string, unknown>) => ({
+    animalId: typeof search.animalId === "string" ? search.animalId : undefined,
+    comandaId: typeof search.comandaId === "string" ? search.comandaId : undefined,
+    origem: typeof search.origem === "string" ? search.origem : undefined,
+  }),
+});
 
 type Tutor = {
   id: string;
@@ -88,9 +97,7 @@ function numeroFormatado(numero: number): string {
   return String(numero).padStart(5, "0");
 }
 
-function origemDaUrl(): OrigemComanda {
-  if (typeof window === "undefined") return "Recepção";
-  const origem = new URLSearchParams(window.location.search).get("origem");
+function origemDaBusca(origem?: string): OrigemComanda {
   return (
     ORIGENS.find(
       (item) => item.toLocaleLowerCase("pt-BR") === origem?.toLocaleLowerCase("pt-BR"),
@@ -99,6 +106,8 @@ function origemDaUrl(): OrigemComanda {
 }
 
 export function Comandas() {
+  const { animalId: animalDaFichaId, comandaId, origem } = Route.useSearch();
+  const idAnimalValido = idAnimalDaFicha(animalDaFichaId)?.toLowerCase();
   const demoAlvorada = useDemoAlvorada();
   const [comandasCanonicas, setComandasCanonicas] = useState<Comanda[]>([]);
   const [comandas, setComandas] = useState<Comanda[]>(lerComandas);
@@ -112,13 +121,10 @@ export function Comandas() {
     return tutor?.telefone || tutor?.outroTelefone || "Telefone não informado";
   };
   const [animais, setAnimais] = useState<Animal[]>([]);
-  const [comandaSelecionadaId, setComandaSelecionadaId] = useState<string | null>(() => {
-    if (typeof window === "undefined") return null;
-    return new URLSearchParams(window.location.search).get("comandaId");
-  });
+  const [comandaSelecionadaId, setComandaSelecionadaId] = useState<string | null>(comandaId ?? null);
   const [busca, setBusca] = useState("");
   const [mostrarHistorico, setMostrarHistorico] = useState(false);
-  const [origemNova, setOrigemNova] = useState<OrigemComanda>(origemDaUrl);
+  const [origemNova, setOrigemNova] = useState<OrigemComanda>(() => origemDaBusca(origem));
   const [tutorIdNovo, setTutorIdNovo] = useState("");
   const [animalIdNovo, setAnimalIdNovo] = useState("");
   const [descricaoItem, setDescricaoItem] = useState("");
@@ -128,6 +134,7 @@ export function Comandas() {
   const [precoPesoAprovado, setPrecoPesoAprovado] = useState<AprovacaoPrecoPeso | null>(null);
   const [gravandoItem, setGravandoItem] = useState(false);
   const gravandoItemRef = useRef(false);
+  const detalhesRef = useRef<HTMLElement>(null);
   const [valorPagamento, setValorPagamento] = useState("");
   const [formaPagamento, setFormaPagamento] = useState(FORMAS_PAGAMENTO[0] || "Pix");
   const [modalCortesia, setModalCortesia] = useState(false);
@@ -233,6 +240,8 @@ export function Comandas() {
     let ativo = true;
     setTutores([]);
     setAnimais([]);
+    setTutorIdNovo("");
+    setAnimalIdNovo("");
     setCarregandoCadastros(true);
     setErroCadastros("");
     if (!clinicaId) {
@@ -242,10 +251,40 @@ export function Comandas() {
     }
     void (async () => {
       try {
-        const [tutoresResp, animaisResp] = await Promise.all([
-          (supabaseBanco as any).from("tutores").select("id,nome,codigo_publico,cpf,telefone,dados").eq("clinica_id", clinicaId).order("nome"),
-          (supabaseBanco as any).from("oricse_animais").select("id,nome,tutor_id,especie,sexo,peso_kg,dados").eq("clinica_id", clinicaId).order("nome"),
-        ]);
+        const consultarTutores = () => supabaseBanco.from("tutores")
+          .select("id,nome,codigo_publico,cpf,telefone,dados").eq("clinica_id", clinicaId);
+        const consultarAnimais = () => supabaseBanco.from("oricse_animais")
+          .select("id,nome,tutor_id,especie,sexo,peso_kg,dados").eq("clinica_id", clinicaId);
+        let tutoresResp;
+        let animaisResp;
+        if (animalDaFichaId) {
+          if (!idAnimalValido) {
+            if (ativo) setErroCadastros("O link da ficha tem uma identificação de animal inválida.");
+            return;
+          }
+          animaisResp = await consultarAnimais().eq("id", idAnimalValido);
+          if (animaisResp.error) throw animaisResp.error;
+          const animalDaFicha = animaisResp.data?.[0];
+          if (!animalDaFicha?.tutor_id) {
+            if (ativo) setErroCadastros("O animal da ficha precisa estar cadastrado com um tutor nesta clínica.");
+            return;
+          }
+          if (!ativo) return;
+          tutoresResp = await consultarTutores().eq("id", animalDaFicha.tutor_id);
+          if (tutoresResp.error) throw tutoresResp.error;
+          if (!ativo) return;
+          if (!tutoresResp.data?.length) {
+            setErroCadastros("O tutor vinculado não foi encontrado nesta clínica.");
+            return;
+          }
+          setTutorIdNovo(animalDaFicha.tutor_id);
+          setAnimalIdNovo(animalDaFicha.id);
+        } else {
+          [tutoresResp, animaisResp] = await Promise.all([
+            consultarTutores().order("nome"),
+            consultarAnimais().order("nome"),
+          ]);
+        }
         if (tutoresResp.error) throw tutoresResp.error;
         if (animaisResp.error) throw animaisResp.error;
         if (!ativo) return;
@@ -273,7 +312,7 @@ export function Comandas() {
       }
     })();
     return () => { ativo = false; };
-  }, [clinicaId, carregandoPermissoes]);
+  }, [clinicaId, usuarioId, carregandoPermissoes, animalDaFichaId, idAnimalValido]);
 
   const animaisDoTutor = useMemo(
     () =>
@@ -284,10 +323,15 @@ export function Comandas() {
   );
 
   const carregarCanonicas = useCallback(async () => {
-    if (!clinicaId) { setComandasCanonicas([]); return; }
-    const { data, error } = await supabaseBanco.from("oricse_portal_comandas")
+    if (!clinicaId || (animalDaFichaId && !idAnimalValido)) {
+      setComandasCanonicas([]);
+      return;
+    }
+    const consulta = supabaseBanco.from("oricse_portal_comandas")
       .select("id,numero,status,tutor_id,animal_id,aberta_em,finalizada_em,itens,pagamentos,atendimento_registro_id,orcamento_portal_id")
-      .eq("clinica_id",clinicaId).or("atendimento_registro_id.not.is.null,orcamento_portal_id.not.is.null")
+      .eq("clinica_id",clinicaId).or("atendimento_registro_id.not.is.null,orcamento_portal_id.not.is.null");
+    const consultaEscopada = idAnimalValido ? consulta.eq("animal_id", idAnimalValido) : consulta;
+    const { data, error } = await consultaEscopada
       .order("aberta_em",{ascending:false}).limit(500)
       .overrideTypes<{id:string;numero:number;status:string;tutor_id:string;animal_id:string;aberta_em:string;finalizada_em:string|null;
         itens:Comanda["itens"];pagamentos:Comanda["pagamentos"];atendimento_registro_id:string|null;orcamento_portal_id:string|null}[], { merge: false }>();
@@ -301,7 +345,7 @@ export function Comandas() {
       atendimentoRegistroId:c.atendimento_registro_id||undefined,
       orcamentoPortalId:c.orcamento_portal_id||undefined,
     })));
-  },[clinicaId,tutores,animais]);
+  },[clinicaId,tutores,animais,animalDaFichaId,idAnimalValido]);
   useEffect(()=>{
     void carregarCanonicas();
     window.addEventListener("focus",carregarCanonicas);
@@ -313,7 +357,14 @@ export function Comandas() {
       window.clearInterval(timer);
     };
   },[carregarCanonicas]);
-  const comandasVisiveis = useMemo(()=>[...comandas,...comandasCanonicas],[comandas,comandasCanonicas]);
+  const comandasVisiveis = useMemo(
+    () => [...comandas, ...comandasCanonicas].filter((comanda) => !animalDaFichaId || comanda.animalId === idAnimalValido),
+    [comandas, comandasCanonicas, animalDaFichaId, idAnimalValido],
+  );
+
+  useEffect(() => {
+    if (animalDaFichaId && comandaSelecionadaId) detalhesRef.current?.scrollIntoView({ block: "start" });
+  }, [animalDaFichaId, comandaSelecionadaId]);
 
   const comandasFiltradas = useMemo(() => {
     const consulta = busca.trim().toLocaleLowerCase("pt-BR");
@@ -355,21 +406,25 @@ export function Comandas() {
     }
   }
 
-  function abrirComanda(evento: FormEvent) {
+  async function abrirComanda(evento: FormEvent) {
     evento.preventDefault();
-    if (gravandoItemRef.current) return;
+    if (gravandoItemRef.current || !clinicaDisponivel || !pode("caixa.comandas") ||
+      carregandoCadastros || erroCadastros) return;
     const tutor = tutores.find((item) => item.id === tutorIdNovo);
     const animal = animaisDoTutor.find((item) => item.id === animalIdNovo);
     if (!tutor) return void toast.error("Selecione o tutor.");
-    if (!animal) return void toast.error("Selecione o animal.");
+    if (!animal || (animalDaFichaId && animal.id !== idAnimalValido)) {
+      return void toast.error("Confirme o animal da comanda.");
+    }
     if (!responsavel.id)
       return void toast.error(
         "Não foi possível identificar o usuário responsável. Atualize a página ou entre novamente.",
       );
 
+    const comandasAtuais = animalDaFichaId ? lerComandas() : comandas;
     const nova: Comanda = {
       id: crypto.randomUUID(),
-      numero: proximoNumeroComanda(comandas),
+      numero: proximoNumeroComanda(comandasAtuais),
       status: "Aberta",
       origem: origemNova,
       tutorId: tutor.id,
@@ -382,10 +437,27 @@ export function Comandas() {
       itens: [],
       pagamentos: [],
     };
-    if (!salvarEstado([nova, ...comandas])) return;
+    const proximas = [nova, ...comandasAtuais];
+    if (animalDaFichaId) {
+      gravandoItemRef.current = true;
+      setGravandoItem(true);
+      try {
+        await confirmarComandas(proximas, clinicaId);
+        setComandas(proximas);
+      } catch (error) {
+        toast.error(error instanceof Error ? error.message : "Não foi possível confirmar a abertura da comanda.");
+        return;
+      } finally {
+        gravandoItemRef.current = false;
+        setGravandoItem(false);
+      }
+    } else {
+      if (!salvarEstado(proximas)) return;
+      setTutorIdNovo("");
+      setAnimalIdNovo("");
+    }
+    setMostrarHistorico(false);
     setComandaSelecionadaId(nova.id);
-    setTutorIdNovo("");
-    setAnimalIdNovo("");
     setDescricaoItem("");
     toast.success(`Comanda #${numeroFormatado(nova.numero)} aberta para ${animal.nome}.`);
   }
@@ -690,10 +762,10 @@ export function Comandas() {
   return (
     <main className="mx-auto min-h-screen w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6">
       <a
-        href="/financeiro"
+        href={animalDaFichaId ? `/animal?animalId=${encodeURIComponent(animalDaFichaId)}&aba=Comanda` : "/financeiro"}
         className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground transition hover:text-foreground"
       >
-        <ArrowLeft size={17} /> Voltar ao financeiro
+        <ArrowLeft size={17} /> {animalDaFichaId ? "Voltar à ficha do animal" : "Voltar ao financeiro"}
       </a>
       <header className="mt-5 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -711,7 +783,7 @@ export function Comandas() {
         </div>
       </header>
 
-      {clinicaId && pode("caixa.comandas") && !demoAlvorada && <div className="mt-6">
+      {!animalDaFichaId && clinicaId && pode("caixa.comandas") && !demoAlvorada && <div className="mt-6">
         <OrcamentosPortal key={clinicaId} clinicaId={clinicaId} abrirComanda={(id) => {
           void carregarCanonicas().then(() => {
             setMostrarHistorico(false);
@@ -743,6 +815,7 @@ export function Comandas() {
               Tutor
               <select
                 value={tutorIdNovo}
+                disabled={Boolean(animalDaFichaId)}
                 onChange={(evento) => {
                   setTutorIdNovo(evento.target.value);
                   setAnimalIdNovo("");
@@ -767,7 +840,7 @@ export function Comandas() {
               <select
                 value={animalIdNovo}
                 onChange={(evento) => setAnimalIdNovo(evento.target.value)}
-                disabled={!tutorIdNovo || carregandoCadastros}
+                disabled={Boolean(animalDaFichaId) || !tutorIdNovo || carregandoCadastros}
                 className={`${inputClass} mt-1 disabled:bg-muted/40`}
               >
                 <option value="">
@@ -783,7 +856,8 @@ export function Comandas() {
             </label>
             <button
               type="submit"
-              disabled={gravandoItem || carregandoResponsavel || carregandoCadastros || !!erroCadastros || !responsavel.id}
+              disabled={gravandoItem || carregandoResponsavel || carregandoCadastros || !!erroCadastros ||
+                !responsavel.id || !pode("caixa.comandas") || Boolean(animalDaFichaId && !animalIdNovo)}
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 font-bold text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ReceiptText size={17} /> Criar comanda
@@ -841,7 +915,7 @@ export function Comandas() {
               <a className="text-sm font-semibold text-primary underline" href={`/animal?animalId=${comandaSelecionada.animalId}&comandaId=${comandaSelecionada.id}`}>Abrir ficha e documentos de {comandaSelecionada.animalNome}</a>
             </div>
           ) : comandaSelecionada ? (
-            <section className="overflow-hidden rounded-2xl border bg-white shadow-sm">
+            <section ref={detalhesRef} className="scroll-mt-4 overflow-hidden rounded-2xl border bg-white shadow-sm">
               <header className="flex flex-wrap items-start justify-between gap-3 border-b bg-primary/[0.025] p-4 sm:p-5">
                 <div className="min-w-0">
                   <button

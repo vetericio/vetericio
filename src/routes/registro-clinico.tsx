@@ -537,8 +537,8 @@ function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
 
   return <main className="mx-auto min-h-screen w-full max-w-[1500px] px-3 pb-28 pt-3 sm:px-5 sm:pt-4">
     <section className="rounded-xl border bg-white px-4 py-3 shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary"><PawPrint size={24}/></div>
           <div className="flex min-w-0 flex-1 flex-wrap items-stretch gap-y-3">
             <div className="min-w-0 pr-6">
@@ -566,7 +566,7 @@ function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
             </div>
           </div>
         </div>
-        <Link to="/animal" search={{animalId:animal.id} as never} className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border bg-white px-3 text-xs font-semibold transition-colors hover:border-primary/40 hover:bg-primary/5"><ArrowLeft size={15}/> Ficha do animal</Link>
+        <Link to="/animal" search={{animalId:animal.id} as never} className="inline-flex min-h-9 items-center justify-center gap-1.5 self-start rounded-lg border bg-white px-3 text-xs font-semibold transition-colors hover:border-primary/40 hover:bg-primary/5 sm:self-center"><ArrowLeft size={15}/> Ficha do animal</Link>
       </div>
     </section>
 
@@ -585,9 +585,16 @@ function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
     </div>}
 
     {modo==="consulta"&&<section className="mt-4 overflow-hidden rounded-2xl border bg-white shadow-sm">
-      <div className="grid lg:grid-cols-[230px_minmax(0,1fr)]">
-        <aside className="border-b bg-secondary/35 lg:border-b-0 lg:border-r">
-          <div className="flex gap-2 overflow-x-auto p-2 lg:block lg:space-y-1 lg:p-3">{ETAPAS.map(item=><button key={item.n} onClick={()=>setEtapa(item.n)} className={`flex min-w-[150px] items-center gap-3 rounded-xl px-3 py-2.5 text-left transition lg:min-w-0 lg:w-full ${etapa===item.n?"bg-primary text-primary-foreground shadow-sm":"hover:bg-white"}`}><span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${etapa===item.n?"bg-white/20":"bg-white text-primary"}`}>{etapaPreenchida(item.n)?<Check size={14}/>:item.n}</span><span className="min-w-0"><span className="block text-sm font-black">{item.titulo}</span><span className={`hidden text-[11px] lg:block ${etapa===item.n?"text-white/75":"text-muted-foreground"}`}>{item.subtitulo}</span></span></button>)}</div>
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[230px_minmax(0,1fr)]">
+        <aside className="min-w-0 border-b bg-secondary/35 lg:border-b-0 lg:border-r">
+          <label className="block p-3 text-sm font-semibold lg:hidden">
+            Etapas da consulta
+            <select value={etapa} onChange={(evento) => setEtapa(Number(evento.target.value))}
+              className="mt-1 block min-h-11 w-full rounded-xl border bg-white px-3 text-base">
+              {ETAPAS.map((item) => <option key={item.n} value={item.n}>{item.n}. {item.titulo}</option>)}
+            </select>
+          </label>
+          <div className="hidden space-y-1 p-3 lg:block">{ETAPAS.map(item=><button key={item.n} type="button" aria-current={etapa===item.n?"step":undefined} onClick={()=>setEtapa(item.n)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${etapa===item.n?"bg-primary text-primary-foreground shadow-sm":"hover:bg-white"}`}><span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${etapa===item.n?"bg-white/20":"bg-white text-primary"}`}>{etapaPreenchida(item.n)?<Check size={14}/>:item.n}</span><span className="min-w-0"><span className="block text-sm font-black">{item.titulo}</span><span className={`hidden text-[11px] lg:block ${etapa===item.n?"text-white/75":"text-muted-foreground"}`}>{item.subtitulo}</span></span></button>)}</div>
         </aside>
         <div className="min-w-0">
           <div className="border-b px-4 py-3"><p className="text-xs font-black uppercase tracking-wider text-primary">Etapa {etapa} de 8</p><h2 className="mt-0.5 text-xl font-black">{ETAPAS[etapa-1].titulo}</h2><p className="text-sm text-muted-foreground">{ETAPAS[etapa-1].subtitulo}</p></div>

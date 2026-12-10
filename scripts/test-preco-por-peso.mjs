@@ -69,13 +69,14 @@ assert.equal(calcularPrecoOrcamento([{ ateKg: null, valor: 0 }], perfilOrcamento
 const regrasParciais = [{ ateKg: null, valor: 200, sexo: "Macho" }, { ateKg: null, valor: 300, especie: "Cão" }];
 assert.equal(calcularPrecoOrcamento(regrasParciais, perfilOrcamento).valor, 300);
 
-const [catalogo,consulta,comanda,aprovacao,banco,tipos] = await Promise.all([
+const [catalogo,consulta,comanda,aprovacao,banco,tipos,ficha] = await Promise.all([
   readFile("src/routes/estoque.tsx","utf8"),
   readFile("src/routes/registro-clinico.tsx","utf8"),
   readFile("src/routes/comandas.tsx","utf8"),
   readFile("src/components/AprovarPrecoPorPeso.tsx","utf8"),
   readFile("supabase/migrations/20261122170000_catalogo_servicos_faixas_peso.sql","utf8"),
   readFile("src/lib/comandas.ts","utf8"),
+  readFile("src/routes/animal.tsx","utf8"),
 ]);
 assert.match(catalogo,/Definir preços conforme o perfil do animal/);
 assert.match(catalogo,/const contexto = usePermissoes\(\);[\s\S]*?carregarDados\(clinicaId,/,
@@ -99,6 +100,12 @@ assert.match(catalogo,/faixas_peso: modal\.tipo === "servico"/);
 assert.match(consulta,/AprovarPrecoPorPeso/);
 assert.match(consulta,/precoPorPeso: item\.precoPorPeso/);
 assert.match(consulta,/itensSemPreco=itensComanda\.filter/);
+assert.match(consulta,/Etapas da consulta\s*<select value=\{etapa\}[\s\S]*?ETAPAS\.map/);
+assert.match(ficha,/"Galeria",\s*"Comanda",/);
+assert.match(ficha,/\/comandas\?animalId=\$\{encodeURIComponent\(animal\.id\)\}/);
+assert.match(comanda,/consultarAnimais\(\)\.eq\("id", idAnimalValido\)/);
+assert.match(comanda,/consultarTutores\(\)\.eq\("id", animalDaFicha\.tutor_id\)/);
+assert.match(comanda,/await confirmarComandas\(proximas, clinicaId\)/);
 assert.match(comanda,/servicoComFaixas && \(!precoPesoAprovado/);
 assert.match(comanda,/precoPorPeso: precoPesoAprovado/);
 assert.match(comanda,/\.select\("id,nome,tutor_id,especie,sexo,peso_kg,dados"\)/);
