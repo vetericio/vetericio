@@ -138,6 +138,11 @@ export function salvarComandas(comandas: Comanda[]): void {
   window.dispatchEvent(new Event("oricse-comandas-atualizadas"));
 }
 
+export async function confirmarComandas(comandas: Comanda[], clinicaId: string) {
+  await confirmarAlteracaoOricseStorage(COMANDAS_KEY, JSON.stringify(comandas), clinicaId);
+  window.dispatchEvent(new Event("oricse-comandas-atualizadas"));
+}
+
 export async function confirmarItensComanda(anterior: Comanda, atualizada: Comanda, clinicaId: string) {
   const comandas = lerComandas();
   const atual = comandas.find((comanda) => comanda.id === anterior.id);
@@ -145,8 +150,7 @@ export async function confirmarItensComanda(anterior: Comanda, atualizada: Coman
     throw new Error("Esta comanda mudou. Revise os itens antes de salvar.");
   }
   const proximas = comandas.map((comanda) => comanda.id === atualizada.id ? atualizada : comanda);
-  await confirmarAlteracaoOricseStorage(COMANDAS_KEY, JSON.stringify(proximas), clinicaId);
-  window.dispatchEvent(new Event("oricse-comandas-atualizadas"));
+  await confirmarComandas(proximas, clinicaId);
 }
 
 function arredondarMoeda(valor: number): number {

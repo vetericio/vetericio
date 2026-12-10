@@ -191,6 +191,7 @@ const ABAS = [
   "Observações",
   "Documentos",
   "Galeria",
+  "Comanda",
 ] as const;
 type Aba = (typeof ABAS)[number];
 
@@ -252,6 +253,7 @@ function iconFor(tipo: Aba) {
   if (tipo === "Internações") return BedDouble;
   if (tipo === "Documentos" || tipo === "Termos") return FileText;
   if (tipo === "Galeria") return Image;
+  if (tipo === "Comanda") return ReceiptText;
   return ClipboardList;
 }
 function arquivoParaDataUrl(file: File) {
@@ -369,6 +371,8 @@ export function FichaAnimalPorClinica({ slugClinica }: { slugClinica: string }) 
 
 function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
   const { pode, adminGlobal } = usePermissoes();
+  const podeAbrirComanda = adminGlobal || pode("caixa.comandas");
+  const abasDisponiveis = ABAS.filter((nome) => nome !== "Comanda" || podeAbrirComanda);
   const demoAlvorada = useDemoAlvorada();
   const busca = useSearch({ strict: false }) as { animalId?: unknown; comandaId?: unknown };
   const animalId = typeof busca.animalId === "string" ? busca.animalId : "";
@@ -429,11 +433,12 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
       vivo = false;
     };
   }, [animalId, clinicaConfirmada]);
-  const [aba, setAba] = useState<Aba>(() => {
+  const [abaSelecionada, setAba] = useState<Aba>(() => {
     const solicitada = typeof window !== "undefined"
       ? new URLSearchParams(window.location.search).get("aba") : null;
     return solicitada && (ABAS as readonly string[]).includes(solicitada) ? solicitada as Aba : "Visão geral";
   });
+  const aba = abaSelecionada === "Comanda" && !podeAbrirComanda ? "Visão geral" : abaSelecionada;
   const [registros, setRegistros] = useState<Registro[]>([]);
   const [registrosPortal, setRegistrosPortal] = useState<Registro[]>([]);
   const [clinicaId, setClinicaId] = useState("");
@@ -1141,7 +1146,7 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
         <aside className="hidden lg:block">
           <div className="sticky top-4 overflow-hidden rounded-2xl border bg-white shadow-sm">
             <nav className="p-2">
-              {ABAS.map((nome) => {
+              {abasDisponiveis.map((nome) => {
                 const Icon = iconFor(nome);
                 const ativo = aba === nome;
                 return (
@@ -1253,18 +1258,14 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
                 )}
               </div>
             </div>
-            <div className="flex overflow-x-auto border-t bg-muted/10 px-2 lg:hidden">
-              {ABAS.map((nome) => (
-                <button
-                  key={nome}
-                  type="button"
-                  onClick={() => setAba(nome)}
-                  className={`shrink-0 border-b-2 px-4 py-3 text-sm font-bold ${aba === nome ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}
-                >
-                  {nome}
-                </button>
-              ))}
-            </div>
+            <label className="block border-t bg-muted/10 p-3 text-sm font-semibold lg:hidden">
+              Seção da ficha
+              <select value={aba}
+                onChange={(evento) => setAba(evento.target.value as Aba)}
+                className="mt-1 block min-h-11 w-full rounded-xl border bg-white px-3 text-base">
+                {abasDisponiveis.map((nome) => <option key={nome} value={nome}>{nome}</option>)}
+              </select>
+            </label>
           </section>
 
           {clinicaId && typeof busca.comandaId==="string" && <ComandaAtendimento key={busca.comandaId} id={busca.comandaId} clinicaId={clinicaId} />}
@@ -1356,8 +1357,22 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
                     animalId={animal.id}
                   />
                 ))}
+                {podeAbrirComanda && (
+                  <a href={`/comandas?animalId=${encodeURIComponent(animal.id)}`}
+                    className="flex min-h-12 w-full items-center gap-2 rounded-2xl border bg-white px-4 text-left font-bold text-primary">
+                    <ReceiptText size={18} /> Comanda
+                  </a>
+                )}
               </section>
             </div>
+          ) : aba === "Comanda" ? (
+            podeAbrirComanda && <Painel titulo="Comanda">
+              <p className="mb-3 text-sm text-muted-foreground">{animal.nome}{tutor?.nome ? ` · ${tutor.nome}` : ""}</p>
+              <a href={`/comandas?animalId=${encodeURIComponent(animal.id)}`}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 font-bold text-primary-foreground">
+                <ReceiptText size={17} /> Criar comanda
+              </a>
+            </Painel>
           ) : aba === "Registros clínicos" ? (
             <RegistrosClinicos
               animalId={animal.id}
