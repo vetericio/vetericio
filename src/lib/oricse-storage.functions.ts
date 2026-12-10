@@ -6,6 +6,7 @@ import { validarVersaoEstado } from "@/lib/drive-cas";
 
 const inputSchema = z.object({ accessToken: z.string().min(20) });
 const salvarSchema = inputSchema.extend({
+  clinicaId: z.string().uuid().optional(),
   alteracoes: z.array(z.object({
     chave: z.string().min(1).max(240),
     valor: z.string().nullable(),
@@ -352,6 +353,9 @@ function pagamentosDeModulos(chave: string, valor: string | null | undefined): u
 export async function salvarEstadoOricseInterno(data: z.infer<typeof salvarSchema>) {
   const { contexto, estado } = await lerEstado(data.accessToken);
   if (!contexto.clinicaId) throw new Error("Clínica atual não identificada. Nenhuma gravação foi confirmada.");
+  if (data.clinicaId && contexto.clinicaId !== data.clinicaId) {
+    throw new Error("A clínica ativa mudou. Abra a comanda na clínica correta e tente novamente.");
+  }
   await validarAlteracoesPorPlano(data.accessToken, contexto, data.alteracoes);
   if (contexto.demo) {
     for (const { chave, valor } of data.alteracoes) {
@@ -410,27 +414,38 @@ export async function salvarEstadoOricseInterno(data: z.infer<typeof salvarSchem
     }
   }
   validarVersaoEstado(estado, data.alteracoes);
+  const alteracoes = data.alteracoes.map((alteracao) => ({
+    ...alteracao,
+    esperado: alteracao.esperado === undefined
+      ? typeof estado[alteracao.chave] === "string" ? estado[alteracao.chave] : null
+      : alteracao.esperado,
+  }));
+  const admin = await carregarAdmin();
+  const { data: confirmado, error } = await admin.rpc("oricse_alterar_estado_atomicamente", {
+    p_clinica: contexto.clinicaId,
+    p_autor: contexto.userId,
+    p_alteracoes: alteracoes,
+  });
+  if (error || confirmado !== true) {
+    throw new Error(error?.message || "O banco não confirmou a gravação.");
+  }
   for (const alteracao of data.alteracoes) {
     if (alteracao.valor === null) delete estado[alteracao.chave];
     else estado[alteracao.chave] = alteracao.valor;
-  }
-  const admin = await carregarAdmin();
-  const { data: confirmado, error } = await admin.from("oricse_dados_modulos").upsert({
-    clinica_id: contexto.clinicaId,
-    chave: "estado_sistema",
-    dados: estado,
-    atualizado_por: contexto.userId,
-    atualizado_em: new Date().toISOString(),
-  }, { onConflict: "clinica_id,chave" }).select("clinica_id,chave").single();
-  if (error || !confirmado || confirmado.clinica_id !== contexto.clinicaId || confirmado.chave !== "estado_sistema") {
-    throw new Error("O banco não confirmou a gravação: " + (error?.message || "resposta inconsistente") + ".");
   }
   return { ok: true, quantidade: Object.keys(estado).length };
 }
 
 export const salvarEstadoOricseDrive = createServerFn({ method: "POST" })
   .validator((input: unknown) => salvarSchema.parse(input))
-  .handler(async ({ data }) => salvarEstadoOricseInterno(data));
+  .handler(async ({ data }) => {
+    try {
+      return await salvarEstadoOricseInterno(data);
+    } catch (error) {
+      if (!data.clinicaId || !(error instanceof Error)) throw error;
+      return { ok: false, error: { message: error.message } };
+    }
+  });
 
 
 const modelosClinicosSchema = inputSchema.extend({

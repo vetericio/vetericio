@@ -21,7 +21,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { digitarCentavos } from "@/lib/moeda-centavos";
 import { supabase, supabaseBanco } from "@/integrations/supabase/client";
@@ -33,6 +33,7 @@ import {
   type Comanda,
   type ItemComanda,
   type OrigemComanda,
+  confirmarItensComanda,
   dataLocalISO,
   LANCAMENTOS_FINANCEIROS_KEY,
   lerComandas,
@@ -41,8 +42,10 @@ import {
   registrarLancamentoComanda,
   saldoComanda,
   salvarComandas,
+  textoEstoqueProduto,
   totalComanda,
   totalPagoComanda,
+  validarQuantidadeProduto,
 } from "@/lib/comandas";
 
 export const Route = createFileRoute("/comandas")({ component: Comandas });
@@ -123,6 +126,8 @@ export function Comandas() {
   const [quantidadeItem, setQuantidadeItem] = useState("1");
   const [valorItem, setValorItem] = useState("");
   const [precoPesoAprovado, setPrecoPesoAprovado] = useState<AprovacaoPrecoPeso | null>(null);
+  const [gravandoItem, setGravandoItem] = useState(false);
+  const gravandoItemRef = useRef(false);
   const [valorPagamento, setValorPagamento] = useState("");
   const [formaPagamento, setFormaPagamento] = useState(FORMAS_PAGAMENTO[0] || "Pix");
   const [modalCortesia, setModalCortesia] = useState(false);
@@ -140,7 +145,7 @@ export function Comandas() {
       for (let inicio = 0; ; inicio += tamanhoPagina) {
         const { data, error } = await supabaseBanco
           .from("oricse_catalogo_itens")
-          .select("id,clinica_id,tipo,nome,categoria,valor,estoque_atual,estoque_minimo,ativo,faixas_peso")
+          .select("id,clinica_id,tipo,nome,categoria,valor,estoque_atual,estoque_minimo,ativo,faixas_peso,venda_por_peso")
           .eq("clinica_id", clinicaId)
           .eq("ativo", true)
           .order("nome")
@@ -331,6 +336,8 @@ export function Comandas() {
 
   const comandaSelecionada = comandasVisiveis.find((comanda) => comanda.id === comandaSelecionadaId);
   const itemSelecionado = catalogo.find((item) => item.id === catalogoItemId);
+  const produtoSelecionado = itemSelecionado?.tipo === "produto" ? itemSelecionado : undefined;
+  const passoQuantidade = produtoSelecionado ? 0.001 : 0.01;
   const servicoComFaixas = itemSelecionado?.tipo === "servico" &&
     faixasValidas(itemSelecionado.faixas_peso).length > 0 ? itemSelecionado : undefined;
 
@@ -350,6 +357,7 @@ export function Comandas() {
 
   function abrirComanda(evento: FormEvent) {
     evento.preventDefault();
+    if (gravandoItemRef.current) return;
     const tutor = tutores.find((item) => item.id === tutorIdNovo);
     const animal = animaisDoTutor.find((item) => item.id === animalIdNovo);
     if (!tutor) return void toast.error("Selecione o tutor.");
@@ -382,9 +390,26 @@ export function Comandas() {
     toast.success(`Comanda #${numeroFormatado(nova.numero)} aberta para ${animal.nome}.`);
   }
 
-  function adicionarItem(evento: FormEvent) {
+  async function salvarItens(anterior: Comanda, itens: ItemComanda[]) {
+    if (gravandoItemRef.current || !clinicaDisponivel) return false;
+    gravandoItemRef.current = true;
+    setGravandoItem(true);
+    try {
+      await confirmarItensComanda(anterior, { ...anterior, itens }, clinicaId);
+      return true;
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível confirmar a alteração.");
+      return false;
+    } finally {
+      void consultaCatalogo.refetch();
+      gravandoItemRef.current = false;
+      setGravandoItem(false);
+    }
+  }
+
+  async function adicionarItem(evento: FormEvent) {
     evento.preventDefault();
-    if (!comandaSelecionada || comandaSelecionada.status !== "Aberta") return;
+    if (gravandoItemRef.current || !comandaSelecionada || comandaSelecionada.status !== "Aberta") return;
     if (!clinicaDisponivel || !responsavel.id)
       return void toast.error("Não foi possível identificar o responsável da clínica ativa.");
     if (carregandoConfiguracaoComissao || erroConfiguracaoComissao) return;
@@ -401,6 +426,10 @@ export function Comandas() {
     if (!descricaoItem.trim()) return void toast.error("Informe o item ou serviço.");
     if (!Number.isFinite(quantidade) || quantidade <= 0)
       return void toast.error("Informe uma quantidade válida.");
+    if (produtoSelecionado) {
+      const erroQuantidade = validarQuantidadeProduto(quantidade, produtoSelecionado.venda_por_peso === true);
+      if (erroQuantidade) return void toast.error(erroQuantidade);
+    }
     if (!Number.isFinite(unitario) || unitario <= 0)
       return void toast.error("Informe um valor válido.");
 
@@ -416,6 +445,7 @@ export function Comandas() {
       criadoEm: criadoEm.toISOString(),
       criadoPor: responsavel.nome,
       ...(catalogoItemId ? { catalogoItemId } : {}),
+      ...(produtoSelecionado?.venda_por_peso ? { vendaPorPeso: true } : {}),
       ...(servicoComFaixas && precoPesoAprovado ? { precoPorPeso: precoPesoAprovado } : {}),
       tipo: itemSelecionado?.tipo || "avulso",
       diaComissao,
@@ -424,13 +454,7 @@ export function Comandas() {
       comissaoFuncionarioId: responsavel.id,
       comissaoFuncionario: responsavel.nome,
     };
-    const atualizada = { ...comandaSelecionada, itens: [...comandaSelecionada.itens, item] };
-    if (
-      !salvarEstado(
-        comandas.map((comanda) => (comanda.id === atualizada.id ? atualizada : comanda)),
-      )
-    )
-      return;
+    if (!await salvarItens(comandaSelecionada, [...comandaSelecionada.itens, item])) return;
     setDescricaoItem("");
     setCatalogoItemId("");
     setPrecoPesoAprovado(null);
@@ -439,25 +463,21 @@ export function Comandas() {
     toast.success("Item incluído na comanda.");
   }
 
-  function removerItem(itemId: string) {
-    if (!comandaSelecionada || comandaSelecionada.status !== "Aberta") return;
+  async function removerItem(itemId: string) {
+    if (gravandoItemRef.current || !comandaSelecionada || comandaSelecionada.status !== "Aberta") return;
     const itens = comandaSelecionada.itens.filter((item) => item.id !== itemId);
-    const novoTotal = itens.reduce(
-      (total, item) =>
-        total + Math.round((item.quantidade * item.valorUnitario + Number.EPSILON) * 100) / 100,
-      0,
-    );
+    const novoTotal = totalComanda({ ...comandaSelecionada, itens });
     if (novoTotal < totalPagoComanda(comandaSelecionada)) {
       return void toast.error(
         "Não é possível remover este item porque o total ficaria menor que o valor já pago.",
       );
     }
-    const atualizada = { ...comandaSelecionada, itens };
-    salvarEstado(comandas.map((comanda) => (comanda.id === atualizada.id ? atualizada : comanda)));
+    if (await salvarItens(comandaSelecionada, itens)) toast.success("Item removido da comanda.");
   }
 
   function registrarPagamento(evento: FormEvent) {
     evento.preventDefault();
+    if (gravandoItemRef.current) return;
     if (demoAlvorada) return void toast.info(AVISO_DEMO_COBRANCA);
     if (!comandaSelecionada || comandaSelecionada.status !== "Aberta") return;
     const valorBruto = parseValorMonetario(valorPagamento);
@@ -537,7 +557,7 @@ export function Comandas() {
   }
 
   function trocarFormaPagamento(pagamentoId: string, forma: string) {
-    if (!comandaSelecionada || !podeAlterarPagamentos()) return;
+    if (gravandoItemRef.current || !comandaSelecionada || !podeAlterarPagamentos()) return;
     try {
       alterarLancamentosPagamento(pagamentoId, (l) => ({ ...l, formaPagamento: forma }));
     } catch {
@@ -554,7 +574,7 @@ export function Comandas() {
   }
 
   function removerPagamento(pagamentoId: string) {
-    if (!comandaSelecionada || !podeAlterarPagamentos()) return;
+    if (gravandoItemRef.current || !comandaSelecionada || !podeAlterarPagamentos()) return;
     if (!window.confirm("Remover este pagamento? Ele também sai do caixa.")) return;
     try {
       alterarLancamentosPagamento(pagamentoId, () => null);
@@ -570,6 +590,7 @@ export function Comandas() {
   }
 
   function finalizarComanda() {
+    if (gravandoItemRef.current) return;
     if (!comandaSelecionada || comandaSelecionada.status !== "Aberta") return;
     if (!comandaSelecionada.itens.length)
       return void toast.error("Inclua ao menos um item ou serviço antes de finalizar.");
@@ -596,6 +617,7 @@ export function Comandas() {
 
   function finalizarComCortesia(evento: FormEvent) {
     evento.preventDefault();
+    if (gravandoItemRef.current) return;
     if (!comandaSelecionada || comandaSelecionada.status !== "Aberta") return;
     const saldo = saldoComanda(comandaSelecionada);
     const justificativa = justificativaCortesia.trim();
@@ -761,7 +783,7 @@ export function Comandas() {
             </label>
             <button
               type="submit"
-              disabled={carregandoResponsavel || carregandoCadastros || !!erroCadastros || !responsavel.id}
+              disabled={gravandoItem || carregandoResponsavel || carregandoCadastros || !!erroCadastros || !responsavel.id}
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 font-bold text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ReceiptText size={17} /> Criar comanda
@@ -854,6 +876,7 @@ export function Comandas() {
                   <button
                     type="button"
                     onClick={finalizarComanda}
+                    disabled={gravandoItem}
                     className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-primary/25 bg-white px-3 font-semibold text-primary transition hover:bg-primary/5"
                   >
                     <Check size={16} /> Finalizar comanda
@@ -873,8 +896,10 @@ export function Comandas() {
 
               <div className="p-4 sm:p-5">
                 {comandaSelecionada.status === "Aberta" && (
-                  <form onSubmit={adicionarItem} className="mb-5 rounded-xl border bg-muted/15 p-3">
+                  <form onSubmit={adicionarItem} aria-busy={gravandoItem}
+                    className="mb-5 rounded-xl border bg-muted/15 p-3">
                     <h3 className="mb-2 text-sm font-bold">Adicionar serviço ou produto</h3>
+                    <fieldset disabled={gravandoItem} className="contents">
                     <select
                       value={catalogoItemId}
                       disabled={!clinicaDisponivel || carregandoCatalogo || consultaCatalogo.isError || catalogo.length === 0}
@@ -905,6 +930,7 @@ export function Comandas() {
                         <option key={item.id} value={item.id}>
                           {item.nome} · {item.tipo === "servico" ? "Serviço" : "Produto"} ·{" "}
                           {faixasValidas(item.faixas_peso).length ? "Preço configurado: aprovar" : dinheiro(item.valor)}
+                          {item.tipo === "produto" && ` · ${textoEstoqueProduto(item.estoque_atual, item.venda_por_peso === true)}`}
                         </option>
                       ))}
                     </select>
@@ -921,6 +947,7 @@ export function Comandas() {
                     <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_88px_120px_auto]">
                       <input
                         value={descricaoItem}
+                        readOnly={Boolean(produtoSelecionado)}
                         onChange={(evento) => {
                           setDescricaoItem(evento.target.value);
                           setPrecoPesoAprovado(null);
@@ -938,11 +965,11 @@ export function Comandas() {
                       />
                       <input
                         type="number"
-                        min="0.01"
-                        step="0.01"
+                        min={passoQuantidade}
+                        step={passoQuantidade}
                         value={quantidadeItem}
                         onChange={(evento) => setQuantidadeItem(evento.target.value)}
-                        aria-label="Quantidade"
+                        aria-label={produtoSelecionado?.venda_por_peso ? "Quantidade em kg" : "Quantidade"}
                         className={inputClass}
                       />
                       <input
@@ -950,8 +977,8 @@ export function Comandas() {
                         onChange={(evento) => setValorItem(digitarCentavos(evento.target.value))}
                         disabled={Boolean(servicoComFaixas)}
                         inputMode="decimal"
-                        placeholder="Valor unitário"
-                        aria-label="Valor unitário"
+                        placeholder={produtoSelecionado?.venda_por_peso ? "Valor por kg" : "Valor unitário"}
+                        aria-label={produtoSelecionado?.venda_por_peso ? "Valor por kg" : "Valor unitário"}
                         className={inputClass}
                       />
                       <button
@@ -960,9 +987,15 @@ export function Comandas() {
                           erroConfiguracaoComissao || Boolean(catalogoItemId && (!itemSelecionado || consultaCatalogo.isError))}
                         className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 font-semibold text-primary-foreground disabled:opacity-50"
                       >
-                        <Plus size={16} /> Incluir
+                        <Plus size={16} /> {gravandoItem ? "Confirmando…" : "Incluir"}
                       </button>
                     </div>
+                    {produtoSelecionado && (
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        {textoEstoqueProduto(produtoSelecionado.estoque_atual, produtoSelecionado.venda_por_peso === true)}
+                        {" · "}O estoque é atualizado ao incluir o produto.
+                      </p>
+                    )}
                     {servicoComFaixas && <div className="mt-3">
                       <AprovarPrecoPorPeso
                         item={servicoComFaixas}
@@ -1015,6 +1048,7 @@ export function Comandas() {
                         {comandaSelecionada.abertaPor}
                       </p>
                     )}
+                    </fieldset>
                   </form>
                 )}
 
@@ -1030,7 +1064,8 @@ export function Comandas() {
                           <div className="min-w-0">
                             <p className="truncate text-sm font-semibold">{item.descricao}</p>
                             <p className="text-xs text-muted-foreground">
-                              {item.quantidade} × {dinheiro(item.valorUnitario)}
+                              {item.quantidade}{item.vendaPorPeso ? " kg" : ""} × {dinheiro(item.valorUnitario)}
+                              {item.vendaPorPeso ? "/kg" : ""}
                               {item.percentualComissao !== undefined && (
                                 <>
                                   {" · "}
@@ -1049,6 +1084,7 @@ export function Comandas() {
                               <button
                                 type="button"
                                 onClick={() => removerItem(item.id)}
+                                disabled={gravandoItem}
                                 title="Remover item"
                                 aria-label={`Remover ${item.descricao}`}
                                 className="rounded-lg p-1.5 text-muted-foreground hover:bg-rose-50 hover:text-rose-700"
@@ -1094,7 +1130,7 @@ export function Comandas() {
                       </select>
                       <button
                         type="submit"
-                        disabled={saldoComanda(comandaSelecionada) <= 0.009}
+                        disabled={gravandoItem || saldoComanda(comandaSelecionada) <= 0.009}
                         className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
                       >
                         <CircleDollarSign size={16} /> Registrar
@@ -1125,6 +1161,7 @@ export function Comandas() {
                               <>
                                 <select
                                   value={pagamento.formaPagamento}
+                                  disabled={gravandoItem}
                                   onChange={(e) => trocarFormaPagamento(pagamento.id, e.target.value)}
                                   aria-label="Corrigir forma de pagamento"
                                   className="rounded-lg border bg-white px-2 py-1 text-xs"
@@ -1136,6 +1173,7 @@ export function Comandas() {
                                 <button
                                   type="button"
                                   onClick={() => removerPagamento(pagamento.id)}
+                                  disabled={gravandoItem}
                                   title="Remover pagamento"
                                   aria-label="Remover pagamento"
                                   className="rounded-lg p-1.5 text-muted-foreground hover:bg-rose-50 hover:text-rose-700"
@@ -1292,6 +1330,7 @@ export function Comandas() {
               </button>
               <button
                 type="submit"
+                disabled={gravandoItem}
                 className="min-h-10 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground"
               >
                 Registrar cortesia e finalizar

@@ -1,4 +1,4 @@
-import { oricseStorage, oricseSession } from "@/lib/oricse-storage";
+import { confirmarAlteracaoOricseStorage, oricseStorage, oricseSession } from "@/lib/oricse-storage";
 export const COMANDAS_KEY = "oricse-comandas-v1";
 export const LANCAMENTOS_FINANCEIROS_KEY = "oricse-financeiro-lancamentos-v1";
 
@@ -21,6 +21,23 @@ export function dataLocalISO(data = new Date()): string {
   return `${ano}-${mes}-${dia}`;
 }
 
+export function validarQuantidadeProduto(quantidade: number, vendaPorPeso: boolean): string | null {
+  if (!Number.isFinite(quantidade) || quantidade <= 0 || quantidade > 10000) {
+    return "Informe uma quantidade entre 0,001 e 10.000.";
+  }
+  if (Number(quantidade.toFixed(3)) !== quantidade) {
+    return vendaPorPeso
+      ? "Informe o peso em kg com até três casas decimais."
+      : "Informe a quantidade em unidades com até três casas decimais.";
+  }
+  return null;
+}
+
+export function textoEstoqueProduto(saldo: number | null, vendaPorPeso: boolean): string {
+  if (saldo == null) return "Estoque não configurado";
+  return `Em estoque: ${saldo.toLocaleString("pt-BR", { maximumFractionDigits: 3 })} ${vendaPorPeso ? "kg" : "un."}`;
+}
+
 export type OrigemComanda = "Recepção" | "Consultório" | "Internação" | "Orçamento do Portal";
 export type StatusComanda = "Aberta" | "Finalizada";
 
@@ -32,6 +49,7 @@ export type ItemComanda = {
   criadoEm: string;
   criadoPor: string;
   catalogoItemId?: string;
+  vendaPorPeso?: boolean;
   precoPorPeso?: import("@/lib/preco-por-peso").AprovacaoPrecoPeso;
   tipo?: "servico" | "produto" | "avulso";
   diaComissao?: number;
@@ -117,6 +135,17 @@ export function lerComandas(): Comanda[] {
 
 export function salvarComandas(comandas: Comanda[]): void {
   oricseStorage.setItem(COMANDAS_KEY, JSON.stringify(comandas));
+  window.dispatchEvent(new Event("oricse-comandas-atualizadas"));
+}
+
+export async function confirmarItensComanda(anterior: Comanda, atualizada: Comanda, clinicaId: string) {
+  const comandas = lerComandas();
+  const atual = comandas.find((comanda) => comanda.id === anterior.id);
+  if (!atual || JSON.stringify(atual) !== JSON.stringify(anterior)) {
+    throw new Error("Esta comanda mudou. Revise os itens antes de salvar.");
+  }
+  const proximas = comandas.map((comanda) => comanda.id === atualizada.id ? atualizada : comanda);
+  await confirmarAlteracaoOricseStorage(COMANDAS_KEY, JSON.stringify(proximas), clinicaId);
   window.dispatchEvent(new Event("oricse-comandas-atualizadas"));
 }
 
