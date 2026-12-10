@@ -2,10 +2,11 @@ import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
 import { AVISO_DEMO_COBRANCA } from "@/lib/demo-alvorada";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ReceiptText } from "lucide-react";
+import { BotaoImprimirOperacional } from "@/components/ImpressaoOperacional";
 import { toast } from "sonner";
 import { supabaseBanco } from "@/integrations/supabase/client";
 import { usePermissoes } from "@/hooks/usePermissoes";
-import { parseValorMonetario } from "@/lib/comandas";
+import { parseValorMonetario, subtotalItemComandaCanonica, type ItemComanda } from "@/lib/comandas";
 
 const dinheiro = (valor: number) =>
   valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -23,20 +24,31 @@ export function ComandaAtendimento({
   id,
   clinicaId,
   orcamento = false,
+  animalNome,
+  tutorNome,
 }: {
   id: string;
   clinicaId: string;
   orcamento?: boolean;
+  animalNome?: string;
+  tutorNome?: string;
 }) {
   const demoAlvorada = useDemoAlvorada();
-  const { pode } = usePermissoes();
-  const [comanda, setComanda] = useState<{
+  const { adminGlobal, pode, clinicaId: clinicaAtivaId, usuarioId, carregando } = usePermissoes();
+  const podeImprimir = !carregando && Boolean(usuarioId && clinicaId) && clinicaAtivaId === clinicaId &&
+    (adminGlobal || pode("caixa.comandas"));
+  const escopo = JSON.stringify([clinicaId, id, usuarioId, podeImprimir]);
+  const consulta = useRef<{ escopo: string; ordem: number } | null>(null);
+  const [comandaConsultada, setComanda] = useState<{
     numero: number;
+    escopo: string;
+    itens: Pick<ItemComanda, "descricao" | "quantidade" | "valorUnitario" | "vendaPorPeso">[];
     total: number;
     total_pago: number;
     saldo: number;
     pagamentos: { id: string; valor: number; formaPagamento: string; estornado?: number }[];
   } | null>(null);
+  const comanda = comandaConsultada?.escopo === escopo ? comandaConsultada : null;
   const [valor, setValor] = useState("");
   const [forma, setForma] = useState(formas[0]);
   const [erro, setErro] = useState("");
@@ -44,31 +56,50 @@ export function ComandaAtendimento({
   const emEnvio = useRef(false);
   const tentativa = useRef<{ chave: string; id: string } | null>(null);
   const carregar = useCallback(async () => {
-    const { data, error } = await supabaseBanco
-      .from("oricse_portal_comandas")
-      .select("numero,total,total_pago,saldo,pagamentos")
-      .eq("clinica_id", clinicaId)
-      .eq("id", id)
-      .maybeSingle();
+    const ativa = consulta.current;
+    if (!ativa || ativa.escopo !== escopo) return;
+    const ordem = ++ativa.ordem;
+    const tabela = supabaseBanco.from("oricse_portal_comandas");
+    // O parser de tipos do Supabase requer uma projeção literal por consulta.
+    const { data, error } = podeImprimir
+      ? await tabela.select("numero,total,total_pago,saldo,pagamentos,itens")
+          .eq("clinica_id", clinicaId).eq("id", id).maybeSingle()
+      : await tabela.select("numero,total,total_pago,saldo,pagamentos")
+          .eq("clinica_id", clinicaId).eq("id", id).maybeSingle();
+    if (consulta.current !== ativa || ativa.ordem !== ordem) return;
     if (error || !data) {
+      setComanda(null);
       setErro("Não foi possível consultar esta comanda.");
       return;
     }
+    const itens = podeImprimir && "itens" in data ? data.itens : null;
     setComanda({
-      ...data,
+      numero: data.numero,
+      total: data.total,
+      total_pago: data.total_pago,
+      saldo: data.saldo,
+      escopo,
+      itens: Array.isArray(itens) ? itens.flatMap(item =>
+        item !== null && typeof item === "object" && !Array.isArray(item) &&
+        typeof item.descricao === "string" && typeof item.quantidade === "number" &&
+        typeof item.valorUnitario === "number"
+          ? [{ descricao: item.descricao, quantidade: item.quantidade, valorUnitario: item.valorUnitario, vendaPorPeso: item.vendaPorPeso === true }]
+          : []) : [],
       pagamentos: Array.isArray(data.pagamentos) ? (data.pagamentos as never) : [],
     });
     setErro("");
-  }, [clinicaId, id]);
+  }, [clinicaId, id, escopo, podeImprimir]);
   useEffect(() => {
+    consulta.current = { escopo, ordem: 0 };
     void carregar();
     const timer = window.setInterval(carregar, 15000);
     window.addEventListener("focus", carregar);
     return () => {
+      consulta.current = null;
       window.clearInterval(timer);
       window.removeEventListener("focus", carregar);
     };
-  }, [carregar]);
+  }, [carregar, escopo]);
 
   async function receber(e: FormEvent) {
     e.preventDefault();
@@ -109,11 +140,24 @@ export function ComandaAtendimento({
 
   return (
     <section className="my-4 space-y-3 rounded-xl border bg-card p-4">
+      <header className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="flex items-center gap-2 font-bold">
         <ReceiptText size={17} />{" "}
         {orcamento ? "Comanda do orçamento aprovado" : "Comanda do atendimento"}
         {comanda ? ` #${String(comanda.numero).padStart(5, "0")}` : ""}
       </h2>
+      {comanda && !erro && podeImprimir && (
+        <BotaoImprimirOperacional rotulo="Imprimir comanda" montar={() => ({
+          titulo: `Comanda #${String(comanda.numero).padStart(5, "0")}`,
+          campos: [["Origem", orcamento ? "Orçamento aprovado" : "Atendimento"], ["Animal", animalNome], ["Tutor", tutorNome]],
+          colunas: ["Item", "Quantidade", "Valor unitário", "Subtotal"],
+          itens: comanda.itens.map(item => [item.descricao,
+            `${item.quantidade.toLocaleString("pt-BR")}${item.vendaPorPeso ? " kg" : ""}`,
+            `${dinheiro(item.valorUnitario)}${item.vendaPorPeso ? "/kg" : ""}`, dinheiro(subtotalItemComandaCanonica(item))]),
+          totais: [["Total", dinheiro(comanda.total)], ["Recebido", dinheiro(comanda.total_pago)], ["Saldo", dinheiro(comanda.saldo)]],
+        })} />
+      )}
+      </header>
       {erro && (
         <p role="alert" className="text-sm text-destructive">
           {erro}
