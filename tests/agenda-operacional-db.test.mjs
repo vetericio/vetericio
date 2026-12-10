@@ -26,7 +26,7 @@ test(
     try {
       await db.exec(`
       create role anon; create role authenticated; create role service_role;
-      create schema auth; grant usage on schema auth to authenticated;
+      create schema auth; grant usage on schema auth to authenticated,service_role;
       create function auth.uid() returns uuid language sql stable as $$ select '00000000-0000-4000-8000-000000000012'::uuid $$;
       create function public.oricse_usuario_pode_permissao(uuid,text) returns boolean language sql stable as $$
         select case when $1='${c}' then $2 in ('recepcao.agenda','hotelzinho.operar') else null end
@@ -68,12 +68,18 @@ test(
       insert into oricse_banho_tosa_servicos values ('${servico}','${c}','Banho teste',true,30,9900);
       grant select on tutores,oricse_animais,oricse_agendas_online,oricse_banho_tosa_servicos,oricse_banho_tosa_agendamentos to authenticated;
       grant select,insert,update on oricse_agendamentos_online to authenticated;
+      grant select on tutores,oricse_animais,oricse_agendas_online to service_role;
+      grant select,insert,update on oricse_agendamentos_online to service_role;
     `);
       for (const migration of [
         "20261128210000_oricse_agenda_operacional.sql",
         "20261128212000_oricse_banho_agenda_series.sql",
         "20261210182345_agenda_servicos_clinicos.sql",
       ]) {
+        if(migration==="20261210182345_agenda_servicos_clinicos.sql"){
+          // Reproduz a ACL da assinatura antiga em produção, sem privilégios-padrão nos objetos novos.
+          await db.exec("grant execute on function public.oricse_agenda_salvar_horarios(uuid,uuid,date,time,integer,text,uuid,uuid,text,text,integer,integer,uuid,timestamptz,boolean) to service_role");
+        }
         await db.exec(
           await readFile(new URL(`../supabase/migrations/${migration}`, import.meta.url), "utf8"),
         );
@@ -205,8 +211,12 @@ test(
       assert.equal((await editCatalogo(editados[0],"17:30",false)).rows[0].n,1);
       assert.ok((await horariosComServico()).every(r=>r.dados.servico_catalogo_nome==="Coleta fictícia"));
       assert.equal((await db.query("select count(*)::int n from oricse_agendamentos_online where tipo='Consulta' and dados ? 'servico_catalogo_id'")).rows[0].n,0);
+      await db.exec("reset role; set role service_role");
+      assert.equal((await db.query("select oricse_agenda_salvar_horarios($1,$2,$3,'19:00',30,'Consulta',$4,$5) as n",
+        [c,agenda,data,tutor,animal])).rows[0].n,1);
       await db.exec("reset role; set role anon");
       await assert.rejects(db.query("select * from oricse_agenda_listar_servicos_clinicos($1)",[c]),{code:"42501"});
+      await assert.rejects(db.query("select oricse_agenda_salvar_horarios_catalogo($1,$2,$3,'19:30',30,'Consulta',$4,$5)",[c,agenda,data,tutor,animal]),{code:"42501"});
       await db.exec("reset role; set role authenticated");
 
       const banho = (dia, hora, n = 3) =>

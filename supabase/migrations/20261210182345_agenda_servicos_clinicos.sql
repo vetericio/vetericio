@@ -15,7 +15,7 @@ language sql stable security definer set search_path = '' as $$
     and (p_servico is null or i.id = p_servico)
   order by i.nome, i.id
 $$;
-revoke all on function public.oricse_agenda_listar_servicos_clinicos(uuid,uuid) from public,anon;
+revoke all on function public.oricse_agenda_listar_servicos_clinicos(uuid,uuid) from public,anon,service_role;
 grant execute on function public.oricse_agenda_listar_servicos_clinicos(uuid,uuid) to authenticated;
 
 -- Mantém a validação, concorrência, série, histórico e pagamentos da agenda operacional.
@@ -179,7 +179,7 @@ exception when exclusion_violation then
   raise exception 'Conflito de horário em %. Nenhuma ocorrência foi alterada.',v_data using errcode='23P01';
 end $$;
 revoke all on function public.oricse_agenda_salvar_horarios_catalogo(uuid,uuid,date,time,integer,text,uuid,uuid,text,text,integer,integer,uuid,timestamptz,boolean,uuid,boolean) from public,anon;
-grant execute on function public.oricse_agenda_salvar_horarios_catalogo(uuid,uuid,date,time,integer,text,uuid,uuid,text,text,integer,integer,uuid,timestamptz,boolean,uuid,boolean) to authenticated;
+grant execute on function public.oricse_agenda_salvar_horarios_catalogo(uuid,uuid,date,time,integer,text,uuid,uuid,text,text,integer,integer,uuid,timestamptz,boolean,uuid,boolean) to authenticated,service_role;
 
 -- Compatibilidade com agendas e encaminhamentos já publicados.
 create or replace function public.oricse_agenda_salvar_horarios(
