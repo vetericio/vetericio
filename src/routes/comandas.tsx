@@ -2,6 +2,7 @@ import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
 import { AVISO_DEMO_COBRANCA } from "@/lib/demo-alvorada";
 import { oricseStorage } from "@/lib/oricse-storage";
 import { ComandaAtendimento } from "@/components/ComandaAtendimento";
+import { BotaoImprimirOperacional } from "@/components/ImpressaoOperacional";
 import { OrcamentosPortal } from "@/components/PortalOrcamentos";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
@@ -386,6 +387,7 @@ export function Comandas() {
   }, [busca, comandasVisiveis, mostrarHistorico]);
 
   const comandaSelecionada = comandasVisiveis.find((comanda) => comanda.id === comandaSelecionadaId);
+  const podeImprimirComanda = clinicaDisponivel && (adminGlobal || pode("caixa.comandas"));
   const itemSelecionado = catalogo.find((item) => item.id === catalogoItemId);
   const produtoSelecionado = itemSelecionado?.tipo === "produto" ? itemSelecionado : undefined;
   const passoQuantidade = produtoSelecionado ? 0.001 : 0.01;
@@ -907,7 +909,8 @@ export function Comandas() {
           {(comandaSelecionada?.atendimentoRegistroId || comandaSelecionada?.orcamentoPortalId) && clinicaId ? (
             <div className="min-w-0" id="comanda-canonica-detalhes">
               <button type="button" className="text-sm font-bold text-primary" onClick={()=>setComandaSelecionadaId(null)}>Voltar à lista</button>
-              <ComandaAtendimento key={comandaSelecionada.id} id={comandaSelecionada.id} clinicaId={clinicaId}
+              <ComandaAtendimento key={`${clinicaId}:${comandaSelecionada.id}`} id={comandaSelecionada.id} clinicaId={clinicaId}
+                animalNome={comandaSelecionada.animalNome} tutorNome={comandaSelecionada.tutorNome}
                 orcamento={Boolean(comandaSelecionada.orcamentoPortalId)} />
               {comandaSelecionada.orcamentoPortalId && <ul aria-label="Itens do orçamento aprovado" className="mb-4 list-disc space-y-1 pl-5 text-sm">
                 {comandaSelecionada.itens.map(i => <li key={i.id}>{i.quantidade} × {i.descricao} · {dinheiro(i.valorUnitario)} por unidade</li>)}
@@ -946,6 +949,22 @@ export function Comandas() {
                     {comandaSelecionada.abertaPor}
                   </p>
                 </div>
+                <div className="flex flex-wrap gap-2">
+                {podeImprimirComanda && (
+                  <BotaoImprimirOperacional rotulo="Imprimir comanda" montar={() => {
+                    const atual = lerComandas().find(comanda => comanda.id === comandaSelecionada.id);
+                    if (!atual) throw new Error("A comanda não está disponível na clínica ativa. Atualize a lista.");
+                    return {
+                      titulo: `Comanda #${numeroFormatado(atual.numero)}`,
+                      campos: [["Animal", atual.animalNome], ["Tutor", atual.tutorNome], ["Abertura", dataHora(atual.abertaEm)], ["Status", atual.status]],
+                      colunas: ["Item", "Quantidade", "Valor unitário", "Subtotal"],
+                      itens: atual.itens.map(item => [item.descricao,
+                        `${item.quantidade.toLocaleString("pt-BR")}${item.vendaPorPeso ? " kg" : ""}`,
+                        `${dinheiro(item.valorUnitario)}${item.vendaPorPeso ? "/kg" : ""}`, dinheiro(item.quantidade * item.valorUnitario)]),
+                      totais: [["Total", dinheiro(totalComanda(atual))], ["Pago", dinheiro(totalPagoComanda(atual))], ["Em aberto", dinheiro(saldoComanda(atual))]],
+                    };
+                  }} />
+                )}
                 {comandaSelecionada.status === "Aberta" && (
                   <button
                     type="button"
@@ -956,6 +975,7 @@ export function Comandas() {
                     <Check size={16} /> Finalizar comanda
                   </button>
                 )}
+                </div>
               </header>
 
               <div className="grid grid-cols-3 gap-2 border-b p-3 sm:gap-3 sm:p-4">
