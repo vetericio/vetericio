@@ -3,6 +3,7 @@ import { AVISO_DEMO_COBRANCA } from "@/lib/demo-alvorada";
 import { oricseStorage } from "@/lib/oricse-storage";
 import { ComandaAtendimento } from "@/components/ComandaAtendimento";
 import { OrcamentosPortal } from "@/components/PortalOrcamentos";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -20,10 +21,10 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { digitarCentavos } from "@/lib/moeda-centavos";
-import { supabase, supabaseBanco, supabaseConfigurado } from "@/integrations/supabase/client";
+import { supabase, supabaseBanco } from "@/integrations/supabase/client";
 import { usePermissoes } from "@/hooks/usePermissoes";
 import { AprovarPrecoPorPeso } from "@/components/AprovarPrecoPorPeso";
 import { faixasValidas, type AprovacaoPrecoPeso } from "@/lib/preco-por-peso";
@@ -32,6 +33,7 @@ import {
   type Comanda,
   type ItemComanda,
   type OrigemComanda,
+  confirmarItensComanda,
   dataLocalISO,
   LANCAMENTOS_FINANCEIROS_KEY,
   lerComandas,
@@ -40,8 +42,10 @@ import {
   registrarLancamentoComanda,
   saldoComanda,
   salvarComandas,
+  textoEstoqueProduto,
   totalComanda,
   totalPagoComanda,
+  validarQuantidadeProduto,
 } from "@/lib/comandas";
 
 export const Route = createFileRoute("/comandas")({ component: Comandas });
@@ -98,7 +102,8 @@ export function Comandas() {
   const demoAlvorada = useDemoAlvorada();
   const [comandasCanonicas, setComandasCanonicas] = useState<Comanda[]>([]);
   const [comandas, setComandas] = useState<Comanda[]>(lerComandas);
-  const { clinicaId, carregando: carregandoPermissoes, pode } = usePermissoes();
+  const { clinicaId, usuarioId, adminGlobal, carregando: carregandoPermissoes, pode } =
+    usePermissoes();
   const [tutores, setTutores] = useState<Tutor[]>([]);
   const [carregandoCadastros, setCarregandoCadastros] = useState(true);
   const [erroCadastros, setErroCadastros] = useState("");
@@ -107,7 +112,6 @@ export function Comandas() {
     return tutor?.telefone || tutor?.outroTelefone || "Telefone não informado";
   };
   const [animais, setAnimais] = useState<Animal[]>([]);
-  const [responsavel, setResponsavel] = useState<Responsavel>({ id: "", nome: "Equipe clínica" });
   const [comandaSelecionadaId, setComandaSelecionadaId] = useState<string | null>(() => {
     if (typeof window === "undefined") return null;
     return new URLSearchParams(window.location.search).get("comandaId");
@@ -122,91 +126,102 @@ export function Comandas() {
   const [quantidadeItem, setQuantidadeItem] = useState("1");
   const [valorItem, setValorItem] = useState("");
   const [precoPesoAprovado, setPrecoPesoAprovado] = useState<AprovacaoPrecoPeso | null>(null);
-  const [catalogo, setCatalogo] = useState<ItemCatalogo[]>([]);
-  const [regrasComissao, setRegrasComissao] = useState<RegraComissao[]>([]);
-  const [carregandoConfiguracaoComissao, setCarregandoConfiguracaoComissao] = useState(true);
-  const [erroConfiguracaoComissao, setErroConfiguracaoComissao] = useState(false);
+  const [gravandoItem, setGravandoItem] = useState(false);
+  const gravandoItemRef = useRef(false);
   const [valorPagamento, setValorPagamento] = useState("");
   const [formaPagamento, setFormaPagamento] = useState(FORMAS_PAGAMENTO[0] || "Pix");
   const [modalCortesia, setModalCortesia] = useState(false);
   const [justificativaCortesia, setJustificativaCortesia] = useState("");
-  const [carregandoResponsavel, setCarregandoResponsavel] = useState(true);
-  const [podeEditarFechada, setPodeEditarFechada] = useState(false);
+
+  const clinicaDisponivel = !carregandoPermissoes && Boolean(clinicaId && usuarioId);
+  const consultaCatalogo = useQuery({
+    queryKey: ["comandas", "catalogo", usuarioId, clinicaId],
+    enabled: clinicaDisponivel,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    queryFn: async ({ signal }) => {
+      const itens: ItemCatalogo[] = [];
+      const tamanhoPagina = 500;
+      for (let inicio = 0; ; inicio += tamanhoPagina) {
+        const { data, error } = await supabaseBanco
+          .from("oricse_catalogo_itens")
+          .select("id,clinica_id,tipo,nome,categoria,valor,estoque_atual,estoque_minimo,ativo,faixas_peso,venda_por_peso")
+          .eq("clinica_id", clinicaId)
+          .eq("ativo", true)
+          .order("nome")
+          .order("id")
+          .range(inicio, inicio + tamanhoPagina - 1)
+          .abortSignal(signal);
+        if (error) throw error;
+        const pagina = (data || []) as ItemCatalogo[];
+        itens.push(...pagina);
+        if (pagina.length < tamanhoPagina) return itens;
+      }
+    },
+  });
+  const consultaComissao = useQuery({
+    queryKey: ["comandas", "comissao", usuarioId, clinicaId],
+    enabled: clinicaDisponivel,
+    staleTime: 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("oricse_regras_comissao")
+        .select("*")
+        .eq("clinica_id", clinicaId);
+      if (error) throw error;
+      return (data || []) as RegraComissao[];
+    },
+  });
+  const consultaResponsavel = useQuery({
+    queryKey: ["comandas", "responsavel", usuarioId, clinicaId, adminGlobal],
+    enabled: clinicaDisponivel,
+    queryFn: async () => {
+      const [perfil, vinculo, sessao] = await Promise.all([
+        supabase.from("app_users").select("username,email").eq("user_id", usuarioId).maybeSingle(),
+        adminGlobal ? null : supabase.from("clinica_usuarios").select("papel")
+          .eq("clinica_id", clinicaId).eq("user_id", usuarioId).eq("ativo", true).maybeSingle(),
+        supabase.auth.getSession(),
+      ]);
+      if (perfil.error) throw perfil.error;
+      if (vinculo?.error) throw vinculo.error;
+      if (sessao.error) throw sessao.error;
+      const usuario = sessao.data.session?.user;
+      if (usuario?.id !== usuarioId) throw new Error("A sessão da comanda mudou.");
+      const responsavel: Responsavel = {
+        id: usuarioId,
+        nome: perfil.data?.username ? `@${perfil.data.username}` : perfil.data?.email || usuario.email || usuarioId,
+      };
+      return { responsavel, podeEditarFechada: adminGlobal || vinculo?.data?.papel === "rt" };
+    },
+  });
+
+  const catalogo = clinicaDisponivel ? consultaCatalogo.data ?? [] : [];
+  const regrasComissao = clinicaDisponivel ? consultaComissao.data ?? [] : [];
+  const responsavel = (clinicaDisponivel && consultaResponsavel.data?.responsavel) || {
+    id: "", nome: "Equipe clínica",
+  };
+  const podeEditarFechada =
+    clinicaDisponivel && (adminGlobal || consultaResponsavel.data?.podeEditarFechada === true);
+  const carregandoResponsavel = carregandoPermissoes ||
+    (clinicaDisponivel && consultaResponsavel.isPending);
+  const carregandoCatalogo = carregandoPermissoes || (clinicaDisponivel && consultaCatalogo.isPending);
+  const carregandoConfiguracaoComissao = carregandoPermissoes ||
+    (clinicaDisponivel && consultaComissao.isPending);
+  const erroConfiguracaoComissao = clinicaDisponivel && consultaComissao.isError;
 
   useEffect(() => {
-    let ativo = true;
-    async function carregarResponsavel() {
-      if (!supabaseConfigurado) {
-        setCarregandoResponsavel(false);
-        return;
-      }
-      try {
-        const { data, error } = await supabase.auth.getUser();
-        if (error) throw error;
-        if (!data.user)
-          throw new Error("Não há um usuário autenticado para registrar as ações da comanda.");
-        if (!ativo) return;
-        let nome = data.user.email || data.user.id;
-        const perfilBasico = await supabase
-          .from("app_users")
-          .select("username,email,role")
-          .eq("user_id", data.user.id)
-          .maybeSingle();
-        if (!ativo) return;
-        nome = perfilBasico.data?.username
-          ? `@${perfilBasico.data.username}`
-          : perfilBasico.data?.email || nome;
-        setResponsavel({ id: data.user.id, nome });
-        if (perfilBasico.data?.role === "admin") setPodeEditarFechada(true);
-        const { data: vinculo, error: erroVinculo } = await supabase
-          .from("clinica_usuarios")
-          .select("clinica_id,papel")
-          .eq("user_id", data.user.id)
-          .eq("ativo", true)
-          .limit(1)
-          .maybeSingle();
-        if (erroVinculo) throw erroVinculo;
-        if (vinculo?.papel === "rt") setPodeEditarFechada(true);
-        if (!vinculo?.clinica_id) {
-          setCatalogo([]);
-          setRegrasComissao([]);
-          setErroConfiguracaoComissao(false);
-          return;
-        }
-        const [itensResult, regrasResult] = await Promise.all([
-          (supabase as any)
-            .from("oricse_catalogo_itens")
-            .select("id,clinica_id,tipo,nome,categoria,valor,estoque_atual,estoque_minimo,ativo,faixas_peso")
-            .eq("clinica_id", vinculo.clinica_id)
-            .eq("ativo", true)
-            .order("nome"),
-          supabase.from("oricse_regras_comissao").select("*").eq("clinica_id", vinculo.clinica_id),
-        ]);
-        if (itensResult.error) throw itensResult.error;
-        if (regrasResult.error) throw regrasResult.error;
-        if (!ativo) return;
-        setCatalogo((itensResult.data || []) as ItemCatalogo[]);
-        setRegrasComissao((regrasResult.data || []) as RegraComissao[]);
-        setErroConfiguracaoComissao(false);
-      } catch (error) {
-        setErroConfiguracaoComissao(true);
-        console.error("Não foi possível identificar o responsável atual da comanda:", error);
-        toast.error(
-          "Não foi possível identificar o usuário responsável. Entre novamente no sistema.",
-        );
-      } finally {
-        if (ativo) {
-          setCarregandoResponsavel(false);
-          setCarregandoConfiguracaoComissao(false);
-        }
-      }
-    }
-    void carregarResponsavel();
+    setCatalogoItemId("");
+    setDescricaoItem("");
+    setQuantidadeItem("1");
+    setValorItem("");
+    setPrecoPesoAprovado(null);
+  }, [clinicaId, usuarioId]);
+
+  useEffect(() => {
     const atualizar = () => setComandas(lerComandas());
     window.addEventListener("storage", atualizar);
     window.addEventListener("oricse-comandas-atualizadas", atualizar);
     return () => {
-      ativo = false;
       window.removeEventListener("storage", atualizar);
       window.removeEventListener("oricse-comandas-atualizadas", atualizar);
     };
@@ -320,9 +335,11 @@ export function Comandas() {
   }, [busca, comandasVisiveis, mostrarHistorico]);
 
   const comandaSelecionada = comandasVisiveis.find((comanda) => comanda.id === comandaSelecionadaId);
-  const servicoComFaixas = catalogo.find(item =>
-    item.id === catalogoItemId && item.tipo === "servico" &&
-    faixasValidas(item.faixas_peso).length > 0);
+  const itemSelecionado = catalogo.find((item) => item.id === catalogoItemId);
+  const produtoSelecionado = itemSelecionado?.tipo === "produto" ? itemSelecionado : undefined;
+  const passoQuantidade = produtoSelecionado ? 0.001 : 0.01;
+  const servicoComFaixas = itemSelecionado?.tipo === "servico" &&
+    faixasValidas(itemSelecionado.faixas_peso).length > 0 ? itemSelecionado : undefined;
 
   function salvarEstado(proximas: Comanda[]): boolean {
     try {
@@ -340,6 +357,7 @@ export function Comandas() {
 
   function abrirComanda(evento: FormEvent) {
     evento.preventDefault();
+    if (gravandoItemRef.current) return;
     const tutor = tutores.find((item) => item.id === tutorIdNovo);
     const animal = animaisDoTutor.find((item) => item.id === animalIdNovo);
     if (!tutor) return void toast.error("Selecione o tutor.");
@@ -372,13 +390,31 @@ export function Comandas() {
     toast.success(`Comanda #${numeroFormatado(nova.numero)} aberta para ${animal.nome}.`);
   }
 
-  function adicionarItem(evento: FormEvent) {
+  async function salvarItens(anterior: Comanda, itens: ItemComanda[]) {
+    if (gravandoItemRef.current || !clinicaDisponivel) return false;
+    gravandoItemRef.current = true;
+    setGravandoItem(true);
+    try {
+      await confirmarItensComanda(anterior, { ...anterior, itens }, clinicaId);
+      return true;
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível confirmar a alteração.");
+      return false;
+    } finally {
+      void consultaCatalogo.refetch();
+      gravandoItemRef.current = false;
+      setGravandoItem(false);
+    }
+  }
+
+  async function adicionarItem(evento: FormEvent) {
     evento.preventDefault();
-    if (!comandaSelecionada || comandaSelecionada.status !== "Aberta") return;
-    if (erroConfiguracaoComissao)
-      return void toast.error(
-        "Não foi possível carregar as regras de comissão. Atualize a página antes de incluir itens.",
-      );
+    if (gravandoItemRef.current || !comandaSelecionada || comandaSelecionada.status !== "Aberta") return;
+    if (!clinicaDisponivel || !responsavel.id)
+      return void toast.error("Não foi possível identificar o responsável da clínica ativa.");
+    if (carregandoConfiguracaoComissao || erroConfiguracaoComissao) return;
+    if (catalogoItemId && (!itemSelecionado || consultaCatalogo.isError))
+      return void toast.error("Selecione novamente um item disponível no catálogo.");
     if (servicoComFaixas && (!precoPesoAprovado ||
       !Number.isFinite(precoPesoAprovado.valorAprovado) ||
       Number(valorItem) !== precoPesoAprovado.valorAprovado)) {
@@ -390,6 +426,10 @@ export function Comandas() {
     if (!descricaoItem.trim()) return void toast.error("Informe o item ou serviço.");
     if (!Number.isFinite(quantidade) || quantidade <= 0)
       return void toast.error("Informe uma quantidade válida.");
+    if (produtoSelecionado) {
+      const erroQuantidade = validarQuantidadeProduto(quantidade, produtoSelecionado.venda_por_peso === true);
+      if (erroQuantidade) return void toast.error(erroQuantidade);
+    }
     if (!Number.isFinite(unitario) || unitario <= 0)
       return void toast.error("Informe um valor válido.");
 
@@ -405,21 +445,16 @@ export function Comandas() {
       criadoEm: criadoEm.toISOString(),
       criadoPor: responsavel.nome,
       ...(catalogoItemId ? { catalogoItemId } : {}),
+      ...(produtoSelecionado?.venda_por_peso ? { vendaPorPeso: true } : {}),
       ...(servicoComFaixas && precoPesoAprovado ? { precoPorPeso: precoPesoAprovado } : {}),
-      tipo: catalogo.find((catalogoItem) => catalogoItem.id === catalogoItemId)?.tipo || "avulso",
+      tipo: itemSelecionado?.tipo || "avulso",
       diaComissao,
       percentualComissao: percentual,
       valorComissao,
       comissaoFuncionarioId: responsavel.id,
       comissaoFuncionario: responsavel.nome,
     };
-    const atualizada = { ...comandaSelecionada, itens: [...comandaSelecionada.itens, item] };
-    if (
-      !salvarEstado(
-        comandas.map((comanda) => (comanda.id === atualizada.id ? atualizada : comanda)),
-      )
-    )
-      return;
+    if (!await salvarItens(comandaSelecionada, [...comandaSelecionada.itens, item])) return;
     setDescricaoItem("");
     setCatalogoItemId("");
     setPrecoPesoAprovado(null);
@@ -428,25 +463,21 @@ export function Comandas() {
     toast.success("Item incluído na comanda.");
   }
 
-  function removerItem(itemId: string) {
-    if (!comandaSelecionada || comandaSelecionada.status !== "Aberta") return;
+  async function removerItem(itemId: string) {
+    if (gravandoItemRef.current || !comandaSelecionada || comandaSelecionada.status !== "Aberta") return;
     const itens = comandaSelecionada.itens.filter((item) => item.id !== itemId);
-    const novoTotal = itens.reduce(
-      (total, item) =>
-        total + Math.round((item.quantidade * item.valorUnitario + Number.EPSILON) * 100) / 100,
-      0,
-    );
+    const novoTotal = totalComanda({ ...comandaSelecionada, itens });
     if (novoTotal < totalPagoComanda(comandaSelecionada)) {
       return void toast.error(
         "Não é possível remover este item porque o total ficaria menor que o valor já pago.",
       );
     }
-    const atualizada = { ...comandaSelecionada, itens };
-    salvarEstado(comandas.map((comanda) => (comanda.id === atualizada.id ? atualizada : comanda)));
+    if (await salvarItens(comandaSelecionada, itens)) toast.success("Item removido da comanda.");
   }
 
   function registrarPagamento(evento: FormEvent) {
     evento.preventDefault();
+    if (gravandoItemRef.current) return;
     if (demoAlvorada) return void toast.info(AVISO_DEMO_COBRANCA);
     if (!comandaSelecionada || comandaSelecionada.status !== "Aberta") return;
     const valorBruto = parseValorMonetario(valorPagamento);
@@ -526,7 +557,7 @@ export function Comandas() {
   }
 
   function trocarFormaPagamento(pagamentoId: string, forma: string) {
-    if (!comandaSelecionada || !podeAlterarPagamentos()) return;
+    if (gravandoItemRef.current || !comandaSelecionada || !podeAlterarPagamentos()) return;
     try {
       alterarLancamentosPagamento(pagamentoId, (l) => ({ ...l, formaPagamento: forma }));
     } catch {
@@ -543,7 +574,7 @@ export function Comandas() {
   }
 
   function removerPagamento(pagamentoId: string) {
-    if (!comandaSelecionada || !podeAlterarPagamentos()) return;
+    if (gravandoItemRef.current || !comandaSelecionada || !podeAlterarPagamentos()) return;
     if (!window.confirm("Remover este pagamento? Ele também sai do caixa.")) return;
     try {
       alterarLancamentosPagamento(pagamentoId, () => null);
@@ -559,6 +590,7 @@ export function Comandas() {
   }
 
   function finalizarComanda() {
+    if (gravandoItemRef.current) return;
     if (!comandaSelecionada || comandaSelecionada.status !== "Aberta") return;
     if (!comandaSelecionada.itens.length)
       return void toast.error("Inclua ao menos um item ou serviço antes de finalizar.");
@@ -585,6 +617,7 @@ export function Comandas() {
 
   function finalizarComCortesia(evento: FormEvent) {
     evento.preventDefault();
+    if (gravandoItemRef.current) return;
     if (!comandaSelecionada || comandaSelecionada.status !== "Aberta") return;
     const saldo = saldoComanda(comandaSelecionada);
     const justificativa = justificativaCortesia.trim();
@@ -750,7 +783,7 @@ export function Comandas() {
             </label>
             <button
               type="submit"
-              disabled={carregandoResponsavel || carregandoCadastros || !!erroCadastros || !responsavel.id}
+              disabled={gravandoItem || carregandoResponsavel || carregandoCadastros || !!erroCadastros || !responsavel.id}
               className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 font-bold text-primary-foreground transition hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <ReceiptText size={17} /> Criar comanda
@@ -843,6 +876,7 @@ export function Comandas() {
                   <button
                     type="button"
                     onClick={finalizarComanda}
+                    disabled={gravandoItem}
                     className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-primary/25 bg-white px-3 font-semibold text-primary transition hover:bg-primary/5"
                   >
                     <Check size={16} /> Finalizar comanda
@@ -862,11 +896,13 @@ export function Comandas() {
 
               <div className="p-4 sm:p-5">
                 {comandaSelecionada.status === "Aberta" && (
-                  <form onSubmit={adicionarItem} className="mb-5 rounded-xl border bg-muted/15 p-3">
+                  <form onSubmit={adicionarItem} aria-busy={gravandoItem}
+                    className="mb-5 rounded-xl border bg-muted/15 p-3">
                     <h3 className="mb-2 text-sm font-bold">Adicionar serviço ou produto</h3>
+                    <fieldset disabled={gravandoItem} className="contents">
                     <select
                       value={catalogoItemId}
-                      disabled={carregandoConfiguracaoComissao}
+                      disabled={!clinicaDisponivel || carregandoCatalogo || consultaCatalogo.isError || catalogo.length === 0}
                       onChange={(evento) => {
                         const id = evento.target.value;
                         const selecionado = catalogo.find((item) => item.id === id);
@@ -883,17 +919,35 @@ export function Comandas() {
                       aria-label="Selecionar serviço ou produto cadastrado"
                       className={`${inputClass} mb-2`}
                     >
-                      <option value="">Escolha do catálogo ou digite um item avulso</option>
+                      <option value="">
+                        {carregandoCatalogo ? "Carregando catálogo…"
+                          : !clinicaDisponivel ? "Selecione uma clínica para consultar o catálogo"
+                          : consultaCatalogo.isError ? "Catálogo indisponível"
+                          : catalogo.length === 0 ? "Nenhum serviço ou produto ativo no Estoque"
+                          : "Escolha do catálogo ou digite um item avulso"}
+                      </option>
                       {catalogo.map((item) => (
                         <option key={item.id} value={item.id}>
                           {item.nome} · {item.tipo === "servico" ? "Serviço" : "Produto"} ·{" "}
                           {faixasValidas(item.faixas_peso).length ? "Preço configurado: aprovar" : dinheiro(item.valor)}
+                          {item.tipo === "produto" && ` · ${textoEstoqueProduto(item.estoque_atual, item.venda_por_peso === true)}`}
                         </option>
                       ))}
                     </select>
+                    {clinicaDisponivel && consultaCatalogo.isError && (
+                      <p role="alert" className="mb-2 text-xs text-destructive">
+                        Não foi possível carregar o catálogo.{" "}
+                        <button type="button" className="font-semibold underline"
+                          disabled={consultaCatalogo.isFetching}
+                          onClick={() => void consultaCatalogo.refetch()}>
+                          Tentar novamente
+                        </button>
+                      </p>
+                    )}
                     <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_88px_120px_auto]">
                       <input
                         value={descricaoItem}
+                        readOnly={Boolean(produtoSelecionado)}
                         onChange={(evento) => {
                           setDescricaoItem(evento.target.value);
                           setPrecoPesoAprovado(null);
@@ -911,11 +965,11 @@ export function Comandas() {
                       />
                       <input
                         type="number"
-                        min="0.01"
-                        step="0.01"
+                        min={passoQuantidade}
+                        step={passoQuantidade}
                         value={quantidadeItem}
                         onChange={(evento) => setQuantidadeItem(evento.target.value)}
-                        aria-label="Quantidade"
+                        aria-label={produtoSelecionado?.venda_por_peso ? "Quantidade em kg" : "Quantidade"}
                         className={inputClass}
                       />
                       <input
@@ -923,17 +977,25 @@ export function Comandas() {
                         onChange={(evento) => setValorItem(digitarCentavos(evento.target.value))}
                         disabled={Boolean(servicoComFaixas)}
                         inputMode="decimal"
-                        placeholder="Valor unitário"
-                        aria-label="Valor unitário"
+                        placeholder={produtoSelecionado?.venda_por_peso ? "Valor por kg" : "Valor unitário"}
+                        aria-label={produtoSelecionado?.venda_por_peso ? "Valor por kg" : "Valor unitário"}
                         className={inputClass}
                       />
                       <button
                         type="submit"
-                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 font-semibold text-primary-foreground"
+                        disabled={!clinicaDisponivel || !responsavel.id || carregandoConfiguracaoComissao ||
+                          erroConfiguracaoComissao || Boolean(catalogoItemId && (!itemSelecionado || consultaCatalogo.isError))}
+                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-primary px-3 font-semibold text-primary-foreground disabled:opacity-50"
                       >
-                        <Plus size={16} /> Incluir
+                        <Plus size={16} /> {gravandoItem ? "Confirmando…" : "Incluir"}
                       </button>
                     </div>
+                    {produtoSelecionado && (
+                      <p className="mt-2 text-xs text-muted-foreground">
+                        {textoEstoqueProduto(produtoSelecionado.estoque_atual, produtoSelecionado.venda_por_peso === true)}
+                        {" · "}O estoque é atualizado ao incluir o produto.
+                      </p>
+                    )}
                     {servicoComFaixas && <div className="mt-3">
                       <AprovarPrecoPorPeso
                         item={servicoComFaixas}
@@ -958,9 +1020,22 @@ export function Comandas() {
                       </p>}
                     </div>}
                     {erroConfiguracaoComissao ? (
-                      <p className="mt-2 text-xs font-medium text-rose-700">
-                        Não foi possível carregar as regras. Atualize a página para adicionar itens
-                        com a comissão correta.
+                      <p role="alert" className="mt-2 text-xs text-destructive">
+                        Não foi possível carregar as regras de comissão.{" "}
+                        <button type="button" className="font-semibold underline"
+                          disabled={consultaComissao.isFetching}
+                          onClick={() => void consultaComissao.refetch()}>
+                          Tentar novamente
+                        </button>
+                      </p>
+                    ) : clinicaDisponivel && consultaResponsavel.isError ? (
+                      <p role="alert" className="mt-2 text-xs text-destructive">
+                        Não foi possível identificar o responsável da comanda.{" "}
+                        <button type="button" className="font-semibold underline"
+                          disabled={consultaResponsavel.isFetching}
+                          onClick={() => void consultaResponsavel.refetch()}>
+                          Tentar novamente
+                        </button>
                       </p>
                     ) : carregandoConfiguracaoComissao ? (
                       <p className="mt-2 text-xs text-muted-foreground">
@@ -973,6 +1048,7 @@ export function Comandas() {
                         {comandaSelecionada.abertaPor}
                       </p>
                     )}
+                    </fieldset>
                   </form>
                 )}
 
@@ -988,7 +1064,8 @@ export function Comandas() {
                           <div className="min-w-0">
                             <p className="truncate text-sm font-semibold">{item.descricao}</p>
                             <p className="text-xs text-muted-foreground">
-                              {item.quantidade} × {dinheiro(item.valorUnitario)}
+                              {item.quantidade}{item.vendaPorPeso ? " kg" : ""} × {dinheiro(item.valorUnitario)}
+                              {item.vendaPorPeso ? "/kg" : ""}
                               {item.percentualComissao !== undefined && (
                                 <>
                                   {" · "}
@@ -1007,6 +1084,7 @@ export function Comandas() {
                               <button
                                 type="button"
                                 onClick={() => removerItem(item.id)}
+                                disabled={gravandoItem}
                                 title="Remover item"
                                 aria-label={`Remover ${item.descricao}`}
                                 className="rounded-lg p-1.5 text-muted-foreground hover:bg-rose-50 hover:text-rose-700"
@@ -1052,7 +1130,7 @@ export function Comandas() {
                       </select>
                       <button
                         type="submit"
-                        disabled={saldoComanda(comandaSelecionada) <= 0.009}
+                        disabled={gravandoItem || saldoComanda(comandaSelecionada) <= 0.009}
                         className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl bg-emerald-700 px-3 font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
                       >
                         <CircleDollarSign size={16} /> Registrar
@@ -1083,6 +1161,7 @@ export function Comandas() {
                               <>
                                 <select
                                   value={pagamento.formaPagamento}
+                                  disabled={gravandoItem}
                                   onChange={(e) => trocarFormaPagamento(pagamento.id, e.target.value)}
                                   aria-label="Corrigir forma de pagamento"
                                   className="rounded-lg border bg-white px-2 py-1 text-xs"
@@ -1094,6 +1173,7 @@ export function Comandas() {
                                 <button
                                   type="button"
                                   onClick={() => removerPagamento(pagamento.id)}
+                                  disabled={gravandoItem}
                                   title="Remover pagamento"
                                   aria-label="Remover pagamento"
                                   className="rounded-lg p-1.5 text-muted-foreground hover:bg-rose-50 hover:text-rose-700"
@@ -1250,6 +1330,7 @@ export function Comandas() {
               </button>
               <button
                 type="submit"
+                disabled={gravandoItem}
                 className="min-h-10 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground"
               >
                 Registrar cortesia e finalizar

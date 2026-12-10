@@ -3531,6 +3531,10 @@ export type Database = {
     }
     Functions: {
       is_active_admin: { Args: { _user_id: string }; Returns: boolean }
+      oricse_alterar_estado_atomicamente: {
+        Args: { p_clinica: string; p_autor: string; p_alteracoes: Json }
+        Returns: boolean
+      }
       oricse_animal_cadastro_tela: {
         Args: { p_animal?: string; p_clinica: string; p_tutor?: string }
         Returns: Json
