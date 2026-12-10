@@ -2,6 +2,8 @@ import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
 import { AVISO_DEMO_COBRANCA } from "@/lib/demo-alvorada";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { ReceiptText } from "lucide-react";
+import { BotaoImprimirOperacional } from "@/components/ImpressaoOperacional";
+import type { ItemComanda } from "@/lib/comandas";
 import { toast } from "sonner";
 import { supabaseBanco } from "@/integrations/supabase/client";
 import { usePermissoes } from "@/hooks/usePermissoes";
@@ -23,15 +25,21 @@ export function ComandaAtendimento({
   id,
   clinicaId,
   orcamento = false,
+  animalNome,
+  tutorNome,
 }: {
   id: string;
   clinicaId: string;
   orcamento?: boolean;
+  animalNome?: string;
+  tutorNome?: string;
 }) {
   const demoAlvorada = useDemoAlvorada();
-  const { pode } = usePermissoes();
+  const { adminGlobal, pode } = usePermissoes();
   const [comanda, setComanda] = useState<{
     numero: number;
+    escopo: string;
+    itens: Pick<ItemComanda, "descricao" | "quantidade" | "valorUnitario" | "vendaPorPeso">[];
     total: number;
     total_pago: number;
     saldo: number;
@@ -46,7 +54,7 @@ export function ComandaAtendimento({
   const carregar = useCallback(async () => {
     const { data, error } = await supabaseBanco
       .from("oricse_portal_comandas")
-      .select("numero,total,total_pago,saldo,pagamentos")
+      .select("numero,total,total_pago,saldo,pagamentos,itens")
       .eq("clinica_id", clinicaId)
       .eq("id", id)
       .maybeSingle();
@@ -56,6 +64,11 @@ export function ComandaAtendimento({
     }
     setComanda({
       ...data,
+      escopo: clinicaId + ":" + id,
+      itens: Array.isArray(data.itens) ? data.itens.filter((item): item is ItemComanda =>
+        item !== null && typeof item === "object" && !Array.isArray(item) &&
+        typeof item.descricao === "string" && typeof item.quantidade === "number" &&
+        typeof item.valorUnitario === "number") : [],
       pagamentos: Array.isArray(data.pagamentos) ? (data.pagamentos as never) : [],
     });
     setErro("");
@@ -109,11 +122,24 @@ export function ComandaAtendimento({
 
   return (
     <section className="my-4 space-y-3 rounded-xl border bg-card p-4">
+      <header className="flex flex-wrap items-center justify-between gap-2">
       <h2 className="flex items-center gap-2 font-bold">
         <ReceiptText size={17} />{" "}
         {orcamento ? "Comanda do orçamento aprovado" : "Comanda do atendimento"}
         {comanda ? ` #${String(comanda.numero).padStart(5, "0")}` : ""}
       </h2>
+      {comanda && !erro && comanda.escopo === clinicaId + ":" + id && (adminGlobal || pode("caixa.comandas")) && (
+        <BotaoImprimirOperacional rotulo="Imprimir comanda" montar={() => ({
+          titulo: `Comanda #${String(comanda.numero).padStart(5, "0")}`,
+          campos: [["Origem", orcamento ? "Orçamento aprovado" : "Atendimento"], ["Animal", animalNome], ["Tutor", tutorNome]],
+          colunas: ["Item", "Quantidade", "Valor unitário", "Subtotal"],
+          itens: comanda.itens.map(item => [item.descricao,
+            `${item.quantidade.toLocaleString("pt-BR")}${item.vendaPorPeso ? " kg" : ""}`,
+            `${dinheiro(item.valorUnitario)}${item.vendaPorPeso ? "/kg" : ""}`, dinheiro(item.quantidade * item.valorUnitario)]),
+          totais: [["Total", dinheiro(comanda.total)], ["Recebido", dinheiro(comanda.total_pago)], ["Saldo", dinheiro(comanda.saldo)]],
+        })} />
+      )}
+      </header>
       {erro && (
         <p role="alert" className="text-sm text-destructive">
           {erro}
