@@ -7,6 +7,7 @@ import { AgendaDayBoard, AgendaErrorBoundary } from "@/components/agenda/AgendaD
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { FUSO_BANHO, horaBanhoDoLink, horaGradeBanho, instanteBanho } from "@/lib/banho-horario";
 import { PainelPacotesBanhoTosa, SelecionarPacoteBanho } from "@/components/PacotesBanhoTosa";
+import { BotaoImprimirOperacional, type ResumoOperacional } from "@/components/ImpressaoOperacional";
 import type { FormEvent } from "react";
 import { toast } from "sonner";
 import { usePermissoes } from "@/hooks/usePermissoes";
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/banho-tosa")({ component: BanhoTosa });
 type Tutor = {id:string;nome:string};
 type Animal = {id:string;nome:string;tutor_id:string;especie:string};
 type Servico = {id:string;nome:string;duracao_min:number;preco_centavos:number;ativo:boolean};
-type Atendimento = {id:string;animal_id:string;tutor_id:string;servico_id:string|null;servico_nome:string;inicio:string;fim:string;status:string;profissional:string;observacoes:string;valor_centavos:number;pago:boolean;avaliacao_entrada:string;restricoes:string;checklist:Record<string,boolean>;entrada_em:string|null;inicio_real_em:string|null;pronto_em:string|null;entregue_em:string|null;observacoes_saida:string;serie_id?:string|null;serie_excecao?:boolean;pacote_id?:string|null};
+type Atendimento = {id:string;clinica_id:string;animal_id:string;tutor_id:string;servico_id:string|null;servico_nome:string;inicio:string;fim:string;status:string;profissional:string;observacoes:string;valor_centavos:number;pago:boolean;avaliacao_entrada:string;restricoes:string;checklist:Record<string,boolean>;entrada_em:string|null;inicio_real_em:string|null;pronto_em:string|null;entregue_em:string|null;observacoes_saida:string;serie_id?:string|null;serie_excecao?:boolean;pacote_id?:string|null};
 type Pagamento = {id:string;agendamento_banho_tosa_id:string;valor_centavos:number;forma_pagamento:string;registrado_em:string};
 type Extra = {id:string;agendamento_id:string;descricao:string;quantidade:number;valor_unitario_centavos:number};
 const etapas = ["agendado","recebido","em_execucao","pronto","entregue"];
@@ -193,6 +194,22 @@ function BanhoTosa(){
   if(error)return toast.error(error.message);
   setValorPagamento("");toast.success("Pagamento registrado e disponível no Financeiro.");await carregar();
  }
+ function resumoParaImprimir(a:Atendimento):ResumoOperacional{
+   if(a.clinica_id!==clinicaId)throw new Error("Este atendimento não pertence à clínica ativa.");
+   const itensExtras=extras.filter(x=>x.agendamento_id===a.id);
+   return {
+     titulo:"Ficha de serviço · Banho e Tosa",
+     campos:[["Serviço",a.servico_nome],["Animal",nomesAnimais.get(a.animal_id)?.nome],
+       ["Tutor",nomesTutores.get(a.tutor_id)],["Início (Brasília)",dataLocal(a.inicio)],
+       ["Fim previsto (Brasília)",dataLocal(a.fim)],["Profissional",a.profissional],
+       ["Status",a.status.replaceAll("_"," ")],["Pacote",a.pacote_id?"Serviço coberto por pacote":undefined]],
+     colunas:["Extra","Quantidade","Subtotal"],
+     itens:itensExtras.map(x=>[x.descricao,x.quantidade.toLocaleString("pt-BR"),dinheiro(Math.round(x.quantidade*x.valor_unitario_centavos))]),
+     notas:[["Observações do agendamento",a.observacoes],["Avaliação de entrada",a.avaliacao_entrada],
+       ["Restrições",a.restricoes],["Cuidados realizados",verificacoes.filter(v=>a.checklist?.[v]).join("\n")],
+       ["Orientações de saída",a.observacoes_saida]],
+   };
+ }
  function registro(a:Atendimento){
   const pet=nomesAnimais.get(a.animal_id);
   const totalExtras=extras.filter(x=>x.agendamento_id===a.id).reduce((t,x)=>t+Math.round(x.quantidade*x.valor_unitario_centavos),0);
@@ -203,6 +220,7 @@ function BanhoTosa(){
    {podeEditarHorarioBanho(a)&&<button type="button" className="mr-2 mt-2 rounded-lg border px-3 py-2 text-sm font-semibold" onClick={e=>{retornoFocoEdicao.current=e.currentTarget;abrirEdicaoBanho(a);}}>Editar horário</button>}
    {a.pacote_id&&<p className="mt-1 text-sm font-semibold">Serviço coberto por pacote</p>}
    <button type="button" className="mt-2 rounded-lg border px-3 py-2 text-sm font-semibold" onClick={()=>{setVinculoPacote({agendamentoId:a.id,pacoteId:""});setDetalheId(a.id);setAvaliacao(a.avaliacao_entrada||"");setRestricoes(a.restricoes||"");setSaida(a.observacoes_saida||"");}}>Abrir ficha completa</button>
+   {a.clinica_id===clinicaId&&<BotaoImprimirOperacional rotulo="Imprimir serviço" montar={()=>resumoParaImprimir(a)} className="ml-2 mt-2 inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold hover:bg-muted"/>}
    {podeOperar&& !["entregue","cancelado"].includes(a.status)&&<div className="mt-3 flex flex-wrap gap-2">
     {etapas.filter(x=>etapas.indexOf(x)>etapas.indexOf(a.status)).slice(0,1).map(x=><button key={x} className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground" onClick={()=>void mudarStatus(a,x)}>Avançar para {x.replaceAll("_"," ")}</button>)}
     {(!a.pacote_id||a.status!=="pronto")&&<button className="rounded-lg border px-3 py-2 text-sm" onClick={()=>void mudarStatus(a,"cancelado")}>Cancelar</button>}
@@ -235,7 +253,7 @@ function BanhoTosa(){
    </DialogContent>}
   </Dialog>
   {detalhe&&<section className={card+" space-y-4"} aria-label="Ficha completa do atendimento">
-    <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-xl font-bold">Ficha de atendimento · {nomesAnimais.get(detalhe.animal_id)?.nome||"Animal"}</h2><p className="text-sm text-muted-foreground">{detalhe.servico_nome} · {nomesTutores.get(detalhe.tutor_id)} · {dataLocal(detalhe.inicio)}</p></div><button type="button" onClick={()=>setDetalheId("")} className="rounded-lg border px-3 py-2">Fechar ficha</button></div>
+    <div className="flex flex-wrap items-center justify-between gap-2"><div><h2 className="text-xl font-bold">Ficha de atendimento · {nomesAnimais.get(detalhe.animal_id)?.nome||"Animal"}</h2><p className="text-sm text-muted-foreground">{detalhe.servico_nome} · {nomesTutores.get(detalhe.tutor_id)} · {dataLocal(detalhe.inicio)}</p></div><div className="flex flex-wrap gap-2">{detalhe.clinica_id===clinicaId&&<BotaoImprimirOperacional rotulo="Imprimir ficha" montar={()=>resumoParaImprimir(detalhe)}/>}<button type="button" onClick={()=>setDetalheId("")} className="rounded-lg border px-3 py-2">Fechar ficha</button></div></div>
     {detalhe.pacote_id ? <p className="rounded-xl border p-3 text-sm font-semibold">Serviço coberto por pacote; só os extras podem ter cobrança aqui.</p> :
       !demoAlvorada&&podeOperar&&["agendado","recebido","em_execucao"].includes(detalhe.status)&&detalhe.servico_id&&!pagamentos.some(x=>x.agendamento_banho_tosa_id===detalhe.id)&&
       <div className="space-y-2 rounded-xl border p-3">
