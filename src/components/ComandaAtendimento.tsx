@@ -59,12 +59,13 @@ export function ComandaAtendimento({
     const ativa = consulta.current;
     if (!ativa || ativa.escopo !== escopo) return;
     const ordem = ++ativa.ordem;
-    const { data, error } = await supabaseBanco
-      .from("oricse_portal_comandas")
-      .select(podeImprimir ? "numero,total,total_pago,saldo,pagamentos,itens" : "numero,total,total_pago,saldo,pagamentos")
-      .eq("clinica_id", clinicaId)
-      .eq("id", id)
-      .maybeSingle();
+    const tabela = supabaseBanco.from("oricse_portal_comandas");
+    // O parser de tipos do Supabase requer uma projeção literal por consulta.
+    const { data, error } = podeImprimir
+      ? await tabela.select("numero,total,total_pago,saldo,pagamentos,itens")
+          .eq("clinica_id", clinicaId).eq("id", id).maybeSingle()
+      : await tabela.select("numero,total,total_pago,saldo,pagamentos")
+          .eq("clinica_id", clinicaId).eq("id", id).maybeSingle();
     if (consulta.current !== ativa || ativa.ordem !== ordem) return;
     if (error || !data) {
       setComanda(null);
