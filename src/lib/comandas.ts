@@ -157,10 +157,34 @@ function arredondarMoeda(valor: number): number {
   return Math.round((valor + Number.EPSILON) * 100) / 100;
 }
 
+type ItemParaSubtotal = Pick<ItemComanda, "quantidade" | "valorUnitario">;
+
+export function subtotalItemComanda(item: ItemParaSubtotal): number {
+  return arredondarMoeda(item.quantidade * item.valorUnitario);
+}
+
+/** Mesma multiplicação decimal e arredondamento por item usados no PostgreSQL. */
+export function subtotalItemComandaCanonica(item: ItemParaSubtotal): number {
+  const decimal = (valor: number) => {
+    if (!Number.isFinite(valor) || valor < 0) return null;
+    const [mantissa, expoente = "0"] = String(valor).split("e");
+    const [inteiros, fracao = ""] = mantissa.split(".");
+    return { digitos: BigInt(inteiros + fracao), escala: fracao.length - Number(expoente) };
+  };
+  const qtd = decimal(item.quantidade);
+  const preco = decimal(item.valorUnitario);
+  if (!qtd || !preco) return subtotalItemComanda(item);
+  const produto = qtd.digitos * preco.digitos;
+  const escalaCentavos = qtd.escala + preco.escala - 2;
+  if (escalaCentavos <= 0) return Number(produto * 10n ** BigInt(-escalaCentavos)) / 100;
+  const fator = 10n ** BigInt(escalaCentavos);
+  return Number((produto + fator / 2n) / fator) / 100;
+}
+
 export function totalComanda(comanda: Comanda): number {
   return arredondarMoeda(
     comanda.itens.reduce(
-      (total, item) => total + arredondarMoeda(item.quantidade * item.valorUnitario),
+      (total, item) => total + subtotalItemComanda(item),
       0,
     ),
   );
