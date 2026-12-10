@@ -39,6 +39,7 @@ import { FotoAnimalDrive } from "@/components/animal/FotoAnimalDrive";
 import { ComandaAtendimento } from "@/components/ComandaAtendimento";
 import { baixarDocumentoPortal } from "@/lib/portal-document.functions";
 import { PaginasArquivoPdf } from "@/components/PaginasArquivoPdf";
+import { BotaoImprimirPdfArquivado } from "@/components/ImpressaoOperacional";
 import { obterStatusTermosPaciente } from "@/lib/status-termos-paciente.functions";
 import { consultarExclusaoRt, excluirTermoOuReceitaRt } from "@/lib/exclusao-documentos-rt.functions";
 import { AgendamentosAnimal } from "@/components/animal/AgendamentosAnimal";
@@ -1268,7 +1269,7 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
             </label>
           </section>
 
-          {clinicaId && typeof busca.comandaId==="string" && <ComandaAtendimento key={busca.comandaId} id={busca.comandaId} clinicaId={clinicaId} />}
+          {clinicaId && typeof busca.comandaId==="string" && <ComandaAtendimento key={`${clinicaId}:${busca.comandaId}`} id={busca.comandaId} clinicaId={clinicaId} animalNome={animal.nome} />}
         {aba === "Visão geral" ? (
             <div className="mt-4 grid gap-4 xl:grid-cols-[360px_minmax(0,1fr)]">
               <aside className="space-y-4">
@@ -1494,6 +1495,7 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
                       className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 text-sm font-semibold">
                       <Download size={16} /> Baixar
                     </a>
+                    {documentoEmVisualizacao.mimeType === "application/pdf" && <BotaoImprimirPdfArquivado bytes={documentoEmVisualizacao.bytes} />}
                     <button type="button" onClick={() => setDocumentoEmVisualizacao(null)}
                       aria-label="Fechar visualização" className="rounded-lg border p-2"><X size={19} /></button>
                   </div>
