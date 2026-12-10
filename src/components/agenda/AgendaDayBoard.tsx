@@ -42,6 +42,7 @@ import {
   instanteDaAgenda,
   diasDaVisaoAgenda,
   moverVisaoAgenda,
+  nomeServicoAgendado,
   statusAgenda,
   type VisaoAgenda,
 } from "@/lib/agenda-operacional";
@@ -1587,7 +1588,7 @@ export function AgendaDayBoard({
                           · {nomesPaciente(e)}
                         </strong>
                         <span className="block text-muted-foreground">
-                          {e.tipo} · {profissionalDe(e)} · {status}
+                          {nomeServicoAgendado(e.dados) || e.tipo} · {profissionalDe(e)} · {status}
                         </span>
                         {mode !== "banho" && !agendasPorId.has(e.agenda_id) && (
                           <span className="block text-amber-900">
@@ -1728,7 +1729,7 @@ export function AgendaDayBoard({
                                 className="flex min-h-9 items-center gap-2 rounded-lg border bg-slate-50 px-2.5 text-[10px]"
                               >
                                 <strong className="w-11">{hora}</strong>
-                                <span>Ocupado · {evento.tipo}</span>
+                                <span>Ocupado · {nomeServicoAgendado(evento.dados) || evento.tipo}</span>
                               </div>
                             );
                           const animal = evento.animal_id
@@ -1780,7 +1781,7 @@ export function AgendaDayBoard({
                               </div>
                               {!bloqueio && (
                                 <p className="mt-0.5 truncate text-[10px] text-slate-600">
-                                  {evento.tipo} ·{" "}
+                                  {nomeServicoAgendado(evento.dados) || evento.tipo} ·{" "}
                                   {tutor?.nome || String(evento.dados?.tutor_nome || "Tutor")} ·{" "}
                                   {origemEvento(evento)}
                                 </p>
@@ -2107,6 +2108,7 @@ export function AgendaDayBoard({
                     <p>
                       <strong>Origem:</strong> {origemEvento(eventoModal.evento)}
                     </p>
+                    {nomeServicoAgendado(eventoModal.evento.dados) && <p><strong>Serviço:</strong> {nomeServicoAgendado(eventoModal.evento.dados)}</p>}
                     <p>
                       <strong>Status:</strong> {estadoEvento(eventoModal.evento)}
                       {eventoModal.evento.serie_id
