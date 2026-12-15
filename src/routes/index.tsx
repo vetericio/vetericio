@@ -44,7 +44,9 @@ const resolverPaginaInicial = createServerFn({ method: "GET" }).handler(async ()
   if (!hostname || isPlatformHostname(hostname)) {
     // A capa institucional é uma composição estática aprovada. Ela não recebe
     // patches do editor visual e, por isso, abre sempre no mesmo estado.
-    return { tipo: "plataforma" as const };
+    // 30/12 inteiro no horário de Brasília, sem depender do relógio do visitante.
+    const natalAtivo = Date.now() < Date.parse("2026-12-31T00:00:00-03:00");
+    return { tipo: "plataforma" as const, natalAtivo };
   }
 
   try {
@@ -72,7 +74,7 @@ function PaginaInicial() {
   const resultado = Route.useLoaderData();
   const busca = useLocation({ select: (location) => location.searchStr });
   const bootstrap = "visual" in resultado ? <script id="oricse-visual-bootstrap" type="application/json" dangerouslySetInnerHTML={{ __html: JSON.stringify(resultado.visual).replace(/</g, "\\u003c") }} /> : null;
-  if (resultado.tipo === "plataforma") return <>{bootstrap}<PaginaInicialPlataforma /></>;
+  if (resultado.tipo === "plataforma") return <>{bootstrap}<PaginaInicialPlataforma natalAtivo={resultado.natalAtivo} /></>;
 
   if (resultado.tipo === "clinica") {
     const { slug, site } = resultado;
@@ -167,7 +169,7 @@ function OrixHero() {
     </div>
   );
 }
-function PaginaInicialPlataforma() {
+function PaginaInicialPlataforma({ natalAtivo }: { natalAtivo: boolean }) {
   const [menu, setMenu] = useState(false);
   // A capa não pode controlar a árvore do banner. Se uma imagem atrasar ou
   // falhar, o conteúdo continua na mesma estrutura e posição desde o primeiro
@@ -551,11 +553,11 @@ function PaginaInicialPlataforma() {
         )}
       </section>
 
-      <section className="mx-auto max-w-5xl px-4 py-4 sm:px-6 sm:py-6" aria-label="Natal ORICSE">
+      {natalAtivo && <section className="mx-auto max-w-5xl px-4 py-4 sm:px-6 sm:py-6" aria-label="Natal ORICSE">
         <Link
           to="/demonstracao"
           data-home-christmas-promo
-          aria-label="Natal ORICSE: 30 dias grátis para pet shops, sem cartão e sem cobrança durante o teste. Peça uma demonstração."
+          aria-label="Natal ORICSE: 30 dias grátis para pet shops, sem cartão e sem cobrança durante o teste. Promoção válida para novos assinantes até 30/12/2026. Peça uma demonstração."
           className="block overflow-hidden rounded-xl border border-[#e7d8d2] bg-[#fbf7f2] shadow-sm transition-shadow hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4a1826]"
         >
           <div className="hidden sm:block">
@@ -573,8 +575,11 @@ function PaginaInicialPlataforma() {
               </span>
             </div>
           </div>
+          <p className="border-t border-[#e7d8d2] bg-[#fbf7f2] px-5 py-3 text-sm font-semibold text-[#4a1826]">
+            Promoção válida para novos assinantes até <time dateTime="2026-12-30">30/12/2026</time>.
+          </p>
         </Link>
-      </section>
+      </section>}
 
       <section className="mx-auto max-w-7xl px-5 py-6 sm:px-8 lg:px-10">
         <div className="grid gap-3 md:grid-cols-3">
