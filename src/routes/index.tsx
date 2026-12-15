@@ -415,59 +415,55 @@ function PaginaInicialPlataforma() {
           }
         }
 
-        /* Mobile: a capa do órix é um bloco próprio na composição vertical.
-           Evita a reserva dupla de altura causada por img + ::before e deixa
-           o título imediatamente depois da foto. Regras só até 767px. */
-        @media (max-width: 767px) {
+        /* No celular e tablet, a foto fica atrás do texto.
+           A altura acompanha o conteúdo, inclusive com fonte ampliada. */
+        @media (max-width: 1023px) {
           main[data-visual-id="home-fundo-bege"] [data-visual-id="home-base-capa"] {
-            display: flex !important;
-            flex-direction: column !important;
-            gap: 0 !important;
-            height: auto !important;
-            min-height: 0 !important;
-            aspect-ratio: auto !important;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            overflow: hidden;
           }
           main[data-visual-id="home-fundo-bege"] [data-visual-id="home-base-capa"]::before {
             content: none !important;
-            display: none !important;
           }
           main[data-visual-id="home-fundo-bege"] [data-home-mobile-oryx] {
-            display: block !important;
-            order: 0;
-            flex: none;
-            position: relative;
-            height: clamp(245px, 64vw, 340px);
-            width: 100%;
+            display: block;
+            grid-area: 1 / 1;
+            min-width: 0;
+            min-height: 0;
             background-color: #e9c9ad;
             background-image:
-              linear-gradient(to bottom, rgba(255, 253, 250, 0) 74%, #fffdfa 100%),
+              linear-gradient(90deg, #fff6eb 2%, rgba(255,246,235,.97) 35%, rgba(255,246,235,.80) 50%, rgba(255,246,235,0) 75%),
               url("/oricse-capa-paisagem-mobile.webp");
             background-repeat: no-repeat;
-            background-position: center, 72% 42%;
+            background-position: center, 73% center;
             background-size: cover, cover;
           }
           main[data-visual-id="home-fundo-bege"] [data-visual-id="home-imagem-oryx"] {
-            display: none !important;
-            height: 0 !important;
-            min-height: 0 !important;
+            display: none;
           }
           main[data-visual-id="home-fundo-bege"] [data-visual-id="home-conteudo-banner"] {
-            position: relative !important;
-            inset: auto !important;
-            order: 1;
-            display: block !important;
-            flex: none;
-            height: auto !important;
-            min-height: 0 !important;
-            margin: -12px 0 0 !important;
-            padding: 0 20px 28px !important;
-            background: #fffdfa;
+            grid-area: 1 / 1;
+            min-width: 0;
+            min-height: clamp(320px, 55vw, 510px);
+            margin: 0;
+            padding: clamp(22px, 4.5vw, 46px) clamp(18px, 5vw, 48px);
+            background: transparent;
             z-index: 2;
           }
-          main[data-visual-id="home-fundo-bege"] [data-visual-id="home-conteudo-banner"] > div {
-            display: block !important;
-            margin: 0;
-            padding: 0;
+          main[data-visual-id="home-fundo-bege"] [data-visual-id="home-selo"] {
+            max-width: 70%;
+          }
+          main[data-visual-id="home-fundo-bege"] [data-visual-id="home-titulo-principal"] {
+            max-width: min(16ch, 65%);
+            font-size: clamp(28px, 7.3vw, 52px);
+          }
+          main[data-visual-id="home-fundo-bege"] [data-visual-id="home-texto-apoio"] {
+            max-width: min(34ch, 62%);
+            color: #542c3a;
+          }
+          main[data-visual-id="home-fundo-bege"] [data-home-hero-actions] {
+            max-width: 100%;
           }
         }
       `}</style>
@@ -481,31 +477,6 @@ function PaginaInicialPlataforma() {
         <button onClick={() => setMenu(!menu)} aria-label={menu ? "Fechar menu principal" : "Abrir menu principal"} aria-expanded={menu} className="inline-flex items-center justify-center rounded-full bg-[#4A1826] p-2.5 text-white lg:hidden">{menu ? <X size={17}/> : <Menu size={17}/>}</button>
         {menu && <nav className="absolute right-5 top-20 z-30 grid w-56 gap-3 rounded-2xl border border-[#eadbd4] bg-[#fffdfa] p-4 text-sm font-semibold text-[#5a2b3a] shadow-xl lg:hidden"><a href="#oricstudio" onClick={()=>setMenu(false)}>OricStúdio</a><a href="#diferenciais" onClick={()=>setMenu(false)}>Portal do Tutor</a><Link to="/planos">Planos</Link><Link to="/demonstracao" onClick={()=>setMenu(false)} className="rounded-full border border-[#4A1826] px-4 py-2 text-center font-bold text-[#4A1826]">Quero uma demonstração</Link><Link to="/login" className="rounded-full bg-[#4A1826] px-4 py-2 text-center font-bold text-white">Login</Link></nav>}
       </header>
-
-      <section className="mx-auto max-w-5xl px-4 py-4 sm:px-6 sm:py-6" aria-label="Natal ORICSE">
-        <Link
-          to="/demonstracao"
-          data-home-christmas-promo
-          aria-label="Natal ORICSE: 30 dias grátis para pet shops, sem cartão e sem cobrança durante o teste. Peça uma demonstração."
-          className="block overflow-hidden rounded-xl border border-[#e7d8d2] bg-[#fbf7f2] shadow-sm transition-shadow hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4a1826]"
-        >
-          <div className="hidden sm:block">
-            <img src="/oricse-natal-30-dias.webp" width={1440} height={790} alt="" className="h-auto w-full" />
-          </div>
-          <div className="sm:hidden">
-            <img src="/oricse-natal-petshop-mobile.webp" width={680} height={440} alt="" className="h-auto w-full border-b-2 border-[#c59a5c]" />
-            <div className="px-5 pb-6 pt-5 text-[#4a1826]">
-              <p className="text-xs font-bold uppercase tracking-[.14em]">Natal ORICSE · Para pet shops</p>
-              <h2 className="mt-2 text-4xl font-extrabold tracking-tight">30 dias grátis</h2>
-              <p className="mt-2 text-sm font-semibold">Sem cartão e sem cobrança durante o teste.</p>
-              <p className="mt-2 text-sm leading-relaxed">Agendamento online com pagamento opcional na hora da reserva.</p>
-              <span className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#4a1826] px-5 text-sm font-bold text-[#fbf7f2]">
-                Quero testar grátis <ArrowRight size={16} aria-hidden="true" />
-              </span>
-            </div>
-          </div>
-        </Link>
-      </section>
 
       <section data-visual-id="home-banner" data-visual-label="Área do banner" className="relative isolate border-t border-[#f0e3de] bg-transparent">
         {/* A capa original, sem escrita, é decorativa; textos e botões seguem reais e acessíveis. */}
@@ -578,6 +549,31 @@ function PaginaInicialPlataforma() {
         </div>
 
         )}
+      </section>
+
+      <section className="mx-auto max-w-5xl px-4 py-4 sm:px-6 sm:py-6" aria-label="Natal ORICSE">
+        <Link
+          to="/demonstracao"
+          data-home-christmas-promo
+          aria-label="Natal ORICSE: 30 dias grátis para pet shops, sem cartão e sem cobrança durante o teste. Peça uma demonstração."
+          className="block overflow-hidden rounded-xl border border-[#e7d8d2] bg-[#fbf7f2] shadow-sm transition-shadow hover:shadow-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#4a1826]"
+        >
+          <div className="hidden sm:block">
+            <img src="/oricse-natal-30-dias.webp" loading="lazy" width={1440} height={790} alt="" className="h-auto w-full" />
+          </div>
+          <div className="sm:hidden">
+            <img src="/oricse-natal-petshop-mobile.webp" loading="lazy" width={680} height={440} alt="" className="h-auto w-full border-b-2 border-[#c59a5c]" />
+            <div className="px-5 pb-6 pt-5 text-[#4a1826]">
+              <p className="text-xs font-bold uppercase tracking-[.14em]">Natal ORICSE · Para pet shops</p>
+              <h2 className="mt-2 text-4xl font-extrabold tracking-tight">30 dias grátis</h2>
+              <p className="mt-2 text-sm font-semibold">Sem cartão e sem cobrança durante o teste.</p>
+              <p className="mt-2 text-sm leading-relaxed">Agendamento online com pagamento opcional na hora da reserva.</p>
+              <span className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#4a1826] px-5 text-sm font-bold text-[#fbf7f2]">
+                Quero testar grátis <ArrowRight size={16} aria-hidden="true" />
+              </span>
+            </div>
+          </div>
+        </Link>
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-6 sm:px-8 lg:px-10">
