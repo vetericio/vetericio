@@ -1,0 +1,60 @@
+# Oricse
+
+> Oricse é um sistema de gestão (software como serviço) para clínicas veterinárias, hospitais veterinários e petshops no Brasil. Reúne agenda, prontuário, financeiro, estoque, banho e tosa, hotelzinho, relacionamento com tutores, marketing e um Portal do Tutor com a identidade visual de cada clínica.
+
+A Oricse é desenvolvida por Veterício Serviços Veterinários LTDA (CNPJ 67.099.538/0001-76). O site e o produto estão em português do Brasil (pt-BR).
+
+## Principais páginas
+
+- [Página inicial](https://oricse.com.br/): visão geral da plataforma e do público atendido
+- [Soluções](https://oricse.com.br/solucoes): descrição de cada módulo do sistema
+- [Planos](https://oricse.com.br/planos): planos e preços para assinantes
+- [Solicitar demonstração](https://oricse.com.br/demonstracao): formulário para demonstração e teste grátis
+- [Login](https://oricse.com.br/login): acesso ao sistema para clientes
+- [OricStúdio](https://oricse.com.br/oricstudio): acesso à ferramenta de marketing para clientes
+
+## Soluções (módulos)
+
+- Recepção: agenda, confirmação de atendimentos, fila de espera e cadastro de tutores e pets
+- Clínica veterinária: prontuário, receitas, vacinas, exames, documentos e acompanhamento clínico
+- Banho e tosa: serviços, pacotes, profissionais, horários e observações por pet
+- Hotelzinho: reservas, check-in, estadias, diárias e rotinas de cuidado
+- Meu OricStúdio: calendário editorial, biblioteca de mídias e revisão de conteúdo para a presença digital do negócio
+- Central de Relacionamento: histórico de tutores e pets, lembretes e campanhas segmentadas
+- Financeiro: caixa, comandas, cobranças, repasses e visão da saúde financeira
+- OricsePay: agendamento online confirmado somente após o pagamento
+- Estoque e produtos: catálogo, movimentações, vendas e alertas
+- Relatórios: atendimentos, vendas, desempenho e caixa
+- RH e atividade: equipe, acessos, ponto, jornadas e permissões por função
+- Configurações: personalização da clínica, usuários, integrações, portal e presença digital
+
+## Portal do Tutor
+
+Espaço exclusivo, com o nome, a logo e os canais da clínica, em que o tutor acessa pelo celular:
+
+- Documentos por animal (receitas, exames, laudos)
+- Carteira de vacinas e cuidados
+- Agenda online, com confirmação após pagamento quando habilitado
+- Comandas e pagamentos
+
+## Quem a Oricse atende
+
+- Veterinários em domicílio
+- Clínicas veterinárias de todos os portes
+- Hospitais veterinários
+- Hotelzinhos e creches
+- Petshops
+- Banho e tosa
+- ONGs e protetores de animais
+- Laboratórios e diagnóstico
+- Profissionais e equipes pet
+- Outros negócios do mercado pet
+
+## Contato
+
+- E-mail: atendimento@oricse.com.br
+- WhatsApp: (31) 97196-9699 (https://wa.me/5531971969699)
+
+## Optional
+
+- [Logo da Oricse](https://oricse.com.br/oricse-logo-oryx.svg)
