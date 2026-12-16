@@ -1,0 +1,43 @@
+# ORICSE
+
+> O ORICSE é um sistema de gestão em nuvem (SaaS) para clínicas veterinárias, hospitais veterinários, pet shops, casas de ração e outros negócios do mercado pet no Brasil. Integra agenda, prontuário, internação, financeiro, estoque, banho e tosa, hotelzinho, relacionamento com tutores e Portal do Tutor personalizado.
+
+O ORICSE é desenvolvido por Veterício Serviços Veterinários LTDA (CNPJ 67.099.538/0001-76). O site e o sistema estão em português do Brasil (pt-BR). Atende veterinários autônomos, profissionais que atendem em domicílio, consultórios, clínicas e hospitais de diferentes portes, pet shops, casas de ração, hotelzinhos, creches, banho e tosa, ONGs, protetores, laboratórios e serviços de diagnóstico. Permite cadastrar animais de diferentes espécies.
+
+Os módulos e limites disponíveis dependem do plano contratado, das configurações, das permissões dos usuários e da disponibilidade dos recursos. Para preços, condições comerciais e promoções vigentes, consulte a página oficial de planos. Para informações sobre o tratamento de dados pessoais, consulte a política de privacidade. Este arquivo contém apenas informações institucionais públicas, não dados de clínicas, tutores ou pacientes.
+
+## Páginas principais
+
+- [Página inicial](https://oricse.com.br/): apresentação da plataforma, diferenciais e públicos atendidos.
+- [Soluções](https://oricse.com.br/solucoes): funcionalidades e módulos do sistema.
+- [Planos](https://oricse.com.br/planos): planos Solo, Essencial, Profissional e Master, preços, limites, recursos e condições comerciais.
+- [Solicitar demonstração](https://oricse.com.br/demonstracao): formulário para conhecer o ORICSE em uma demonstração personalizada.
+- [Contratação](https://oricse.com.br/contratar): contratação dos planos do sistema.
+- [Política de privacidade](https://oricse.com.br/politica-de-privacidade): tratamento de dados pessoais e privacidade.
+- [Termos de uso](https://oricse.com.br/termos-de-uso): condições de utilização da plataforma.
+
+## Soluções e módulos
+
+- [Recepção](https://oricse.com.br/solucoes#recepcao): agenda diária, semanal e mensal, atendimentos, retornos, fila de espera e cadastro de tutores e animais.
+- [Clínica veterinária](https://oricse.com.br/solucoes#clinica-veterinaria): prontuários, receitas, vacinas, vermífugos, exames, laudos, documentos, consultório, evolução e internação com parâmetros e medicações.
+- [Banho e tosa](https://oricse.com.br/solucoes#banho-e-tosa): serviços, pacotes, profissionais, agenda, histórico e observações por animal.
+- [Hotelzinho](https://oricse.com.br/solucoes#hotelzinho): reservas, ocupação, check-in, check-out, estadias e rotinas de cuidados.
+- [Meu OricStúdio](https://oricse.com.br/solucoes#meu-oricstudio): ferramenta de planejamento de conteúdo, campanhas e presença digital para o mercado pet; módulo em preparação para clientes.
+- [Central de Relacionamento (CRM)](https://oricse.com.br/solucoes#gestao-de-clientes): histórico, lembretes, retornos e campanhas segmentadas.
+- [Financeiro e OricsePay](https://oricse.com.br/solucoes#financeiro-e-oricsepay): caixa, comandas, cobranças, lançamentos, conciliação, pagamentos online, repasses e taxas; confirmação de agendamentos após pagamento quando habilitada.
+- [Estoque e produtos](https://oricse.com.br/solucoes#estoque-e-produtos): catálogo de produtos e serviços, entradas e saídas, controle de estoque e vendas integradas ao caixa.
+- [Relatórios](https://oricse.com.br/solucoes#relatorios): atendimentos, ocupação, vendas, indicadores e financeiro.
+- [RH e atividade](https://oricse.com.br/solucoes#rh-e-atividade): equipe, perfis, permissões, ponto, jornada e tarefas, conforme o plano.
+- [Configurações](https://oricse.com.br/solucoes#configuracoes): personalização da clínica, temas, usuários, integrações, domínio, site e portal.
+- [Portal do Tutor](https://oricse.com.br/solucoes#portal-do-tutor): ambiente personalizado de cada clínica para acesso a receitas, exames, laudos, documentos, carteira de vacinas e vermífugos, agendamento online, comandas, pagamentos e comunicação.
+
+## Acesso e atendimento
+
+- [Login](https://oricse.com.br/login): acesso à conta de clientes da plataforma.
+- [WhatsApp de atendimento](https://wa.me/5531971969699): (31) 97196-9699; atendimento comercial e suporte do ORICSE.
+- [E-mail de atendimento](mailto:atendimento@oricse.com.br): atendimento@oricse.com.br.
+
+## Optional
+
+- [OricStúdio](https://oricse.com.br/oricstudio): acesso ao ambiente do módulo, conforme disponibilidade e autorização.
+- [Logotipo do ORICSE](https://oricse.com.br/oricse-logo-oryx.svg): símbolo da marca.
