@@ -93,8 +93,24 @@ async function consultarCepNoServidor(cep: string): Promise<Response> {
   return Response.json({ erro: "CEP não localizado" }, { status: 502 });
 }
 
+const ORICSE_PUBLIC_ORIGIN = "https://oricse.com.br";
+
+function robots(origin: string, method: string): Response {
+  const body = origin === ORICSE_PUBLIC_ORIGIN
+    ? "# ORICSE: rastreamento das páginas públicas.\nUser-agent: OAI-SearchBot\nUser-agent: Claude-SearchBot\nUser-agent: PerplexityBot\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /app/\nDisallow: /login\nDisallow: /portaldotutor\nDisallow: /receita/\nDisallow: /autorizar-nico\nDisallow: /contratacao-recebida\n\nUser-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /app/\nDisallow: /login\nDisallow: /portaldotutor\nDisallow: /receita/\nDisallow: /autorizar-nico\nDisallow: /contratacao-recebida\n\nSitemap: https://oricse.com.br/sitemap.xml\n"
+    : "User-agent: Googlebot\nAllow: /\n\nUser-agent: Bingbot\nAllow: /\n\nUser-agent: Twitterbot\nAllow: /\n\nUser-agent: facebookexternalhit\nAllow: /\n\nUser-agent: *\nAllow: /\n";
+  const headers = { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=300" };
+  if (method !== "GET" && method !== "HEAD") {
+    return new Response(null, { status: 405, headers: { ...headers, allow: "GET, HEAD" } });
+  }
+  return new Response(method === "HEAD" ? null : body, { headers });
+}
+
 function sitemap(origin: string): Response {
-  const urls = ["/", "/planos", "/login"]
+  const paths = origin === ORICSE_PUBLIC_ORIGIN
+    ? ["/", "/solucoes", "/planos", "/demonstracao"]
+    : ["/", "/planos", "/login"];
+  const urls = paths
     .map((path) => `  <url><loc>${origin}${path}</loc></url>`)
     .join("\n");
   return new Response(
@@ -220,6 +236,7 @@ export default {
         const image = await getPublicDriveImage(url.searchParams.get("file") || "", request.method === "HEAD");
         return securityHeaders(image, url.pathname);
       }
+      if (url.pathname === "/robots.txt") return securityHeaders(robots(url.origin, request.method), url.pathname);
       if (url.pathname === "/sitemap.xml") return securityHeaders(sitemap(url.origin), url.pathname);
       if (url.pathname === "/favicon.ico")
         return securityHeaders(Response.redirect(new URL("/oricse-favicon-32.png?v=16", url), 302), url.pathname);
