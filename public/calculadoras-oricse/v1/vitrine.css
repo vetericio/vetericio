@@ -10,7 +10,7 @@ main{padding-block:24px 48px}
 h1{font-size:clamp(24px,6vw,30px);letter-spacing:-.025em;margin:0;color:#4a1826}
 p{margin:0}
 .sub{font-size:14px;color:#705663;margin-top:3px}
-.abas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#f4e9e8;border:1px solid #eadbdd;border-radius:13px;margin:19px 0 13px}
+.abas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;background:#f4e9e8;border:1px solid #eadbdd;border-radius:13px;margin:19px 0 13px}
 .abas a{display:grid;place-items:center;min-height:44px;border-radius:9px;padding:6px 4px;font-size:14px;font-weight:650;text-align:center;color:#654552;text-decoration:none}
 .abas a:hover,.abas a[aria-current]{color:#4a1826;background:white}
 .abas a[aria-current]{box-shadow:0 1px 3px #4a182618}
@@ -76,3 +76,5 @@ main.largura{width:100%;padding-bottom:14px}
 .rodape-padrao a{display:inline-flex;align-items:center;min-height:44px;color:#5e4753;text-underline-offset:2px;overflow-wrap:anywhere}
 .rodape-padrao footer>div>p{margin-top:8px}
 @media(min-width:600px){.rodape-padrao{padding:22px 24px 48px;font-size:14px}}
+
+@media(min-width:400px){.abas{grid-template-columns:repeat(4,minmax(0,1fr))}}

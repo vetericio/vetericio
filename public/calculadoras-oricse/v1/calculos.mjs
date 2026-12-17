@@ -9,11 +9,16 @@ function numero(v) {
 }
 export function calcularPublico(tipo, dados) {
   const e=dados.especie;
-  if (!["fluidos","transfusao","norep"].includes(tipo)) return erro("especie","Calculadora indisponível.");
-  if (tipo!=="norep"&&e!=="Cachorro"&&e!=="Gato") return erro("especie","Selecione cão ou gato.");
+  if (!["fluidos","transfusao","norep","rer"].includes(tipo)) return erro("especie","Calculadora indisponível.");
+  if (tipo!=="norep"&&tipo!=="rer"&&e!=="Cachorro"&&e!=="Gato") return erro("especie","Selecione cão ou gato.");
   const peso=numero(dados.peso);
   if (peso===null) return erro("peso","Digite um peso maior que zero, em kg.");
   if (peso<0.05||peso>(e==="Gato"?30:200)) return erro("peso","Confira o peso em quilogramas. Não digite o valor em gramas.");
+  if (tipo==="rer") {
+    // AAHA 2021, Box 1; exemplos de arredondamento na tabela da WSAVA, p. 2.
+    return {ok:true,valor:Math.round(70*peso**0.75),unidade:"kcal/dia",rotulo:"Necessidade energética de repouso estimada",
+      detalhe:"Fórmula: 70 × (peso em kg)⁰·⁷⁵. Não é uma meta alimentar."};
+  }
   if (tipo==="fluidos") {
     const fator=e==="Cachorro"?132:80; // AAHA 2024, tabela 9, manutenção em adultos.
     return {ok:true,valor:fator*peso**0.75,unidade:"mL/dia",rotulo:"Volume estimado de manutenção",
