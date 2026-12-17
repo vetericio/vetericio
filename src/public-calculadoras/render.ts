@@ -58,7 +58,7 @@ export function responderVitrine(req: Request): Response {
     <title>${titulo}</title><meta name="description" content="${descricao}">
     <link rel="canonical" href="${origem}${path}">
     <meta property="og:title" content="${titulo}"><meta property="og:description" content="${descricao}"><meta property="og:url" content="${origem}${path}">
-    <link rel="stylesheet" href="${statico}/vitrine.css?visual=2"><script type="module" src="${statico}/interface.mjs"></script><script type="module" src="${statico}/metricas.mjs"></script>
+    <link rel="stylesheet" href="${statico}/vitrine.css?visual=3"><script type="module" src="${statico}/interface.mjs"></script><script type="module" src="${statico}/metricas.mjs"></script>
     </head><body data-pagina="${indice?"vitrine":f.slug}">
     <header><div class="largura topo"><a class="marca" href="${origem}/" aria-label="Página inicial do ORICSE"><img src="/oricse-favicon-512.png" width="40" height="40" alt="">ORICSE</a>
     <a class="voltar" href="${origem}/"><span aria-hidden="true">←</span> Voltar</a></div></header>
