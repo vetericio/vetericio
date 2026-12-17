@@ -87,6 +87,9 @@ jobs:
       - name: ORICSE survey validation and private attachment regression
         run: node --test tests/oricse-pesquisas-ui.test.mjs tests/oricse-pesquisas-nico.test.mjs tests/oricse-nico-piloto.test.mjs
 
+      - name: Public veterinary calculator arithmetic regression
+        run: node --import tsx --test tests/calculadoras-publicas.test.mjs
+
       - name: Build
         run: npm run build
       - name: Typecheck

@@ -187,7 +187,7 @@ function ErrorComponent({ error }: { error: unknown; reset: () => void }) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
@@ -209,7 +209,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap",
       },
       { rel: "manifest", href: "/oricse-manifest-v16.webmanifest" },
-      { rel: "canonical", href: "https://oricse.com.br/" },
+      ...(matches.some(m => m.pathname === "/calculadora" || m.pathname === "/calculadora/") ? [] : [{ rel: "canonical", href: "https://oricse.com.br/" }]),
       { rel: "icon", type: "image/png", sizes: "32x32", href: "/oricse-favicon-32.png?v=16" },
       { rel: "shortcut icon", type: "image/png", href: "/oricse-favicon-32.png?v=16" },
       { rel: "apple-touch-icon", type: "image/png", sizes: "180x180", href: "/oricse-favicon-180.png?v=16" },
@@ -238,6 +238,13 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  const pathname = useLocation({ select: (location) => location.pathname });
+  // A vitrine pública não monta autenticação, hidratação clínica ou runtime visual.
+  if (pathname === "/calculadora" || pathname === "/calculadora/") return <Outlet />;
+  return <RootAplicacao />;
+}
+
+function RootAplicacao() {
   const { queryClient } = Route.useRouteContext();
   const location = useLocation();
   useEffect(() => registrarVistaDaVitrine(location.pathname), [location.pathname]);
