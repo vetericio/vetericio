@@ -7,10 +7,10 @@ const ferramentas = {
     fonte:"AAHA · Fluidoterapia 2024, tabela 9", href:"https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for-dogs-and-cats/section-3-fluids-for-replacement-and-maintenance/" },
   transfusao: { aba:"Transfusão", titulo:"Transfusão sanguínea", slug:"transfusao", descricao:"Estimativa do volume de sangue total.",
     limite:"Só para sangue total. Não define velocidade. Confira a compatibilidade.",
-    fonte:"ISFM · Diretriz de transfusão felina", href:"https://pmc.ncbi.nlm.nih.gov/articles/PMC10741281/" },
+    fonte:"Referência do modelo de sangue total", href:"https://pmc.ncbi.nlm.nih.gov/articles/PMC7271342/pdf/#page=32" },
   norep: { aba:"NOREP", titulo:"Norepinefrina (NOREP)", slug:"norepinefrina", descricao:"Converta entre dose prescrita e taxa de infusão.",
     limite:"Conversão de valores já prescritos. Não indica dose nem diluição.",
-    fonte:"DailyMed · Rotulagem e apresentações", href:"https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e375a0b9-4d26-4749-bbc3-43d63a7cf65a" },
+    fonte:"InCor · Diferença entre norepinefrina base e sal", href:"https://www.incor.usp.br/onadocs/SFARM/SFARM-AFV-001-V00.pdf#page=1" },
 } as const;
 type Ferramenta=keyof typeof ferramentas;
 const ids=Object.keys(ferramentas) as Ferramenta[];
@@ -27,7 +27,7 @@ function campos(id:Ferramenta) {
   const peso=numerico("peso",id==="transfusao"?"Peso do receptor (kg)":"Peso do paciente (kg)","Peso atual em kg. Ex.: 12,5.","Ex.: 12,5");
   if(id==="norep")return peso+
     campo("modo","O que você já tem?","Dose da prescrição ou taxa da bomba.",`<select ${atributos("modo")}><option value="">Selecione</option><option value="dose">Dose prescrita → calcular taxa</option><option value="taxa">Taxa de infusão → converter para dose</option></select>`)+
-    `<div id="entrada-norep" hidden>${numerico("valor","Valor","Informe o valor conhecido.")}</div><div class="confirma"><label><input ${atributos("confirmacao")} type="checkbox"> Confirmei que a solução final contém 40 mcg/mL de norepinefrina.</label><p class="ajuda" id="confirmacao-ajuda">Confira a solução final, não a ampola. Não use para outra concentração.</p><p id="confirmacao-erro" data-erro role="alert"></p></div>`;
+    `<div id="entrada-norep" hidden>${numerico("valor","Valor","Informe o valor conhecido.")}</div><div class="confirma"><label><input ${atributos("confirmacao")} type="checkbox"> Confirmei que a solução final contém 40 mcg/mL de norepinefrina base.</label><p class="ajuda" id="confirmacao-ajuda">Confira a solução final, em base, não em sal. Se isso não estiver claro no rótulo ou protocolo, não use.</p><p id="confirmacao-erro" data-erro role="alert"></p></div>`;
   const especie=campo("especie","Espécie",id==="transfusao"?"Espécie do animal que vai receber o sangue.":"Selecione a espécie do paciente adulto.",`<select ${atributos("especie")}><option value="">Selecione</option><option value="Cachorro">Cão</option><option value="Gato">Gato</option></select>`);
   if(id==="fluidos")return especie+peso;
   return especie+peso+
@@ -41,6 +41,10 @@ export function responderVitrine(req: Request): Response {
   const url=new URL(req.url),path=url.pathname.replace(/\/$/,""),indice=path===prefixo;
   const id=indice?"fluidos":ids.find(id=>path===prefixo+"/"+ferramentas[id].slug);
   if(!id)return new Response("Calculadora não encontrada.",{status:404,headers:{"content-type":"text/plain; charset=utf-8"}});
+  // Domínios clínicos apontam para a vitrine institucional, mas nunca a hospedam.
+  if(!["oricse.com.br","localhost","127.0.0.1","[::1]"].includes(url.hostname)) {
+    return Response.redirect(origem+path,308);
+  }
   const f=ferramentas[id];
   const titulo=indice?"Calculadoras veterinárias gratuitas | ORICSE":f.titulo+" | Calculadoras ORICSE";
   const descricao=indice?"Calculadoras veterinárias de fluidos, transfusão e norepinefrina. Acesso sem login.":f.descricao+" Acesso sem login.";

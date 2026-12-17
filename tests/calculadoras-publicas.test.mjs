@@ -39,11 +39,15 @@ test("cada calculadora abre direto e carrega somente a interface independente",a
     assert.ok(html.includes(`<link rel="canonical" href="${url}">`));
     assert.ok(html.includes(`data-ferramenta="${kind}"`));
     assert.ok(html.includes(nome));
+    if(kind==="norep") assert.ok(html.includes("40 mcg/mL de norepinefrina base"));
     assert.ok(html.includes("/calculadora/transfusao"));
     assert.ok(html.includes("/calculadoras-oricse/v1/interface.mjs"));
     assert.equal((html.match(/<form /g)||[]).length,1);
     assert.doesNotMatch(html,/(?:supabase|oricse-session|data-visual-id|\/internacao|name="peso"|name="valor")/);
   }
+  const redir=responderVitrine(new Request("https://clinica.oricse.com.br/calculadora/norepinefrina?exemplo=8"));
+  assert.equal(redir.status,308);
+  assert.equal(redir.headers.get("location"),"https://oricse.com.br/calculadora/norepinefrina");
   assert.equal(responderVitrine(new Request("https://oricse.com.br/calculadora/inexistente")).status,404);
   assert.equal(responderVitrine(new Request("https://oricse.com.br/calculadora",{method:"POST"})).status,405);
 });

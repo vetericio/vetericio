@@ -17,7 +17,7 @@ if (form instanceof HTMLFormElement) {
     campo("valor").value="";
     form.querySelector("#entrada-norep").hidden=!m;
     form.querySelector("#valor-rotulo").textContent=m==="dose"?"Dose prescrita (mcg/kg/min)":"Taxa de infusão (mL/h)";
-    form.querySelector("#valor-ajuda").textContent=m==="dose"?"Digite o valor prescrito em microgramas, não em mg.":"Digite o valor em mL por hora, não em gotas por minuto.";
+    form.querySelector("#valor-ajuda").textContent=m==="dose"?"Digite a dose de norepinefrina base em microgramas, não em mg.":"Digite o valor em mL por hora, não em gotas por minuto.";
   }
   form.addEventListener("input",limparSaida);
   campo("modo")?.addEventListener("change",atualizarModo);

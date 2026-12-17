@@ -34,12 +34,12 @@ export function calcularPublico(tipo, dados) {
   }
   const modo=dados.modo;
   if (modo!=="dose"&&modo!=="taxa") return erro("modo","Escolha se você tem a dose prescrita ou a taxa de infusão.");
-  if (dados.confirmacao!=="sim") return erro("confirmacao","Confirme a concentração final antes de converter.");
+  if (dados.confirmacao!=="sim") return erro("confirmacao","Confirme a concentração final de norepinefrina base antes de converter.");
   const n=numero(dados.valor);
   if (n===null) return erro("valor",modo==="dose"?"Digite a dose prescrita, em mcg/kg/min, maior que zero.":"Digite a taxa, em mL/h, maior que zero.");
   const v=modo==="dose"?peso*n*60/NOREP:n*NOREP/(peso*60);
   if (!Number.isFinite(v)||v<0.000001) return erro("valor","Resultado fora da precisão desta ferramenta. Confira unidades e valores.");
   return {ok:true,valor:v,unidade:modo==="dose"?"mL/h":"mcg/kg/min",
-    rotulo:modo==="dose"?"Taxa de infusão calculada":"Dose correspondente à taxa",
-    detalhe:`Conversão para concentração final de ${NOREP} mcg/mL. Não seleciona dose ou diluição.`};
+    rotulo:modo==="dose"?"Taxa de infusão calculada":"Dose de norepinefrina base correspondente à taxa",
+    detalhe:`Conversão para concentração final de ${NOREP} mcg/mL de norepinefrina base. Não seleciona dose ou diluição.`};
 }
