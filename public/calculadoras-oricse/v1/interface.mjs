@@ -1,4 +1,4 @@
-import { calcularPublico } from "./calculos.mjs?rer=1";
+import { calcularPublico } from "./calculos.mjs?seg=1";
 const form = document.querySelector("[data-ferramenta]");
 if (form instanceof HTMLFormElement) {
   const campo = (nome) => form.querySelector(`#${nome}`);
@@ -30,7 +30,7 @@ if (form instanceof HTMLFormElement) {
       const el=campo(r.campo);el?.setAttribute("aria-invalid","true");
       form.querySelector(`#${r.campo}-erro`).textContent=r.mensagem;el?.focus();return;
     }
-    const valor=nota(new Intl.NumberFormat("pt-BR",tipo==="norep"?{maximumFractionDigits:6,maximumSignificantDigits:7}:{maximumFractionDigits:1}).format(r.valor)+" "+r.unidade);
+    const valor=nota(new Intl.NumberFormat("pt-BR",tipo==="norep"?{useGrouping:false,maximumFractionDigits:6,maximumSignificantDigits:7}:{useGrouping:false,maximumFractionDigits:1}).format(r.valor)+" "+r.unidade);
     valor.className="valor";
     const detalhe=nota(r.detalhe);detalhe.className="detalhe";
     const rotulo=nota(r.rotulo);rotulo.className="rotulo";
