@@ -54,10 +54,10 @@ export function responderVitrine(req: Request): Response {
     <title>${titulo}</title><meta name="description" content="${descricao}">
     <link rel="canonical" href="${origem}${path}">
     <meta property="og:title" content="${titulo}"><meta property="og:description" content="${descricao}"><meta property="og:url" content="${origem}${path}">
-    <link rel="stylesheet" href="${statico}/vitrine.css"><script type="module" src="${statico}/interface.mjs"></script>
-    </head><body>
+    <link rel="stylesheet" href="${statico}/vitrine.css"><script type="module" src="${statico}/interface.mjs"></script><script type="module" src="${statico}/metricas.mjs"></script>
+    </head><body data-pagina="${indice?"vitrine":f.slug}">
     <header><div class="largura topo"><a class="marca" href="https://oricse.com.br/" aria-label="Página inicial do ORICSE">ORICSE</a>
-    <a href="https://oricse.com.br/demonstracao">Conheça o ORICSE ↗</a></div></header>
+    <a href="https://oricse.com.br/demonstracao" data-acao-conhecer>Conheça o ORICSE ↗</a></div></header>
     <main class="largura" id="conteudo"><h1>Calculadoras veterinárias</h1><p class="sub">Sem login. Os valores não são enviados.</p>
     <nav class="abas" aria-label="Escolha uma calculadora">${navegacao}</nav>
     <p class="cuidado">Apoio ao médico-veterinário. O cálculo não substitui avaliação ou prescrição.</p>
@@ -68,6 +68,17 @@ export function responderVitrine(req: Request): Response {
     <noscript><p class="noscript">Ative o JavaScript para fazer o cálculo no seu navegador.</p></noscript>
     <div class="saida"><h3>Resultado</h3><div id="resultado" role="status" aria-live="polite" aria-atomic="true"><p>Preencha os campos para calcular.</p></div></div>
     <p class="limite">${f.limite}</p><a class="ref" href="${f.href}" target="_blank" rel="noreferrer">${f.fonte} ↗</a>
-    </form></section></main></body></html>`;
+    </form></section>
+    <footer class="privacidade">
+      <button type="button" id="abrir-preferencias" aria-controls="preferencias-medicao" aria-expanded="false">Preferências de privacidade</button>
+      <section id="preferencias-medicao" aria-labelledby="titulo-medicao" hidden>
+        <h3 id="titulo-medicao">Medição de uso</h3>
+        <p>Contamos aberturas sem identificar visitantes. Com sua permissão, medimos retornos neste navegador, horário, cidade aproximada, IP parcial, tempo ativo e ações. Não coletamos o que você digita.</p>
+        <p>Os detalhes são mantidos por 30 dias. Recusar não impede o uso. Você pode retirar a permissão aqui.</p>
+        <p id="estado-medicao" role="status"></p>
+        <div class="preferencias-botoes"><button type="button" id="permitir-medicao">Permitir medição</button><button type="button" id="recusar-medicao">Não permitir</button></div>
+        <a href="https://oricse.com.br/politica-de-privacidade">Política de privacidade do ORICSE</a>
+      </section>
+    </footer></main></body></html>`;
   return new Response(req.method==="HEAD"?null:html,{headers:{"content-type":"text/html; charset=utf-8"}});
 }

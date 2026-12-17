@@ -57,6 +57,9 @@ const CrmComercialPanel = lazy(async () => ({
   default: (await import("@/components/admin/CrmComercialPanel")).CrmComercialPanel,
 }));
 
+const AcessosCalculadorasPanel = lazy(async () => ({
+  default: (await import("@/components/admin/AcessosCalculadorasPanel")).AcessosCalculadorasPanel,
+}));
 const VisualizacaoSitePanel = lazy(async () => ({
   default: (await import("@/components/admin/VisualizacaoSitePanel")).VisualizacaoSitePanel,
 }));
@@ -72,8 +75,8 @@ const ClinicRegistrationData = lazy(async () => ({
 
 export const Route = createFileRoute("/admin")({
   component: Admin,
-  validateSearch: (search: Record<string, unknown>): { visualizacao?: "site"; comunicacao?: "mensagens" | "pesquisas" } => ({
-    visualizacao: search.visualizacao === "site" ? "site" as const : undefined,
+  validateSearch: (search: Record<string, unknown>): { visualizacao?: "site" | "calculadoras"; comunicacao?: "mensagens" | "pesquisas" } => ({
+    visualizacao: search.visualizacao === "site" || search.visualizacao === "calculadoras" ? search.visualizacao : undefined,
     comunicacao: search.comunicacao==="mensagens" || search.comunicacao==="pesquisas" ? search.comunicacao : undefined,
   }),
 });
@@ -2651,6 +2654,7 @@ function Admin() {
                 <VisualizacaoSitePanel />
               </Suspense>
             )}
+            {aba === "acessos-calculadoras" && <Suspense fallback={<p role="status">Carregando acessos…</p>}><AcessosCalculadorasPanel /></Suspense>}
           </section>
         </div>
       </div>

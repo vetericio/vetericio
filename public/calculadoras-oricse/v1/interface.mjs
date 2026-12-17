@@ -21,7 +21,7 @@ if (form instanceof HTMLFormElement) {
   }
   form.addEventListener("input",limparSaida);
   campo("modo")?.addEventListener("change",atualizarModo);
-  form.addEventListener("reset",()=>queueMicrotask(()=>{limparSaida();atualizarModo();}));
+  form.addEventListener("reset",()=>{form.dispatchEvent(new CustomEvent("vitrine-acao",{detail:"limpar"}));queueMicrotask(()=>{limparSaida();atualizarModo();});});
   form.addEventListener("submit",event=>{
     event.preventDefault();limparSaida();
     const tipo=form.dataset.ferramenta;
@@ -35,5 +35,6 @@ if (form instanceof HTMLFormElement) {
     const detalhe=nota(r.detalhe);detalhe.className="detalhe";
     const rotulo=nota(r.rotulo);rotulo.className="rotulo";
     indicador.replaceChildren(rotulo,valor,detalhe);
+    form.dispatchEvent(new CustomEvent("vitrine-acao",{detail:"calcular"}));
   });
 }
