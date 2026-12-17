@@ -1,4 +1,4 @@
-import { calcularPublico } from "./calculos.mjs";
+import { calcularPublico } from "./calculos.mjs?rer=1";
 const form = document.querySelector("[data-ferramenta]");
 if (form instanceof HTMLFormElement) {
   const campo = (nome) => form.querySelector(`#${nome}`);
