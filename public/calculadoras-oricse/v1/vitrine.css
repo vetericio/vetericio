@@ -57,3 +57,22 @@ button,a,input,select{outline-offset:3px}
 .preferencias-botoes{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
 .preferencias-botoes button{min-height:42px;border:1px solid #d9c7c9;border-radius:8px;background:white;color:#592237;padding:0 10px;font-weight:650}
 .preferencias-botoes button:disabled{opacity:.6;cursor:wait}
+
+/* Marca institucional da vitrine, sem afetar as telas clínicas. */
+body{min-height:100vh;display:flex;flex-direction:column;position:relative;isolation:isolate}
+header{background:#fbf7f3}
+main.largura{width:100%;flex:1}
+.topo .marca{gap:6px}
+.topo .marca img{display:block;object-fit:contain}
+.topo .voltar{gap:6px;min-width:84px;justify-content:center;padding:0 11px;border:1px solid #ddc9cc;border-radius:10px;text-decoration:none;background:#fff}
+.topo .voltar:hover{background:#f8edee}
+.topo .voltar span{font-size:17px;line-height:1}
+.marca-dagua{position:absolute;z-index:-1;pointer-events:none;inset:61px 0 auto;height:clamp(310px,60vw,655px);opacity:.09;background:url("/oricse-favicon-512.png") no-repeat right clamp(-95px,calc(14vw - 150px),55px) top 4px / clamp(330px,57vw,660px) auto;}
+.conhecer{display:inline-flex;align-items:center;min-height:44px;color:#672940;font-size:13px;font-weight:650;text-underline-offset:3px}
+.rodape-padrao{border-top:1px solid #ebe2db;background:#faf6f1;padding:40px 16px;text-align:center;font-size:13px;line-height:1.55;color:#705663}
+.rodape-padrao footer{max-width:1024px;margin:auto}
+.rodape-padrao strong{display:inline-block;margin-bottom:4px}
+.rodape-padrao address{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:12px;font-style:normal}
+.rodape-padrao a{display:inline-flex;align-items:center;min-height:44px;color:#5e4753;text-underline-offset:2px;overflow-wrap:anywhere}
+.rodape-padrao footer>div>p{margin-top:8px}
+@media(min-width:600px){.rodape-padrao{padding:48px 24px;font-size:14px}}
