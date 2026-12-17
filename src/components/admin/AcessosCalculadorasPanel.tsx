@@ -49,7 +49,7 @@ export function AcessosCalculadorasPanel(){
       </section>
       <section className={box} aria-labelledby="calc-registros">
         <h3 id="calc-registros" className="font-bold">Últimos acessos com permissão</h3>
-        <p className="mt-1 text-xs leading-5 text-slate-600">Até 100 aberturas no período. Cidade aproximada, IP parcial (não identifica a pessoa) e ações sem os valores dos cálculos.</p>
+        <p className="mt-1 text-xs leading-5 text-slate-600">Até 100 aberturas no período. Cidade aproximada, IP parcial (sem guardar o IP completo) e ações sem os valores dos cálculos.</p>
         {!r.lista.length&&<p className="mt-4 text-sm text-slate-600">Ainda não há acessos com permissão neste período.</p>}
         <ul className="mt-3 space-y-2">{r.lista.map(v=><li key={v.id} className="rounded-xl border p-3">
           <div className="flex flex-wrap items-start justify-between gap-1">
