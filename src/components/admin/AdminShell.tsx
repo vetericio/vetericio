@@ -8,7 +8,7 @@ import {
 
 export type AdminAba =
   | "dashboard" | "novas" | "lixeira" | "clinicas" | "planos"
-  | "site" | "sistema" | "paginas" | "pagamentos" | "auditoria" | "crm-comercial" | "visualizacao-site" | "mensagens" | "pesquisas";
+  | "site" | "sistema" | "paginas" | "pagamentos" | "auditoria" | "crm-comercial" | "visualizacao-site" | "acessos-calculadoras" | "mensagens" | "pesquisas";
 
 type Grupo = "Operação" | "Produto e conteúdo" | "Controle";
 type Item = {
@@ -39,6 +39,7 @@ const ITENS: Item[] = [
   { id: "auditoria", nome: "Controle e auditoria", Icone: ShieldCheck, grupo: "Controle", aba: "auditoria" },
   { id: "sistema", nome: "Sistema e integrações", Icone: Settings, grupo: "Controle", aba: "sistema" },
   { id: "visualizacao-site", nome: "Visualização do site", Icone: BarChart3, grupo: "Controle", aba: "visualizacao-site" },
+  { id: "acessos-calculadoras", nome: "Acessos das calculadoras", Icone: BarChart3, grupo: "Controle", aba: "acessos-calculadoras" },
 ];
 
 type Contexto = {
@@ -75,17 +76,18 @@ export function AdminShell({ children }: { children: ReactNode }) {
     const comunicacao=params.get("comunicacao");
     if (comunicacao==="mensagens" || comunicacao==="pesquisas") {setAba(comunicacao);return;}
     if (params.get("visualizacao") === "site") { setAba("visualizacao-site"); return; }
+    if (params.get("visualizacao") === "calculadoras") { setAba("acessos-calculadoras"); return; }
     const estado = params.get("gmail-crm");
     if (estado==="autorizado" || estado==="erro" || estado==="continuar") setAba("crm-comercial");
-    else setAba((atual) => atual === "visualizacao-site" ? "dashboard" : atual);
+    else setAba((atual) => atual === "visualizacao-site" || atual === "acessos-calculadoras" ? "dashboard" : atual);
   }, [location.pathname, location.searchStr]);
 
   function abrir(item: Item) {
     setMenuAberto(false);
     if (item.aba) {
       setAba(item.aba === "paginas" ? "site" : item.aba);
-      void navigate(item.aba === "visualizacao-site"
-        ? { to: "/admin", search: { visualizacao: "site" } }
+      void navigate(item.aba === "visualizacao-site" || item.aba === "acessos-calculadoras"
+        ? { to: "/admin", search: { visualizacao: item.aba === "visualizacao-site" ? "site" : "calculadoras" } }
         : item.aba==="mensagens" || item.aba==="pesquisas"
           ? { to: "/admin", search: { comunicacao: item.aba } }
           : { to: "/admin" });

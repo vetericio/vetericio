@@ -48,3 +48,12 @@ button,a,input,select{outline-offset:3px}
 .confirma .ajuda{margin-top:7px}
 .noscript{color:#872440;font-size:13px}
 @media(min-width:600px){.largura{padding-inline:24px}main{padding-top:35px}.painel-cab,form{padding:18px 22px}}
+.privacidade{margin-top:13px;font-size:13px;color:#705663}
+.privacidade>button{min-height:44px;padding:4px 0;color:#672940;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px}
+.privacidade section{padding:13px 15px;border:1px solid #eadbdd;border-radius:13px;background:#fff}
+.privacidade h3{margin:0 0 6px;color:#4a1826;font-size:14px}
+.privacidade p+p{margin-top:7px}
+.privacidade a{color:#672940;text-underline-offset:3px}
+.preferencias-botoes{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
+.preferencias-botoes button{min-height:42px;border:1px solid #d9c7c9;border-radius:8px;background:white;color:#592237;padding:0 10px;font-weight:650}
+.preferencias-botoes button:disabled{opacity:.6;cursor:wait}
