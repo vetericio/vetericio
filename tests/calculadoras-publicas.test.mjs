@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 const { calcularPublico } = await import("../public/calculadoras-oricse/v1/calculos.mjs");
-const { responderVitrine } = await import("../src/public-calculadoras/render.ts");
+const { responderVitrine, rotasCalculadorasPublicas } = await import("../src/public-calculadoras/render.ts");
 
 test("manutenção alométrica da vitrine, em mL/dia, para cão e gato",()=>{
   assert.deepEqual(calcularPublico("fluidos",{especie:"Cachorro",peso:"16,0"}),{
@@ -54,4 +54,21 @@ test("cada calculadora abre direto e carrega somente a interface independente",a
   assert.equal(redir.headers.get("location"),"https://oricse.com.br/calculadora/norepinefrina");
   assert.equal(responderVitrine(new Request("https://oricse.com.br/calculadora/inexistente")).status,404);
   assert.equal(responderVitrine(new Request("https://oricse.com.br/calculadora",{method:"POST"})).status,405);
+});
+
+
+test("energia de repouso explica os limites e coincide com AAHA e WSAVA", async()=>{
+  for(const [peso,valor] of [["1",70],["4,0",198],["4.5",216],["10",394],["15",534],["60",1509]]) {
+    const resultado=calcularPublico("rer",{peso});
+    assert.equal(resultado.valor,valor,peso);
+    assert.equal(resultado.unidade,"kcal/dia");
+  }
+  for(const peso of ["","0","-4","NaN","4,5kg","1e2","4500","2,3.4"])assert.equal(calcularPublico("rer",{peso}).ok,false,peso);
+  const path="/calculadora/energia-repouso";
+  assert.ok(rotasCalculadorasPublicas.includes(path));
+  const html=await responderVitrine(new Request("https://oricse.com.br"+path)).text();
+  for(const texto of ["data-ferramenta=\"rer\"","Peso de referência (kg)","Não calcula a quantidade de ração","AAHA 2021","WSAVA","10 kg → 394 kcal/dia"])assert.ok(html.includes(texto),texto);
+  assert.doesNotMatch(html,/metricas\.mjs|name="peso"|data-pagina|\/internacao/);
+  const hub=await responderVitrine(new Request("https://oricse.com.br/calculadora")).text();
+  assert.ok(hub.includes(path));
 });
