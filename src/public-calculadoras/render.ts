@@ -15,6 +15,9 @@ const ferramentas = {
   norep: { aba:"NOREP", titulo:"Norepinefrina (NOREP)", slug:"norepinefrina", descricao:"Converta entre dose prescrita e taxa de infusão.",
     limite:"Conversão de valores já prescritos. Não indica dose nem diluição.",
     fonte:"InCor · Diferença entre norepinefrina base e sal", href:"https://www.incor.usp.br/onadocs/SFARM/SFARM-AFV-001-V00.pdf#page=1" },
+  rer: { aba:"Energia", titulo:"Energia em repouso (RER)", slug:"energia-repouso", descricao:"Estime a necessidade energética de repouso de cães e gatos adultos.",
+    limite:"É uma estimativa de repouso. Não calcula a quantidade de ração, a meta diária de alimentação nem um plano de realimentação.",
+    fonte:"AAHA 2021 · fórmula (Box 1)", href:"https://www.aaha.org/wp-content/uploads/2021/06/new-2021-aaha-nutrition-and-weight-management-guidelines-with-ref.pdf#page=8" },
 } as const;
 type Ferramenta=keyof typeof ferramentas;
 const ids=Object.keys(ferramentas) as Ferramenta[];
@@ -28,6 +31,7 @@ function numerico(id:string,titulo:string,ajuda:string,exemplo="") {
   return campo(id,titulo,ajuda,`<input ${atributos(id)} type="text" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="${exemplo}">`);
 }
 function campos(id:Ferramenta) {
+  if(id==="rer")return numerico("peso","Peso de referência (kg)","Use o peso de referência definido pelo médico-veterinário. Digite em kg, não em gramas.","Ex.: 4,5");
   const peso=numerico("peso",id==="transfusao"?"Peso do receptor (kg)":"Peso do paciente (kg)","Peso atual em kg. Ex.: 12,5.","Ex.: 12,5");
   if(id==="norep")return peso+
     campo("modo","O que você já tem?","Dose da prescrição ou taxa da bomba.",`<select ${atributos("modo")}><option value="">Selecione</option><option value="dose">Dose prescrita → calcular taxa</option><option value="taxa">Taxa de infusão → converter para dose</option></select>`)+
@@ -51,15 +55,17 @@ export function responderVitrine(req: Request): Response {
   }
   const f=ferramentas[id];
   const titulo=indice?"Calculadoras veterinárias gratuitas | ORICSE":f.titulo+" | Calculadoras ORICSE";
-  const descricao=indice?"Calculadoras veterinárias de fluidos, transfusão e norepinefrina. Acesso sem login.":f.descricao+" Acesso sem login.";
+  const descricao=indice?"Calculadoras veterinárias de fluidos, transfusão, norepinefrina e energia em repouso. Acesso sem login.":f.descricao+" Acesso sem login.";
   const navegacao=ids.map(a=>`<a href="${prefixo}/${ferramentas[a].slug}"${a===id?' aria-current="page"':""}>${ferramentas[a].aba}</a>`).join("");
+  // O novo cálculo não adiciona rastreamento nem envia entradas.
+  const medir=id!=="rer";
   const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4a1826">
     <title>${titulo}</title><meta name="description" content="${descricao}">
     <link rel="canonical" href="${origem}${path}">
     <meta property="og:title" content="${titulo}"><meta property="og:description" content="${descricao}"><meta property="og:url" content="${origem}${path}">
-    <link rel="stylesheet" href="${statico}/vitrine.css?visual=3"><script type="module" src="${statico}/interface.mjs"></script><script type="module" src="${statico}/metricas.mjs"></script>
-    </head><body data-pagina="${indice?"vitrine":f.slug}">
+    <link rel="stylesheet" href="${statico}/vitrine.css?visual=4"><script type="module" src="${statico}/interface.mjs?rer=1"></script>${medir?`<script type="module" src="${statico}/metricas.mjs"></script>`:""}
+    </head><body${medir?` data-pagina="${indice?"vitrine":f.slug}"`:""}>
     <header><div class="largura topo"><a class="marca" href="${origem}/" aria-label="Página inicial do ORICSE"><img src="/oricse-favicon-512.png" width="40" height="40" alt="">ORICSE</a>
     <a class="voltar" href="${origem}/"><span aria-hidden="true">←</span> Voltar</a></div></header>
     <div class="marca-dagua" aria-hidden="true"></div>
@@ -73,8 +79,10 @@ export function responderVitrine(req: Request): Response {
     <noscript><p class="noscript">Ative o JavaScript para fazer o cálculo no seu navegador.</p></noscript>
     <div class="saida"><h3>Resultado</h3><div id="resultado" role="status" aria-live="polite" aria-atomic="true"><p>Preencha os campos para calcular.</p></div></div>
     <p class="limite">${f.limite}</p><a class="ref" href="${f.href}" target="_blank" rel="noreferrer">${f.fonte} ↗</a>
+    ${id==="rer"?`<p class="ajuda">Exemplos publicados: 4 kg → 198 kcal/dia; 10 kg → 394 kcal/dia.</p>
+    <a class="ref" href="https://wsava.org/wp-content/uploads/2020/08/Feeding-Guide-for-Hospitalized-Dogs-and-Cats.pdf#page=2" target="_blank" rel="noreferrer">WSAVA · tabela de referência (p. 2)</a>`:""}
     </form></section>
-    <div class="privacidade">
+    ${medir?`<div class="privacidade">
       <button type="button" id="abrir-preferencias" aria-controls="preferencias-medicao" aria-expanded="false">Preferências de privacidade</button>
       <section id="preferencias-medicao" aria-labelledby="titulo-medicao" hidden>
         <h3 id="titulo-medicao">Medição de uso</h3>
@@ -84,7 +92,7 @@ export function responderVitrine(req: Request): Response {
         <div class="preferencias-botoes"><button type="button" id="permitir-medicao">Permitir medição</button><button type="button" id="recusar-medicao">Não permitir</button></div>
         <a href="https://oricse.com.br/politica-de-privacidade">Política de privacidade do ORICSE</a>
       </section>
-    </div><a class="conhecer" href="${origem}/demonstracao" data-acao-conhecer>Conheça o ORICSE ↗</a></main>
+    </div>`:""}<a class="conhecer" href="${origem}/demonstracao" data-acao-conhecer>Conheça o ORICSE ↗</a></main>
     <div class="rodape-padrao">${renderToStaticMarkup(createElement(RodapeInstitucional))}</div></body></html>`;
   return new Response(req.method==="HEAD"?null:html,{headers:{"content-type":"text/html; charset=utf-8"}});
 }
