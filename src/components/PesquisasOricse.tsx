@@ -298,8 +298,8 @@ function BaixarAnexo({id,nome}:{id:string;nome?:string}) {
     {erro&&<span role="alert" className="ml-2 text-xs text-destructive">Não foi possível baixar.</span>}</div>;
 }
 
-export function PesquisasNaCaixa({clinicaId,abrirId}:{clinicaId:string;abrirId?:string}) {
-  const [lista,setLista]=useState<Pesquisa[]|null>(null);
+export function PesquisasNaCaixa({clinicaId,abrirId,obrigatoria,enviarObrigatoria,aoResponderObrigatoria}:{clinicaId:string;abrirId?:string;obrigatoria?:Pesquisa;enviarObrigatoria?:(respostas:RespostasPesquisa)=>Promise<string>;aoResponderObrigatoria?:()=>void|Promise<void>}) {
+  const [lista,setLista]=useState<Pesquisa[]|null>(obrigatoria?[obrigatoria]:null);
   const [selecionada,setSelecionada]=useState<string|undefined>(abrirId);
   const [respostas,setRespostas]=useState<RespostasPesquisa>({});
   const [anexos,setAnexos]=useState<AnexoPesquisa[]>([]);
@@ -308,6 +308,7 @@ export function PesquisasNaCaixa({clinicaId,abrirId}:{clinicaId:string;abrirId?:
   const [avisoTexto,setAvisoTexto]=useState("");
 
   useEffect(()=>{
+    if(obrigatoria)return;
     let ativo=true;
     setLista(null);setSelecionada(abrirId);setRespostas({});setAnexos([]);setErro("");setAvisoTexto("");
     async function atualizar(){
@@ -319,7 +320,7 @@ export function PesquisasNaCaixa({clinicaId,abrirId}:{clinicaId:string;abrirId?:
     void atualizar();
     const timer=setInterval(()=>{if(document.visibilityState==="visible")void atualizar();},45_000);
     return ()=>{ativo=false;clearInterval(timer);};
-  },[clinicaId,abrirId]);
+  },[clinicaId,abrirId,obrigatoria]);
   const atual=lista?.find(x=>x.id===selecionada);
   function abrir(p:Pesquisa) {
     const arquivos=p.anexos??[];
@@ -357,8 +358,9 @@ export function PesquisasNaCaixa({clinicaId,abrirId}:{clinicaId:string;abrirId?:
     setOcupado(true);setErro("");
     const preenchidas=Object.fromEntries(Object.entries(respostas).filter(([,v])=>typeof v==="string"?v.trim().length>0:Array.isArray(v)?v.length>0:true));
     try{
-      const em=await rpc<string>("oricse_pesquisa_responder",{p_id:atual.id,p_clinica_id:clinicaId,p_respostas:preenchidas});
+      const em=obrigatoria&&enviarObrigatoria ? await enviarObrigatoria(preenchidas) : await rpc<string>("oricse_pesquisa_responder",{p_id:atual.id,p_clinica_id:clinicaId,p_respostas:preenchidas});
       if(!em)throw new Error();
+      if(obrigatoria){await aoResponderObrigatoria?.();return;}
       setLista(l=>l?.map(p=>p.id===atual.id?{...p,respondida_em:em,respostas:preenchidas,anexos}:p)??[]);
       setSelecionada(undefined);setAvisoTexto("Resposta registrada. Obrigado!");
     }catch{setErro("Não foi possível enviar a resposta. Confira os campos e tente novamente.");}
@@ -366,11 +368,11 @@ export function PesquisasNaCaixa({clinicaId,abrirId}:{clinicaId:string;abrirId?:
   }
   if(!lista?.length&&!abrirId)return null;
   return <section className={cartao+" mb-3 space-y-3"} aria-label="Pesquisas recebidas">
-    <div className="flex items-center gap-2 text-primary"><ClipboardList size={18}/><h2 className="font-bold">Pesquisas recebidas</h2></div>
+    <div className="flex items-center gap-2 text-primary"><ClipboardList size={18}/><h2 className="font-bold">{obrigatoria?"Pesquisa obrigatória":"Pesquisas recebidas"}</h2></div>
     {erro&&<p role="alert" className={aviso}>{erro}</p>}
     {avisoTexto&&<p role="status" className="text-sm">{avisoTexto}</p>}
     {atual&&!atual.respondida_em?<form className="space-y-4" onSubmit={enviar}>
-      <button type="button" className={botao} disabled={ocupado} onClick={()=>{setSelecionada(undefined);setErro("");}}>Voltar aos convites</button>
+      {!obrigatoria&&<button type="button" className={botao} disabled={ocupado} onClick={()=>{setSelecionada(undefined);setErro("");}}>Voltar aos convites</button>}
       <Formulario pesquisa={atual} respostas={respostas} setResposta={setResposta} anexos={anexos} onAnexar={anexar} ocupado={ocupado}/>
       <div className="flex items-center gap-2 text-xs text-muted-foreground"><LockKeyhole size={14}/> Suas respostas ficam visíveis apenas para a administração do ORICSE e para você.</div>
       <button type="submit" className={principal} disabled={ocupado}>{ocupado?"Aguarde…":"Enviar respostas"}</button>
