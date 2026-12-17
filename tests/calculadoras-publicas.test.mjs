@@ -39,6 +39,10 @@ test("cada calculadora abre direto e carrega somente a interface independente",a
     assert.ok(html.includes(`<link rel="canonical" href="${url}">`));
     assert.ok(html.includes(`data-ferramenta="${kind}"`));
     assert.ok(html.includes(nome));
+    assert.match(html, /<a class="voltar" href="https:\/\/oricse\.com\.br\/">[^]*?Voltar<\/a>/);
+    assert.match(html, /class="marca-dagua" aria-hidden="true"/);
+    assert.match(html, /src="\/oricse-favicon-512\.png"/);
+    assert.match(html, /Informações institucionais do Oricse/);
     if(kind==="norep") assert.ok(html.includes("40 mcg/mL de norepinefrina base"));
     assert.ok(html.includes("/calculadora/transfusao"));
     assert.ok(html.includes("/calculadoras-oricse/v1/interface.mjs"));
