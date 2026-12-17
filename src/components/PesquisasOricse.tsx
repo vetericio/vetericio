@@ -24,7 +24,7 @@ export function PesquisasAdmin() {
   const [nicoAberto,setNicoAberto]=useState(false);
   const botaoNico=useRef<HTMLButtonElement>(null);
   function fecharNico(){setNicoAberto(false);botaoNico.current?.focus();}
-  const [lista,setLista]=useState<Pesquisa[]|null>(obrigatoria?[obrigatoria]:null);
+  const [lista,setLista]=useState<Pesquisa[]|null>(null);
   const [atual,setAtual]=useState<Pesquisa|null>(null);
   const [aba,setAba]=useState<"perguntas"|"visualizar"|"respostas">("perguntas");
   const [respostas,setRespostas]=useState<LinhaResposta[]|null>(null);

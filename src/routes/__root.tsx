@@ -468,7 +468,7 @@ function RootComponent() {
       const { data: contexto, error: erroContexto } = await contextoPendente;
       if (!estaAtual()) return;
       const clinica = contexto?.[0];
-      if (papel !== "admin" && (erroContexto || !clinica)) {
+      if (erroContexto || !clinica) {
         setAutenticado(true);
         setRole(papel);
         setAcessoTeste(null);
