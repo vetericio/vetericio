@@ -1,4 +1,4 @@
-import { paraNumero } from "./ficha";
+import { paraNumero } from "./numeros-clinicos";
 
 export type EspecieTransfusao = "Cachorro" | "Gato";
 

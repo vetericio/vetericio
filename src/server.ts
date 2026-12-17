@@ -108,7 +108,7 @@ function robots(origin: string, method: string): Response {
 
 function sitemap(origin: string): Response {
   const paths = origin === ORICSE_PUBLIC_ORIGIN
-    ? ["/", "/solucoes", "/planos", "/demonstracao"]
+    ? ["/", "/solucoes", "/planos", "/demonstracao", "/calculadora"]
     : ["/", "/planos", "/login"];
   const urls = paths
     .map((path) => `  <url><loc>${origin}${path}</loc></url>`)

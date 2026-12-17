@@ -5,6 +5,7 @@ const publica = ["/", "/solucoes", "/planos", "/demonstracao", "/termos-de-uso",
 const demo = process.env.ORICSE_SMOKE_DEMO || "https://alvorada.oricse.com.br";
 const alvos = [
   ...publica.map((rota)=>({nome:rota,url:base+rota})),
+  {nome:"calculadoras veterinárias públicas",url:base+"/calculadora",conteudoEsperado:/Calculadoras veterinárias gratuitas/},
   {
     nome: "planos anuais no HTML inicial",
     url: base + "/planos?ciclo=anual",

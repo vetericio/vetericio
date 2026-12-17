@@ -1,4 +1,4 @@
-import { paraNumero } from "./ficha";
+import { paraNumero } from "./numeros-clinicos";
 
 export const CONCENTRACAO_NOREP = 40; // mcg/mL
 
