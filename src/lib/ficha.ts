@@ -1,5 +1,3 @@
-import { paraNumero } from "./numeros-clinicos";
-export { paraNumero } from "./numeros-clinicos";
 import { oricseStorage, oricseSession } from "@/lib/oricse-storage";
 import { carregarAnamneses, type Anamnese } from "./anamnese";
 import { normalizarNomeMedicamento } from "./nomes";
@@ -364,6 +362,12 @@ export const REGISTRO_VAZIO: Omit<Registro, "id"> = {
 };
 
 /** Aceita "5,3" ou "5.3" e devolve número (NaN se inválido). */
+export function paraNumero(valor: string): number {
+  const limpo = valor.replace(",", ".").trim();
+  if (!limpo) return NaN;
+  return Number(limpo);
+}
+
 /** Exibe números com vírgula decimal. */
 export function comVirgula(valor: string): string {
   return valor.replace(".", ",").trim();
