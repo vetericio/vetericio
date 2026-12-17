@@ -6,6 +6,9 @@ const demo = process.env.ORICSE_SMOKE_DEMO || "https://alvorada.oricse.com.br";
 const alvos = [
   ...publica.map((rota)=>({nome:rota,url:base+rota})),
   {nome:"calculadoras veterinárias públicas",url:base+"/calculadora",conteudoEsperado:/Calculadoras veterinárias gratuitas/},
+  {nome:"link direto de fluidos",url:base+"/calculadora/fluidos",conteudoEsperado:/Taxa de infusão/},
+  {nome:"link direto de transfusão",url:base+"/calculadora/transfusao",conteudoEsperado:/Transfusão sanguínea/},
+  {nome:"link direto de norepinefrina",url:base+"/calculadora/norepinefrina",conteudoEsperado:/Norepinefrina/},
   {
     nome: "planos anuais no HTML inicial",
     url: base + "/planos?ciclo=anual",

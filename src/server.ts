@@ -1,3 +1,4 @@
+import { responderVitrine, rotasCalculadorasPublicas } from "./public-calculadoras/render";
 import { destinoPortalLegado } from "./lib/portal-tutor-url";
 export { OricseWriteCoordinator } from "./lib/drive-write-coordinator.server";
 import "./lib/error-capture";
@@ -108,7 +109,7 @@ function robots(origin: string, method: string): Response {
 
 function sitemap(origin: string): Response {
   const paths = origin === ORICSE_PUBLIC_ORIGIN
-    ? ["/", "/solucoes", "/planos", "/demonstracao", "/calculadora"]
+    ? ["/", "/solucoes", "/planos", "/demonstracao", ...rotasCalculadorasPublicas]
     : ["/", "/planos", "/login"];
   const urls = paths
     .map((path) => `  <url><loc>${origin}${path}</loc></url>`)
@@ -192,6 +193,19 @@ export default {
       // antigos que não existem mais, deixa o fallback de recuperação agir.
       // Imagens estáticas da vitrine precisam ser servidas como arquivos reais,
       // sem cair no fallback HTML do roteador da aplicação.
+      // A vitrine não passa pelo roteador, sessão ou recursos da Internação.
+      if (url.pathname === "/calculadora" || url.pathname.startsWith("/calculadora/")) {
+        return securityHeaders(responderVitrine(request), url.pathname);
+      }
+      if (url.pathname.startsWith("/calculadoras-oricse/v1/")) {
+        const assets = getWorkerBindings(env)?.ASSETS;
+        if (assets) {
+          const asset = await assets.fetch(request);
+          if (asset.ok && !(asset.headers.get("content-type") || "").includes("text/html")) {
+            return securityHeaders(asset, url.pathname);
+          }
+        }
+      }
       if (url.pathname.startsWith("/clinic-site/")) {
         const assets = getWorkerBindings(env)?.ASSETS;
         if (assets) {
