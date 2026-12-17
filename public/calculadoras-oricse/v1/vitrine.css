@@ -1,0 +1,50 @@
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#3f1d28;background:#fbf7f3;line-height:1.4}
+*{box-sizing:border-box}
+body{margin:0}
+header{border-bottom:1px solid #ece0da}
+.largura{max-width:576px;margin:auto;padding-inline:16px}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.topo a{display:inline-flex;align-items:center;min-height:44px;color:#672940;font-size:14px;font-weight:650}
+.marca{letter-spacing:.09em;text-decoration:none;color:#3f1d28!important}
+main{padding-block:24px 48px}
+h1{font-size:clamp(24px,6vw,30px);letter-spacing:-.025em;margin:0;color:#4a1826}
+p{margin:0}
+.sub{font-size:14px;color:#705663;margin-top:3px}
+.abas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;background:#f4e9e8;border:1px solid #eadbdd;border-radius:13px;margin:19px 0 13px}
+.abas a{display:grid;place-items:center;min-height:44px;border-radius:9px;padding:6px 4px;font-size:14px;font-weight:650;text-align:center;color:#654552;text-decoration:none}
+.abas a:hover,.abas a[aria-current]{color:#4a1826;background:white}
+.abas a[aria-current]{box-shadow:0 1px 3px #4a182618}
+.cuidado{font-size:12px;color:#705663;margin-bottom:12px;line-height:1.5}
+.painel{border:1px solid #eadbdd;border-radius:22px;background:white;overflow:hidden;box-shadow:0 6px 24px #4a18260b}
+.painel-cab{border-bottom:1px solid #f0e3df;padding:15px 16px}
+h2{font-size:19px;margin:0 0 4px;color:#491b2b}
+.painel-cab p,.ajuda,.limite{font-size:14px;line-height:1.45;color:#705663}
+form{padding:16px;display:grid;gap:14px}
+.campo{display:grid;gap:5px;min-width:0}
+label{font-size:14px;font-weight:650}
+input:not([type=checkbox]),select{font:inherit;color:#3a1722;width:100%;min-height:48px;border:1px solid #d9c7c9;border-radius:11px;background:white;padding:8px 11px}
+input::placeholder{color:#796570}
+button{font:inherit;cursor:pointer}
+button,a,input,select{outline-offset:3px}
+:focus-visible{outline:2px solid #7a324b}
+[aria-invalid=true]{border-color:#872440!important}
+[data-erro]{font-size:13px;line-height:1.3;font-weight:650;color:#872440}
+[data-erro]:empty{display:none}
+[hidden]{display:none!important}
+.botoes{display:flex;gap:8px;flex-wrap:wrap}
+.botoes button{min-height:46px;border-radius:12px;padding:0 17px;font-size:14px;font-weight:650;background:#552033;color:white;border:1px solid #552033}
+.botoes button:hover{background:#68263c}
+.botoes [type=reset]{border-color:#e2d1d3;color:#592237;background:white}
+.botoes [type=reset]:hover{background:#fff5f7}
+.saida{border-radius:13px;padding:11px 14px;background:#f7eeed;color:#6b5060;font-size:14px}
+.saida h3{margin:0 0 4px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#783c50}
+.saida .rotulo{font-weight:650}
+.saida .valor{font-size:24px;line-height:1.3;font-variant-numeric:tabular-nums;font-weight:750;margin:3px 0;color:#4a192c;overflow-wrap:anywhere}
+.saida .detalhe{font-size:13px}
+.ref{font-size:12px;font-weight:650;color:#672940;text-underline-offset:3px}
+.confirma{border:1px solid #ead7dd;border-radius:11px;padding:10px;background:#fcf4f6}
+.confirma label{display:flex;align-items:flex-start;gap:9px}
+.confirma input{margin:2px 0 0;width:18px;height:18px;flex:none;accent-color:#6d2940}
+.confirma .ajuda{margin-top:7px}
+.noscript{color:#872440;font-size:13px}
+@media(min-width:600px){.largura{padding-inline:24px}main{padding-top:35px}.painel-cab,form{padding:18px 22px}}

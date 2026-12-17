@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-const { calcularPublico } = await import("../src/lib/calculadoras-publicas.ts");
+const { calcularPublico } = await import("../public/calculadoras-oricse/v1/calculos.mjs");
+const { responderVitrine } = await import("../src/public-calculadoras/render.ts");
 
 test("manutenção alométrica da vitrine, em mL/dia, para cão e gato",()=>{
   assert.deepEqual(calcularPublico("fluidos",{especie:"Cachorro",peso:"16,0"}),{
@@ -27,4 +28,22 @@ test("NOREP converte nos dois sentidos, bloqueado sem confirmar a concentração
   assert.equal(calcularPublico("norep",{...d,modo:"taxa",valor:"3"}).valor,0.2);
   assert.equal(calcularPublico("norep",{...d,confirmacao:""}).campo,"confirmacao");
   assert.equal(calcularPublico("norep",{...d,modo:""}).campo,"modo");
+});
+
+test("cada calculadora abre direto e carrega somente a interface independente",async()=>{
+  for(const [slug,kind,nome] of [["","fluidos","Taxa de infusão"],["/fluidos","fluidos","Taxa de infusão"],["/transfusao","transfusao","Transfusão sanguínea"],["/norepinefrina","norep","Norepinefrina"]]){
+    const url="https://oricse.com.br/calculadora"+slug;
+    const response=responderVitrine(new Request(url+"?teste=1"));
+    assert.equal(response.status,200);
+    const html=await response.text();
+    assert.ok(html.includes(`<link rel="canonical" href="${url}">`));
+    assert.ok(html.includes(`data-ferramenta="${kind}"`));
+    assert.ok(html.includes(nome));
+    assert.ok(html.includes("/calculadora/transfusao"));
+    assert.ok(html.includes("/calculadoras-oricse/v1/interface.mjs"));
+    assert.equal((html.match(/<form /g)||[]).length,1);
+    assert.doesNotMatch(html,/(?:supabase|oricse-session|data-visual-id|\/internacao|name="peso"|name="valor")/);
+  }
+  assert.equal(responderVitrine(new Request("https://oricse.com.br/calculadora/inexistente")).status,404);
+  assert.equal(responderVitrine(new Request("https://oricse.com.br/calculadora",{method:"POST"})).status,405);
 });

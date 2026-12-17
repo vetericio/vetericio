@@ -33,7 +33,6 @@ import { Route as BancoHorasRouteImport } from './routes/banco-horas'
 import { Route as BanhoTosaRouteImport } from './routes/banho-tosa'
 import { Route as BuscaInteligenteRouteImport } from './routes/busca-inteligente'
 import { Route as CaixaDeMensagensRouteImport } from './routes/caixa-de-mensagens'
-import { Route as CalculadoraRouteImport } from './routes/calculadora'
 import { Route as CatalogoRouteImport } from './routes/catalogo'
 import { Route as ComandasRouteImport } from './routes/comandas'
 import { Route as ConfiguracaoSiteRouteImport } from './routes/configuracao-site'
@@ -230,11 +229,6 @@ const BuscaInteligenteRoute = BuscaInteligenteRouteImport.update({
 const CaixaDeMensagensRoute = CaixaDeMensagensRouteImport.update({
   id: '/caixa-de-mensagens',
   path: '/caixa-de-mensagens',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CalculadoraRoute = CalculadoraRouteImport.update({
-  id: '/calculadora',
-  path: '/calculadora',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CatalogoRoute = CatalogoRouteImport.update({
@@ -650,7 +644,6 @@ export interface FileRoutesByFullPath {
   '/banho-tosa': typeof BanhoTosaRoute
   '/busca-inteligente': typeof BuscaInteligenteRoute
   '/caixa-de-mensagens': typeof CaixaDeMensagensRoute
-  '/calculadora': typeof CalculadoraRoute
   '/catalogo': typeof CatalogoRoute
   '/comandas': typeof ComandasRoute
   '/configuracao-site': typeof ConfiguracaoSiteRoute
@@ -753,7 +746,6 @@ export interface FileRoutesByTo {
   '/banho-tosa': typeof BanhoTosaRoute
   '/busca-inteligente': typeof BuscaInteligenteRoute
   '/caixa-de-mensagens': typeof CaixaDeMensagensRoute
-  '/calculadora': typeof CalculadoraRoute
   '/catalogo': typeof CatalogoRoute
   '/comandas': typeof ComandasRoute
   '/configuracao-site': typeof ConfiguracaoSiteRoute
@@ -857,7 +849,6 @@ export interface FileRoutesById {
   '/banho-tosa': typeof BanhoTosaRoute
   '/busca-inteligente': typeof BuscaInteligenteRoute
   '/caixa-de-mensagens': typeof CaixaDeMensagensRoute
-  '/calculadora': typeof CalculadoraRoute
   '/catalogo': typeof CatalogoRoute
   '/comandas': typeof ComandasRoute
   '/configuracao-site': typeof ConfiguracaoSiteRoute
@@ -962,7 +953,6 @@ export interface FileRouteTypes {
     | '/banho-tosa'
     | '/busca-inteligente'
     | '/caixa-de-mensagens'
-    | '/calculadora'
     | '/catalogo'
     | '/comandas'
     | '/configuracao-site'
@@ -1065,7 +1055,6 @@ export interface FileRouteTypes {
     | '/banho-tosa'
     | '/busca-inteligente'
     | '/caixa-de-mensagens'
-    | '/calculadora'
     | '/catalogo'
     | '/comandas'
     | '/configuracao-site'
@@ -1168,7 +1157,6 @@ export interface FileRouteTypes {
     | '/banho-tosa'
     | '/busca-inteligente'
     | '/caixa-de-mensagens'
-    | '/calculadora'
     | '/catalogo'
     | '/comandas'
     | '/configuracao-site'
@@ -1272,7 +1260,6 @@ export interface RootRouteChildren {
   BanhoTosaRoute: typeof BanhoTosaRoute
   BuscaInteligenteRoute: typeof BuscaInteligenteRoute
   CaixaDeMensagensRoute: typeof CaixaDeMensagensRoute
-  CalculadoraRoute: typeof CalculadoraRoute
   CatalogoRoute: typeof CatalogoRoute
   ComandasRoute: typeof ComandasRoute
   ConfiguracaoSiteRoute: typeof ConfiguracaoSiteRoute
@@ -1519,13 +1506,6 @@ declare module '@tanstack/react-router' {
       path: '/caixa-de-mensagens'
       fullPath: '/caixa-de-mensagens'
       preLoaderRoute: typeof CaixaDeMensagensRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/calculadora': {
-      id: '/calculadora'
-      path: '/calculadora'
-      fullPath: '/calculadora'
-      preLoaderRoute: typeof CalculadoraRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/catalogo': {
@@ -2088,7 +2068,6 @@ const rootRouteChildren: RootRouteChildren = {
   BanhoTosaRoute: BanhoTosaRoute,
   BuscaInteligenteRoute: BuscaInteligenteRoute,
   CaixaDeMensagensRoute: CaixaDeMensagensRoute,
-  CalculadoraRoute: CalculadoraRoute,
   CatalogoRoute: CatalogoRoute,
   ComandasRoute: ComandasRoute,
   ConfiguracaoSiteRoute: ConfiguracaoSiteRoute,

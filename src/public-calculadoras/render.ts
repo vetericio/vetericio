@@ -1,0 +1,69 @@
+const origem = "https://oricse.com.br";
+const prefixo = "/calculadora";
+const statico = "/calculadoras-oricse/v1";
+const ferramentas = {
+  fluidos: { aba:"Fluidos", titulo:"Taxa de infusão", slug:"fluidos", descricao:"Manutenção diária de fluidos para cães e gatos adultos.",
+    limite:"Só para manutenção. Não inclui desidratação, bolus nem perdas.",
+    fonte:"AAHA · Fluidoterapia 2024, tabela 9", href:"https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for-dogs-and-cats/section-3-fluids-for-replacement-and-maintenance/" },
+  transfusao: { aba:"Transfusão", titulo:"Transfusão sanguínea", slug:"transfusao", descricao:"Estimativa do volume de sangue total.",
+    limite:"Só para sangue total. Não define velocidade. Confira a compatibilidade.",
+    fonte:"ISFM · Diretriz de transfusão felina", href:"https://pmc.ncbi.nlm.nih.gov/articles/PMC10741281/" },
+  norep: { aba:"NOREP", titulo:"Norepinefrina (NOREP)", slug:"norepinefrina", descricao:"Converta entre dose prescrita e taxa de infusão.",
+    limite:"Conversão de valores já prescritos. Não indica dose nem diluição.",
+    fonte:"DailyMed · Rotulagem e apresentações", href:"https://www.dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e375a0b9-4d26-4749-bbc3-43d63a7cf65a" },
+} as const;
+type Ferramenta=keyof typeof ferramentas;
+const ids=Object.keys(ferramentas) as Ferramenta[];
+export const rotasCalculadorasPublicas = [prefixo,...ids.map(id=>prefixo+"/"+ferramentas[id].slug)];
+
+const atributos=(id:string)=>`id="${id}" data-campo aria-describedby="${id}-ajuda ${id}-erro"`;
+function campo(id:string,titulo:string,ajuda:string,controle:string) {
+  return `<div class="campo"><label id="${id}-rotulo" for="${id}">${titulo}</label><p class="ajuda" id="${id}-ajuda">${ajuda}</p>${controle}<p id="${id}-erro" data-erro role="alert"></p></div>`;
+}
+function numerico(id:string,titulo:string,ajuda:string,exemplo="") {
+  return campo(id,titulo,ajuda,`<input ${atributos(id)} type="text" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="${exemplo}">`);
+}
+function campos(id:Ferramenta) {
+  const peso=numerico("peso",id==="transfusao"?"Peso do receptor (kg)":"Peso do paciente (kg)","Peso atual em kg. Ex.: 12,5.","Ex.: 12,5");
+  if(id==="norep")return peso+
+    campo("modo","O que você já tem?","Dose da prescrição ou taxa da bomba.",`<select ${atributos("modo")}><option value="">Selecione</option><option value="dose">Dose prescrita → calcular taxa</option><option value="taxa">Taxa de infusão → converter para dose</option></select>`)+
+    `<div id="entrada-norep" hidden>${numerico("valor","Valor","Informe o valor conhecido.")}</div><div class="confirma"><label><input ${atributos("confirmacao")} type="checkbox"> Confirmei que a solução final contém 40 mcg/mL de norepinefrina.</label><p class="ajuda" id="confirmacao-ajuda">Confira a solução final, não a ampola. Não use para outra concentração.</p><p id="confirmacao-erro" data-erro role="alert"></p></div>`;
+  const especie=campo("especie","Espécie",id==="transfusao"?"Espécie do animal que vai receber o sangue.":"Selecione a espécie do paciente adulto.",`<select ${atributos("especie")}><option value="">Selecione</option><option value="Cachorro">Cão</option><option value="Gato">Gato</option></select>`);
+  if(id==="fluidos")return especie+peso;
+  return especie+peso+
+    numerico("vgAtual","Hematócrito do receptor (%)","Valor atual no exame do receptor. Se mostra 14%, digite 14.","Ex.: 14")+
+    numerico("vgUnidade","Hematócrito da bolsa (%)","Valor medido na bolsa de sangue total que será usada.","Em %, sem o sinal")+
+    numerico("vgAlvo","Hematócrito-alvo (%)","Meta definida pelo médico-veterinário. Não há valor padrão.","Em %, sem o sinal");
+}
+
+export function responderVitrine(req: Request): Response {
+  if(req.method!=="GET"&&req.method!=="HEAD")return new Response(null,{status:405,headers:{allow:"GET, HEAD"}});
+  const url=new URL(req.url),path=url.pathname.replace(/\/$/,""),indice=path===prefixo;
+  const id=indice?"fluidos":ids.find(id=>path===prefixo+"/"+ferramentas[id].slug);
+  if(!id)return new Response("Calculadora não encontrada.",{status:404,headers:{"content-type":"text/plain; charset=utf-8"}});
+  const f=ferramentas[id];
+  const titulo=indice?"Calculadoras veterinárias gratuitas | ORICSE":f.titulo+" | Calculadoras ORICSE";
+  const descricao=indice?"Calculadoras veterinárias de fluidos, transfusão e norepinefrina. Acesso sem login.":f.descricao+" Acesso sem login.";
+  const navegacao=ids.map(a=>`<a href="${prefixo}/${ferramentas[a].slug}"${a===id?' aria-current="page"':""}>${ferramentas[a].aba}</a>`).join("");
+  const html=`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4a1826">
+    <title>${titulo}</title><meta name="description" content="${descricao}">
+    <link rel="canonical" href="${origem}${path}">
+    <meta property="og:title" content="${titulo}"><meta property="og:description" content="${descricao}"><meta property="og:url" content="${origem}${path}">
+    <link rel="stylesheet" href="${statico}/vitrine.css"><script type="module" src="${statico}/interface.mjs"></script>
+    </head><body>
+    <header><div class="largura topo"><a class="marca" href="https://oricse.com.br/" aria-label="Página inicial do ORICSE">ORICSE</a>
+    <a href="https://oricse.com.br/demonstracao">Conheça o ORICSE ↗</a></div></header>
+    <main class="largura" id="conteudo"><h1>Calculadoras veterinárias</h1><p class="sub">Sem login. Os valores não são enviados.</p>
+    <nav class="abas" aria-label="Escolha uma calculadora">${navegacao}</nav>
+    <p class="cuidado">Apoio ao médico-veterinário. O cálculo não substitui avaliação ou prescrição.</p>
+    <section class="painel" id="${id}" aria-labelledby="titulo"><div class="painel-cab"><h2 id="titulo">${f.titulo}</h2><p>${f.descricao}</p></div>
+    <form data-ferramenta="${id}" method="get" autocomplete="off" novalidate>
+    ${campos(id)}
+    <div class="botoes"><button type="submit">Calcular</button><button type="reset">Limpar</button></div>
+    <noscript><p class="noscript">Ative o JavaScript para fazer o cálculo no seu navegador.</p></noscript>
+    <div class="saida"><h3>Resultado</h3><div id="resultado" role="status" aria-live="polite" aria-atomic="true"><p>Preencha os campos para calcular.</p></div></div>
+    <p class="limite">${f.limite}</p><a class="ref" href="${f.href}" target="_blank" rel="noreferrer">${f.fonte} ↗</a>
+    </form></section></main></body></html>`;
+  return new Response(req.method==="HEAD"?null:html,{headers:{"content-type":"text/html; charset=utf-8"}});
+}
