@@ -1,9 +1,11 @@
 // Módulo da vitrine pública. Não importa nada da área clínica.
 const NOREP = 40;
 const erro = (campo,mensagem) => ({ok:false,campo,mensagem});
+const temPonto = (valor) => typeof valor === "string" && valor.includes(".");
+const formato = "Use vírgula para decimais (ex.: 0,5) e não separe milhares (ex.: 1000).";
 function numero(v) {
   const s = typeof v === "string" ? v.trim() : "";
-  if (!/^\d{1,6}(?:[,.]\d{1,6})?$/.test(s)) return null;
+  if (!/^\d{1,6}(?:,\d{1,6})?$/.test(s)) return null;
   const n = Number(s.replace(",","."));
   return Number.isFinite(n)&&n>0?n:null;
 }
@@ -11,6 +13,7 @@ export function calcularPublico(tipo, dados) {
   const e=dados.especie;
   if (!["fluidos","transfusao","norep","rer"].includes(tipo)) return erro("especie","Calculadora indisponível.");
   if (tipo!=="norep"&&tipo!=="rer"&&e!=="Cachorro"&&e!=="Gato") return erro("especie","Selecione cão ou gato.");
+  if (temPonto(dados.peso)) return erro("peso",formato);
   const peso=numero(dados.peso);
   if (peso===null) return erro("peso","Digite um peso maior que zero, em kg.");
   if (peso<0.05||peso>(e==="Gato"?30:200)) return erro("peso","Confira o peso em quilogramas. Não digite o valor em gramas.");
@@ -25,6 +28,9 @@ export function calcularPublico(tipo, dados) {
       detalhe:`Modelo: ${fator} × peso⁰·⁷⁵. Não inclui reposição de perdas nem reidratação.`};
   }
   if (tipo==="transfusao") {
+    for (const campo of ["vgAtual","vgUnidade","vgAlvo"]) {
+      if (temPonto(dados[campo])) return erro(campo,formato);
+    }
     const a=numero(dados.vgAtual),u=numero(dados.vgUnidade),m=numero(dados.vgAlvo);
     if (a===null||a<1||a>=100) return erro("vgAtual","Informe o hematócrito do receptor como porcentagem de 1 a menos de 100, sem o sinal %.");
     if (u===null||u<1||u>=100) return erro("vgUnidade","Informe o hematócrito da bolsa como porcentagem de 1 a menos de 100, sem o sinal %.");
@@ -40,6 +46,7 @@ export function calcularPublico(tipo, dados) {
   const modo=dados.modo;
   if (modo!=="dose"&&modo!=="taxa") return erro("modo","Escolha se você tem a dose prescrita ou a taxa de infusão.");
   if (dados.confirmacao!=="sim") return erro("confirmacao","Confirme a concentração final de norepinefrina base antes de converter.");
+  if (temPonto(dados.valor)) return erro("valor",formato);
   const n=numero(dados.valor);
   if (n===null) return erro("valor",modo==="dose"?"Digite a dose prescrita, em mcg/kg/min, maior que zero.":"Digite a taxa, em mL/h, maior que zero.");
   const v=modo==="dose"?peso*n*60/NOREP:n*NOREP/(peso*60);
