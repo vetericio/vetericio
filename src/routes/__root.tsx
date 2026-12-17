@@ -1,3 +1,4 @@
+import { buscarPesquisaObrigatoria, type PesquisaPendente } from "@/lib/oricse-pesquisa-obrigatoria";
 import { contaDemoAlvorada } from "@/lib/demo-alvorada";
 import { DemoAlvoradaContext } from "@/lib/demo-alvorada-context";
 import { oricseStorage } from "@/lib/oricse-storage";
@@ -43,6 +44,7 @@ import { ORICSE_SISTEMA_CONGELADO, rotaEditavelProtegida } from "@/lib/oricse-fr
 
 // O cabeçalho clínico inicia sincronizações e dependências próprias. Mantê-lo
 // fora do bundle inicial deixa login, início e administração responsivos.
+const PesquisaObrigatoriaOricse = lazy(() => import("@/components/PesquisaObrigatoriaOricse").then(m => ({ default: m.PesquisaObrigatoriaOricse })));
 const Cabecalho = lazy(() =>
   import("@/components/Cabecalho").then((module) => ({ default: module.Cabecalho })),
 );
@@ -266,12 +268,15 @@ function RootComponent() {
   const [portalError, setPortalError] = useState<string | null>(null);
   const [acessoPortalNegado, setAcessoPortalNegado] = useState(false);
   const [slugClinicaAtual, setSlugClinicaAtual] = useState("");
+  const [pesquisaAcesso, setPesquisaAcesso] = useState<PesquisaPendente | "erro" | null>(null);
+  const [reverPesquisa, setReverPesquisa] = useState(0);
+  const acessoPesquisaPendente = pesquisaAcesso !== null && role !== "admin";
   const [escopoCarregado, setEscopoCarregado] = useState<string | null>(null);
   const [tentativaHidratacao, setTentativaHidratacao] = useState(0);
   // A administração da plataforma pode abrir sem uma clínica selecionada.
   const adminSemEstadoClinico = autenticado && role === "admin" &&
     (location.pathname === "/admin" || location.pathname.startsWith("/admin/"));
-  const escopoClinico = autenticado && !adminSemEstadoClinico ? `${role}:${slugClinicaAtual}` : null;
+  const escopoClinico = autenticado && !adminSemEstadoClinico && !acessoPesquisaPendente ? `${role}:${slugClinicaAtual}` : null;
   const dadosDriveProntos = adminSemEstadoClinico || (escopoClinico !== null && escopoCarregado === escopoClinico);
   const [erroCarregamento, setErroCarregamento] = useState<string | null>(null);
   const [menuFixo, setMenuFixo] = useState(false);
@@ -409,6 +414,7 @@ function RootComponent() {
       setRole(null);
       setAcessoTeste(null);
       setAcessoPortalNegado(false);
+      setPesquisaAcesso(null);
       return;
     }
 
@@ -425,6 +431,7 @@ function RootComponent() {
           setAcessoTeste(null);
           setAcessoPortalNegado(false);
           setSlugClinicaAtual("");
+          setPesquisaAcesso(null);
         }
         return;
       }
@@ -443,12 +450,14 @@ function RootComponent() {
         setRole(null);
         setAcessoTeste(null);
         setAcessoPortalNegado(false);
+        setPesquisaAcesso(null);
         return;
       }
       const papel = perfil.role || "usuario";
       // O Admin Geral não depende do contexto de clínica para abrir a administração.
       // Para os demais perfis, a verificação continua obrigatória antes de liberar a tela.
       if (papel === "admin") {
+        setPesquisaAcesso(null);
         setAcessoPortalNegado(false);
         setAutenticado(true);
         setRole(papel);
@@ -464,7 +473,22 @@ function RootComponent() {
         setRole(papel);
         setAcessoTeste(null);
         setAcessoPortalNegado(true);
+        setPesquisaAcesso(null);
         return;
+      }
+      // This branch is only for the named clinic; the database still matches
+      // the exact signed-in account and current clinic before returning a survey.
+      if (clinica.clinica_slug?.toLowerCase() === "wcpet") {
+        try {
+          const pendente = await buscarPesquisaObrigatoria();
+          if (!estaAtual()) return;
+          setPesquisaAcesso(pendente);
+        } catch {
+          if (!estaAtual()) return;
+          setPesquisaAcesso("erro");
+        }
+      } else {
+        setPesquisaAcesso(null);
       }
       setAcessoPortalNegado(Boolean(portal && papel !== "admin" && (erroContexto || clinica?.clinica_id !== portal.clinica_id)));
       if (papel !== "admin" && clinica) {
@@ -509,7 +533,7 @@ function RootComponent() {
       pendentes.forEach(clearTimeout);
       listener.subscription.unsubscribe();
     };
-  }, [portal?.clinica_id, portalLoading]);
+  }, [portal?.clinica_id, portalLoading, reverPesquisa]);
 
   useEffect(() => {
     let ativo = true;
@@ -876,6 +900,26 @@ function RootComponent() {
         <VisualPageRuntime />
         <Outlet />
       </QueryClientProvider>
+    );
+  }
+
+  if (acessoPesquisaPendente && !rotaPublica && !rotaAdmin && !telaPortalRestrita &&
+      !/^\/portaldotutor\/?$/.test(location.pathname) && !assinaturaBloqueada && !testeExpirado) {
+    if (pesquisaAcesso === "erro") return (
+      <main className="grid min-h-dvh place-items-center px-4 text-center">
+        <section role="alert" className="space-y-4 rounded-2xl border bg-card p-6">
+          <h1 className="font-bold">Não foi possível confirmar o acesso.</h1>
+          <button type="button" className="rounded-xl bg-primary px-4 py-3 text-primary-foreground"
+            onClick={() => setReverPesquisa(n => n + 1)}>Tentar novamente</button>
+        </section>
+      </main>
+    );
+    if (pesquisaAcesso) return (
+      <Suspense fallback={<p role="status" className="p-6 text-sm">Carregando pesquisa…</p>}>
+        <PesquisaObrigatoriaOricse key={pesquisaAcesso.id} pesquisa={pesquisaAcesso}
+          sair={() => void supabase.auth.signOut()}
+          aoLiberar={async () => { setPesquisaAcesso(await buscarPesquisaObrigatoria()); }} />
+      </Suspense>
     );
   }
 
