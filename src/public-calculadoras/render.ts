@@ -6,11 +6,11 @@ const origem = "https://oricse.com.br";
 const prefixo = "/calculadora";
 const statico = "/calculadoras-oricse/v1";
 const ferramentas = {
-  fluidos: { aba:"Fluidos", titulo:"Taxa de infusão", slug:"fluidos", descricao:"Manutenção diária de fluidos para cães e gatos adultos.",
-    limite:"Só para manutenção. Não inclui desidratação, bolus nem perdas.",
+  fluidos: { aba:"Fluidos", titulo:"Volume diário de manutenção", slug:"fluidos", descricao:"Estimativa de fluidos de manutenção em 24 horas para cães e gatos adultos.",
+    limite:"Resultado em mL por dia, não em mL por hora. Conte também os líquidos que o animal já recebe para não duplicar o volume. Não inclui reidratação, bolus nem reposição de perdas.",
     fonte:"AAHA · Fluidoterapia 2024, tabela 9", href:"https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for-dogs-and-cats/section-3-fluids-for-replacement-and-maintenance/" },
   transfusao: { aba:"Transfusão", titulo:"Transfusão sanguínea", slug:"transfusao", descricao:"Estimativa do volume de sangue total.",
-    limite:"Só para sangue total. Não define velocidade. Confira a compatibilidade.",
+    limite:"Só para sangue total. O modelo não define indicação, volume a administrar ou velocidade.",
     fonte:"Referência do modelo de sangue total", href:"https://pmc.ncbi.nlm.nih.gov/articles/PMC7271342/pdf/#page=32" },
   norep: { aba:"NOREP", titulo:"Norepinefrina (NOREP)", slug:"norepinefrina", descricao:"Converta entre dose prescrita e taxa de infusão.",
     limite:"Conversão de valores já prescritos. Não indica dose nem diluição.",
@@ -35,12 +35,12 @@ function campos(id:Ferramenta) {
   const peso=numerico("peso",id==="transfusao"?"Peso do receptor (kg)":"Peso do paciente (kg)","Peso atual em kg. Ex.: 12,5.","Ex.: 12,5");
   if(id==="norep")return peso+
     campo("modo","O que você já tem?","Dose da prescrição ou taxa da bomba.",`<select ${atributos("modo")}><option value="">Selecione</option><option value="dose">Dose prescrita → calcular taxa</option><option value="taxa">Taxa de infusão → converter para dose</option></select>`)+
-    `<div id="entrada-norep" hidden>${numerico("valor","Valor","Informe o valor conhecido.")}</div><div class="confirma"><label><input ${atributos("confirmacao")} type="checkbox"> Confirmei que a solução final contém 40 mcg/mL de norepinefrina base.</label><p class="ajuda" id="confirmacao-ajuda">Confira a solução final, em base, não em sal. Se isso não estiver claro no rótulo ou protocolo, não use.</p><p id="confirmacao-erro" data-erro role="alert"></p></div>`;
+    `<div id="entrada-norep" hidden>${numerico("valor","Valor","Informe o valor conhecido.")}</div><div class="confirma"><label><input ${atributos("confirmacao")} type="checkbox"> Confirmei que a solução final contém 40 mcg/mL de norepinefrina base.</label><p class="ajuda" id="confirmacao-ajuda">Conferir o rótulo da solução final: base e sal não são equivalentes. 40 mcg/mL é o único valor aceito por este conversor, não uma recomendação de concentração. Se for diferente ou não estiver claro, não use o conversor.</p><p id="confirmacao-erro" data-erro role="alert"></p></div>`;
   const especie=campo("especie","Espécie",id==="transfusao"?"Espécie do animal que vai receber o sangue.":"Selecione a espécie do paciente adulto.",`<select ${atributos("especie")}><option value="">Selecione</option><option value="Cachorro">Cão</option><option value="Gato">Gato</option></select>`);
   if(id==="fluidos")return especie+peso;
   return especie+peso+
     numerico("vgAtual","Hematócrito do receptor (%)","Valor atual no exame do receptor. Se mostra 14%, digite 14.","Ex.: 14")+
-    numerico("vgUnidade","Hematócrito da bolsa (%)","Valor medido na bolsa de sangue total que será usada.","Em %, sem o sinal")+
+    numerico("vgUnidade","Hematócrito da bolsa (%)","Informe o hematócrito medido no sangue total da bolsa já com anticoagulante.","Em %, sem o sinal")+
     numerico("vgAlvo","Hematócrito-alvo (%)","Meta definida pelo médico-veterinário. Não há valor padrão.","Em %, sem o sinal");
 }
 
@@ -64,7 +64,7 @@ export function responderVitrine(req: Request): Response {
     <title>${titulo}</title><meta name="description" content="${descricao}">
     <link rel="canonical" href="${origem}${path}">
     <meta property="og:title" content="${titulo}"><meta property="og:description" content="${descricao}"><meta property="og:url" content="${origem}${path}">
-    <link rel="stylesheet" href="${statico}/vitrine.css?visual=4"><script type="module" src="${statico}/interface.mjs?rer=1"></script>${medir?`<script type="module" src="${statico}/metricas.mjs"></script>`:""}
+    <link rel="stylesheet" href="${statico}/vitrine.css?visual=4"><script type="module" src="${statico}/interface.mjs?seg=1"></script>${medir?`<script type="module" src="${statico}/metricas.mjs"></script>`:""}
     </head><body${medir?` data-pagina="${indice?"vitrine":f.slug}"`:""}>
     <header><div class="largura topo"><a class="marca" href="${origem}/" aria-label="Página inicial do ORICSE"><img src="/oricse-favicon-512.png" width="40" height="40" alt="">ORICSE</a>
     <a class="voltar" href="${origem}/"><span aria-hidden="true">←</span> Voltar</a></div></header>
@@ -74,10 +74,13 @@ export function responderVitrine(req: Request): Response {
     <p class="cuidado">Apoio ao médico-veterinário. O cálculo não substitui avaliação ou prescrição.</p>
     <section class="painel" id="${id}" aria-labelledby="titulo"><div class="painel-cab"><h2 id="titulo">${f.titulo}</h2><p>${f.descricao}</p>${id==="rer"?`<p class="ajuda" style="margin-top:8px"><strong>Para que serve?</strong> Estima a energia usada em funções básicas, como respirar e manter a temperatura. É um ponto de partida para o veterinário planejar a alimentação.</p>`:""}</div>
     <form data-ferramenta="${id}" method="get" autocomplete="off" novalidate>
+    <p class="ajuda">Use vírgula para decimais (ex.: 0,5). Digite sem separador de milhar.</p>
     ${campos(id)}
     <div class="botoes"><button type="submit">Calcular</button><button type="reset">Limpar</button></div>
     <noscript><p class="noscript">Ative o JavaScript para fazer o cálculo no seu navegador.</p></noscript>
     <div class="saida"><h3>Resultado</h3><div id="resultado" role="status" aria-live="polite" aria-atomic="true"><p>Preencha os campos para calcular.</p></div></div>
+    ${id==="norep"?`<aside class="confirma" aria-label="Conferência antes de usar"><p class="ajuda"><strong>Antes de programar a bomba:</strong> peça uma segunda conferência da prescrição, do peso, das unidades e da concentração final. O resultado não valida a dose.</p></aside>`:""}
+    ${id==="transfusao"?`<aside class="confirma" aria-label="Conferência antes de usar"><p class="ajuda"><strong>Antes de usar o resultado:</strong> confira o volume para o paciente, tipagem, compatibilidade, risco de sobrecarga e monitorização. Em gatos, a estimativa tem incerteza e pode divergir do hematócrito após a transfusão.</p><a class="ref" href="https://journals.sagepub.com/doi/pdf/10.1177/1098612X211007071#page=16" target="_blank" rel="noreferrer">ISFM 2021 · transfusão em gatos</a></aside>`:""}
     <p class="limite">${f.limite}</p><a class="ref" href="${f.href}" target="_blank" rel="noreferrer">${f.fonte} ↗</a>
     ${id==="rer"?`<p class="ajuda">Exemplos publicados: 4 kg → 198 kcal/dia; 10 kg → 394 kcal/dia.</p>
     <a class="ref" href="https://wsava.org/wp-content/uploads/2020/08/Feeding-Guide-for-Hospitalized-Dogs-and-Cats.pdf#page=2" target="_blank" rel="noreferrer">WSAVA · tabela de referência (p. 2)</a>`:""}
