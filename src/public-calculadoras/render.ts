@@ -15,8 +15,8 @@ const ferramentas = {
   norep: { aba:"NOREP", titulo:"Norepinefrina (NOREP)", slug:"norepinefrina", descricao:"Converta entre dose prescrita e taxa de infusão.",
     limite:"Conversão de valores já prescritos. Não indica dose nem diluição.",
     fonte:"InCor · Diferença entre norepinefrina base e sal", href:"https://www.incor.usp.br/onadocs/SFARM/SFARM-AFV-001-V00.pdf#page=1" },
-  rer: { aba:"Energia", titulo:"Energia em repouso (RER)", slug:"energia-repouso", descricao:"Estime a necessidade energética de repouso de cães e gatos adultos.",
-    limite:"É uma estimativa de repouso. Não calcula a quantidade de ração, a meta diária de alimentação nem um plano de realimentação.",
+  rer: { aba:"Energia", titulo:"Energia em repouso (RER)", slug:"energia-repouso", descricao:"Descubra a estimativa de calorias que um cão ou gato adulto gasta em repouso.",
+    limite:"Não calcula a quantidade de ração nem a meta diária de alimentação. Esses valores dependem da avaliação do animal.",
     fonte:"AAHA 2021 · fórmula (Box 1)", href:"https://www.aaha.org/wp-content/uploads/2021/06/new-2021-aaha-nutrition-and-weight-management-guidelines-with-ref.pdf#page=8" },
 } as const;
 type Ferramenta=keyof typeof ferramentas;
@@ -31,7 +31,7 @@ function numerico(id:string,titulo:string,ajuda:string,exemplo="") {
   return campo(id,titulo,ajuda,`<input ${atributos(id)} type="text" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="${exemplo}">`);
 }
 function campos(id:Ferramenta) {
-  if(id==="rer")return numerico("peso","Peso de referência (kg)","Use o peso de referência definido pelo médico-veterinário. Digite em kg, não em gramas.","Ex.: 4,5");
+  if(id==="rer")return numerico("peso","Peso de referência (kg)","Digite, em kg, o peso que o veterinário escolheu para o cálculo. Pode ser diferente do peso atual.","Ex.: 4,5");
   const peso=numerico("peso",id==="transfusao"?"Peso do receptor (kg)":"Peso do paciente (kg)","Peso atual em kg. Ex.: 12,5.","Ex.: 12,5");
   if(id==="norep")return peso+
     campo("modo","O que você já tem?","Dose da prescrição ou taxa da bomba.",`<select ${atributos("modo")}><option value="">Selecione</option><option value="dose">Dose prescrita → calcular taxa</option><option value="taxa">Taxa de infusão → converter para dose</option></select>`)+
@@ -72,7 +72,7 @@ export function responderVitrine(req: Request): Response {
     <main class="largura" id="conteudo"><h1>Calculadoras veterinárias</h1><p class="sub">Sem login. Os valores não são enviados.</p>
     <nav class="abas" aria-label="Escolha uma calculadora">${navegacao}</nav>
     <p class="cuidado">Apoio ao médico-veterinário. O cálculo não substitui avaliação ou prescrição.</p>
-    <section class="painel" id="${id}" aria-labelledby="titulo"><div class="painel-cab"><h2 id="titulo">${f.titulo}</h2><p>${f.descricao}</p></div>
+    <section class="painel" id="${id}" aria-labelledby="titulo"><div class="painel-cab"><h2 id="titulo">${f.titulo}</h2><p>${f.descricao}</p>${id==="rer"?`<p class="ajuda" style="margin-top:8px"><strong>Para que serve?</strong> Estima a energia usada em funções básicas, como respirar e manter a temperatura. É um ponto de partida para o veterinário planejar a alimentação.</p>`:""}</div>
     <form data-ferramenta="${id}" method="get" autocomplete="off" novalidate>
     ${campos(id)}
     <div class="botoes"><button type="submit">Calcular</button><button type="reset">Limpar</button></div>
