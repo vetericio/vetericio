@@ -31,7 +31,7 @@ test("NOREP converte nos dois sentidos, bloqueado sem confirmar a concentração
 });
 
 test("cada calculadora abre direto e carrega somente a interface independente",async()=>{
-  for(const [slug,kind,nome] of [["","fluidos","Taxa de infusão"],["/fluidos","fluidos","Taxa de infusão"],["/transfusao","transfusao","Transfusão sanguínea"],["/norepinefrina","norep","Norepinefrina"]]){
+  for(const [slug,kind,nome] of [["","fluidos","Volume diário de manutenção"],["/fluidos","fluidos","Volume diário de manutenção"],["/transfusao","transfusao","Transfusão sanguínea"],["/norepinefrina","norep","Norepinefrina"]]){
     const url="https://oricse.com.br/calculadora"+slug;
     const response=responderVitrine(new Request(url+"?teste=1"));
     assert.equal(response.status,200);
@@ -58,7 +58,7 @@ test("cada calculadora abre direto e carrega somente a interface independente",a
 
 
 test("energia de repouso explica os limites e coincide com AAHA e WSAVA", async()=>{
-  for(const [peso,valor] of [["1",70],["4,0",198],["4.5",216],["10",394],["15",534],["60",1509]]) {
+  for(const [peso,valor] of [["1",70],["4,0",198],["4,5",216],["10",394],["15",534],["60",1509]]) {
     const resultado=calcularPublico("rer",{peso});
     assert.equal(resultado.valor,valor,peso);
     assert.equal(resultado.unidade,"kcal/dia");
@@ -71,4 +71,34 @@ test("energia de repouso explica os limites e coincide com AAHA e WSAVA", async(
   assert.doesNotMatch(html,/metricas\.mjs|name="peso"|data-pagina|\/internacao/);
   const hub=await responderVitrine(new Request("https://oricse.com.br/calculadora")).text();
   assert.ok(hub.includes(path));
+});
+
+
+test("não interpreta pontos ambíguos em nenhum formulário",()=>{
+  const casos=[
+    ["fluidos",{especie:"Gato",peso:"1.000"},"peso"],
+    ["rer",{peso:"4.5"},"peso"],
+    ["transfusao",{especie:"Gato",peso:"4",vgAtual:"10",vgUnidade:"35.0",vgAlvo:"20"},"vgUnidade"],
+    ["transfusao",{especie:"Gato",peso:"4",vgAtual:"1.000",vgUnidade:"35",vgAlvo:"20"},"vgAtual"],
+    ["transfusao",{especie:"Gato",peso:"4",vgAtual:"10",vgUnidade:"35",vgAlvo:"2.000"},"vgAlvo"],
+    ["norep",{peso:"10",modo:"taxa",valor:"1.000",confirmacao:"sim"},"valor"],
+    ["norep",{peso:"10",modo:"dose",valor:"0.2",confirmacao:"sim"},"valor"]
+  ];
+  for(const [tipo,entrada,campo] of casos) {
+    const r=calcularPublico(tipo,entrada);
+    assert.equal(r.ok,false);
+    assert.equal(r.campo,campo);
+    assert.match(r.mensagem,/vírgula.*não separe milhares/);
+  }
+  assert.equal(calcularPublico("norep",{peso:"10",modo:"taxa",valor:"1,000",confirmacao:"sim"}).ok,true);
+  assert.equal(calcularPublico("norep",{peso:"10",modo:"taxa",valor:"1000",confirmacao:"sim"}).ok,true);
+});
+
+test("alertas e fontes ficam visíveis junto à calculadora correspondente",async()=>{
+  const html=async slug=>responderVitrine(new Request("https://oricse.com.br/calculadora/"+slug)).text();
+  assert.match(await html("fluidos"),/mL por dia, não em mL por hora/);
+  const tx=await html("transfusao");
+  assert.match(tx,/bolsa já com anticoagulante/);assert.match(tx,/risco de sobrecarga/);assert.match(tx,/ISFM 2021/);
+  const norep=await html("norepinefrina");
+  assert.match(norep,/não uma recomendação de concentração/);assert.match(norep,/O resultado não valida a dose/);
 });
