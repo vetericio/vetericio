@@ -45,17 +45,20 @@ function idadeAte90Dias(nascimento: string, hoje: string) {
 }
 
 export function pendenciasVacinacao({
-  tipo, vacinas, especie, nascimento, hoje, temTutor, exameConfirmado,
+  tipo, vacinas, especie, nascimento, hoje, responsavel, exameConfirmado,
 }: {
   tipo: TipoDocumentoVacinacao; vacinas: VacinaDocumento[]; especie: string;
-  nascimento: string; hoje: string; temTutor: boolean; exameConfirmado: boolean;
+  nascimento: string; hoje: string; exameConfirmado: boolean;
+  responsavel: { nomeCompleto: boolean; cpfValido: boolean; enderecoCompleto: boolean };
 }) {
   const pendencias: string[] = [];
-  if (!temTutor) pendencias.push("Identificação do tutor");
+  if (!responsavel.nomeCompleto) pendencias.push("Nome completo do responsável");
+  if (!responsavel.cpfValido) pendencias.push("CPF válido do responsável");
+  if (!responsavel.enderecoCompleto) pendencias.push("Endereço completo do responsável");
   if (tipo === "vacina" && !vacinas.length) pendencias.push("Adicione pelo menos uma vacina");
   if (tipo === "transito") {
     if (!["Cão", "Gato"].includes(especieDocumento(especie))) pendencias.push("Este modelo é exclusivo para cães e gatos");
-    if (!exameConfirmado) pendencias.push("Confirme a avaliação clínica para trânsito");
+    if (!exameConfirmado) pendencias.push("Confirme a avaliação clínica e as medidas sanitárias para trânsito");
     const raivaEmDia = vacinas.some(v => v.antirrabica && dataValida(v.aplicacao) && v.aplicacao <= hoje &&
       dataValida(v.imunizacaoAte) && v.imunizacaoAte >= hoje && v.imunizacaoAte >= v.aplicacao);
     if (!idadeAte90Dias(nascimento, hoje) && !raivaEmDia) {

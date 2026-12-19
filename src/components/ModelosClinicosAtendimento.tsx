@@ -14,7 +14,7 @@ import { enviarArquivoDrive } from "@/lib/drive.functions";
 import { registrarDocumentoClinicoAssinado, alterarPublicacaoDocumentoClinico } from "@/lib/documento-clinico.functions";
 
 import { obterModeloDocumentoEmissao, obterTermosClinicosParaEmissao } from "@/lib/configuracoes-clinica.functions";
-import { CAMPOS_TERMOS, pendenciasTermo, prepararConteudoTermo, type CodigoTermoClinico, type DadosTermo } from "@/lib/termos-clinicos-validacao";
+import { CAMPOS_TERMOS, cpfValidoTermo, pendenciasTermo, prepararConteudoTermo, type CodigoTermoClinico, type DadosTermo } from "@/lib/termos-clinicos-validacao";
 import { DOCUMENTOS, MODELOS_BASE_CLINICOS, extrairCorpoModeloClinico, formatarDataDocumento, formatarDataExtensoDocumento, preencherTextoDocumento, valoresModeloDocumento } from "@/lib/modelos-documentos";
 import { criarPdfComModelo, prepararPapelDocumento } from "@/lib/modelos-documentos-pdf";
 
@@ -155,7 +155,12 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
   const pendencias = [...pendenciasTexto, ...(modelo?.vacinacao ? pendenciasVacinacao({
     tipo: modelo.vacinacao, vacinas, especie: dados?.animal?.especie ?? "",
     nascimento: dados?.animal?.nascimento ?? "", hoje: new Intl.DateTimeFormat("sv-SE", {timeZone: "America/Sao_Paulo"}).format(new Date()),
-    temTutor: Boolean(dados?.tutor?.nome), exameConfirmado,
+    responsavel: {
+      nomeCompleto: Boolean(dados?.tutor?.nome?.trim()),
+      cpfValido: cpfValidoTermo(dados?.tutor?.cpf || ""),
+      enderecoCompleto: Boolean(dados?.tutor?.enderecoCompleto && dados.tutor.endereco?.trim()),
+    },
+    exameConfirmado,
   }) : [])];
   const perfilCompleto = Boolean(profissional?.nome && profissional.crmv);
   function invalidarDocumentoAssinado() {
@@ -183,6 +188,8 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
         titulo: modelo.nome,
         conteudo: [
           texto,
+          modelo.vacinacao === "transito" && exameConfirmado
+            ? "Confirmo que foram atendidas as medidas sanitárias oficiais aplicáveis a este trânsito." : "",
           modelo.vacinacao ? textoVacinacao(vacinas) : "",
           modelo.vacinacao === "transito" ? "Validade deste atestado: 10 dias a partir da emissão. Apresente o comprovante de vacinação antirrábica quando exigido." : "",
         ].filter(Boolean).join("\n\n"),
@@ -378,12 +385,15 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
       {modelo.vacinacao === "transito" && <label className="flex items-start gap-2 rounded-lg border p-3 text-sm">
         <input type="checkbox" className="mt-1 h-4 w-4 accent-primary" checked={exameConfirmado} disabled={emitindo || publicando}
           onChange={e => {setExameConfirmado(e.target.checked);invalidarDocumentoAssinado();}} />
-        <span>Examinei o animal e confirmo a declaração clínica acima. A vacina antirrábica deve ser comprovada quando exigida. Consulte as{" "}
+        <span>Examinei o animal, confirmo a declaração clínica acima e verifiquei o cumprimento das medidas sanitárias oficiais aplicáveis. A vacina antirrábica deve ser comprovada quando exigida. Consulte as{" "}
           <a href="https://www.gov.br/agricultura/pt-br/assuntos/sanidade-animal-e-vegetal/saude-animal/cgtqa/t_nacional/caes-e-gatos" target="_blank" rel="noreferrer" className="underline">orientações do MAPA</a>.</span>
       </label>}
       {pendencias.length > 0 && <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Campos a preencher: {[...new Set(pendencias)].join(", ")}</p>}
       {!demoAlvorada && <>
       <p className="text-xs text-muted-foreground">O rascunho permanece privado. Para registrar uma emissão, assine o PDF pelo procedimento adequado, importe o arquivo assinado e confirme. Assinatura gráfica não equivale à certificação digital.</p>
+      {modelo.vacinacao === "vacina" && <p className="text-sm text-muted-foreground">
+        Após assinar, registre uma cópia no prontuário e entregue outra ao responsável, em papel ou em formato digital. Se usar o Portal do Tutor, libere o arquivo assinado depois de registrar.
+      </p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={emitindo || !perfilCompleto || Boolean(pendencias.length)} onClick={()=>void exportar(false)} className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-semibold disabled:opacity-50"><FileDown size={17}/> Baixar PDF</button>
         <button type="button" disabled={emitindo || !perfilCompleto || Boolean(pendencias.length)} onClick={()=>void exportar(true)} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"><Save size={17}/>{emitindo?"Processando...":"Arquivar rascunho"}</button>
