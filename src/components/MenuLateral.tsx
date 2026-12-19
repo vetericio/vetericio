@@ -8,6 +8,7 @@ import {
   CalendarCheck,
   ChevronDown,
   Clock3,
+  FileText,
   Lock,
   Instagram,
   LogOut,
@@ -49,6 +50,7 @@ type MenuRoute =
   | "/assinar"
   | "/receituario"
   | "/termos"
+  | "/documentos-avulsos"
   | "/medicacoes"
   | "/internacao"
   | "/registros"
@@ -243,6 +245,11 @@ const areas: AreaMenu[] = [
       { to: "/rh", abaHotel: "comissoes", rotulo: "Comissões da equipe", permissao: "equipe.pagamentos.visualizar", grupoRh: "comissoes" },
       { to: "/rh", abaHotel: "equipe", rotulo: "Comissões por colaborador", permissao: "equipe.pagamentos.visualizar", grupoRh: "comissoes" },
     ],
+  },
+  {
+    titulo: "Documentos avulsos",
+    icone: FileText,
+    itens: [{ to: "/documentos-avulsos", rotulo: "Documentos avulsos", permissao: "consultorio.receituario" }],
   },
   {
     titulo: "Configurações",
@@ -445,6 +452,15 @@ export function MenuLateral({
           const itens = itensVisiveis(area);
           if (itens.length === 0) return null;
           const Icone = area.icone;
+          if (area.titulo === "Documentos avulsos") return (
+            <Link key={area.titulo} to="/documentos-avulsos" onClick={() => setAberto(false)}
+              data-current={location.pathname === "/documentos-avulsos" || undefined}
+              className="oricse-menu-trigger flex min-h-12 items-center gap-3 rounded-xl border border-border/70 px-3 text-left text-sm font-semibold transition-colors">
+              <FileText className="h-5 w-5 shrink-0" aria-hidden="true" />
+              <span className="flex-1">Documentos avulsos</span>
+              <ChevronDown className="-rotate-90 h-4 w-4" aria-hidden="true" />
+            </Link>
+          );
           if (area.titulo === "Busca Inteligente") return (
             <Link key={area.titulo} to="/busca-inteligente" onClick={() => setAberto(false)}
               data-current={location.pathname === "/busca-inteligente" || undefined}

@@ -50,6 +50,8 @@ jobs:
         run: node scripts/test-planos-2026.mjs
       - name: Clinical consent validation regression
         run: node scripts/test-termos-clinicos.mjs
+      - name: Vaccination document regression
+        run: node --experimental-strip-types --test tests/documentos-vacinacao.test.mjs
       - name: RT-only document exclusion regression
         run: node scripts/test-rt-exclusao-documentos.mjs
       - name: CRM clinical recalls and consent regression
