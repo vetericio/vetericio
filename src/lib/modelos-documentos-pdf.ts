@@ -231,7 +231,7 @@ export function desenharPapelDocumento(pdf: jsPDF, papel: PapelDocumento) {
 
 export type IdentificacaoDocumento = {
   paciente: {
-    nome: string; especie?: string; raca?: string; idade?: string; peso?: string;
+    nome: string; especie?: string; raca?: string; idade?: string; peso?: string; nascimento?: string;
     sexo?: string; microchip?: string; pelagem?: string; castrado?: string; outros?: string;
   };
   tutor: { nome?: string; cpf?: string; nascimento?: string; telefone?: string; endereco?: string };
@@ -356,6 +356,7 @@ export function desenharIdentificacaoDocumento(
     [["Microchip", paciente.microchip]],
     [["Pelagem", paciente.pelagem]],
     [["Outros identificadores", paciente.outros]],
+    [["Nascimento", paciente.nascimento]],
   ];
   const colunas: { titulo: string; linhas: Campo[][] }[] = [
     { titulo: "PACIENTE", linhas: linhasPaciente },

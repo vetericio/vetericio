@@ -40,6 +40,7 @@ export const PERMISSOES_ROTA: Record<string, string[]> = {
   "/encaminhar": ["consultorio.atendimentos", "recepcao.agenda"],
   "/assinar": ["consultorio.receituario"],
   "/receituario": ["consultorio.receituario"],
+  "/documentos-avulsos": ["consultorio.receituario"],
   "/termos": ["consultorio.receituario", "consultorio.atendimentos"],
   "/medicacoes": ["consultorio.medicacoes", "internacao.medicacoes"],
   "/internacao": ["internacao.painel"],

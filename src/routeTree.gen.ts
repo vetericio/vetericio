@@ -48,6 +48,7 @@ import { Route as CrmRouteImport } from './routes/crm'
 import { Route as CurvaRouteImport } from './routes/curva'
 import { Route as DemoPortalTutorRouteImport } from './routes/demo-portal-tutor'
 import { Route as DemonstracaoRouteImport } from './routes/demonstracao'
+import { Route as DocumentosAvulsosRouteImport } from './routes/documentos-avulsos'
 import { Route as EncaminharRouteImport } from './routes/encaminhar'
 import { Route as EstoqueRouteImport } from './routes/estoque'
 import { Route as FilaEsperaRouteImport } from './routes/fila-espera'
@@ -304,6 +305,11 @@ const DemoPortalTutorRoute = DemoPortalTutorRouteImport.update({
 const DemonstracaoRoute = DemonstracaoRouteImport.update({
   id: '/demonstracao',
   path: '/demonstracao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocumentosAvulsosRoute = DocumentosAvulsosRouteImport.update({
+  id: '/documentos-avulsos',
+  path: '/documentos-avulsos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EncaminharRoute = EncaminharRouteImport.update({
@@ -659,6 +665,7 @@ export interface FileRoutesByFullPath {
   '/curva': typeof CurvaRoute
   '/demo-portal-tutor': typeof DemoPortalTutorRoute
   '/demonstracao': typeof DemonstracaoRoute
+  '/documentos-avulsos': typeof DocumentosAvulsosRoute
   '/encaminhar': typeof EncaminharRoute
   '/estoque': typeof EstoqueRoute
   '/fila-espera': typeof FilaEsperaRoute
@@ -761,6 +768,7 @@ export interface FileRoutesByTo {
   '/curva': typeof CurvaRoute
   '/demo-portal-tutor': typeof DemoPortalTutorRoute
   '/demonstracao': typeof DemonstracaoRoute
+  '/documentos-avulsos': typeof DocumentosAvulsosRoute
   '/encaminhar': typeof EncaminharRoute
   '/estoque': typeof EstoqueRoute
   '/fila-espera': typeof FilaEsperaRoute
@@ -864,6 +872,7 @@ export interface FileRoutesById {
   '/curva': typeof CurvaRoute
   '/demo-portal-tutor': typeof DemoPortalTutorRoute
   '/demonstracao': typeof DemonstracaoRoute
+  '/documentos-avulsos': typeof DocumentosAvulsosRoute
   '/encaminhar': typeof EncaminharRoute
   '/estoque': typeof EstoqueRoute
   '/fila-espera': typeof FilaEsperaRoute
@@ -968,6 +977,7 @@ export interface FileRouteTypes {
     | '/curva'
     | '/demo-portal-tutor'
     | '/demonstracao'
+    | '/documentos-avulsos'
     | '/encaminhar'
     | '/estoque'
     | '/fila-espera'
@@ -1070,6 +1080,7 @@ export interface FileRouteTypes {
     | '/curva'
     | '/demo-portal-tutor'
     | '/demonstracao'
+    | '/documentos-avulsos'
     | '/encaminhar'
     | '/estoque'
     | '/fila-espera'
@@ -1172,6 +1183,7 @@ export interface FileRouteTypes {
     | '/curva'
     | '/demo-portal-tutor'
     | '/demonstracao'
+    | '/documentos-avulsos'
     | '/encaminhar'
     | '/estoque'
     | '/fila-espera'
@@ -1275,6 +1287,7 @@ export interface RootRouteChildren {
   CurvaRoute: typeof CurvaRoute
   DemoPortalTutorRoute: typeof DemoPortalTutorRoute
   DemonstracaoRoute: typeof DemonstracaoRoute
+  DocumentosAvulsosRoute: typeof DocumentosAvulsosRoute
   EncaminharRoute: typeof EncaminharRoute
   EstoqueRoute: typeof EstoqueRoute
   FilaEsperaRoute: typeof FilaEsperaRoute
@@ -1611,6 +1624,13 @@ declare module '@tanstack/react-router' {
       path: '/demonstracao'
       fullPath: '/demonstracao'
       preLoaderRoute: typeof DemonstracaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/documentos-avulsos': {
+      id: '/documentos-avulsos'
+      path: '/documentos-avulsos'
+      fullPath: '/documentos-avulsos'
+      preLoaderRoute: typeof DocumentosAvulsosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/encaminhar': {
@@ -2083,6 +2103,7 @@ const rootRouteChildren: RootRouteChildren = {
   CurvaRoute: CurvaRoute,
   DemoPortalTutorRoute: DemoPortalTutorRoute,
   DemonstracaoRoute: DemonstracaoRoute,
+  DocumentosAvulsosRoute: DocumentosAvulsosRoute,
   EncaminharRoute: EncaminharRoute,
   EstoqueRoute: EstoqueRoute,
   FilaEsperaRoute: FilaEsperaRoute,

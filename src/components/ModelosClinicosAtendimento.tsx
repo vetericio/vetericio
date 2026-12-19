@@ -1,3 +1,6 @@
+import { VacinasDocumento, type LinhaVacina } from "@/components/VacinasDocumento";
+import { pendenciasVacinacao, textoVacinacao, type TipoDocumentoVacinacao } from "@/lib/documentos-vacinacao";
+import { usePermissoes } from "@/hooks/usePermissoes";
 import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
 import { AVISO_DEMO_DOCUMENTOS } from "@/lib/demo-alvorada";
 import { useEffect, useMemo, useState } from "react";
@@ -17,7 +20,7 @@ import { criarPdfComModelo, prepararPapelDocumento } from "@/lib/modelos-documen
 
 type TipoClinico = "pedido" | "documento" | "termo";
 type PadraoClinico = Awaited<ReturnType<typeof obterModeloDocumentoEmissao>>;
-type Modelo = { id: string; nome: string; categoria: string; texto: string; versao: number; tipoTermo?: CodigoTermoClinico };
+type Modelo = { id: string; nome: string; categoria: string; texto: string; versao: number; tipoTermo?: CodigoTermoClinico; vacinacao?: TipoDocumentoVacinacao };
 type Contexto = Awaited<ReturnType<typeof obterDadosReceituario>>;
 
 function preencher(texto: string, dados: Contexto, identidade?: PadraoClinico["identidade"]) {
@@ -35,7 +38,9 @@ function preencher(texto: string, dados: Contexto, identidade?: PadraoClinico["i
   };
   return preencherTextoDocumento(texto, valores);
 }
-export function ModelosClinicosAtendimento() {
+export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaId: clinicaEsperada }: { animalId?: string; clinicaId?: string } = {}) {
+  const { adminGlobal, pode } = usePermissoes();
+  const podeEmitirVacinas = adminGlobal || pode("consultorio.receituario");
   const demoAlvorada = useDemoAlvorada();
   const [profissional,setProfissional] = useState<Awaited<ReturnType<typeof obterAutorClinico>> | null>(null);
   const [modelos,setModelos] = useState<Modelo[]>([]);
@@ -54,6 +59,8 @@ export function ModelosClinicosAtendimento() {
   const [registro,setRegistro] = useState<{id:string;visivel:boolean}|null>(null);
   const [publicando,setPublicando] = useState(false);
   const [uploadPendente,setUploadPendente] = useState<string|null>(null);
+  const [vacinas, setVacinas] = useState<LinhaVacina[]>([]);
+  const [exameConfirmado, setExameConfirmado] = useState(false);
   const [camposTermo,setCamposTermo] = useState<Record<string,string>>({});
   const [recusaAssinaturaTermo,setRecusaAssinaturaTermo] = useState(false);
 
@@ -62,8 +69,8 @@ export function ModelosClinicosAtendimento() {
     (async () => {
       try {
         const params = new URLSearchParams(window.location.search);
-        const animalId = params.get("animalId") || undefined;
-        const tutorId = params.get("tutorId") || undefined;
+        const animalId = animalEscolhido || params.get("animalId") || undefined;
+        const tutorId = animalEscolhido ? undefined : params.get("tutorId") || undefined;
         if (!animalId) throw new Error("Abra esta página pelo atendimento de um animal para preencher e arquivar documentos.");
         const { data: sessao } = await supabase.auth.getSession();
         if (!sessao.session?.access_token) throw new Error("Sessão expirada. Faça login novamente.");
@@ -72,6 +79,7 @@ export function ModelosClinicosAtendimento() {
           animalId, ...(tutorId ? { tutorId } : {}),
         }});
         if (!contexto.animal?.id || !contexto.clinicaId) throw new Error("Animal e clínica não identificados.");
+        if (clinicaEsperada && contexto.clinicaId !== clinicaEsperada) throw new Error("O animal não pertence à clínica selecionada.");
         const [lista, autor, termos] = await Promise.all([
           listarModelosClinicos({data:{
             accessToken:sessao.session.access_token, clinicaId:contexto.clinicaId,
@@ -86,7 +94,13 @@ export function ModelosClinicosAtendimento() {
         setProfissional(autor);
         // Receitas usam o fluxo próprio com assinatura e controles especiais.
         setModelos([
-          ...MODELOS_BASE_CLINICOS.map(base => ({ ...base, nome: DOCUMENTOS[base.categoria].titulo, texto: DOCUMENTOS[base.categoria].exemplo, versao: 0 })),
+          ...MODELOS_BASE_CLINICOS.map(base => ({
+            ...base, versao: 0,
+            ...("vacinacao" in base ? { texto: base.vacinacao === "vacina"
+              ? "Declaro que as vacinas indicadas abaixo foram aplicadas no animal identificado."
+              : "Declaro que examinei o animal identificado e que ele está clinicamente apto para o trânsito nacional na data da avaliação." }
+              : { nome: DOCUMENTOS[base.categoria].titulo, texto: DOCUMENTOS[base.categoria].exemplo }),
+          })),
           ...lista.filter((item) => item.categoria !== "receita" && !MODELOS_BASE_CLINICOS.some(base => base.id === item.id)),
           ...termos.modelos.map((item) => ({...item,tipoTermo:item.tipoTermo as CodigoTermoClinico})),
         ]);
@@ -95,21 +109,22 @@ export function ModelosClinicosAtendimento() {
       } finally { if (ativo) setCarregando(false); }
     })();
     return () => { ativo = false; };
-  }, []);
+  }, [animalEscolhido, clinicaEsperada]);
 
-  const modelo = useMemo(() => modelos.find((item) => item.id === selecionado), [modelos,selecionado]);
+  const modelosVisiveis = useMemo(() => modelos.filter(item => !item.vacinacao || podeEmitirVacinas), [modelos, podeEmitirVacinas]);
+  const modelo = useMemo(() => modelosVisiveis.find((item) => item.id === selecionado), [modelosVisiveis,selecionado]);
   async function escolher(id: string) {
     if (!dados || abrindoModelo || emitindo) return;
-    if (modelo && conteudo !== textoInicial && !window.confirm("Descartar as alterações deste documento?")) return;
-    const m = modelos.find(item => item.id === id);
+    if (modelo && (conteudo !== textoInicial || vacinas.length > 0 || exameConfirmado) && !window.confirm("Descartar as alterações deste documento?")) return;
+    const m = modelosVisiveis.find(item => item.id === id);
     setAbrindoModelo(true);
     try {
       const { data: sessao } = await supabase.auth.getSession();
       if (!sessao.session?.access_token) throw new Error("Sessão expirada.");
       const configuracao = m ? await obterModeloDocumentoEmissao({ data: {
-        accessToken: sessao.session.access_token, clinicaId: dados.clinicaId, tipo: m.categoria as TipoClinico,
+        accessToken: sessao.session.access_token, clinicaId: dados.clinicaId, tipo: m.vacinacao === "vacina" ? "vacina" : m.categoria as TipoClinico,
       } }) : null;
-      const base = m && MODELOS_BASE_CLINICOS.some(item => item.id === m.id);
+      const base = m && !m.vacinacao && MODELOS_BASE_CLINICOS.some(item => item.id === m.id);
       const texto = m ? preencher(extrairCorpoModeloClinico(base && configuracao?.modelo.texto ? configuracao.modelo.texto : m.texto), dados, configuracao?.identidade) : "";
       setSelecionado(id);
       setPadrao(configuracao);
@@ -117,6 +132,7 @@ export function ModelosClinicosAtendimento() {
       setConteudo(texto);
       setReferencia(m ? { id:m.id,versao:m.versao } : null);
       setRegistro(null);setArquivoAssinado(null);setAssinaturaConferida(false);setUploadPendente(null);
+      setVacinas([]);setExameConfirmado(false);
       setCamposTermo({});setRecusaAssinaturaTermo(false);
     } catch (erro) {
       toast.error(erro instanceof Error ? erro.message : "Não foi possível carregar o modelo.");
@@ -132,10 +148,15 @@ export function ModelosClinicosAtendimento() {
       clinica: dados.clinicaNome, data: new Date().toLocaleDateString("pt-BR"),
     },
   } : null;
-  const pendencias = modelo?.tipoTermo
+  const pendenciasTexto = modelo?.tipoTermo
     ? (termoDados ? pendenciasTermo(termoDados) : ["Identificação do responsável e paciente"])
     : [...conteudo.matchAll(/\{\{[^{}]+\}\}/g)].map((m) => m[0])
       .filter(campo => campo !== "{{veterinario}}" && campo !== "{{crmv}}");
+  const pendencias = [...pendenciasTexto, ...(modelo?.vacinacao ? pendenciasVacinacao({
+    tipo: modelo.vacinacao, vacinas, especie: dados?.animal?.especie ?? "",
+    nascimento: dados?.animal?.nascimento ?? "", hoje: new Intl.DateTimeFormat("sv-SE", {timeZone: "America/Sao_Paulo"}).format(new Date()),
+    temTutor: Boolean(dados?.tutor?.nome), exameConfirmado,
+  }) : [])];
   const perfilCompleto = Boolean(profissional?.nome && profissional.crmv);
   function invalidarDocumentoAssinado() {
     setArquivoAssinado(null);setAssinaturaConferida(false);setUploadPendente(null);setRegistro(null);
@@ -159,13 +180,20 @@ export function ModelosClinicosAtendimento() {
           (_original, campo) => campo === "veterinario" ? autor.nome : autor.crmv);
       const papel = await prepararPapelDocumento(padrao.identidade, padrao.modelo);
       const pdf = await criarPdfComModelo({
-        titulo: modelo.nome, conteudo: texto, papel,
+        titulo: modelo.nome,
+        conteudo: [
+          texto,
+          modelo.vacinacao ? textoVacinacao(vacinas) : "",
+          modelo.vacinacao === "transito" ? "Validade deste atestado: 10 dias a partir da emissão. Apresente o comprovante de vacinação antirrábica quando exigido." : "",
+        ].filter(Boolean).join("\n\n"),
+        papel,
         vias: modelo.tipoTermo ? 2 : 1,
         assinaturaResponsavel: modelo.tipoTermo ? dados.tutor?.nome || "" : "",
         identificacao: {
           paciente: {
             ...dados.animal, idade: dados.animal.idade || formatarDataDocumento(dados.animal.nascimento),
             peso: dados.animal.peso ? dados.animal.peso + " kg" : "",
+            nascimento: modelo.vacinacao === "transito" ? formatarDataDocumento(dados.animal.nascimento) : undefined,
           },
           tutor: { ...dados.tutor, nascimento: formatarDataDocumento(dados.tutor?.nascimento) },
         },
@@ -297,10 +325,10 @@ export function ModelosClinicosAtendimento() {
     <label className="block text-sm font-medium">Escolher modelo
       <select value={selecionado} disabled={abrindoModelo || emitindo} onChange={(e) => void escolher(e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border bg-background px-3 font-normal">
         <option value="">Selecione um documento...</option>
-        {modelos.map((m)=><option value={m.id} key={m.id}>{m.nome}{m.versao ? ` · v${m.versao}` : " · Padrão da clínica"}</option>)}
+        {modelosVisiveis.map((m)=><option value={m.id} key={m.id}>{m.nome}{m.versao ? ` · v${m.versao}` : " · Padrão da clínica"}</option>)}
       </select>
     </label>
-    {!modelos.length && <p className="mt-3 text-sm text-muted-foreground">Nenhum modelo clínico disponível. O administrador ou RT pode criar modelos nas Configurações da Clínica.</p>}
+    {!modelosVisiveis.length && <p className="mt-3 text-sm text-muted-foreground">Nenhum modelo clínico disponível. O administrador ou RT pode criar modelos nas Configurações da Clínica.</p>}
     {abrindoModelo && <p role="status" className="mt-3 text-sm">Carregando modelo…</p>}
     {modelo && !abrindoModelo && <div className="mt-4 space-y-3">
       <p className="text-sm font-medium">
@@ -341,8 +369,17 @@ export function ModelosClinicosAtendimento() {
         </details>
       </> :
       <label className="block text-sm font-medium">Revisar e completar documento
-        <textarea rows={15} maxLength={25000} value={conteudo} onChange={(e)=>{setConteudo(e.target.value);invalidarDocumentoAssinado();}}
+        <textarea rows={modelo.vacinacao ? 4 : 15} disabled={emitindo || publicando} maxLength={25000} value={conteudo} onChange={(e)=>{setConteudo(e.target.value);setExameConfirmado(false);invalidarDocumentoAssinado();}}
           className="mt-1 w-full rounded-lg border bg-background p-3 font-mono text-sm leading-relaxed"/>
+      </label>}
+      {modelo.vacinacao && <VacinasDocumento tipo={modelo.vacinacao} especie={dados?.animal?.especie || ""}
+        vacinas={vacinas} disabled={emitindo || publicando}
+        onChange={lista => {setVacinas(lista);invalidarDocumentoAssinado();}} />}
+      {modelo.vacinacao === "transito" && <label className="flex items-start gap-2 rounded-lg border p-3 text-sm">
+        <input type="checkbox" className="mt-1 h-4 w-4 accent-primary" checked={exameConfirmado} disabled={emitindo || publicando}
+          onChange={e => {setExameConfirmado(e.target.checked);invalidarDocumentoAssinado();}} />
+        <span>Examinei o animal e confirmo a declaração clínica acima. A vacina antirrábica deve ser comprovada quando exigida. Consulte as{" "}
+          <a href="https://www.gov.br/agricultura/pt-br/assuntos/sanidade-animal-e-vegetal/saude-animal/cgtqa/t_nacional/caes-e-gatos" target="_blank" rel="noreferrer" className="underline">orientações do MAPA</a>.</span>
       </label>}
       {pendencias.length > 0 && <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Campos a preencher: {[...new Set(pendencias)].join(", ")}</p>}
       {!demoAlvorada && <>

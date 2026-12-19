@@ -1,3 +1,5 @@
+import { MODELOS_VACINACAO } from "./documentos-vacinacao";
+
 export const TIPOS_MODELO_DOCUMENTO = ["receita", "pedido", "documento", "termo", "vacina", "vermifugo", "orcamento"] as const;
 export type TipoModeloDocumento = (typeof TIPOS_MODELO_DOCUMENTO)[number];
 
@@ -225,6 +227,7 @@ export const MODELOS_BASE_CLINICOS = [
   { id: "d04d0000-0000-4000-8000-000000000001", categoria: "pedido" },
   { id: "d04d0000-0000-4000-8000-000000000002", categoria: "documento" },
   { id: "d04d0000-0000-4000-8000-000000000003", categoria: "termo" },
+  ...MODELOS_VACINACAO,
 ] as const;
 
 /** Formato longo usado na data de emissão e assinatura dos documentos.
