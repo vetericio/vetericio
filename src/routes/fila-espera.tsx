@@ -1,10 +1,11 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Clock3, Play, Plus, RotateCcw, Search, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { ArrowLeft, Clock3, Play, Plus, Search, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabaseBanco } from "@/integrations/supabase/client";
 import { lerContextoAdminClinica } from "@/lib/admin-clinic-context";
 import { codigoPublicoTutor } from "@/lib/codigo-tutor";
+import { JornadaPacientes, type JornadaTela, type PacienteJornada } from "@/components/fila/JornadaPacientes";
 
 export const Route = createFileRoute("/fila-espera")({ component: FilaEspera });
 
@@ -23,6 +24,10 @@ function emojiEspecie(especie?: string) { const mapa: Record<string,string>={"C�
 
 function FilaEspera() {
   const navigate=useNavigate();
+  const requisicao = useRef(0);
+  const [jornada, setJornada] = useState<JornadaTela>({ equipe: [], pacientes: [] });
+  const [erroJornada, setErroJornada] = useState(false);
+  const [carregandoJornada, setCarregandoJornada] = useState(true);
   const [clinicaId,setClinicaId]=useState("");
   const [carregando,setCarregando]=useState(true);
   const [operando,setOperando]=useState(false);
@@ -36,47 +41,71 @@ function FilaEspera() {
   const [animalId, setAnimalId] = useState("");
   const [motivo, setMotivo] = useState("");
 
-  async function carregarFila(cid:string){
-    const {data,error}=await (supabaseBanco as any).rpc("oricse_fila_tela",{p_clinica:cid});
-    if(error)throw error;
-    setTutores(data?.tutores||[]);setAnimais(data?.animais||[]);setFila(data?.fila||[]);
-    return data;
-  }
-  useEffect(()=>{let ativo=true;(async()=>{try{
-    const {data:cidBanco,error}=await (supabaseBanco as any).rpc("oricse_clinica_ativa_obter");
-    if(error)throw error;
-    const contextoAdmin=lerContextoAdminClinica();
-    // Para o Admin, a clínica escolhida no painel tem prioridade sobre uma
-    // clínica que tenha ficado gravada de uma navegação anterior.
-    let cid=contextoAdmin?.clinicaId || cidBanco as string|null;
-    if(contextoAdmin?.clinicaId && cidBanco!==contextoAdmin.clinicaId){
-      const {data:registrada,error:erroRegistro}=await (supabaseBanco as any).rpc("oricse_clinica_ativa_definir",{p_clinica:contextoAdmin.clinicaId});
-      if(erroRegistro)throw erroRegistro;
-      cid=registrada;
+  async function carregarFila(cid: string) {
+    const chamada = ++requisicao.current;
+    const [filaRes, jornadaRes] = await Promise.allSettled([
+      (supabaseBanco as any).rpc("oricse_fila_tela", { p_clinica: cid }),
+      (supabaseBanco as any).rpc("oricse_fila_jornada_tela", { p_clinica: cid }),
+    ]);
+    if (chamada !== requisicao.current) return;
+    if (filaRes.status === "fulfilled" && !filaRes.value.error) {
+      const dados = filaRes.value.data;
+      setTutores(dados?.tutores || []); setAnimais(dados?.animais || []); setFila(dados?.fila || []);
+      setErroCarregamento("");
+    } else {
+      setErroCarregamento("Não foi possível consultar os pacientes que aguardam.");
+      if (filaRes.status === "fulfilled" && ["42501", "PGRST301"].includes(filaRes.value.error?.code)) {
+        setFila([]); setTutores([]); setAnimais([]); limparTutor();
+      }
     }
-    if(!cid)throw Error("Escolha uma clínica na página Início antes de abrir a fila.");
-    if(ativo)setErroCarregamento("");
-    if(!ativo)return;
-    setClinicaId(cid);
-    await carregarFila(cid);
-    // O Supabase é a fonte única. Não reimportar registros antigos durante a abertura da tela.
-  }catch(e){if(ativo){const msg=e instanceof Error?e.message:"Falha ao carregar fila de espera";setErroCarregamento(msg);toast.error(msg);}}
-  finally{if(ativo)setCarregando(false)}})();
-  let atualizando=false;
-  const atualizarFila=async()=>{
-    if(!ativo||atualizando||document.hidden)return;
-    atualizando=true;
-    try{
-      const {data:cid}=await (supabaseBanco as any).rpc("oricse_clinica_ativa_obter");
-      if(cid)await carregarFila(cid);
-    }catch(e){
-      if(ativo)console.error("Falha ao atualizar a fila:",e);
-    }finally{atualizando=false;}
-  };
-  const timer=window.setInterval(()=>void atualizarFila(),15000);
-  const aoFocar=()=>void atualizarFila();
-  window.addEventListener("focus",aoFocar);
-  return()=>{ativo=false;window.clearInterval(timer);window.removeEventListener("focus",aoFocar);};},[]);
+    if (jornadaRes.status === "fulfilled" && !jornadaRes.value.error && jornadaRes.value.data) {
+      setJornada(jornadaRes.value.data as JornadaTela);
+      setErroJornada(false);
+    } else {
+      setErroJornada(true);
+      if (jornadaRes.status === "fulfilled" && ["42501", "PGRST301"].includes(jornadaRes.value.error?.code)) {
+        setJornada({ equipe: [], pacientes: [] });
+      }
+    }
+    setCarregando(false);
+    setCarregandoJornada(false);
+  }
+  useEffect(() => {
+    let ativo = true;
+    let cid: string | null = null;
+    let atualizando = false;
+    (async () => {
+      try {
+        const { data: cidBanco, error } = await (supabaseBanco as any).rpc("oricse_clinica_ativa_obter");
+        if (error) throw error;
+        const contextoAdmin = lerContextoAdminClinica();
+        cid = contextoAdmin?.clinicaId || cidBanco as string | null;
+        if (contextoAdmin?.clinicaId && cidBanco !== contextoAdmin.clinicaId) {
+          const { data: registrada, error: erroRegistro } = await (supabaseBanco as any).rpc("oricse_clinica_ativa_definir", { p_clinica: contextoAdmin.clinicaId });
+          if (erroRegistro) throw erroRegistro;
+          cid = registrada;
+        }
+        if (!ativo) return;
+        if (!cid) throw Error("Escolha uma clínica na página Início antes de abrir a fila.");
+        setClinicaId(cid);
+        await carregarFila(cid);
+      } catch (e) {
+        if (ativo) {
+          setErroCarregamento(e instanceof Error ? e.message : "Falha ao carregar fila de espera.");
+          setErroJornada(true); setCarregando(false); setCarregandoJornada(false);
+        }
+      }
+    })();
+    const atualizarFila = async () => {
+      if (!ativo || !cid || atualizando || document.hidden) return;
+      atualizando = true;
+      try { await carregarFila(cid); } finally { atualizando = false; }
+    };
+    const timer = window.setInterval(() => void atualizarFila(), 15000);
+    const aoFocar = () => void atualizarFila();
+    window.addEventListener("focus", aoFocar);
+    return () => { ativo = false; ++requisicao.current; window.clearInterval(timer); window.removeEventListener("focus", aoFocar); };
+  }, []);
 
   const tutorSelecionado = useMemo(() => tutores.find((t)=>t.id===tutorId), [tutores,tutorId]);
   const codigoTutorItem = (item: ItemFila) => codigoTutor(tutores.find((tutor) => tutor.id === item.tutorId) || { id: item.tutorId, nome: item.tutorNome });
@@ -88,7 +117,6 @@ function FilaEspera() {
   }, [tutores,buscaTutor]);
   const animaisDoTutor = useMemo(() => animais.filter((a)=>a.tutorId===tutorId).sort((a,b)=>String(a.nome || "").localeCompare(String(b.nome || ""),"pt-BR")), [animais,tutorId]);
   const aguardando = useMemo(() => fila.filter((i)=>i.status==="Aguardando").sort((a,b)=>new Date(a.chegadaEm).getTime()-new Date(b.chegadaEm).getTime()), [fila]);
-  const chamados = useMemo(() => fila.filter((i)=>i.status==="Chamado").sort((a,b)=>new Date(b.chamadoEm||b.chegadaEm).getTime()-new Date(a.chamadoEm||a.chegadaEm).getTime()), [fila]);
 
   async function operar(acao:string,params:Record<string,unknown>={}){
     if(!clinicaId){toast.error("Clínica não identificada.");return false;}
@@ -113,22 +141,57 @@ function FilaEspera() {
     const sucesso=await operar("adicionar",{p_tutor:tutorId,p_animal:animalId,p_motivo:motivo.trim()});
     if(sucesso){limparTutor();setMotivo("");toast.success("Paciente registrado na fila.");}
   }
-  async function abrirFicha(item:ItemFila){
+  async function abrirFicha(item: Pick<ItemFila, "animalId">){
     if(!item.animalId)return toast.error("Este item da fila não possui um animal vinculado.");
     // Garante que o Admin abre a ficha dentro da mesma clínica da fila.
     const {error}=await (supabaseBanco as any).rpc("oricse_clinica_ativa_definir",{p_clinica:clinicaId});
     if(error)return toast.error(error.message||"Não foi possível preparar a ficha do animal.");
     void navigate({to:"/animal",search:{animalId:item.animalId} as never});
   }
-  async function chamar(id:string){const item=fila.find(i=>i.id===id);if(!item)return;const sucesso=await operar("chamar",{p_item:id});if(sucesso)await abrirFicha(item);}
-  async function voltarParaFila(id:string){await operar("voltar",{p_item:id});}
+  async function chamar(id:string){const item=fila.find(i=>i.id===id);if(!item)return;const sucesso=await operar("chamar",{p_item:id});if(sucesso)toast.success(`${item.animalNome} aparece em Após a chamada.`);}
   async function remover(id:string){const item=fila.find(i=>i.id===id);if(!item||!window.confirm(`Remover ${item.animalNome} da fila?`))return;await operar("remover",{p_item:id});}
+
+  async function atualizarJornada(item: PacienteJornada, evento: "alterado" | "encerrado" | "voltou", edicao?: { setor: string; responsavelId: string; proximoPasso: string }) {
+    if (!clinicaId || operando || erroJornada) return false;
+    setOperando(true);
+    try {
+      const { error } = await (supabaseBanco as any).rpc("oricse_fila_jornada_atualizar", {
+        p_clinica: clinicaId, p_item: item.id, p_chamado_em: item.chamadoEm, p_revisao: item.revisao,
+        p_evento: evento, ...(edicao ? { p_setor: edicao.setor, p_responsavel: edicao.responsavelId, p_proximo_passo: edicao.proximoPasso } : {}),
+      });
+      if (error) {
+        if (error.code === "40001") {
+          toast.error("A jornada mudou em outra tela. Confira os dados atuais.");
+          await carregarFila(clinicaId);
+        } else if (error.code === "22023") {
+          toast.error(error.message || "Confira os dados da jornada antes de salvar.");
+        } else {
+          toast.error("Não foi possível atualizar a jornada.");
+        }
+        return false;
+      }
+      await carregarFila(clinicaId);
+      toast.success(evento === "encerrado" ? "Acompanhamento encerrado na fila." : evento === "voltou" ? "Paciente voltou à fila de espera." : "Jornada atualizada.");
+      return true;
+    } catch {
+      toast.error("Sem conexão para atualizar a jornada. Confira os dados antes de tentar novamente.");
+      return false;
+    } finally {
+      setOperando(false);
+    }
+  }
+
+  async function historicoJornada(id: string) {
+    const { data, error } = await (supabaseBanco as any).rpc("oricse_fila_jornada_historico", { p_clinica: clinicaId, p_item: id });
+    if (error) throw error;
+    return data || [];
+  }
 
   const campo="min-h-11 w-full rounded-xl border bg-white px-3 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10";
 
   return <main className="mx-auto min-h-screen w-full max-w-[1500px] px-4 pb-28 pt-6 sm:px-6">
     <Link to="/recepcao" className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft size={18}/> Voltar para Recepção</Link>
-    <div className="mt-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-semibold uppercase tracking-wider text-primary">Recepção</p><h1 className="mt-1 text-3xl font-bold">Fila de espera</h1><p className="mt-1 text-muted-foreground">Pacientes que chegaram sem horário marcado e aguardam ser chamados.</p></div><div className="rounded-full bg-primary/10 px-4 py-2 text-sm font-bold text-primary">{erroCarregamento?"Indisponível":carregando?"Carregando…":`${aguardando.length} aguardando`}</div></div>
+    <div className="mt-4 flex flex-wrap items-end justify-between gap-3"><div><p className="text-sm font-semibold uppercase tracking-wider text-primary">Recepção</p><h1 className="mt-1 text-3xl font-bold">Fila de espera</h1><p className="mt-1 text-muted-foreground">Organize quem está na espera e acompanhe o paciente depois da chamada.</p></div><div className="rounded-full bg-primary/10 px-4 py-2 text-sm font-bold text-primary">{erroCarregamento?"Indisponível":carregando?"Carregando…":`${aguardando.length} aguardando`}</div></div>
 
     {erroCarregamento&&<div role="alert" className="mt-5 rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm"><strong>Não foi possível carregar a fila.</strong><p className="mt-1">{erroCarregamento}</p><Link to="/inicio" className="mt-2 inline-block font-semibold underline">Selecionar clínica no Início</Link></div>}
     <section className="mt-6 rounded-2xl border bg-card p-4 shadow-sm sm:p-5">
@@ -174,6 +237,6 @@ function FilaEspera() {
           </div>}
     </section>
 
-    {chamados.length>0&&<section className="mt-5 overflow-hidden rounded-2xl border bg-card shadow-sm"><div className="border-b px-4 py-3 sm:px-5"><h2 className="font-bold">Chamados recentemente</h2></div><div className="divide-y">{chamados.slice(0,20).map((item)=><div key={item.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5"><div><div className="font-semibold">{emojiEspecie(item.especie)} {item.animalNome} <span className="font-normal text-muted-foreground">· {item.tutorNome}{codigoTutorItem(item) && <span className="ml-1 font-mono text-primary">{codigoTutorItem(item)}</span>}</span></div><div className="text-xs text-muted-foreground">Chegou {hora(item.chegadaEm)} · chamado {item.chamadoEm?hora(item.chamadoEm):"agora"}{item.motivo?` · ${item.motivo}`:""}</div></div><div className="flex gap-2"><span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800">Chamado</span><button type="button" onClick={()=>void voltarParaFila(item.id)} disabled={operando} className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold"><RotateCcw size={13}/> Voltar à fila</button><button type="button" onClick={()=>void abrirFicha(item)} disabled={operando} className="rounded-lg border px-3 py-1.5 text-xs font-semibold">Abrir ficha</button></div></div>)}</div></section>}
+    <JornadaPacientes dados={jornada} carregando={carregandoJornada} indisponivel={erroJornada} operando={operando} abrirFicha={abrirFicha} atualizar={atualizarJornada} historico={historicoJornada}/>
   </main>;
 }

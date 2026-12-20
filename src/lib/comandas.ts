@@ -49,6 +49,7 @@ export type ItemComanda = {
   criadoEm: string;
   criadoPor: string;
   catalogoItemId?: string;
+  origemAtendimento?: import("@/lib/conferencia-comanda").OrigemItemAtendimento;
   vendaPorPeso?: boolean;
   precoPorPeso?: import("@/lib/preco-por-peso").AprovacaoPrecoPeso;
   tipo?: "servico" | "produto" | "avulso";
