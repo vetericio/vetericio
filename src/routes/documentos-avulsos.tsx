@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, FileText, Search } from "lucide-react";
 import { useEffect, useState } from "react";
-import { ModelosClinicosAtendimento } from "@/components/ModelosClinicosAtendimento";
+import { carregarModelosClinicos, ModelosClinicosAtendimento, type IdentificacaoAvulsa, type ModeloClinico } from "@/components/ModelosClinicosAtendimento";
 import { usePermissoes } from "@/hooks/usePermissoes";
-import { supabaseBanco } from "@/integrations/supabase/client";
+import { supabase, supabaseBanco } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/documentos-avulsos")({ component: DocumentosAvulsos });
 
@@ -19,8 +19,56 @@ function DocumentosAvulsos() {
 }
 
 function Emissao({ clinicaId }: { clinicaId: string }) {
+  const [modelos, setModelos] = useState<ModeloClinico[] | null>(null);
+  const [erro, setErro] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
+  const [modeloId, setModeloId] = useState("");
+  useEffect(() => {
+    let ativo = true;
+    async function carregar() {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!data.session?.access_token) throw new Error("Sessão expirada.");
+        const lista = await carregarModelosClinicos(clinicaId, data.session.access_token);
+        if (ativo) setModelos(lista);
+      } catch {
+        if (ativo) setErro(true);
+      }
+    }
+    void carregar();
+    return () => { ativo = false; };
+  }, [clinicaId, tentativa]);
+  const modelo = modelos?.find(m => m.id === modeloId);
+  return <main className="mx-auto min-h-screen w-full max-w-4xl space-y-5 px-4 pb-28 pt-6 sm:px-6">
+    <header className="flex items-start gap-3">
+      <div className="rounded-xl bg-primary/10 p-2.5 text-primary"><FileText size={22} aria-hidden="true" /></div>
+      <div><h1 className="text-2xl font-bold sm:text-3xl">Documentos avulsos</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Escolha o documento. Depois, busque um paciente ou preencha os dados na hora.</p></div>
+    </header>
+    <section className="space-y-2 rounded-xl border bg-card p-4">
+      <label htmlFor="modelo-avulso" className="block text-sm font-semibold">1. Escolha o documento</label>
+      <select id="modelo-avulso" disabled={!modelos} value={modeloId}
+        onChange={e => {
+          if (modeloId && !window.confirm("Trocar de documento? Os campos não salvos serão descartados.")) return;
+          setModeloId(e.target.value);
+        }}
+        className="min-h-11 w-full rounded-lg border bg-background px-3 text-sm">
+        <option value="">{modelos ? "Selecione um documento" : "Seleção indisponível"}</option>
+        {modelos?.map(m => <option key={m.id} value={m.id}>{m.nome}{m.versao ? ` · v${m.versao}` : ""}</option>)}
+      </select>
+      {erro ? <p role="alert" className="text-sm">Não foi possível carregar os documentos. <button type="button" className="font-semibold underline" onClick={() => { setErro(false); setTentativa(n => n + 1); }}>Tentar novamente</button></p>
+        : !modelos && <p role="status" className="text-sm text-muted-foreground">Carregando documentos…</p>}
+    </section>
+    {modelo && <SelecionarPaciente key={modelo.id} clinicaId={clinicaId} modelo={modelo}/>}
+  </main>;
+}
+
+function SelecionarPaciente({ clinicaId, modelo }: { clinicaId: string; modelo: ModeloClinico }) {
   const [busca, setBusca] = useState("");
   const [animal, setAnimal] = useState<Paciente | null>(null);
+  const [modo, setModo] = useState<"cadastro" | "manual">("cadastro");
+  const [manual, setManual] = useState<IdentificacaoAvulsa | null>(null);
+  const [rascunho, setRascunho] = useState<Record<string, string>>({});
   const [lista, setLista] = useState<Paciente[]>([]);
   const [estado, setEstado] = useState<"aguardando" | "carregando" | "ok" | "erro">("aguardando");
   const [tentativa, setTentativa] = useState(0);
@@ -28,7 +76,7 @@ function Emissao({ clinicaId }: { clinicaId: string }) {
   useEffect(() => {
     const termo = busca.trim().replace(/[%_\\]/g, "");
     setLista([]);
-    if (animal || termo.length < 2) {setEstado("aguardando");return;}
+    if (modo !== "cadastro" || animal || termo.length < 2) {setEstado("aguardando");return;}
     const controle = new AbortController();
     setEstado("carregando");
     const timer = window.setTimeout(async () => {
@@ -54,21 +102,28 @@ function Emissao({ clinicaId }: { clinicaId: string }) {
       }
     }, 300);
     return () => {window.clearTimeout(timer);controle.abort();};
-  }, [animal, busca, clinicaId, tentativa]);
+  }, [animal, busca, clinicaId, tentativa, modo]);
 
-  return <main className="mx-auto min-h-screen w-full max-w-4xl space-y-5 px-4 pb-28 pt-6 sm:px-6">
-    <header className="flex items-start gap-3">
-      <div className="rounded-xl bg-primary/10 p-2.5 text-primary"><FileText size={22} aria-hidden="true" /></div>
-      <div><h1 className="text-2xl font-bold sm:text-3xl">Documentos avulsos</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Emita documentos sem abrir uma consulta. Escolha o animal e depois o modelo.</p></div>
-    </header>
-    {animal ? <>
+  return <>
+    {animal || manual ? <>
       <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-lg border bg-card px-3 text-sm font-medium"
-        onClick={() => {if (window.confirm("Trocar de animal? Os campos não salvos deste documento serão descartados.")) setAnimal(null);}}>
-        <ArrowLeft size={16} /> Trocar animal
+        onClick={() => {
+          if (window.confirm("Voltar aos dados do paciente? Os campos não salvos do documento serão descartados.")) {
+            setAnimal(null); setManual(null);
+          }
+        }}>
+        <ArrowLeft size={16} /> {animal ? "Trocar paciente" : "Voltar aos dados do paciente"}
       </button>
-      <ModelosClinicosAtendimento key={animal.id} animalId={animal.id} clinicaId={clinicaId}/>
+      <ModelosClinicosAtendimento animalId={animal?.id} clinicaId={clinicaId} modeloAvulso={modelo} identificacaoAvulsa={manual ?? undefined}/>
     </> : <section className="space-y-3 rounded-xl border bg-card p-4">
+      <h2 className="text-sm font-semibold">2. Identifique o paciente</h2>
+      <div role="group" aria-label="Como preencher os dados do paciente" className="flex flex-wrap gap-2">
+        {([["cadastro", "Buscar paciente cadastrado"], ["manual", "Preencher na hora"]] as const).map(([valor, rotulo]) =>
+          <button type="button" key={valor} aria-pressed={modo === valor}
+            onClick={() => setModo(valor)}
+            className="min-h-11 rounded-lg border px-3 text-sm font-medium aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary">{rotulo}</button>)}
+      </div>
+      {modo === "manual" ? <FormularioAvulso modelo={modelo} rascunho={rascunho} atualizarRascunho={setRascunho} onContinuar={setManual}/> : <>
       <label htmlFor="busca-animal-documento" className="block text-sm font-semibold">Buscar pelo nome do animal</label>
       <div className="flex items-center gap-2 rounded-lg border bg-background px-3">
         <Search size={17} aria-hidden="true" className="shrink-0 text-muted-foreground"/>
@@ -86,6 +141,82 @@ function Emissao({ clinicaId }: { clinicaId: string }) {
           <span className="block text-xs text-muted-foreground">{p.especie ? p.especie + " · " : ""}Tutor: {p.tutor}</span>
         </button></li>)}
       </ul>}
+      </>}
     </section>}
-  </main>;
+  </>;
+}
+
+
+function FormularioAvulso({ modelo, rascunho, atualizarRascunho, onContinuar }: {
+  modelo: ModeloClinico;
+  rascunho: Record<string, string>;
+  atualizarRascunho: (dados: Record<string, string>) => void;
+  onContinuar: (dados: IdentificacaoAvulsa) => void;
+}) {
+  const exigeEndereco = Boolean(modelo.vacinacao || modelo.tipoTermo);
+  const transito = modelo.vacinacao === "transito";
+  const [erro, setErro] = useState("");
+  const camposEndereco = [
+    ["logradouro", "Rua / Avenida"], ["numero", "Número"], ["bairro", "Bairro"],
+    ["cidade", "Cidade"], ["uf", "UF"], ["cep", "CEP"],
+  ] as const;
+  return <form className="space-y-4" onChange={e => {
+    const valores = Object.fromEntries(Array.from(new FormData(e.currentTarget), ([campo, valor]) => [campo, String(valor)]));
+    atualizarRascunho(valores);
+  }} onSubmit={e => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const campo = (nome: string) => String(fd.get(nome) ?? "").trim();
+    const nome = campo("paciente"), especie = campo("especie"), tutor = campo("tutor");
+    const enderecoCompleto = camposEndereco.every(([chave]) => Boolean(campo(chave)));
+    if (!nome || !especie || !tutor || (exigeEndereco && (!campo("cpf") || !enderecoCompleto))) {
+      setErro("Preencha os campos obrigatórios de identificação."); return;
+    }
+    setErro("");
+    const endereco = [
+      [campo("logradouro"), campo("numero")].filter(Boolean).join(", "),
+      campo("bairro"), [campo("cidade"), campo("uf").toUpperCase()].filter(Boolean).join("/"), campo("cep"),
+    ].filter(Boolean).join(" · ");
+    onContinuar({
+      animal: { nome, especie, raca: campo("raca"), sexo: campo("sexo"), peso: campo("peso"),
+        idade: "", nascimento: campo("nascimento"), pelagem: campo("pelagem"), castrado: "", microchip: campo("microchip") },
+      tutor: { nome: tutor, nascimento: "", telefone: campo("telefone"), cpf: campo("cpf"), endereco, enderecoCompleto },
+    });
+  }}>
+    <p className="text-sm text-muted-foreground">Os dados entram apenas no PDF. Nenhum cadastro será criado.</p>
+    <div className="grid gap-3 sm:grid-cols-2">
+      <CampoAvulso id="paciente" value={rascunho.paciente} label="Nome do paciente" required />
+      {transito ? <label className="block text-sm font-medium">Espécie *
+        <select name="especie" required defaultValue={rascunho.especie ?? ""} className="mt-1 min-h-11 w-full rounded-lg border bg-background px-3 font-normal">
+          <option value="" disabled>Selecione</option><option>Cão</option><option>Gato</option>
+        </select>
+      </label> : <CampoAvulso id="especie" value={rascunho.especie} label="Espécie" required />}
+      <CampoAvulso id="raca" value={rascunho.raca} label="Raça" />
+      <CampoAvulso id="sexo" value={rascunho.sexo} label="Sexo" />
+      <CampoAvulso id="nascimento" value={rascunho.nascimento} label="Data de nascimento do paciente" type="date" />
+      <CampoAvulso id="pelagem" value={rascunho.pelagem} label="Pelagem" />
+      <CampoAvulso id="peso" value={rascunho.peso} label="Peso (kg)" inputMode="decimal" />
+      <CampoAvulso id="microchip" value={rascunho.microchip} label="Microchip" />
+      <CampoAvulso id="tutor" value={rascunho.tutor} label="Nome completo do responsável" required />
+      <CampoAvulso id="cpf" value={rascunho.cpf} label="CPF do responsável" inputMode="numeric" required={exigeEndereco} />
+      <CampoAvulso id="telefone" value={rascunho.telefone} label="Telefone do responsável" type="tel" />
+    </div>
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-semibold">Endereço do responsável{!exigeEndereco && " (opcional)"}</legend>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {camposEndereco.map(([id, label]) => <CampoAvulso key={id} id={id} value={rascunho[id]} label={label} required={exigeEndereco} />)}
+      </div>
+    </fieldset>
+    {erro && <p role="alert" className="text-sm text-destructive">{erro}</p>}
+    <button type="submit" className="min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground">Continuar para o documento</button>
+  </form>;
+}
+
+function CampoAvulso({ id, label, required, type = "text", inputMode, value }: {
+  id: string; label: string; required?: boolean; type?: string; inputMode?: "numeric" | "decimal"; value?: string;
+}) {
+  return <label className="block text-sm font-medium">{label}{required ? " *" : ""}
+    <input name={id} defaultValue={value ?? ""} type={type} required={required} inputMode={inputMode} maxLength={id === "uf" ? 2 : 120}
+      className="mt-1 min-h-11 w-full rounded-lg border bg-background px-3 font-normal" />
+  </label>;
 }

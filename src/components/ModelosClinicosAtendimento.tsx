@@ -20,8 +20,37 @@ import { criarPdfComModelo, prepararPapelDocumento } from "@/lib/modelos-documen
 
 type TipoClinico = "pedido" | "documento" | "termo";
 type PadraoClinico = Awaited<ReturnType<typeof obterModeloDocumentoEmissao>>;
-type Modelo = { id: string; nome: string; categoria: string; texto: string; versao: number; tipoTermo?: CodigoTermoClinico; vacinacao?: TipoDocumentoVacinacao };
+export type ModeloClinico = { id: string; nome: string; categoria: string; texto: string; versao: number; tipoTermo?: CodigoTermoClinico; vacinacao?: TipoDocumentoVacinacao };
 type Contexto = Awaited<ReturnType<typeof obterDadosReceituario>>;
+export type IdentificacaoAvulsa = {
+  animal: Omit<NonNullable<Contexto["animal"]>, "id">;
+  tutor: Omit<NonNullable<Contexto["tutor"]>, "id">;
+};
+
+export async function carregarModelosClinicos(clinicaId: string, accessToken: string): Promise<ModeloClinico[]> {
+  const [lista, termos] = await Promise.all([
+    listarModelosClinicos({ data: {accessToken, clinicaId} }),
+    obterTermosClinicosParaEmissao({ data: {accessToken, clinicaId} })
+      .catch(() => ({situacao: "aguardando_homologacao" as const, modelos: []})),
+  ]);
+  // Receitas usam o fluxo próprio de assinatura e geração.
+  return [
+    ...MODELOS_BASE_CLINICOS.map(base => ({
+      ...base, versao: 0,
+      ...("vacinacao" in base ? { texto: base.vacinacao === "vacina"
+        ? "Declaro que as vacinas indicadas abaixo foram aplicadas no animal identificado."
+        : "Declaro que examinei o animal identificado e que ele está clinicamente apto para o trânsito nacional na data da avaliação." }
+        : { nome: DOCUMENTOS[base.categoria].titulo, texto: DOCUMENTOS[base.categoria].exemplo }),
+    })),
+    ...lista.filter(item => item.categoria !== "receita" && !MODELOS_BASE_CLINICOS.some(base => base.id === item.id)),
+    ...termos.modelos.map(item => ({ ...item, tipoTermo: item.tipoTermo as CodigoTermoClinico })),
+  ];
+}
+
+function textoInicialModelo(m: ModeloClinico, dados: Contexto, configuracao: PadraoClinico) {
+  const base = !m.vacinacao && MODELOS_BASE_CLINICOS.some(item => item.id === m.id);
+  return preencher(extrairCorpoModeloClinico(base && configuracao.modelo.texto ? configuracao.modelo.texto : m.texto), dados, configuracao.identidade);
+}
 
 function preencher(texto: string, dados: Contexto, identidade?: PadraoClinico["identidade"]) {
   const valores: Record<string,string> = {
@@ -38,12 +67,14 @@ function preencher(texto: string, dados: Contexto, identidade?: PadraoClinico["i
   };
   return preencherTextoDocumento(texto, valores);
 }
-export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaId: clinicaEsperada }: { animalId?: string; clinicaId?: string } = {}) {
+export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaId: clinicaEsperada, modeloAvulso, identificacaoAvulsa }: {
+  animalId?: string; clinicaId?: string; modeloAvulso?: ModeloClinico; identificacaoAvulsa?: IdentificacaoAvulsa;
+} = {}) {
   const { adminGlobal, pode } = usePermissoes();
   const podeEmitirVacinas = adminGlobal || pode("consultorio.receituario");
   const demoAlvorada = useDemoAlvorada();
   const [profissional,setProfissional] = useState<Awaited<ReturnType<typeof obterAutorClinico>> | null>(null);
-  const [modelos,setModelos] = useState<Modelo[]>([]);
+  const [modelos,setModelos] = useState<ModeloClinico[]>([]);
   const [dados,setDados] = useState<Contexto | null>(null);
   const [selecionado,setSelecionado] = useState("");
   const [conteudo,setConteudo] = useState("");
@@ -69,47 +100,52 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
     (async () => {
       try {
         const params = new URLSearchParams(window.location.search);
-        const animalId = animalEscolhido || params.get("animalId") || undefined;
-        const tutorId = animalEscolhido ? undefined : params.get("tutorId") || undefined;
-        if (!animalId) throw new Error("Abra esta página pelo atendimento de um animal para preencher e arquivar documentos.");
+        const animalId = animalEscolhido || (!modeloAvulso ? params.get("animalId") : undefined) || undefined;
+        const tutorId = !modeloAvulso && !animalEscolhido ? params.get("tutorId") || undefined : undefined;
+        if (!animalId && !(identificacaoAvulsa && clinicaEsperada && modeloAvulso)) {
+          throw new Error("Abra esta página pelo atendimento de um animal para preencher e arquivar documentos.");
+        }
         const { data: sessao } = await supabase.auth.getSession();
-        if (!sessao.session?.access_token) throw new Error("Sessão expirada. Faça login novamente.");
-        const contexto = await obterDadosReceituario({data:{
-          accessToken:sessao.session.access_token,
-          animalId, ...(tutorId ? { tutorId } : {}),
-        }});
-        if (!contexto.animal?.id || !contexto.clinicaId) throw new Error("Animal e clínica não identificados.");
-        if (clinicaEsperada && contexto.clinicaId !== clinicaEsperada) throw new Error("O animal não pertence à clínica selecionada.");
-        const [lista, autor, termos] = await Promise.all([
-          listarModelosClinicos({data:{
-            accessToken:sessao.session.access_token, clinicaId:contexto.clinicaId,
-          }}),
+        const accessToken = sessao.session?.access_token;
+        if (!accessToken) throw new Error("Sessão expirada. Faça login novamente.");
+        let contexto = animalId ? await obterDadosReceituario({ data: {
+          accessToken, animalId, ...(tutorId ? { tutorId } : {}),
+        } }) : null;
+        if (animalId && (!contexto?.animal?.id || !contexto.clinicaId)) throw new Error("Animal e clínica não identificados.");
+        if (contexto && clinicaEsperada && contexto.clinicaId !== clinicaEsperada) throw new Error("O animal não pertence à clínica selecionada.");
+        const clinicaId = contexto?.clinicaId || clinicaEsperada;
+        if (!clinicaId) throw new Error("Clínica não identificada.");
+        const [lista, autor, configuracao] = await Promise.all([
+          modeloAvulso ? Promise.resolve([modeloAvulso]) : carregarModelosClinicos(clinicaId, accessToken),
           obterAutorClinico(),
-          obterTermosClinicosParaEmissao({data:{
-            accessToken:sessao.session.access_token, clinicaId:contexto.clinicaId,
-          }}).catch(() => ({situacao:"aguardando_homologacao" as const, modelos: []})),
+          modeloAvulso ? obterModeloDocumentoEmissao({ data: {
+            accessToken, clinicaId, tipo: modeloAvulso.vacinacao === "vacina" ? "vacina" : modeloAvulso.categoria as TipoClinico,
+          } }) : Promise.resolve(null),
         ]);
         if (!ativo) return;
+        if (!contexto && identificacaoAvulsa && configuracao) {
+          contexto = {
+            clinicaId, clinicaNome: configuracao.identidade.nome, clinicaEndereco: configuracao.identidade.endereco,
+            animal: { ...identificacaoAvulsa.animal, id: "" },
+            tutor: { ...identificacaoAvulsa.tutor, id: "" }, tutorId: "",
+          };
+        }
+        if (!contexto) throw new Error("Identificação do paciente não encontrada.");
         setDados(contexto);
         setProfissional(autor);
-        // Receitas usam o fluxo próprio com assinatura e controles especiais.
-        setModelos([
-          ...MODELOS_BASE_CLINICOS.map(base => ({
-            ...base, versao: 0,
-            ...("vacinacao" in base ? { texto: base.vacinacao === "vacina"
-              ? "Declaro que as vacinas indicadas abaixo foram aplicadas no animal identificado."
-              : "Declaro que examinei o animal identificado e que ele está clinicamente apto para o trânsito nacional na data da avaliação." }
-              : { nome: DOCUMENTOS[base.categoria].titulo, texto: DOCUMENTOS[base.categoria].exemplo }),
-          })),
-          ...lista.filter((item) => item.categoria !== "receita" && !MODELOS_BASE_CLINICOS.some(base => base.id === item.id)),
-          ...termos.modelos.map((item) => ({...item,tipoTermo:item.tipoTermo as CodigoTermoClinico})),
-        ]);
+        setModelos(lista);
+        if (modeloAvulso && configuracao) {
+          const texto = textoInicialModelo(modeloAvulso, contexto, configuracao);
+          setSelecionado(modeloAvulso.id); setPadrao(configuracao);
+          setTextoInicial(texto); setConteudo(texto);
+          setReferencia({ id: modeloAvulso.id, versao: modeloAvulso.versao });
+        }
       } catch(e) {
         if (ativo) setErro(e instanceof Error ? e.message : "Não foi possível carregar os modelos.");
       } finally { if (ativo) setCarregando(false); }
     })();
     return () => { ativo = false; };
-  }, [animalEscolhido, clinicaEsperada]);
+  }, [animalEscolhido, clinicaEsperada, modeloAvulso, identificacaoAvulsa]);
 
   const modelosVisiveis = useMemo(() => modelos.filter(item => !item.vacinacao || podeEmitirVacinas), [modelos, podeEmitirVacinas]);
   const modelo = useMemo(() => modelosVisiveis.find((item) => item.id === selecionado), [modelosVisiveis,selecionado]);
@@ -124,8 +160,7 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
       const configuracao = m ? await obterModeloDocumentoEmissao({ data: {
         accessToken: sessao.session.access_token, clinicaId: dados.clinicaId, tipo: m.vacinacao === "vacina" ? "vacina" : m.categoria as TipoClinico,
       } }) : null;
-      const base = m && !m.vacinacao && MODELOS_BASE_CLINICOS.some(item => item.id === m.id);
-      const texto = m ? preencher(extrairCorpoModeloClinico(base && configuracao?.modelo.texto ? configuracao.modelo.texto : m.texto), dados, configuracao?.identidade) : "";
+      const texto = m && configuracao ? textoInicialModelo(m, dados, configuracao) : "";
       setSelecionado(id);
       setPadrao(configuracao);
       setTextoInicial(texto);
@@ -168,7 +203,7 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
   }
   async function exportar(arquivar: boolean) {
     if (demoAlvorada) return void toast.info(AVISO_DEMO_DOCUMENTOS);
-    if (!modelo || !padrao || !dados?.animal?.id || !dados.clinicaId) return;
+    if (!modelo || !padrao || !dados?.animal || !dados.clinicaId || (arquivar && !dados.animal.id)) return;
     if (!conteudo.trim()) return toast.error("Preencha o conteúdo antes de gerar o documento.");
     if (pendencias.length) return toast.error("Preencha os campos pendentes antes de gerar: " + [...new Set(pendencias)].join(", "));
     if (conteudo.length > 25000) return toast.error("Documento acima do limite de 25 mil caracteres.");
@@ -325,16 +360,16 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
   return <section className="mt-5 rounded-xl border bg-card p-4 sm:p-5">
     <div className="mb-4 flex items-start gap-2">
       <FileText size={20} className="mt-0.5 text-primary"/>
-      <div><h2 className="text-lg font-semibold">Modelos da clínica</h2>
+      <div><h2 className="text-lg font-semibold">{modeloAvulso?.nome ?? "Modelos da clínica"}</h2>
         <p className="text-sm text-muted-foreground">Paciente: <strong>{dados?.animal?.nome}</strong> · Tutor: <strong>{dados?.tutor?.nome || "Não informado"}</strong>. Confira os dados antes de gerar.</p>
       </div>
     </div>
-    <label className="block text-sm font-medium">Escolher modelo
+    {!modeloAvulso && <label className="block text-sm font-medium">Escolher modelo
       <select value={selecionado} disabled={abrindoModelo || emitindo} onChange={(e) => void escolher(e.target.value)} className="mt-1 min-h-11 w-full rounded-lg border bg-background px-3 font-normal">
         <option value="">Selecione um documento...</option>
         {modelosVisiveis.map((m)=><option value={m.id} key={m.id}>{m.nome}{m.versao ? ` · v${m.versao}` : " · Padrão da clínica"}</option>)}
       </select>
-    </label>
+    </label>}
     {!modelosVisiveis.length && <p className="mt-3 text-sm text-muted-foreground">Nenhum modelo clínico disponível. O administrador ou RT pode criar modelos nas Configurações da Clínica.</p>}
     {abrindoModelo && <p role="status" className="mt-3 text-sm">Carregando modelo…</p>}
     {modelo && !abrindoModelo && <div className="mt-4 space-y-3">
@@ -390,15 +425,15 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
       </label>}
       {pendencias.length > 0 && <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Campos a preencher: {[...new Set(pendencias)].join(", ")}</p>}
       {!demoAlvorada && <>
-      <p className="text-xs text-muted-foreground">O rascunho permanece privado. Para registrar uma emissão, assine o PDF pelo procedimento adequado, importe o arquivo assinado e confirme. Assinatura gráfica não equivale à certificação digital.</p>
-      {modelo.vacinacao === "vacina" && <p className="text-sm text-muted-foreground">
+      {identificacaoAvulsa ? <p className="text-xs text-muted-foreground">Os dados preenchidos são usados só neste PDF. Baixe para conferir e assinar; sem cadastro, o documento não é anexado a prontuário nem enviado ao Portal do Tutor.</p> : <p className="text-xs text-muted-foreground">O rascunho permanece privado. Para registrar uma emissão, assine o PDF pelo procedimento adequado, importe o arquivo assinado e confirme. Assinatura gráfica não equivale à certificação digital.</p>}
+      {!identificacaoAvulsa && modelo.vacinacao === "vacina" && <p className="text-sm text-muted-foreground">
         Após assinar, registre uma cópia no prontuário e entregue outra ao responsável, em papel ou em formato digital. Se usar o Portal do Tutor, libere o arquivo assinado depois de registrar.
       </p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={emitindo || !perfilCompleto || Boolean(pendencias.length)} onClick={()=>void exportar(false)} className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-semibold disabled:opacity-50"><FileDown size={17}/> Baixar PDF</button>
-        <button type="button" disabled={emitindo || !perfilCompleto || Boolean(pendencias.length)} onClick={()=>void exportar(true)} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"><Save size={17}/>{emitindo?"Processando...":"Arquivar rascunho"}</button>
+        {!identificacaoAvulsa && <button type="button" disabled={emitindo || !perfilCompleto || Boolean(pendencias.length)} onClick={()=>void exportar(true)} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"><Save size={17}/>{emitindo?"Processando...":"Arquivar rascunho"}</button>}
       </div>
-      <div className="mt-4 space-y-3 border-t pt-4">
+      {!identificacaoAvulsa && <div className="mt-4 space-y-3 border-t pt-4">
         <div className="flex items-start gap-2"><FileCheck2 className="mt-0.5 text-primary" size={19}/>
           <div><h3 className="font-semibold">Assinar e registrar a emissão</h3>
             <p className="text-xs text-muted-foreground">1. Baixe o PDF acima. 2. Assine na ferramenta ORICSE ou externamente. 3. Importe o PDF assinado. 4. Revise e registre.</p></div>
@@ -434,7 +469,7 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
             {publicando?"Atualizando...":registro.visivel?"Ocultar do Portal do Tutor":"Liberar no Portal do Tutor"}
           </button>
         </div>}
-      </div>
+      </div>}
       </>}
     </div>}
   </section>;
