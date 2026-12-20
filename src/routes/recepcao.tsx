@@ -433,7 +433,7 @@ export function Recepcao() {
                   </div>;
                 })}
               </div>
-              <Link to="/fila-espera" className="m-3 flex min-h-10 items-center justify-center rounded-xl bg-primary px-3 text-sm font-bold text-primary-foreground">Abrir fila completa</Link>
+              <Link to="/fila-espera" className="m-3 flex min-h-10 items-center justify-center rounded-xl bg-primary px-3 text-sm font-bold text-primary-foreground">Fila e jornada dos pacientes</Link>
             </aside>
           ) : (
             <button type="button" onClick={() => setFilaVisivel(true)} className="mb-1 inline-flex w-fit items-center gap-2 rounded-xl border bg-white px-3 py-2 text-sm font-semibold shadow-sm"><Eye size={17} className="text-primary"/> Mostrar fila de espera</button>

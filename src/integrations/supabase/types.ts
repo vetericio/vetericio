@@ -3543,6 +3543,10 @@ export type Database = {
         Args: { p_clinica: string; p_origem: string; p_tipo: string; p_registros: Json; p_importar?: boolean }
         Returns: { status: "novo" | "existente" | "importado" | "pendente"; motivo: string; animalId?: string; registroId?: string }[]
       }
+      oricse_atendimento_servico_agendado: {
+        Args: { p_agendamento: string; p_animal: string; p_clinica: string }
+        Returns: Json
+      }
       oricse_finalizar_atendimento: {
         Args: { p_clinica: string; p_animal: string; p_agendamento: string | null; p_registro: string; p_data: string; p_detalhe: string; p_dados: Json; p_peso: number | null; p_itens: Json }
         Returns: { comandaId: string; numero: number; saldo: number }

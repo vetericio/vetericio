@@ -9,6 +9,13 @@ const agenda = "00000000-0000-4000-8000-000000000003",
   tutor = "00000000-0000-4000-8000-000000000004";
 const animal = "00000000-0000-4000-8000-000000000005",
   servico = "00000000-0000-4000-8000-000000000006";
+const irmao="00000000-0000-4000-8000-000000000070";
+const outroTutor="00000000-0000-4000-8000-000000000071";
+const intruso="00000000-0000-4000-8000-000000000072";
+const uidEquipe="00000000-0000-4000-8000-000000000012";
+const uidTutor="00000000-0000-4000-8000-000000000073";
+const uidOutro="00000000-0000-4000-8000-000000000074";
+
 const clinicoAtivo="00000000-0000-4000-8000-000000000007";
 const clinicoInativo="00000000-0000-4000-8000-000000000008";
 const banhoCatalogo="00000000-0000-4000-8000-000000000009";
@@ -27,9 +34,9 @@ test(
       await db.exec(`
       create role anon; create role authenticated; create role service_role;
       create schema auth; grant usage on schema auth to authenticated,service_role;
-      create function auth.uid() returns uuid language sql stable as $$ select '00000000-0000-4000-8000-000000000012'::uuid $$;
+      create function auth.uid() returns uuid language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claim.sub',true),''),'${uidEquipe}')::uuid $$;
       create function public.oricse_usuario_pode_permissao(uuid,text) returns boolean language sql stable as $$
-        select case when $1='${c}' then $2 in ('recepcao.agenda','hotelzinho.operar') else null end
+        select case when $1='${c}' and auth.uid()='${uidEquipe}' then $2 in ('recepcao.agenda','hotelzinho.operar') else null end
       $$;
       create function public.oricse_clinica_ativa_obter() returns uuid language sql stable as $$
         select '${c}'::uuid
@@ -63,7 +70,11 @@ test(
       create table oricse_caixa_lancamentos(clinica_id uuid,agendamento_banho_tosa_id uuid,tipo text,status text);
       insert into clinicas values ('${c}'),('${outra}');
       insert into tutores values ('${tutor}','${c}','João Teste','DEMO01','31999901234');
-      insert into oricse_animais values ('${animal}','${c}','${tutor}','Pistache','Cão');
+      insert into tutores values ('${outroTutor}','${c}','Outro tutor','DEMO02',null);
+      insert into oricse_animais values
+        ('${animal}','${c}','${tutor}','Pistache','Cão'),
+        ('${irmao}','${c}','${tutor}','Amora','Gato'),
+        ('${intruso}','${c}','${outroTutor}','Maçã','Gato');
       insert into oricse_agendas_online values ('${agenda}','${c}','Consultório','America/Sao_Paulo','08:00','20:00',array[0,1,2,3,4,5,6],30);
       insert into oricse_banho_tosa_servicos values ('${servico}','${c}','Banho teste',true,30,9900);
       grant select on tutores,oricse_animais,oricse_agendas_online,oricse_banho_tosa_servicos,oricse_banho_tosa_agendamentos to authenticated;
@@ -75,6 +86,7 @@ test(
         "20261128210000_oricse_agenda_operacional.sql",
         "20261128212000_oricse_banho_agenda_series.sql",
         "20261210182345_agenda_servicos_clinicos.sql",
+        "20261220132500_oricse_agenda_varios_pets.sql",
       ]) {
         if(migration==="20261210182345_agenda_servicos_clinicos.sql"){
           // Reproduz a ACL da assinatura antiga em produção, sem privilégios-padrão nos objetos novos.
@@ -102,7 +114,7 @@ test(
       );
 
       const search = await db.query("select * from oricse_agenda_buscar_pacientes($1,'JOAO')", [c]);
-      assert.equal(search.rows[0].pet_nome, "Pistache");
+      assert.deepEqual(search.rows.map(r=>r.pet_nome), ["Amora", "Pistache"]);
       assert.equal(
         (await db.query("select * from oricse_agenda_buscar_pacientes($1,'JOAO')", [outra])).rows
           .length,
@@ -259,6 +271,71 @@ test(
         ).rows[0].inicio.toISOString(),
         lista[1].inicio.toISOString(),
       );
+      // Recepção: um envio para dois pets, duas fichas/horários independentes.
+      const dataPets = dbDate(50);
+      await db.exec("reset role");
+      await db.query("update oricse_catalogo_itens set ativo=true where id=$1",[clinicoAtivo]);
+      await db.exec("set role authenticated");
+      const item = (pet, hora, tipo="Consulta", duracao=30, obs="") =>
+        ({animal:pet,hora,tipo,duracao,pagamento:"Pendente",obs});
+      const casal = [item(animal,"09:00"),{...item(irmao,"09:30","Vacina",15,"Agendamento de teste"),servico:clinicoAtivo}];
+      const multipet = (horarios, clinica=c) => db.query(
+        "select oricse_agenda_salvar_varios_pets($1,$2,$3,$4,$5::jsonb) n",
+        [clinica,agenda,tutor,dataPets,JSON.stringify(horarios)]);
+      const horariosPets = () => db.query(
+        "select id,animal_id,serie_id,tipo,estado,inicio,observacoes,dados from oricse_agendamentos_online where (inicio at time zone 'America/Sao_Paulo')::date=$1 order by inicio",
+        [dataPets]).then(v=>v.rows);
+      await assert.rejects(multipet(casal,outra),{code:"42501"});
+      await assert.rejects(multipet([casal[0],item(intruso,"09:30")]),/tutor e um animal vinculados/);
+      await assert.rejects(multipet([casal[0],item(animal,"09:30")]),/pet diferente/);
+      await assert.rejects(multipet([casal[0],item(irmao,"09:15")]),{code:"23P01"});
+      await assert.rejects(multipet([casal[0],item(irmao,"19:55","Consulta")]),/caber na grade/);
+      await assert.rejects(multipet([casal[0],{...casal[1],servico:servicoOutra}]),/não está mais disponível/);
+      assert.equal((await horariosPets()).length,0);
+      await clinico(dataPets,"09:30");
+      await assert.rejects(multipet(casal),{code:"23P01"});
+      const ocupante=(await horariosPets())[0];
+      assert.equal((await horariosPets()).length,1);
+      await db.query("update oricse_agendamentos_online set estado='cancelado' where id=$1",[ocupante.id]);
+      assert.equal((await multipet(casal)).rows[0].n,2);
+      await assert.rejects(multipet(casal),{code:"23P01"}); // Reenvio não duplica.
+      const [a,b]=(await horariosPets()).filter(r=>r.estado==="confirmado");
+      assert.notEqual(a.id,b.id);
+      assert.deepEqual([a.animal_id,b.animal_id],[animal,irmao]);
+      assert.deepEqual([a.serie_id,b.serie_id],[null,null]);
+      assert.deepEqual([a.tipo,b.tipo],["Consulta","Vacina"]);
+      assert.equal(b.observacoes,"Agendamento de teste");
+      assert.equal(a.dados.servico_catalogo_id,undefined);
+      assert.equal(b.dados.servico_catalogo_id,clinicoAtivo);
+      assert.equal(b.dados.servico_catalogo_nome,"Coleta renomeada");
+      assert.equal((await edit(a,dataPets,"10:30",false)).rows[0].n,1);
+      await db.query("update oricse_agendamentos_online set estado='cancelado' where id=$1",[a.id]);
+      assert.equal((await horariosPets()).find(r=>r.id===b.id).estado,"confirmado");
+
+      // Portal: aplica a política real sobre a fixture; a UI já lê os próprios horários por tutor.
+      await db.exec(`
+        reset role;
+        create table oricse_portal_tutores (auth_user_id uuid,tutor_id uuid,clinica_id uuid,ativo boolean);
+        insert into oricse_portal_tutores values
+          ('${uidTutor}','${tutor}','${c}',true),('${uidOutro}','${outroTutor}','${c}',true);
+        grant select on oricse_portal_tutores to authenticated;
+        create function public.oricse_portal_pode_acessar_clinica(uuid) returns boolean language sql stable as $$
+          select exists(select 1 from public.oricse_portal_tutores where auth_user_id=auth.uid() and clinica_id=$1 and ativo)
+        $$;
+        alter table oricse_agendamentos_online enable row level security;
+        create policy equipo_agenda_fixture on oricse_agendamentos_online
+          to authenticated using (public.oricse_usuario_pode_permissao(clinica_id,'recepcao.agenda'))
+          with check (public.oricse_usuario_pode_permissao(clinica_id,'recepcao.agenda'));
+      `);
+      await db.exec(await readFile(new URL("../supabase/migrations/20261105012355_portal_agenda_tutor_rls.sql",import.meta.url),"utf8"));
+      await db.exec(`set role authenticated; set request.jwt.claim.sub = '${uidTutor}'`);
+      assert.deepEqual((await horariosPets()).filter(r=>[a.id,b.id].includes(r.id)).map(r=>r.animal_id),[irmao,animal]);
+      await assert.rejects(multipet(casal),{code:"42501"});
+      await db.exec(`set request.jwt.claim.sub = '${uidOutro}'`);
+      assert.equal((await horariosPets()).length,0);
+      await assert.rejects(multipet(casal),{code:"42501"});
+      await db.exec("reset role; set role anon");
+      await assert.rejects(multipet(casal),{code:"42501"});
     } finally {
       await db.close();
     }

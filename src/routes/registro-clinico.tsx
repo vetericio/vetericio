@@ -17,6 +17,12 @@ import {
 } from "@/lib/comandas";
 
 import { supabase, supabaseBanco } from "@/integrations/supabase/client";
+import {
+  itemJaIncluidoAutomaticamente,
+  nomesDuplicadosComAutomaticos,
+  origemItemAtendimento,
+  ORIGENS_ITEM_ATENDIMENTO,
+} from "@/lib/conferencia-comanda";
 import { Receituario } from "@/components/Receituario";
 import { AprovarPrecoPorPeso } from "@/components/AprovarPrecoPorPeso";
 import { faixasValidas, type AprovacaoPrecoPeso } from "@/lib/preco-por-peso";
@@ -44,7 +50,7 @@ type ConsultaForm = {
 };
 type ProcedimentoForm = { tipo: string; indicacao: string; equipe: string; anestesia: string; achados: string; materiais: string; intercorrencias: string; posOperatorio: string; observacoes: string };
 type ItemCatalogo = { id: string; tipo: "servico" | "produto"; nome: string; preco: number | string; categoria?: string | null; faixas_peso?: unknown; canonico?: boolean; estoqueAtual?: number | null; vendaPorPeso?: boolean };
-type ItemComanda = { id: string; catalogoId?: string; nome: string; tipo: "servico" | "produto" | "exame"; quantidade: number; quantidadeDigitada?: string; vendaPorPeso?: boolean; valorUnitario: string; automatico?: boolean; precoConfigurado: boolean; precoPorPeso?: AprovacaoPrecoPeso; precoEditadoManualmente?: boolean };
+type ItemComanda = { id: string; catalogoId?: string; nome: string; tipo: "servico" | "produto" | "exame"; quantidade: number; quantidadeDigitada?: string; vendaPorPeso?: boolean; valorUnitario: string; automatico?: boolean; veioDaAgenda?: boolean; precoConfigurado: boolean; precoPorPeso?: AprovacaoPrecoPeso; precoEditadoManualmente?: boolean };
 
 const ANIMAIS_KEY = "oricse-animais-v1";
 const TUTORES_KEY = "oricse-tutores-v1";
@@ -173,6 +179,11 @@ function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
   const [itemCatalogoId,setItemCatalogoId]=useState("");
   const [precoPorPesoPendente,setPrecoPorPesoPendente]=useState<{item:ItemCatalogo;linhaId?:string}|null>(null);
   const [itensComanda,setItensComanda]=useState<ItemComanda[]>([]);
+  const [servicoAgenda,setServicoAgenda]=useState<{ id:string; nome:string | null } | null>(null);
+  const [situacaoServicoAgenda,setSituacaoServicoAgenda]=useState<"pendente" | "pronto" | "erro" | "manual">(
+    agendamentoId ? "pendente" : "pronto",
+  );
+  const [versaoServicoAgenda,setVersaoServicoAgenda]=useState(0);
   const automaticosRemovidos = useRef(new Set<string>());
   const [responsavel,setResponsavel]=useState({id:"",nome:"Equipe clínica",crmv:""});
   const naComanda = modo === "consulta" && etapa === 8;
@@ -267,26 +278,81 @@ function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
     if (naComanda) window.addEventListener("focus", carregarCatalogo);
     return () => { ativo=false; window.removeEventListener("focus", carregarCatalogo); };
   },[clinicaAnimalId, naComanda]);
+  useEffect(() => {
+    if (!clinicaAnimalId || !animal?.id || !agendamentoId) return;
+    let ativo = true;
+    setSituacaoServicoAgenda("pendente");
+    void (async () => {
+      try {
+        // A RLS de agendamentos é da Recepção. O Consultório lê apenas o serviço do
+        // horário já vinculado, sem receber acesso aos demais dados da agenda.
+        const { data, error } = await supabaseBanco.rpc("oricse_atendimento_servico_agendado", {
+          p_clinica: clinicaAnimalId, p_agendamento: agendamentoId, p_animal: animal.id,
+        });
+        if (error) throw error;
+        if (!ativo) return;
+        if (data === null) {
+          setServicoAgenda(null);
+        } else if (typeof data === "object" && !Array.isArray(data) && typeof data.id === "string") {
+          setServicoAgenda({ id: data.id, nome: typeof data.nome === "string" ? data.nome : null });
+        } else {
+          throw new Error("Referência do serviço inválida.");
+        }
+        setSituacaoServicoAgenda("pronto");
+      } catch {
+        if (ativo) setSituacaoServicoAgenda("erro");
+      }
+    })();
+    return () => { ativo = false; };
+  }, [clinicaAnimalId, animal?.id, agendamentoId, versaoServicoAgenda]);
+  const servicoAgendadoNoCatalogo = servicoAgenda
+    ? catalogo.find(item => item.canonico && item.tipo === "servico" && item.id === servicoAgenda.id)
+    : undefined;
   useEffect(()=>{if(modo==="consulta"&&etapa===7)setReceituarioAtivado(true);},[modo,etapa]);
   useEffect(() => {
     if (!naComanda) return;
     const exames = consulta.examesSolicitados.split(" · ").map(nome => nome.trim()).filter(Boolean);
-    const automaticos = ["Consulta", ...exames];
-    const ids = new Set(automaticos.map(nome => `automatico-${normalizar(nome)}`));
+    const chavesAutomaticas = new Set<string>();
+    // Com serviço explícito (ou enquanto o vínculo é desconhecido), não sugere
+    // Consulta genérica adicional. O veterinário pode lançar se for realmente separada.
+    const consultaGenerica = situacaoServicoAgenda === "pronto" && !servicoAgenda;
+    const automaticos = (consultaGenerica ? ["Consulta", ...exames] : exames).filter(nome => {
+      const chave = normalizar(nome);
+      if (chavesAutomaticas.has(chave)) return false;
+      chavesAutomaticas.add(chave);
+      return true;
+    });
+    const candidatos = automaticos.map(nome => ({
+      id: `automatico-${normalizar(nome)}`,
+      nome,
+      tipo: (nome === "Consulta" ? "servico" : "exame") as ItemComanda["tipo"],
+      // Respeita o serviço configurado como consulta ou o exame exato do catálogo.
+      itemCatalogo: nome === "Consulta" ? encontrarServicoConsulta(catalogo)
+        : catalogo.find(item => item.tipo === "servico" && normalizar(item.nome) === normalizar(nome)),
+    }));
+    const idsCatalogo = new Set<string>();
+    const candidatosUnicos = candidatos.filter(item => {
+      if (!item.itemCatalogo?.id) return true;
+      if (idsCatalogo.has(item.itemCatalogo.id)) return false;
+      idsCatalogo.add(item.itemCatalogo.id);
+      return true;
+    }).map(item => servicoAgendadoNoCatalogo && item.itemCatalogo?.id === servicoAgendadoNoCatalogo.id
+      ? { ...item, id: `agendado-${servicoAgendadoNoCatalogo.id}`, tipo: "servico" as const } : item);
+    if (servicoAgendadoNoCatalogo && !idsCatalogo.has(servicoAgendadoNoCatalogo.id)) {
+      candidatosUnicos.push({
+        id: `agendado-${servicoAgendadoNoCatalogo.id}`, nome: servicoAgendadoNoCatalogo.nome,
+        tipo: "servico", itemCatalogo: servicoAgendadoNoCatalogo,
+      });
+    }
+    const ids = new Set(candidatosUnicos.map(item => item.id));
     for (const id of automaticosRemovidos.current) {
       if (!ids.has(id)) automaticosRemovidos.current.delete(id);
     }
-    const ativos = automaticos.filter(nome => !automaticosRemovidos.current.has(`automatico-${normalizar(nome)}`));
+    const ativos = candidatosUnicos.filter(item => !automaticosRemovidos.current.has(item.id));
     setItensComanda(atuais => {
-      const atualizados = ativos.map((nome): ItemComanda => {
-        const id = `automatico-${normalizar(nome)}`;
+      const atualizados = ativos.map(({ id, nome, tipo, itemCatalogo }): ItemComanda => {
         const existente = atuais.find(item => item.id === id);
-        const consultaPadrao = nome === "Consulta";
-        // Serviços e produtos é a fonte principal, inclusive se uma clínica usa
-        // "Consulta clínica" ou "Consulta veterinária" em vez de "Consulta".
-        const itemCatalogo = consultaPadrao
-          ? encontrarServicoConsulta(catalogo)
-          : catalogo.find(item => item.tipo === "servico" && normalizar(item.nome) === normalizar(nome));
+        const veioDaAgenda = Boolean(servicoAgendadoNoCatalogo && servicoAgendadoNoCatalogo.id === itemCatalogo?.id);
         const usaFaixas = faixasValidas(itemCatalogo?.faixas_peso).length > 0;
         const precoPorPeso = usaFaixas && existente?.catalogoId === itemCatalogo?.id &&
           existente?.precoPorPeso?.valorAprovado === numeroMoeda(existente?.valorUnitario ?? "")
@@ -300,14 +366,14 @@ function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
         });
         return {
           id, catalogoId: itemCatalogo?.id, nome: itemCatalogo?.nome || nome,
-          tipo: consultaPadrao ? "servico" : "exame", quantidade: existente?.quantidade || 1,
-          valorUnitario, automatico: true, precoConfigurado: numeroMoeda(valorUnitario) !== null,
+          tipo, quantidade: existente?.quantidade || 1,
+          valorUnitario, automatico: true, veioDaAgenda, precoConfigurado: numeroMoeda(valorUnitario) !== null,
           precoPorPeso, precoEditadoManualmente,
         };
       });
       return [...atualizados, ...atuais.filter(item => !item.automatico && !ids.has(item.id))];
     });
-  }, [naComanda, consulta.examesSolicitados, catalogo]);
+  }, [naComanda, consulta.examesSolicitados, catalogo, servicoAgenda, servicoAgendadoNoCatalogo, situacaoServicoAgenda]);
 
 
   if(carregandoAnimal)return <main className="mx-auto max-w-4xl px-4 py-8"><div className="mt-5 rounded-2xl border p-6">Carregando animal…</div></main>;
@@ -333,9 +399,14 @@ function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
     numeroMoeda(item.valorUnitario)===null ||
     (item.catalogoId && faixasValidas(catalogo.find(c=>c.id===item.catalogoId)?.faixas_peso).length>0 &&
       (!item.precoPorPeso || item.precoPorPeso.valorAprovado !== numeroMoeda(item.valorUnitario))));
+  const itensDuplicados = nomesDuplicadosComAutomaticos(itensComanda);
   function adicionarItemCatalogo() {
     const item=catalogo.find(cadastrado=>cadastrado.id===itemCatalogoId);
     if(!item)return;
+    if (itemJaIncluidoAutomaticamente(itensComanda, { catalogoId: item.id, nome: item.nome, tipo: item.tipo })) {
+      setItemCatalogoId("");
+      return void toast.info("Este item já está na comanda. Se precisar cobrar mais de uma unidade, ajuste a quantidade na mesma linha.");
+    }
     if(faixasValidas(item.faixas_peso).length) {
       setPrecoPorPesoPendente({item});
       return;
@@ -418,7 +489,9 @@ function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
     if(!consulta.queixa.trim())return void toast.error("Informe a queixa principal.");
     if(!itensComanda.length)return void toast.error("Adicione pelo menos um item à comanda.");
     if(catalogoCarregando)return void toast.error("Aguarde a consulta dos preços do catálogo.");
+    if(situacaoServicoAgenda==="pendente"||situacaoServicoAgenda==="erro")return void toast.error("Confirme o serviço do agendamento antes de finalizar.");
     if(itensSemPreco.length)return void toast.error("Preencha o valor de todos os itens da comanda.");
+    if(itensDuplicados.length)return void toast.error("Resolva os itens repetidos antes de finalizar.");
     for (const item of itensComanda) {
       if (item.tipo !== "produto") continue;
       const erroQuantidade = validarQuantidadeProduto(item.quantidade, item.vendaPorPeso === true);
@@ -457,6 +530,7 @@ function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
       criadoEm: criadaEm,
       criadoPor: responsavel.nome,
       tipo: item.tipo === "exame" ? "avulso" : item.tipo,
+      origemAtendimento: origemItemAtendimento(item.automatico, item.tipo, item.veioDaAgenda),
       ...(item.catalogoId ? { catalogoItemId: item.catalogoId } : {}),
       ...(item.vendaPorPeso ? { vendaPorPeso: true } : {}),
       ...(item.precoPorPeso ? { precoPorPeso: item.precoPorPeso } : {}),
@@ -664,7 +738,7 @@ function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
               </ProtegidoPorSenha>
             </section>}
             {etapa===8&&<div className="space-y-5">
-              <section className="rounded-2xl border border-primary/20 bg-primary/[0.035] p-4 sm:p-5"><div className="flex items-start gap-3"><div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><ShoppingCart size={22}/></div><div><h3 className="text-lg font-black">Comanda desta consulta</h3><p className="text-sm text-muted-foreground">A consulta e os exames solicitados entram automaticamente. Confira os valores e acrescente o que mais será cobrado.</p></div></div><div className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]"><select value={itemCatalogoId} onChange={e=>setItemCatalogoId(e.target.value)} disabled={catalogoCarregando} className="min-h-11 w-full rounded-xl border bg-white px-3 text-sm outline-none focus:border-primary"><option value="">{catalogoCarregando?"Carregando serviços e produtos...":"Adicionar serviço ou produto"}</option>{catalogo.map(item=><option key={item.id} value={item.id}>
+              <section className="rounded-2xl border border-primary/20 bg-primary/[0.035] p-4 sm:p-5"><div className="flex items-start gap-3"><div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary"><ShoppingCart size={22}/></div><div><h3 className="text-lg font-black">Comanda desta consulta</h3><p className="text-sm text-muted-foreground">Revise o serviço agendado, a consulta e os exames sugeridos. Retire o que não será cobrado, acrescente o que faltou e confira os valores. A recepção recebe esta mesma comanda.</p></div></div><div className="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]"><select value={itemCatalogoId} onChange={e=>setItemCatalogoId(e.target.value)} disabled={catalogoCarregando} className="min-h-11 w-full rounded-xl border bg-white px-3 text-sm outline-none focus:border-primary"><option value="">{catalogoCarregando?"Carregando serviços e produtos...":"Adicionar serviço ou produto"}</option>{catalogo.map(item=><option key={item.id} value={item.id}>
         {item.nome} · {faixasValidas(item.faixas_peso).length ? "Preço configurado: aprovar" : moeda(Number(item.preco)||0)}
         {item.tipo === "produto" && ` · ${textoEstoqueProduto(item.estoqueAtual ?? null, item.vendaPorPeso === true)}`}
       </option>)}</select><button type="button" onClick={adicionarItemCatalogo} disabled={!itemCatalogoId} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 text-sm font-black text-primary-foreground disabled:opacity-50"><Plus size={17}/> Adicionar</button></div>{precoPorPesoPendente && <div className="mt-3">
@@ -679,7 +753,35 @@ function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
         />
       </div>}
       {catalogoAviso&&<p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-800">{catalogoAviso} Você ainda pode preencher os valores manualmente.</p>}</section>
-              <section className="overflow-hidden rounded-2xl border"><div className="hidden grid-cols-[minmax(0,1fr)_90px_150px_130px_44px] gap-3 border-b bg-muted/40 px-4 py-3 text-xs font-black uppercase tracking-wide text-muted-foreground sm:grid"><span>Item</span><span>Qtd.</span><span>Valor unitário</span><span>Subtotal</span><span/></div>{itensComanda.length?itensComanda.map(item=>{return <div key={item.id} className="grid gap-3 border-b p-4 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_90px_150px_130px_44px] sm:items-center"><div className="min-w-0"><div className="font-bold">{item.nome}</div><div className="mt-1 flex flex-wrap gap-1"><span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground">{item.tipo}</span>{item.automatico&&<span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">automático</span>}{!item.precoConfigurado&&<span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800">preço não aprovado</span>}
+              {situacaoServicoAgenda === "pendente" && <p role="status" className="text-sm">Verificando o serviço do agendamento…</p>}
+              {situacaoServicoAgenda === "erro" && (
+                <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
+                  Não foi possível confirmar o serviço do agendamento.{" "}
+                  <div className="mt-2 flex flex-wrap gap-3">
+                    <button type="button" className="underline" onClick={() => setVersaoServicoAgenda(v => v + 1)}>Tentar novamente</button>
+                    <button type="button" className="underline" onClick={() => {setServicoAgenda(null);setSituacaoServicoAgenda("manual");}}>
+                      Conferir sem o serviço da agenda
+                    </button>
+                  </div>
+                </div>
+              )}
+              {situacaoServicoAgenda === "manual" && (
+                <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
+                  O serviço da agenda e a consulta padrão não foram adicionados. Inclua só o que deve ser cobrado.
+                </p>
+              )}
+              {situacaoServicoAgenda === "pronto" && servicoAgenda && !catalogoCarregando && !servicoAgendadoNoCatalogo && (
+                <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
+                  O serviço agendado{servicoAgenda.nome ? ` (${servicoAgenda.nome})` : ""} não está disponível no catálogo.
+                  Ele não foi incluído. Confira o que deve ser cobrado.
+                </p>
+              )}
+              {itensDuplicados.length > 0 && (
+                <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900">
+                  Item repetido: {itensDuplicados.join(", ")}. Mantenha uma única linha e ajuste a quantidade nela.
+                </p>
+              )}
+              <section className="overflow-hidden rounded-2xl border"><div className="hidden grid-cols-[minmax(0,1fr)_90px_150px_130px_44px] gap-3 border-b bg-muted/40 px-4 py-3 text-xs font-black uppercase tracking-wide text-muted-foreground sm:grid"><span>Item</span><span>Qtd.</span><span>Valor unitário</span><span>Subtotal</span><span/></div>{itensComanda.length?itensComanda.map(item=>{return <div key={item.id} className="grid gap-3 border-b p-4 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_90px_150px_130px_44px] sm:items-center"><div className="min-w-0"><div className="font-bold">{item.nome}</div><div className="mt-1 flex flex-wrap gap-1"><span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground">{item.tipo}</span><span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">{ORIGENS_ITEM_ATENDIMENTO[origemItemAtendimento(item.automatico, item.tipo, item.veioDaAgenda)]}</span>{!item.precoConfigurado&&<span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-800">preço não aprovado</span>}
       {item.precoPorPeso && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold uppercase text-primary">
         {item.precoPorPeso.faixaEscolhida} · Aprovado por {item.precoPorPeso.aprovadoPor}
       </span>}
@@ -692,7 +794,7 @@ function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
               <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-950 p-5 text-white"><div><p className="text-xs font-bold uppercase tracking-wide text-white/60">Total da comanda</p><p className="mt-1 text-3xl font-black">{moeda(totalComanda)}</p></div><div className="text-right text-sm text-white/70"><p>{tutor?.nome||"Tutor não informado"}</p><p>{animal.nome}</p></div></section>
             </div>}
           </div>
-          <div className="sticky bottom-0 flex flex-wrap items-end justify-between gap-3 border-t bg-white/95 px-4 py-3 backdrop-blur sm:px-5"><label className="text-xs font-bold">Data da consulta<input type="date" value={data} onChange={e=>setData(e.target.value)} className="mt-1 block min-h-10 rounded-xl border bg-white px-3 text-sm font-normal"/></label><div className="ml-auto flex gap-2">{etapa>1&&<button onClick={()=>setEtapa(etapa-1)} className="rounded-xl border px-4 py-2.5 text-sm font-bold">Anterior</button>}{etapa<8?<button onClick={()=>setEtapa(etapa+1)} className="rounded-xl bg-primary px-5 py-2.5 text-sm font-black text-primary-foreground">{etapa===7?"Ir para a comanda":"Próximo"}</button>:<button disabled={salvandoConsulta||catalogoCarregando} onClick={()=>void salvarConsulta()} className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-black text-primary-foreground"><Save size={16}/> {salvandoConsulta ? "Salvando…" : "Finalizar consulta e lançar"}</button>}</div></div>
+          <div className="sticky bottom-0 flex flex-wrap items-end justify-between gap-3 border-t bg-white/95 px-4 py-3 backdrop-blur sm:px-5"><label className="text-xs font-bold">Data da consulta<input type="date" value={data} onChange={e=>setData(e.target.value)} className="mt-1 block min-h-10 rounded-xl border bg-white px-3 text-sm font-normal"/></label><div className="ml-auto flex gap-2">{etapa>1&&<button onClick={()=>setEtapa(etapa-1)} className="rounded-xl border px-4 py-2.5 text-sm font-bold">Anterior</button>}{etapa<8?<button onClick={()=>setEtapa(etapa+1)} className="rounded-xl bg-primary px-5 py-2.5 text-sm font-black text-primary-foreground">{etapa===7?"Ir para a comanda":"Próximo"}</button>:<button disabled={salvandoConsulta||catalogoCarregando||(situacaoServicoAgenda==="pendente"||situacaoServicoAgenda==="erro")} onClick={()=>void salvarConsulta()} className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-black text-primary-foreground"><Save size={16}/> {salvandoConsulta ? "Salvando…" : "Finalizar consulta e lançar"}</button>}</div></div>
         </div>
       </div>
     </section>}

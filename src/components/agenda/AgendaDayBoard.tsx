@@ -32,6 +32,12 @@ import { CadastroAnimal } from "@/routes/novo-animal";
 import { AgendaEscolherPaciente, type PetAgenda, type TutorAgenda } from "./AgendaEscolherPaciente";
 import { AgendaCalendarioPeriodo } from "./AgendaCalendarioPeriodo";
 import { AgendaHistorico } from "./AgendaHistorico";
+import { AgendaOutrosPets, type ServicoClinico } from "./AgendaOutrosPets";
+import {
+  mesclarGradeComInicios,
+  validarHorariosPets,
+  type HorarioPetAgenda,
+} from "@/lib/agenda-varios-pets";
 import {
   STATUS_AGENDA,
   STATUS_BANHO,
@@ -137,6 +143,8 @@ type EventoForm = {
   animalId: string;
   pagamento: Pagamento;
   observacoes: string;
+  outrosPets: HorarioPetAgenda[];
+  servicoId: string;
 };
 
 const TIPO_BLOQUEIO = "Bloqueio de agenda";
@@ -286,7 +294,11 @@ const bancoAgenda = supabase as unknown as {
     args: Record<string, unknown>,
   ): PromiseLike<RetornoAgenda<PesquisaAgendaDb[]>>;
   rpc(
-    nome: "oricse_agenda_salvar_horarios",
+    nome: "oricse_agenda_listar_servicos_clinicos",
+    args: Record<string, unknown>,
+  ): PromiseLike<RetornoAgenda<ServicoClinico[]>>;
+  rpc(
+    nome: "oricse_agenda_salvar_horarios" | "oricse_agenda_salvar_varios_pets",
     args: Record<string, unknown>,
   ): PromiseLike<RetornoAgenda<number>>;
   rpc(
@@ -801,9 +813,9 @@ export function AgendaDayBoard({
       lista.push(horaDeMinutos(m));
     return lista;
   }
-  function ocupa(agenda: AgendaDb, hora: string) {
+  function ocupa(agenda: AgendaDb, hora: string, listaEventos = eventosAgenda(agenda)) {
     const m = minutos(hora);
-    return eventosAgenda(agenda).find((e) => {
+    return listaEventos.find((e) => {
       if (!horarioAtivo(e)) return false;
       const ini = minutos(horaNoFuso(e.inicio, agenda.timezone));
       return m >= ini && m < ini + duracaoEntre(e.inicio, e.fim);
@@ -948,6 +960,8 @@ export function AgendaDayBoard({
         animalId: existente?.animal_id || "",
         pagamento: existente ? pagamentoEvento(existente) : "Pendente",
         observacoes: existente?.observacoes || "",
+        outrosPets: [],
+        servicoId: "",
       },
     });
   }
@@ -983,7 +997,18 @@ export function AgendaDayBoard({
     animalSelecionado.current = a;
     setEventoModal((atual) =>
       atual
-        ? { ...atual, form: { ...atual.form, tutorId: t?.id || "", animalId: a?.id || "" } }
+        ? {
+            ...atual,
+            form: {
+              ...atual.form,
+              tutorId: t?.id || "",
+              animalId: a?.id || "",
+              outrosPets:
+                atual.form.tutorId === t?.id
+                  ? atual.form.outrosPets.filter((outro) => outro.animalId !== a?.id)
+                  : [],
+            },
+          }
         : null,
     );
   }
@@ -1022,32 +1047,76 @@ export function AgendaDayBoard({
     setEventoModal((atual) => (atual ? { ...atual, form: { ...atual.form, ...patch } } : null));
   }
 
+  const listarServicosPets = useCallback(async () => {
+    const { data, error } = await bancoAgenda.rpc("oricse_agenda_listar_servicos_clinicos", {
+      p_clinica: clinicaId,
+    });
+    if (error) throw error;
+    return data || [];
+  }, [clinicaId]);
+
+  const salvandoAgendamento = useRef(false);
   async function salvarEvento() {
-    if (!eventoModal || !clinicaId) return;
+    if (!eventoModal || !clinicaId || salvandoAgendamento.current) return;
     const { agenda, evento, form } = eventoModal;
     const bloqueio = form.tipo === TIPO_BLOQUEIO;
     if (!bloqueio && (!form.tutorId || !form.animalId))
       return void toast.error("Selecione um tutor e um animal vinculados.");
+    const multiplos = form.outrosPets.length > 0;
+    const horarios = [form, ...form.outrosPets];
+    if (multiplos) {
+      if (
+        evento ||
+        form.serieToda ||
+        form.repeticoes > 1 ||
+        bloqueio ||
+        form.tipo === "Banho e Tosa"
+      )
+        return void toast.error("Use horários individuais para séries ou bloqueios.");
+      const erro = validarHorariosPets(horarios, agenda);
+      if (erro) return void toast.error(erro);
+    }
+    salvandoAgendamento.current = true;
     setSalvando(true);
     try {
-      const { data: quantidade, error } = await bancoAgenda.rpc("oricse_agenda_salvar_horarios", {
-        p_clinica: clinicaId,
-        p_agenda: agenda.id,
-        p_data: form.data,
-        p_hora: form.hora,
-        p_duracao: form.duracaoMin,
-        p_tipo: form.tipo,
-        p_tutor: form.tutorId || null,
-        p_animal: form.animalId || null,
-        p_pagamento: form.pagamento,
-        p_obs: form.observacoes,
-        p_repeticoes: form.repeticoes,
-        p_passo_dias: form.passoDias,
-        p_editar: evento?.id || null,
-        p_inicio_anterior: evento?.inicio || null,
-        p_toda_serie: form.serieToda,
-      });
+      const { data: quantidade, error } = multiplos
+        ? await bancoAgenda.rpc("oricse_agenda_salvar_varios_pets", {
+            p_clinica: clinicaId,
+            p_agenda: agenda.id,
+            p_tutor: form.tutorId,
+            p_data: form.data,
+            p_horarios: horarios.map((item, i) => ({
+              animal: item.animalId,
+              hora: item.hora,
+              duracao: item.duracaoMin,
+              tipo: item.tipo,
+              pagamento: i === 0 ? form.pagamento : "Pendente",
+              obs: item.observacoes,
+              servico: item.servicoId || null,
+            })),
+          })
+        : await bancoAgenda.rpc("oricse_agenda_salvar_horarios", {
+            p_clinica: clinicaId,
+            p_agenda: agenda.id,
+            p_data: form.data,
+            p_hora: form.hora,
+            p_duracao: form.duracaoMin,
+            p_tipo: form.tipo,
+            p_tutor: form.tutorId || null,
+            p_animal: form.animalId || null,
+            p_pagamento: form.pagamento,
+            p_obs: form.observacoes,
+            p_repeticoes: form.repeticoes,
+            p_passo_dias: form.passoDias,
+            p_editar: evento?.id || null,
+            p_inicio_anterior: evento?.inicio || null,
+            p_toda_serie: form.serieToda,
+          });
       if (error) throw error;
+      if (multiplos && quantidade !== horarios.length)
+        throw new Error(
+          "Não foi possível confirmar o total. Confira a agenda antes de tentar novamente.",
+        );
       const moveu =
         !!evento &&
         (dataNoFuso(evento.inicio, agenda.timezone) !== form.data ||
@@ -1055,13 +1124,15 @@ export function AgendaDayBoard({
       toast.success(
         moveu
           ? "Horário reagendado."
-          : (quantidade || 0) > 1
-            ? `${quantidade} horários salvos na série.`
-            : evento
-              ? "Horário atualizado."
-              : bloqueio
-                ? "Horário bloqueado."
-                : "Agendamento criado.",
+          : multiplos
+            ? `${quantidade} pets agendados em horários separados.`
+            : (quantidade || 0) > 1
+              ? `${quantidade} horários salvos na série.`
+              : evento
+                ? "Horário atualizado."
+                : bloqueio
+                  ? "Horário bloqueado."
+                  : "Agendamento criado.",
       );
       fecharEditor();
       if (form.data !== data) setData(form.data);
@@ -1070,9 +1141,10 @@ export function AgendaDayBoard({
       toast.error(
         error && typeof error === "object" && "message" in error
           ? String(error.message)
-          : "Não foi possível salvar o horário.",
+          : "Não foi possível confirmar o agendamento. Confira a agenda antes de tentar novamente.",
       );
     } finally {
+      salvandoAgendamento.current = false;
       setSalvando(false);
     }
   }
@@ -1674,6 +1746,16 @@ export function AgendaDayBoard({
                 .map((agenda) => {
                   const tema = TEMA[corValida(agenda.cor)];
                   const listaEventos = eventosAgenda(agenda);
+                  const grade = slots(agenda);
+                  const horas =
+                    mode === "banho"
+                      ? grade
+                      : mesclarGradeComInicios(
+                          grade,
+                          listaEventos
+                            .filter(horarioAtivo)
+                            .map((e) => horaNoFuso(e.inicio, agenda.timezone)),
+                        );
                   return (
                     <article
                       key={agenda.id}
@@ -1705,8 +1787,8 @@ export function AgendaDayBoard({
                         </div>
                       </header>
                       <div className="space-y-1.5 p-2">
-                        {slots(agenda).map((hora) => {
-                          const evento = ocupa(agenda, hora);
+                        {horas.map((hora) => {
+                          const evento = ocupa(agenda, hora, listaEventos);
                           if (!evento)
                             return (
                               <button
@@ -1729,7 +1811,9 @@ export function AgendaDayBoard({
                                 className="flex min-h-9 items-center gap-2 rounded-lg border bg-slate-50 px-2.5 text-[10px]"
                               >
                                 <strong className="w-11">{hora}</strong>
-                                <span>Ocupado · {nomeServicoAgendado(evento.dados) || evento.tipo}</span>
+                                <span>
+                                  Ocupado · {nomeServicoAgendado(evento.dados) || evento.tipo}
+                                </span>
                               </div>
                             );
                           const animal = evento.animal_id
@@ -2108,7 +2192,11 @@ export function AgendaDayBoard({
                     <p>
                       <strong>Origem:</strong> {origemEvento(eventoModal.evento)}
                     </p>
-                    {nomeServicoAgendado(eventoModal.evento.dados) && <p><strong>Serviço:</strong> {nomeServicoAgendado(eventoModal.evento.dados)}</p>}
+                    {nomeServicoAgendado(eventoModal.evento.dados) && (
+                      <p>
+                        <strong>Serviço:</strong> {nomeServicoAgendado(eventoModal.evento.dados)}
+                      </p>
+                    )}
                     <p>
                       <strong>Status:</strong> {estadoEvento(eventoModal.evento)}
                       {eventoModal.evento.serie_id
@@ -2152,7 +2240,15 @@ export function AgendaDayBoard({
                         }}
                       >
                         {TIPOS_EVENTO.map((t) => (
-                          <option key={t}>{t}</option>
+                          <option
+                            key={t}
+                            disabled={
+                              eventoModal.form.outrosPets.length > 0 &&
+                              (t === TIPO_BLOQUEIO || t === "Banho e Tosa")
+                            }
+                          >
+                            {t}
+                          </option>
                         ))}
                       </select>
                     </Campo>
@@ -2222,6 +2318,7 @@ export function AgendaDayBoard({
                       pesquisar={pesquisarPacientes}
                       bloqueado={
                         !eventoEditavel ||
+                        eventoModal.form.outrosPets.length > 0 ||
                         eventoModal.form.serieToda ||
                         eventoModal.evento?.origem === "portal_tutor"
                       }
@@ -2230,7 +2327,9 @@ export function AgendaDayBoard({
                     />
                   )}
                   <label className="mt-4 block text-sm font-bold">
-                    Observações
+                    {eventoModal.form.outrosPets.length
+                      ? "Observações do primeiro pet"
+                      : "Observações"}
                     <textarea
                       value={eventoModal.form.observacoes}
                       onChange={(e) => patchEvento({ observacoes: e.target.value })}
@@ -2239,12 +2338,43 @@ export function AgendaDayBoard({
                       className="mt-1 w-full rounded-xl border bg-card p-3 font-normal"
                     />
                   </label>
+                  {!eventoModal.evento &&
+                    mode !== "banho" &&
+                    (adminGlobal || pode("recepcao.agenda")) &&
+                    eventoModal.form.repeticoes === 1 &&
+                    eventoModal.form.tipo !== TIPO_BLOQUEIO &&
+                    eventoModal.form.tipo !== "Banho e Tosa" &&
+                    eventoModal.form.tutorId &&
+                    eventoModal.form.animalId && (
+                      <AgendaOutrosPets
+                        key={eventoModal.form.tutorId}
+                        tutorId={eventoModal.form.tutorId}
+                        primeiro={eventoModal.form}
+                        outros={eventoModal.form.outrosPets}
+                        animais={animais}
+                        tipos={TIPOS_EVENTO.filter(
+                          (tipo) => tipo !== TIPO_BLOQUEIO && tipo !== "Banho e Tosa",
+                        )}
+                        fimGrade={eventoModal.agenda.fim}
+                        duracaoPadrao={duracaoPadrao}
+                        pesquisar={pesquisarPacientes}
+                        listarServicos={listarServicosPets}
+                        aoAlterarServicoPrimeiro={(servicoId) => patchEvento({ servicoId })}
+                        aoAlterar={(outrosPets) =>
+                          patchEvento({
+                            outrosPets,
+                            ...(!outrosPets.length ? { servicoId: "" } : {}),
+                          })
+                        }
+                      />
+                    )}
                   {!eventoModal.evento && (
                     <div className="mt-3 rounded-xl border p-3">
                       <label className="flex items-center gap-2 text-sm font-bold">
                         <input
                           type="checkbox"
                           checked={eventoModal.form.repeticoes > 1}
+                          disabled={eventoModal.form.outrosPets.length > 0}
                           onChange={(e) => patchEvento({ repeticoes: e.target.checked ? 4 : 1 })}
                         />{" "}
                         Repetir horário
@@ -2421,17 +2551,19 @@ export function AgendaDayBoard({
                           ? "Salvando…"
                           : eventoModal.form.serieToda
                             ? "Salvar série"
-                            : eventoModal.evento &&
-                                (horaNoFuso(
-                                  eventoModal.evento.inicio,
-                                  eventoModal.agenda.timezone,
-                                ) !== eventoModal.form.hora ||
-                                  dataNoFuso(
+                            : eventoModal.form.outrosPets.length > 0
+                              ? `Agendar ${1 + eventoModal.form.outrosPets.length} pets`
+                              : eventoModal.evento &&
+                                  (horaNoFuso(
                                     eventoModal.evento.inicio,
                                     eventoModal.agenda.timezone,
-                                  ) !== eventoModal.form.data)
-                              ? "Salvar reagendamento"
-                              : "Salvar"}
+                                  ) !== eventoModal.form.hora ||
+                                    dataNoFuso(
+                                      eventoModal.evento.inicio,
+                                      eventoModal.agenda.timezone,
+                                    ) !== eventoModal.form.data)
+                                ? "Salvar reagendamento"
+                                : "Salvar"}
                       </button>
                     )}
                   </div>
