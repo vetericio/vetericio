@@ -1,3 +1,4 @@
+import { usePendenciasHoje } from "@/hooks/usePendenciasHoje";
 import { HistoricoWhatsAppManual } from "@/components/HistoricoWhatsAppManual";
 import { oricseStorage, oricseSession } from "@/lib/oricse-storage";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -29,10 +30,13 @@ const SECOES_CRM = [
 
 
 export const Route = createFileRoute("/crm")({
-  validateSearch: ({ secao, oricse_build }: Record<string, unknown>): { secao?: SecaoCrm; oricse_build?: string } => ({
+  validateSearch: ({ secao, oricse_build, pendencia }: Record<string, unknown>): {
+    secao?: SecaoCrm; oricse_build?: string; pendencia?: "confirmar-hoje";
+  } => ({
     secao: typeof secao === "string" && SECOES_CRM.some(item => item.id === secao)
       ? secao as SecaoCrm : undefined,
     oricse_build: typeof oricse_build === "string" ? oricse_build : undefined,
+    pendencia: secao === "retornos" && pendencia === "confirmar-hoje" ? "confirmar-hoje" : undefined,
   }),
   component: CRM_EM_PREPARACAO ? CrmEmPreparacao : Crm,
 });
@@ -307,12 +311,15 @@ async function comTempoLimite<T>(promessa: Promise<T>, milissegundos = 20000): P
 
 function Crm() {
   const navigate = useNavigate();
-  const { secao } = Route.useSearch();
+  const { secao, pendencia } = Route.useSearch();
   const visao = secao ?? "inicio";
-  const { carregando: carregandoPermissoes, clinicaId, pode, adminGlobal } = usePermissoes();
+  const { carregando: carregandoPermissoes, clinicaId, usuarioId, pode, adminGlobal } = usePermissoes();
+  const janelaPendencias = usePendenciasHoje(clinicaId, usuarioId, !carregandoPermissoes &&
+    pendencia === "confirmar-hoje" && ["crm.visualizar", "crm.enviar", "crm.gerenciar"].some(pode));
+  const diaConfirmar = janelaPendencias.dados?.retornos != null ? janelaPendencias.dados.dia : null;
   const carregaFila = visao === "fila" || visao === "historico" || visao === "modelos" || visao === "config";
   function abrirSecao(destino?: SecaoCrm) {
-    void navigate({ to: "/crm", search: (antes) => ({ ...antes, secao: destino }) });
+    void navigate({ to: "/crm", search: (antes) => ({ ...antes, secao: destino, pendencia: undefined }) });
   }
   const [config, setConfig] = useState<CrmConfig | null>(null);
   const [modelos, setModelos] = useState<ModeloCrm[]>([]);
@@ -665,7 +672,14 @@ function Crm() {
     </div>}
 
     {visao === "retornos" && <Suspense fallback={<div role="status" className="mt-5 rounded-2xl border bg-card p-5">Carregando retornos...</div>}>
-      <div className="mt-5"><CrmRetornosPanel clinicaId={clinicaId} podeOperar={podeOperar || pode("recepcao.agenda")} /></div>
+      <div className="mt-5">
+        {pendencia === "confirmar-hoje" && !diaConfirmar ? (
+          <p role="status" className="rounded-xl border bg-card p-5 text-sm">
+            {janelaPendencias.estado === "carregando" ? "Verificando retornos a confirmar…" : "Não foi possível consultar os retornos de hoje."}
+          </p>
+        ) : <CrmRetornosPanel key={`${clinicaId}:${pendencia || "todos"}`} clinicaId={clinicaId}
+              podeOperar={podeOperar || pode("recepcao.agenda")} diaConfirmar={diaConfirmar ?? undefined} />}
+      </div>
     </Suspense>}
     {(visao === "pos-cirurgico" || visao === "ausentes" || visao === "satisfacao") && <Suspense fallback={<div role="status" className="mt-5 rounded-2xl border bg-card p-5">Carregando serviço...</div>}>
       <CrmJornadaPanel key={visao} clinicaId={clinicaId} tipo={visao} podeOperar={podeOperar}/>

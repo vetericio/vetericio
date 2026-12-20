@@ -7,6 +7,9 @@ import { toast } from "sonner";
 import { codigoPublicoTutor, gerarCodigoTutor, lerNomeClinicaLocal, migrarCodigosPublicosTutores } from "@/lib/codigo-tutor";
 import { inserirDadosDeTeste } from "@/lib/dados-teste";
 import { cpfValido } from "@/lib/cpf";
+import { usePermissoes } from "@/hooks/usePermissoes";
+import { RevisarTutorPossivel } from "@/components/tutores/RevisarTutorPossivel";
+import { buscarSugestoesTutor, normalizarTelefoneTutor, type LinhaTutorPossivel, type SugestoesTutor } from "@/lib/sugestoes-tutor";
 
 export const Route = createFileRoute("/tutores")({ component: Tutores });
 
@@ -131,7 +134,7 @@ function salvarLista(lista: Tutor[]) {
 function soDigitos(v: string) { return v.replace(/\D/g, ""); }
 function inicialNome(nome: string) { return nome.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").charAt(0).toUpperCase(); }
 function mascaraTelefone(v: string) {
-  const d = soDigitos(v).slice(0, 11);
+  const d = normalizarTelefoneTutor(v).slice(0, 11);
   if (d.length <= 10) return d.replace(/(\d{2})(\d{4})(\d{0,4})/, "($1) $2-$3").replace(/-$/, "");
   return d.replace(/(\d{2})(\d{5})(\d{0,4})/, "($1) $2-$3").replace(/-$/, "");
 }
@@ -149,6 +152,12 @@ function Tutores() {
 export function CadastroTutor({ dentroDaBusca }: {
   dentroDaBusca?: { clinicaId: string; onSalvar: (id: string) => void; onCancelar: () => void };
 } = {}) {
+  const permissoes = usePermissoes();
+  const [cadastrosCarregados, setCadastrosCarregados] = useState("");
+  const [checandoDuplicidade, setChecandoDuplicidade] = useState(false);
+  const [revisaoTutor, setRevisaoTutor] = useState<SugestoesTutor | null>(null);
+  const consultaParecidos = useRef(0);
+  const verificandoDuplicidade = useRef(false);
   const [modo, setModo] = useState<Modo>(dentroDaBusca ? "novo" : "procurar");
   const [form, setForm] = useState(vazio);
   const [erroCpf, setErroCpf] = useState("");
@@ -166,6 +175,7 @@ export function CadastroTutor({ dentroDaBusca }: {
   const consultaCep = useRef<AbortController | null>(null);
 
   useEffect(() => () => consultaCep.current?.abort(), []);
+  useEffect(() => () => { ++consultaParecidos.current; }, [clinicaId]);
 
   async function atualizarBanco(id: string) {
     const [{ data, error }, portais] = await Promise.all([
@@ -177,6 +187,7 @@ export function CadastroTutor({ dentroDaBusca }: {
     const usuarios = new Map(portais.data?.map(({ tutor_id, usuario }) => [tutor_id, usuario]));
     setTutores((data?.tutores || []).map((tutor: Tutor) => ({ ...tutor, usuarioPortal: usuarios.get(tutor.id) })));
     setAnimais(data?.animais || []);
+    setCadastrosCarregados(id);
   }
   useEffect(()=>{if(dentroDaBusca)return;let ativo=true;(async()=>{try{
     const {data:{user}}=await supabaseBanco.auth.getUser();
@@ -210,6 +221,12 @@ export function CadastroTutor({ dentroDaBusca }: {
   function set<K extends keyof typeof form>(k: K, v: (typeof form)[K]) {
     if (k === "cpfCnpj" || k === "tipoPessoa") setErroCpf("");
     if (k === "cep") limparConsultaCep();
+    if (k === "nome" || k === "telefone" || k === "outroTelefone") {
+      ++consultaParecidos.current;
+      setRevisaoTutor(null);
+      verificandoDuplicidade.current = false;
+      setChecandoDuplicidade(false);
+    }
     setForm((f) => ({ ...f, [k]: v }));
   }
 
@@ -221,6 +238,7 @@ export function CadastroTutor({ dentroDaBusca }: {
   }
 
   function abrirNovo() {
+    limparRevisaoTutor();
     limparConsultaCep();
     setErroCpf("");
     setEditandoId(null);
@@ -229,6 +247,7 @@ export function CadastroTutor({ dentroDaBusca }: {
   }
 
   function abrirEdicao(tutor: Tutor) {
+    limparRevisaoTutor();
     limparConsultaCep();
     setErroCpf("");
     const { id, criadoEm, ...dados } = tutor;
@@ -241,6 +260,7 @@ export function CadastroTutor({ dentroDaBusca }: {
 
   function cancelarEdicao() {
     if (salvamentoEmCurso.current) return;
+    limparRevisaoTutor();
     limparConsultaCep();
     if (dentroDaBusca) { dentroDaBusca.onCancelar(); return; }
     setEditandoId(null);
@@ -284,7 +304,50 @@ export function CadastroTutor({ dentroDaBusca }: {
     }
   }
 
-  async function salvarTutor() {
+  function limparRevisaoTutor() {
+    ++consultaParecidos.current;
+    setRevisaoTutor(null);
+    verificandoDuplicidade.current = false;
+    setChecandoDuplicidade(false);
+  }
+
+  async function procurarTutorParecido(): Promise<SugestoesTutor | null> {
+    const versao = ++consultaParecidos.current;
+    const locais: LinhaTutorPossivel[] = [];
+    const baseCarregada = !dentroDaBusca && cadastrosCarregados === clinicaId;
+    if (baseCarregada) {
+      const pets = new Map<string, AnimalResumo[]>();
+      for (const animal of animais) {
+        const vinculados = pets.get(animal.tutorId) || [];
+        if (vinculados.length < 3) vinculados.push(animal);
+        pets.set(animal.tutorId, vinculados);
+      }
+      for (const t of tutores) {
+        const tutor = { id: t.id, nome: t.nome, telefone: t.telefone, outroTelefone: t.outroTelefone, codigo: codigoPublicoTutor(t) };
+        locais.push({ tutor });
+        for (const pet of pets.get(t.id) || []) locais.push({ tutor, pet });
+      }
+    }
+    const podeBuscarAgenda = Boolean(dentroDaBusca && !permissoes.carregando
+      && (permissoes.adminGlobal || permissoes.clinicaId === clinicaId)
+      && (permissoes.adminGlobal || permissoes.pode("recepcao.agenda")));
+    const buscarAgenda = podeBuscarAgenda ? async (termo: string): Promise<LinhaTutorPossivel[]> => {
+      // Reutiliza busca limitada da agenda. A RPC usa RLS e exige acesso à clínica solicitada.
+      const { data, error } = await (supabaseBanco as any).rpc("oricse_agenda_buscar_pacientes", {
+        p_clinica: clinicaId, p_termo: termo, p_tutor: null,
+      });
+      if (error) throw error;
+      return (data || []).map((r: { tutor_id: string; tutor_nome: string; tutor_codigo: string | null; pet_id: string | null; pet_nome: string }) => ({
+        tutor: { id: r.tutor_id, nome: r.tutor_nome, codigo: r.tutor_codigo },
+        pet: r.pet_id ? { id: r.pet_id, nome: r.pet_nome } : null,
+      }));
+    } : undefined;
+    const resultado = await buscarSugestoesTutor(form.nome, form.telefone, locais, buscarAgenda, form.outroTelefone || "");
+    if (versao !== consultaParecidos.current) return null;
+    return { ...resultado, buscaIncompleta: resultado.buscaIncompleta || (!baseCarregada && !podeBuscarAgenda) };
+  }
+
+  async function salvarTutor(confirmouOutro = false) {
     if(!clinicaId)return toast.error("Clínica não identificada.");
     if(!form.nome.trim()||!soDigitos(form.telefone).length)return toast.error("Informe nome e telefone.");
     const cpf = form.cpfCnpj?.trim() || "";
@@ -296,7 +359,21 @@ export function CadastroTutor({ dentroDaBusca }: {
       document.getElementById("tutor-documento")?.focus();
       return;
     }
-    if (salvamentoEmCurso.current) return;
+    if (salvamentoEmCurso.current || verificandoDuplicidade.current) return;
+    if (modo === "novo" && !confirmouOutro) {
+      verificandoDuplicidade.current = true;
+      setChecandoDuplicidade(true);
+      let resultado: SugestoesTutor | null;
+      try { resultado = await procurarTutorParecido(); }
+      catch { resultado = { candidatos: [], buscaIncompleta: true }; }
+      if (!resultado) return;
+      verificandoDuplicidade.current = false;
+      setChecandoDuplicidade(false);
+      if (resultado.candidatos.length || resultado.buscaIncompleta) {
+        setRevisaoTutor(resultado);
+        return;
+      }
+    }
     salvamentoEmCurso.current = true;
     setSalvando(true);
     try {
@@ -428,7 +505,17 @@ export function CadastroTutor({ dentroDaBusca }: {
           </Bloco>
 
           <label className="text-sm font-semibold">Observações<textarea rows={4} value={form.observacoes} onChange={(e) => set("observacoes", e.target.value)} className={`${campo} py-3`}/></label>
-          <div className="flex justify-end gap-2"><button type="button" onClick={cancelarEdicao} disabled={salvando} className="rounded-xl border px-4 py-3 font-semibold disabled:opacity-60">Cancelar</button><button type="button" onClick={salvarTutor} disabled={salvando || carregando} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-60">{salvando ? "Salvando..." : modo === "editar" ? "Salvar alterações" : dentroDaBusca ? "Salvar tutor e continuar" : "Salvar tutor"}</button></div>
+          {revisaoTutor && modo === "novo" && !salvando &&
+            <RevisarTutorPossivel resultado={revisaoTutor}
+              voltar={limparRevisaoTutor}
+              continuar={() => void salvarTutor(true)}
+              escolher={candidato => {
+                if (dentroDaBusca) { limparRevisaoTutor(); dentroDaBusca.onSalvar(candidato.id); return; }
+                const existente = tutores.find(t => t.id === candidato.id);
+                if (existente) abrirEdicao(existente);
+              }} />
+          }
+          <div className="flex justify-end gap-2"><button type="button" onClick={cancelarEdicao} disabled={salvando} className="rounded-xl border px-4 py-3 font-semibold disabled:opacity-60">Cancelar</button><button type="button" onClick={() => void salvarTutor()} disabled={salvando || carregando || checandoDuplicidade || !!revisaoTutor} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-60">{salvando ? "Salvando..." : checandoDuplicidade ? "Conferindo cadastros…" : modo === "editar" ? "Salvar alterações" : dentroDaBusca ? "Salvar tutor e continuar" : "Salvar tutor"}</button></div>
         </div>
       </section>
     )}

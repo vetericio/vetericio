@@ -47,6 +47,7 @@ export type JornadaTela = { pacientes: PacienteJornada[]; equipe: { id: string; 
 type Props = {
   dados: JornadaTela;
   carregando: boolean;
+  somentePendenciasHoje?: boolean;
   indisponivel: boolean;
   operando: boolean;
   abrirFicha: (item: PacienteJornada) => void;
@@ -419,11 +420,11 @@ function Cartao({
   );
 }
 
-export function JornadaPacientes({ dados, carregando, ...acoes }: Props) {
+export function JornadaPacientes({ dados, carregando, somentePendenciasHoje, ...acoes }: Props) {
   const agora = Date.now();
   const finalizados = dados.pacientes.filter((p) => p.evento === "encerrado");
   const antigos = dados.pacientes.filter(
-    (p) => !p.evento && agora - new Date(p.chamadoEm).getTime() > 86_400_000,
+    (p) => !somentePendenciasHoje && !p.evento && agora - new Date(p.chamadoEm).getTime() > 86_400_000,
   );
   const idsAntigos = new Set(antigos.map((p) => p.id));
   const ativos = dados.pacientes.filter((p) => p.evento !== "encerrado" && !idsAntigos.has(p.id));
@@ -464,7 +465,7 @@ export function JornadaPacientes({ dados, carregando, ...acoes }: Props) {
             cartoes(ativos)
           ) : !acoes.indisponivel ? (
             <p className="p-5 text-sm text-muted-foreground">
-              Nenhum paciente em acompanhamento no momento.
+              {somentePendenciasHoje ? "Nenhum paciente chamado sem responsável hoje." : "Nenhum paciente em acompanhamento no momento."}
             </p>
           ) : null}
           {antigos.length > 0 && (

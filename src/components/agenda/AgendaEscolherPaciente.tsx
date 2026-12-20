@@ -1,6 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, X, UserPlus, PawPrint } from "lucide-react";
 import { normalizarBuscaAgenda } from "@/lib/agenda-operacional";
+import { RevisarTutorPossivel } from "@/components/tutores/RevisarTutorPossivel";
+import {
+  buscarSugestoesTutor,
+  consultasSugestoesTutor,
+  type SugestoesTutor,
+} from "@/lib/sugestoes-tutor";
 
 export type TutorAgenda = {
   id: string;
@@ -34,6 +40,20 @@ export function AgendaEscolherPaciente({
 }: Props) {
   const [busca, setBusca] = useState("");
   const [aberta, setAberta] = useState(!animalId);
+  const [painel, setPainel] = useState<{
+    pesquisar: Props["pesquisar"];
+    resultado: SugestoesTutor;
+  } | null>(null);
+  const revisao = painel?.pesquisar === pesquisar ? painel?.resultado : null;
+  const [checandoNovo, setChecandoNovo] = useState(false);
+  const buscaEmCurso = useRef(false);
+  const execucao = useRef(0);
+  useEffect(
+    () => () => {
+      ++execucao.current;
+    },
+    [pesquisar, bloqueado],
+  );
   const [remotas, setRemotas] = useState<{ chave: string; opcoes: Opcao[]; erro: boolean } | null>(
     null,
   );
@@ -83,19 +103,55 @@ export function AgendaEscolherPaciente({
   }, [busca, tutores, animais, tutorId]);
   const remotoAtual = consultaRemota && remotas?.chave === chaveRemota ? remotas : null;
   const exibir = remotoAtual && !remotoAtual.erro ? remotoAtual.opcoes : opcoes;
+
+  async function revisarNovoTutor() {
+    if (!aoNovoTutor || buscaEmCurso.current || bloqueado || tutorId) return;
+    const ehNome = /\p{L}/u.test(busca);
+    const nome = ehNome ? busca : "";
+    const telefone = ehNome ? "" : busca;
+    if (!consultasSugestoesTutor(nome, telefone).length) {
+      aoNovoTutor();
+      return;
+    }
+    const rodada = ++execucao.current;
+    setChecandoNovo(true);
+    buscaEmCurso.current = true;
+    const converter = ({ t, a }: Opcao) => ({ tutor: { ...t, codigo: t.codigo_publico }, pet: a });
+    const tutoresPorId = new Map(tutores.map((t) => [t.id, t]));
+    const locais = [
+      ...tutores.map((t) => converter({ t, a: null })),
+      ...animais.flatMap((a) => {
+        const t = tutoresPorId.get(a.tutor_id);
+        return t ? [converter({ t, a })] : [];
+      }),
+    ];
+    const resultado = await buscarSugestoesTutor(
+      nome,
+      telefone,
+      locais,
+      pesquisar ? async (termo) => (await pesquisar(termo, "")).map(converter) : undefined,
+    );
+    setChecandoNovo(false);
+    buscaEmCurso.current = false;
+    if (rodada !== execucao.current) return;
+    if (resultado.candidatos.length || resultado.buscaIncompleta)
+      setPainel({ pesquisar, resultado });
+    else aoNovoTutor();
+  }
   return (
     <section className="mt-4 rounded-xl border bg-secondary/20 p-3" aria-label="Tutor e paciente">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-bold">Tutor e paciente</p>
         {!bloqueado && (
           <div className="flex flex-wrap gap-2">
-            {!tutor && aoNovoTutor && (
+            {!tutorId && aoNovoTutor && !revisao && (
               <button
                 type="button"
-                onClick={aoNovoTutor}
+                onClick={() => void revisarNovoTutor()}
+                disabled={checandoNovo}
                 className="inline-flex items-center gap-1 rounded-lg border bg-card px-2 py-1 text-xs font-semibold"
               >
-                <UserPlus size={14} /> Novo tutor
+                <UserPlus size={14} /> {checandoNovo ? "Conferindo…" : "Novo tutor"}
               </button>
             )}
             {tutor && aoNovoPet && (
@@ -123,6 +179,7 @@ export function AgendaEscolherPaciente({
               onClick={() => {
                 aoEscolher(null, null);
                 setBusca("");
+                setPainel(null);
                 setAberta(true);
               }}
             >
@@ -131,7 +188,29 @@ export function AgendaEscolherPaciente({
           )}
         </div>
       )}
-      {!bloqueado && (!animalId || aberta) && (
+      {!bloqueado && revisao && !tutorId && (
+        <div className="mt-3">
+          <RevisarTutorPossivel
+            resultado={revisao}
+            antesDoFormulario
+            voltar={() => setPainel(null)}
+            continuar={() => {
+              setPainel(null);
+              aoNovoTutor?.();
+            }}
+            escolher={(candidato) => {
+              aoEscolher(
+                { id: candidato.id, nome: candidato.nome, codigo_publico: candidato.codigo },
+                null,
+              );
+              setPainel(null);
+              setBusca("");
+              setAberta(true);
+            }}
+          />
+        </div>
+      )}
+      {!bloqueado && !revisao && (!animalId || aberta) && (
         <>
           <label className="mt-3 block text-xs font-semibold">
             Buscar tutor ou animal
@@ -142,6 +221,7 @@ export function AgendaEscolherPaciente({
               />
               <input
                 value={busca}
+                disabled={checandoNovo}
                 onChange={(e) => {
                   setBusca(e.target.value);
                   setAberta(true);
@@ -156,6 +236,7 @@ export function AgendaEscolherPaciente({
               <li key={a?.id || t.id}>
                 <button
                   type="button"
+                  disabled={checandoNovo}
                   onClick={() => {
                     aoEscolher(t, a);
                     setBusca("");

@@ -14,7 +14,7 @@ import {
 
 type Paciente = { id: string; nome: string; tutor_id: string };
 type Responsavel = { id: string; nome: string };
-type Filtro = "para_tratar" | "no_prazo" | "hoje" | "atrasados" | "a_marcar" | "programados" | "todos";
+type Filtro = "para_tratar" | "no_prazo" | "hoje" | "atrasados" | "a_marcar" | "programados" | "todos" | "confirmar_hoje";
 const statusNome: Record<StatusRetorno,string> = {
   a_confirmar: "A confirmar", contatado: "Aguardando resposta",
   confirmado: "Confirmado", reagendar: "Reagendar",
@@ -45,7 +45,9 @@ function urlWhatsApp(telefone: string, mensagem: string) {
   return "https://wa.me/" + telefone + "?text=" + encodeURIComponent(mensagem);
 }
 
-export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId }: { clinicaId: string; podeOperar: boolean; animalPreselecionadoId?: string }) {
+export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId, diaConfirmar }: {
+  clinicaId: string; podeOperar: boolean; animalPreselecionadoId?: string; diaConfirmar?: string;
+}) {
   const [retornos, setRetornos] = useState<RetornoClinico[]>([]);
   const [pacientes, setPacientes] = useState<Paciente[]>([]);
   const [tutores, setTutores] = useState<Responsavel[]>([]);
@@ -57,7 +59,7 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
   const [dataPrevista, setDataPrevista] = useState("");
   const [tipoNovo, setTipoNovo] = useState("Reavaliação clínica");
   const [orientacoes, setOrientacoes] = useState("");
-  const [filtro, setFiltro] = useState<Filtro>("para_tratar");
+  const [filtro, setFiltro] = useState<Filtro>(diaConfirmar ? "confirmar_hoje" : "para_tratar");
   const [busca, setBusca] = useState("");
   const [reagendarId, setReagendarId] = useState<string | null>(null);
   const [novaData, setNovaData] = useState("");
@@ -78,6 +80,11 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
       const accessToken = sessao.data.session?.access_token;
       if (sessao.error || !accessToken) throw new Error("Faça login novamente.");
 
+      if (diaConfirmar) {
+        const resposta = await listarRetornosClinica({ data: { clinicaId, accessToken, diaConfirmar } });
+        if (versaoCarregamento.current === versao) setRetornos(resposta);
+        return;
+      }
       // A leitura dos retornos, o seletor de pacientes e o de tutores são
       // independentes. Nenhum aguarda os demais antes de iniciar.
       const [resposta, pets, pais] = await Promise.all([
@@ -116,7 +123,7 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
     } finally {
       if (versaoCarregamento.current === versao) setCarregando(false);
     }
-  }, [clinicaId]);
+  }, [clinicaId, diaConfirmar]);
 
   useEffect(() => {
     void recarregar();
@@ -134,7 +141,7 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
     setNovoAberto(true);
   }, [animalPreselecionadoId, pacientes]);
 
-  const hoje = hojeRetornoBrasil();
+  const hoje = diaConfirmar || hojeRetornoBrasil();
   const ativos = retornos.filter(r => r.status !== "realizado" && r.status !== "cancelado");
   const noPrazo = ativos.filter(r => situacaoPrazoRetorno(r.data_prevista, hoje) === "no_prazo");
   const paraHoje = ativos.filter(r => situacaoPrazoRetorno(r.data_prevista, hoje) === "hoje");
@@ -148,12 +155,13 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
     const prazo = situacaoPrazoRetorno(r.data_prevista, hoje);
     if (filtro === "para_tratar") return aberto && prazo !== "programado";
     if (filtro === "no_prazo") return aberto && prazo === "no_prazo";
+    if (filtro === "confirmar_hoje") return r.status === "a_confirmar" && r.data_prevista === diaConfirmar;
     if (filtro === "hoje") return aberto && prazo === "hoje";
     if (filtro === "atrasados") return aberto && prazo === "atrasado";
     if (filtro === "a_marcar") return aberto && prazo === "a_marcar";
     if (filtro === "programados") return aberto && prazo === "programado";
     return true;
-  }), [retornos,busca,filtro,hoje]);
+  }), [retornos,busca,filtro,hoje,diaConfirmar]);
 
   async function criar() {
     if (!podeOperar || !animalId || !dataPrevista || salvando) return;
@@ -229,24 +237,25 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
     <div className="rounded-2xl border bg-card p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="flex items-center gap-2 text-xl font-black"><CalendarClock size={22} className="text-primary"/> Retornos e cuidados</h2>
+          <h2 className="flex items-center gap-2 text-xl font-black"><CalendarClock size={22} className="text-primary"/> {diaConfirmar ? "Retornos a confirmar hoje" : "Retornos e cuidados"}</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            A consulta pode indicar a data do retorno. Reforços de vacinas, vermífugos e exames com data registrada entram automaticamente aqui.
-            A equipe confirma com o tutor, sem envio automático de mensagens.
+            {diaConfirmar ? "Mostra só os retornos previstos para hoje com o status A confirmar."
+              : "A consulta pode indicar a data do retorno. Reforços de vacinas, vermífugos e exames com data registrada entram automaticamente aqui. A equipe confirma com o tutor, sem envio automático de mensagens."}
           </p>
         </div>
         <div className="flex gap-2">
-          <button type="button" onClick={() => void recarregar(true)} disabled={carregando}
+          <button type="button" onClick={() => void recarregar(!diaConfirmar)} disabled={carregando}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 text-sm font-semibold disabled:opacity-50">
             <RefreshCw size={16} /> Atualizar
           </button>
-          {podeOperar && <button type="button" onClick={() => setNovoAberto(v => !v)}
+          {diaConfirmar && <Link to="/crm" search={{ secao: "retornos" }} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-primary">Ver todos os retornos</Link>}
+          {!diaConfirmar && podeOperar && <button type="button" onClick={() => setNovoAberto(v => !v)}
             className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">
             <Plus size={17}/> Novo retorno
           </button>}
         </div>
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">A fila “Para tratar” exibe retornos a partir de 2 dias antes da data prevista e aqueles ainda sem data.</p>
+      {!diaConfirmar && <><p className="mt-3 text-xs text-muted-foreground">A fila “Para tratar” exibe retornos a partir de 2 dias antes da data prevista e aqueles ainda sem data.</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {([
           ["No prazo", noPrazo.length, "no_prazo", "bg-emerald-500"],
@@ -262,7 +271,7 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
             </div>
             <p className="mt-1 text-3xl font-black tabular-nums">{total}</p>
           </button>)}
-      </div>
+      </div></>}
     </div>
 
     {novoAberto && podeOperar && <div className="rounded-2xl border border-primary/30 bg-card p-5 shadow-sm">
@@ -312,7 +321,13 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
         <Search size={17} className="text-muted-foreground" />
         <input value={busca} onChange={e=>setBusca(e.target.value)} placeholder="Buscar tutor, animal ou retorno" className="min-w-0 flex-1 bg-transparent text-sm outline-none"/>
       </label>
-      {([
+      {diaConfirmar && (
+        <button type="button" onClick={() => setFiltro("confirmar_hoje")} aria-pressed={filtro === "confirmar_hoje"}
+          className={"min-h-11 rounded-xl border px-3 text-sm font-semibold " + (filtro === "confirmar_hoje" ? "border-primary bg-primary/10 text-primary" : "bg-card text-muted-foreground")}>
+          A confirmar hoje
+        </button>
+      )}
+      {!diaConfirmar && ([
         ["para_tratar","Para tratar"],["no_prazo","No prazo"],["hoje","Hoje"],["atrasados","Atrasados"],["a_marcar","A marcar"],["programados","Programados"],["todos","Todos"],
       ] as Array<[Filtro,string]>).map(([id,nome])=>
         <button type="button" key={id} onClick={()=>setFiltro(id)}
