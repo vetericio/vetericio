@@ -10,6 +10,8 @@ import {
   Stethoscope,
   WalletCards,
 } from "lucide-react";
+import { PainelPendenciasHoje } from "@/components/PainelPendenciasHoje";
+import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
 import { useSiteBranding } from "@/hooks/useSiteBranding";
 import { usePermissoes } from "@/hooks/usePermissoes";
 import { supabase, supabaseBanco } from "@/integrations/supabase/client";
@@ -98,7 +100,8 @@ function normalizarUsuario(valor: unknown) {
 function Inicio() {
   const navigate = useNavigate();
   const { marca } = useSiteBranding();
-  const { carregando, pode, bloqueadaPeloPlano } = usePermissoes();
+  const demoAlvorada = useDemoAlvorada();
+  const { carregando, pode, bloqueadaPeloPlano, clinicaId: clinicaAtivaId, usuarioId } = usePermissoes();
   const [verificandoUsuario, setVerificandoUsuario] = useState(true);
   const [eVetAdmin27, setEVetAdmin27] = useState(false);
   const [clinicas, setClinicas] = useState<ClinicaAdmin[]>([]);
@@ -303,9 +306,13 @@ function Inicio() {
           </p>
         </div>
 
+        {!carregando && !demoAlvorada && clinicaAtivaId && usuarioId && (
+          <PainelPendenciasHoje clinicaId={clinicaAtivaId} usuarioId={usuarioId} pode={pode} />
+        )}
+
         {!carregando && (pode("internacao.registrar") || pode("crm.visualizar")) && (
-          <section aria-label="Ações pendentes" className="mt-5 flex flex-wrap items-center gap-2">
-            <h2 className="pr-2 text-sm font-semibold">Ações pendentes</h2>
+          <section aria-label="Outros atalhos" className="mt-4 flex flex-wrap items-center gap-2">
+            <h2 className="pr-2 text-sm font-semibold">Outros atalhos</h2>
             {pode("internacao.registrar") && <Link to="/pendencias" className="inline-flex min-h-10 items-center gap-2 rounded-lg border bg-card px-3 text-sm font-semibold">Pendências clínicas <ArrowUpRight aria-hidden="true" size={14}/></Link>}
             {pode("crm.visualizar") && <Link to="/crm" search={{ secao: "fila" }} className="inline-flex min-h-10 items-center gap-2 rounded-lg border bg-card px-3 text-sm font-semibold">Contatos pendentes <ArrowUpRight aria-hidden="true" size={14}/></Link>}
           </section>

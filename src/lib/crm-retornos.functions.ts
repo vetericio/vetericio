@@ -39,7 +39,7 @@ const alterar = base.extend({
   observacao: z.string().trim().max(2000).default(""),
 });
 
-async function acessoSeguro(accessToken: string, clinicaId: string, operacao: "consultorio" | "gestao" | "leitura") {
+async function acessoSeguro(accessToken: string, clinicaId: string, operacao: "consultorio" | "gestao" | "leitura" | "leitura_crm") {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: auth, error } = await supabaseAdmin.auth.getUser(accessToken);
   if (error || !auth.user) throw new Error("Sessão expirada. Entre novamente.");
@@ -47,7 +47,9 @@ async function acessoSeguro(accessToken: string, clinicaId: string, operacao: "c
     ? ["consultorio.atendimentos"]
     : operacao === "gestao"
       ? ["crm.gerenciar", "crm.enviar", "recepcao.agenda"]
-      : ["crm.visualizar", "crm.gerenciar", "crm.enviar", "recepcao.agenda", "consultorio.atendimentos"];
+      : operacao === "leitura_crm"
+        ? ["crm.visualizar", "crm.gerenciar", "crm.enviar"]
+        : ["crm.visualizar", "crm.gerenciar", "crm.enviar", "recepcao.agenda", "consultorio.atendimentos"];
   await exigirPermissaoClinica(supabaseAdmin, auth.user.id, clinicaId, codigos, accessToken);
   return { admin: supabaseAdmin, userId: auth.user.id };
 }
@@ -112,24 +114,59 @@ async function sincronizarReforcos(admin: any, clinicaId: string) {
 }
 
 export const listarRetornosClinica = createServerFn({ method: "POST" })
-  .validator((input: unknown) => base.extend({ sincronizar: z.boolean().optional() }).parse(input))
+  .validator((input: unknown) => base.extend({ sincronizar: z.boolean().optional(), diaConfirmar: dataISO.optional() }).parse(input))
   .handler(async ({ data }) => {
-    const { admin } = await acessoSeguro(data.accessToken, data.clinicaId, "leitura");
+    const { admin } = await acessoSeguro(data.accessToken, data.clinicaId, data.diaConfirmar ? "leitura_crm" : "leitura");
     // A fila deve poder carregar sem aguardar a varredura de todas as vacinas,
     // vermífugos e exames. A reconciliação será solicitada separadamente
     // pela interface depois da primeira renderização.
-    if (data.sincronizar) await sincronizarReforcos(admin, data.clinicaId);
-    const [retornos, animais, tutores] = await Promise.all([
-      admin.from("oricse_crm_retornos").select("id,animal_id,tutor_id,origem,titulo,data_prevista,orientacoes,status,anotacao_equipe,contato_em,confirmado_em,realizado_em")
-        .eq("clinica_id", data.clinicaId).order("data_prevista", { ascending: true }).limit(2000),
-      admin.from("oricse_animais").select("id,nome,tutor_id").eq("clinica_id", data.clinicaId).limit(5000),
-      admin.from("tutores").select("id,nome,telefone,outro_telefone,email,dados").eq("clinica_id", data.clinicaId).limit(5000),
-    ]);
-    if (retornos.error || animais.error || tutores.error)
-      throw new Error("Não foi possível carregar os retornos desta clínica.");
-    const pets = new Map((animais.data || []).map((a: any) => [a.id, a]));
-    const pais = new Map((tutores.data || []).map((t: any) => [t.id, t]));
-    return (retornos.data || []).map((r: any) => {
+    const consulta = () => admin.from("oricse_crm_retornos").select(
+      "id,animal_id,tutor_id,origem,titulo,data_prevista,orientacoes,status,anotacao_equipe,contato_em,confirmado_em,realizado_em",
+    ).eq("clinica_id", data.clinicaId);
+    const animaisDaClinica = () => admin.from("oricse_animais").select("id,nome,tutor_id").eq("clinica_id", data.clinicaId);
+    const tutoresDaClinica = () => admin.from("tutores").select("id,nome,telefone,outro_telefone,email,dados").eq("clinica_id", data.clinicaId);
+    const erroLeitura = () => new Error("Não foi possível carregar os retornos desta clínica.");
+    type Linhas = { data: any[] | null; error: unknown };
+    let registros: any[];
+    let pets: Map<string, any>;
+    let pais: Map<string, any>;
+    if (data.diaConfirmar) {
+      // A leitura direcionada não varre contatos de outras fichas nem depende
+      // dos limites da lista geral: primeiro filtra por status e prazo no banco.
+      registros = [];
+      for (let pagina = 0; ; pagina += 200) {
+        const it: Linhas = await consulta().eq("data_prevista", data.diaConfirmar).eq("status", "a_confirmar")
+          .order("id").range(pagina, pagina + 199);
+        if (it.error) throw erroLeitura();
+        registros.push(...(it.data || []));
+        if (!it.data || it.data.length < 200) break;
+      }
+      const buscarVinculos = async (ids: string[], executar: (ids: string[]) => PromiseLike<Linhas>) => {
+        const porId = new Map<string, any>();
+        for (let pos = 0; pos < ids.length; pos += 100) {
+          const lote = await executar(ids.slice(pos, pos + 100));
+          if (lote.error) throw erroLeitura();
+          for (const item of lote.data || []) porId.set(item.id, item);
+        }
+        return porId;
+      };
+      [pets, pais] = await Promise.all([
+        buscarVinculos([...new Set<string>(registros.map(r => r.animal_id))], ids => animaisDaClinica().in("id", ids)),
+        buscarVinculos([...new Set<string>(registros.map(r => r.tutor_id))], ids => tutoresDaClinica().in("id", ids)),
+      ]);
+    } else {
+      if (data.sincronizar) await sincronizarReforcos(admin, data.clinicaId);
+      const [retornos, animais, tutores] = await Promise.all([
+        consulta().order("data_prevista", { ascending: true }).limit(2000),
+        animaisDaClinica().limit(5000),
+        tutoresDaClinica().limit(5000),
+      ]);
+      if (retornos.error || animais.error || tutores.error) throw erroLeitura();
+      registros = retornos.data || [];
+      pets = new Map((animais.data || []).map((a: any) => [a.id, a]));
+      pais = new Map((tutores.data || []).map((t: any) => [t.id, t]));
+    }
+    return registros.map((r: any) => {
       const pet: any = pets.get(r.animal_id);
       const tutor: any = pais.get(r.tutor_id);
       if (!pet || !tutor || pet.tutor_id !== r.tutor_id) return null;

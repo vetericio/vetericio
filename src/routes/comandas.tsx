@@ -5,7 +5,8 @@ import { ComandaAtendimento } from "@/components/ComandaAtendimento";
 import { BotaoImprimirOperacional } from "@/components/ImpressaoOperacional";
 import { OrcamentosPortal } from "@/components/PortalOrcamentos";
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { usePendenciasHoje } from "@/hooks/usePendenciasHoje";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -54,10 +55,13 @@ import {
 
 export const Route = createFileRoute("/comandas")({
   component: Comandas,
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): {
+    animalId?: string; comandaId?: string; origem?: string; pendencia?: "conferir-hoje";
+  } => ({
     animalId: typeof search.animalId === "string" ? search.animalId : undefined,
     comandaId: typeof search.comandaId === "string" ? search.comandaId : undefined,
     origem: typeof search.origem === "string" ? search.origem : undefined,
+    pendencia: search.pendencia === "conferir-hoje" ? "conferir-hoje" as const : undefined,
   }),
 });
 
@@ -108,10 +112,14 @@ function origemDaBusca(origem?: string): OrigemComanda {
 }
 
 export function Comandas() {
-  const { animalId: animalDaFichaId, comandaId, origem } = Route.useSearch();
+  const { animalId: animalDaFichaId, comandaId, origem, pendencia } = Route.useSearch();
+  const apenasPendencias = pendencia === "conferir-hoje" && !animalDaFichaId;
   const idAnimalValido = idAnimalDaFicha(animalDaFichaId)?.toLowerCase();
   const demoAlvorada = useDemoAlvorada();
   const [comandasCanonicas, setComandasCanonicas] = useState<Comanda[]>([]);
+  const [escopoCanonico, setEscopoCanonico] = useState("");
+  const [erroCanonicoEscopo, setErroCanonicoEscopo] = useState("");
+  const requisicaoCanonica = useRef(0);
   const [comandas, setComandas] = useState<Comanda[]>(lerComandas);
   const { clinicaId, usuarioId, adminGlobal, carregando: carregandoPermissoes, pode } =
     usePermissoes();
@@ -143,6 +151,12 @@ export function Comandas() {
   const [justificativaCortesia, setJustificativaCortesia] = useState("");
 
   const clinicaDisponivel = !carregandoPermissoes && Boolean(clinicaId && usuarioId);
+  const janelaHoje = usePendenciasHoje(clinicaId, usuarioId,
+    clinicaDisponivel && apenasPendencias && pode("caixa.comandas"));
+  const inicioPendencias = janelaHoje.dados?.comandas != null ? janelaHoje.dados.inicio : undefined;
+  const fimPendencias = janelaHoje.dados?.comandas != null ? janelaHoje.dados.fim : undefined;
+  const escopoAtualCanonico = JSON.stringify([clinicaId, usuarioId, animalDaFichaId,
+    apenasPendencias, inicioPendencias, fimPendencias]);
   const consultaCatalogo = useQuery({
     queryKey: ["comandas", "catalogo", usuarioId, clinicaId],
     enabled: clinicaDisponivel,
@@ -325,7 +339,9 @@ export function Comandas() {
   );
 
   const carregarCanonicas = useCallback(async () => {
-    if (!clinicaId || (animalDaFichaId && !idAnimalValido)) {
+    const consultaId = ++requisicaoCanonica.current;
+    if (!clinicaId || (animalDaFichaId && !idAnimalValido)
+      || (apenasPendencias && (!inicioPendencias || !fimPendencias))) {
       setComandasCanonicas([]);
       return;
     }
@@ -333,11 +349,25 @@ export function Comandas() {
       .select("id,numero,status,tutor_id,animal_id,aberta_em,finalizada_em,itens,pagamentos,atendimento_registro_id,orcamento_portal_id")
       .eq("clinica_id",clinicaId).or("atendimento_registro_id.not.is.null,orcamento_portal_id.not.is.null");
     const consultaEscopada = idAnimalValido ? consulta.eq("animal_id", idAnimalValido) : consulta;
+    if (apenasPendencias && inicioPendencias && fimPendencias) {
+      consultaEscopada.not("atendimento_registro_id", "is", null).is("orcamento_portal_id", null)
+        .eq("status", "Aberta").gt("saldo", 0).gte("aberta_em", inicioPendencias).lt("aberta_em", fimPendencias);
+    }
     const { data, error } = await consultaEscopada
       .order("aberta_em",{ascending:false}).limit(500)
       .overrideTypes<{id:string;numero:number;status:string;tutor_id:string;animal_id:string;aberta_em:string;finalizada_em:string|null;
         itens:Comanda["itens"];pagamentos:Comanda["pagamentos"];atendimento_registro_id:string|null;orcamento_portal_id:string|null}[], { merge: false }>();
-    if (error) { console.error("Falha ao consultar comandas do atendimento:",error); return; }
+    if (requisicaoCanonica.current !== consultaId) return;
+    if (error) {
+      console.error("Falha ao consultar comandas do atendimento:",error);
+      if (apenasPendencias) {
+        setComandasCanonicas([]);
+        setErroCanonicoEscopo(escopoAtualCanonico);
+      }
+      return;
+    }
+    setErroCanonicoEscopo("");
+    setEscopoCanonico(escopoAtualCanonico);
     setComandasCanonicas((data || []).map(c => ({
       id:c.id,numero:c.numero,status:c.status==="Finalizada"?"Finalizada":"Aberta",origem:c.orcamento_portal_id?"Orçamento do Portal":"Consultório",
       tutorId:c.tutor_id,tutorNome:tutores.find(t=>t.id===c.tutor_id)?.nome || "Tutor",
@@ -347,21 +377,25 @@ export function Comandas() {
       atendimentoRegistroId:c.atendimento_registro_id||undefined,
       orcamentoPortalId:c.orcamento_portal_id||undefined,
     })));
-  },[clinicaId,tutores,animais,animalDaFichaId,idAnimalValido]);
+  },[clinicaId,tutores,animais,animalDaFichaId,idAnimalValido,
+    apenasPendencias,inicioPendencias,fimPendencias,escopoAtualCanonico]);
   useEffect(()=>{
     void carregarCanonicas();
     window.addEventListener("focus",carregarCanonicas);
     window.addEventListener("oricse:caixa-alterado",carregarCanonicas);
     const timer=window.setInterval(carregarCanonicas,15000);
     return ()=>{
+      requisicaoCanonica.current += 1;
       window.removeEventListener("focus",carregarCanonicas);
       window.removeEventListener("oricse:caixa-alterado",carregarCanonicas);
       window.clearInterval(timer);
     };
   },[carregarCanonicas]);
   const comandasVisiveis = useMemo(
-    () => [...comandas, ...comandasCanonicas].filter((comanda) => !animalDaFichaId || comanda.animalId === idAnimalValido),
-    [comandas, comandasCanonicas, animalDaFichaId, idAnimalValido],
+    () => apenasPendencias
+      ? (escopoAtualCanonico === escopoCanonico ? comandasCanonicas : [])
+      : [...comandas, ...comandasCanonicas].filter((comanda) => !animalDaFichaId || comanda.animalId === idAnimalValido),
+    [comandas, comandasCanonicas, animalDaFichaId, idAnimalValido, apenasPendencias, escopoAtualCanonico, escopoCanonico],
   );
 
   useEffect(() => {
@@ -372,7 +406,7 @@ export function Comandas() {
     const consulta = busca.trim().toLocaleLowerCase("pt-BR");
     return comandasVisiveis
       .filter((comanda) =>
-        mostrarHistorico ? comanda.status === "Finalizada" : comanda.status === "Aberta",
+        mostrarHistorico && !apenasPendencias ? comanda.status === "Finalizada" : comanda.status === "Aberta",
       )
       .filter(
         (comanda) =>
@@ -385,7 +419,7 @@ export function Comandas() {
           ].some((valor) => valor.toLocaleLowerCase("pt-BR").includes(consulta)),
       )
       .sort((a, b) => b.abertaEm.localeCompare(a.abertaEm));
-  }, [busca, comandasVisiveis, mostrarHistorico]);
+  }, [busca, comandasVisiveis, mostrarHistorico, apenasPendencias]);
 
   const comandaSelecionada = comandasVisiveis.find((comanda) => comanda.id === comandaSelecionadaId);
   const podeImprimirComanda = clinicaDisponivel && (adminGlobal || pode("caixa.comandas"));
@@ -775,9 +809,10 @@ export function Comandas() {
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">
             Atendimento · financeiro
           </p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight">Comandas</h1>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight">{apenasPendencias ? "Comandas a conferir hoje" : "Comandas"}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Organize os serviços, pagamentos e o fechamento de cada atendimento.
+            {apenasPendencias ? "Atendimentos finalizados hoje com saldo em aberto."
+              : "Organize os serviços, pagamentos e o fechamento de cada atendimento."}
           </p>
         </div>
         <div className="flex items-center gap-2 rounded-xl border bg-white px-3 py-2 text-xs text-muted-foreground">
@@ -786,7 +821,7 @@ export function Comandas() {
         </div>
       </header>
 
-      {!animalDaFichaId && clinicaId && pode("caixa.comandas") && !demoAlvorada && <div className="mt-6">
+      {!apenasPendencias && !animalDaFichaId && clinicaId && pode("caixa.comandas") && !demoAlvorada && <div className="mt-6">
         <OrcamentosPortal key={clinicaId} clinicaId={clinicaId} abrirComanda={(id) => {
           void carregarCanonicas().then(() => {
             setMostrarHistorico(false);
@@ -795,8 +830,8 @@ export function Comandas() {
           });
         }} />
       </div>}
-      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(280px,.82fr)_minmax(0,1.5fr)]">
-        <section className="h-fit rounded-2xl border bg-white p-4 shadow-sm sm:p-5">
+      <div className={`mt-6 grid gap-5 ${apenasPendencias ? "" : "lg:grid-cols-[minmax(280px,.82fr)_minmax(0,1.5fr)]"}`}>
+        {!apenasPendencias && <section className="h-fit rounded-2xl border bg-white p-4 shadow-sm sm:p-5">
           <div className="mb-4 flex items-center gap-2">
             <Plus size={18} className="text-primary" />
             <h2 className="font-bold">Abrir comanda</h2>
@@ -867,11 +902,13 @@ export function Comandas() {
             </button>
           </form>
           {carregandoCadastros ? <p className="mt-3 text-xs text-muted-foreground">Carregando tutores e animais…</p> : erroCadastros ? <p role="alert" className="mt-3 text-xs text-destructive">{erroCadastros}</p> : tutores.length === 0 ? <p className="mt-3 text-xs text-muted-foreground">Nenhum tutor cadastrado nesta clínica.</p> : null}
-        </section>
+        </section>}
 
         <section className="min-w-0">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-xl border bg-white p-1">
+            {apenasPendencias ? (
+              <Link to="/comandas" search={{ pendencia: undefined }} className="inline-flex min-h-11 items-center font-semibold text-primary">Ver todas as comandas</Link>
+            ) : <div className="inline-flex rounded-xl border bg-white p-1">
               <button
                 type="button"
                 onClick={() => {
@@ -892,7 +929,7 @@ export function Comandas() {
               >
                 Finalizadas
               </button>
-            </div>
+            </div>}
             <div className="relative min-w-[210px] flex-1 sm:max-w-xs">
               <Search
                 size={16}
@@ -907,7 +944,14 @@ export function Comandas() {
             </div>
           </div>
 
-          {(comandaSelecionada?.atendimentoRegistroId || comandaSelecionada?.orcamentoPortalId) && clinicaId ? (
+          {apenasPendencias && (janelaHoje.estado !== "pronto" || !inicioPendencias
+            || escopoCanonico !== escopoAtualCanonico || erroCanonicoEscopo === escopoAtualCanonico) ? (
+            <p role="status" className="rounded-xl border bg-card p-4 text-sm">
+              {janelaHoje.estado === "erro" || janelaHoje.estado === "sem-acesso"
+                || erroCanonicoEscopo === escopoAtualCanonico || (janelaHoje.estado === "pronto" && !inicioPendencias)
+                ? "Não foi possível consultar as comandas de hoje." : "Verificando comandas…"}
+            </p>
+          ) : (comandaSelecionada?.atendimentoRegistroId || comandaSelecionada?.orcamentoPortalId) && clinicaId ? (
             <div className="min-w-0" id="comanda-canonica-detalhes">
               <button type="button" className="text-sm font-bold text-primary" onClick={()=>setComandaSelecionadaId(null)}>Voltar à lista</button>
               <ComandaAtendimento key={`${clinicaId}:${comandaSelecionada.id}`} id={comandaSelecionada.id} clinicaId={clinicaId}

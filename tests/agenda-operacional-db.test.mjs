@@ -87,6 +87,7 @@ test(
         "20261128212000_oricse_banho_agenda_series.sql",
         "20261210182345_agenda_servicos_clinicos.sql",
         "20261220132500_oricse_agenda_varios_pets.sql",
+        "20261220170200_oricse_agenda_antecipacao.sql",
       ]) {
         if(migration==="20261210182345_agenda_servicos_clinicos.sql"){
           // Reproduz a ACL da assinatura antiga em produção, sem privilégios-padrão nos objetos novos.
@@ -336,6 +337,80 @@ test(
       await assert.rejects(multipet(casal),{code:"42501"});
       await db.exec("reset role; set role anon");
       await assert.rejects(multipet(casal),{code:"42501"});
+      const agendaOutra="00000000-0000-4000-8000-000000000075";
+      await db.exec(`reset role; reset request.jwt.claim.sub;
+        insert into oricse_agendas_online values ('${agendaOutra}','${c}','Consultório','America/Sao_Paulo','08:00','20:00',array[0,1,2,3,4,5,6],30);
+        set role authenticated;
+      `);
+      const agendarEspera=async (dia,hora,tempo,paciente=animal,agendaAlvo=agenda,pagamento="Pendente",catalogo=null) => {
+        await db.query(`select public.oricse_agenda_salvar_horarios_catalogo($1,$2,$3,$4,$5,'Consulta',$6,$7,
+          p_pagamento=>$8,p_servico=>$9,p_alterar_servico=>$10)`,[c,agendaAlvo,dia,hora,tempo,tutor,paciente,pagamento,catalogo,!!catalogo]);
+        return (await db.query("select * from oricse_agendamentos_online where agenda_id=$1 and animal_id=$2 order by inicio desc limit 1",[agendaAlvo,paciente])).rows[0];
+      };
+      const preferencia=(row,valor=null,clinica=c)=>db.query("select public.oricse_agenda_antecipacao_preferencia($1,$2,$3) marcado",[clinica,row.id,valor]).then(r=>r.rows[0].marcado);
+      const fila=(vaga,clinica=c)=>db.query("select * from public.oricse_agenda_antecipacao_candidatos($1,$2)",[clinica,vaga.id]).then(r=>r.rows);
+      const antecipar=(vaga,alvo,clinica=c)=>db.query("select public.oricse_agenda_antecipacao_confirmar($1,$2,$3,$4) n",[clinica,vaga.id,alvo.id,alvo.inicio]);
+      const atualizarVaga=(v,estado,dados)=>db.query("update oricse_agendamentos_online set estado=$2,dados=$3 where id=$1",[v.id,estado,dados]);
+      const ver=(row)=>db.query("select * from oricse_agendamentos_online where id=$1",[row.id]).then(r=>r.rows[0]);
+      await db.query("select oricse_agenda_salvar_horarios($1,$2,$3,'09:15',30,'Consulta',$4,$5,p_repeticoes=>2)",[c,agenda,dbDate(100),tutor,animal]);
+      const [vaga,outraOcorrencia]=await db.query(
+        "select * from oricse_agendamentos_online where animal_id=$1 and agenda_id=$2 and (inicio at time zone 'America/Sao_Paulo')::date in ($3,$4) order by inicio",
+        [animal,agenda,dbDate(100),dbDate(107)]).then(r=>r.rows);
+      assert.equal(vaga.serie_id,outraOcorrencia.serie_id);
+      await assert.rejects(preferencia(outraOcorrencia,true),{code:"22023"});
+      const apto=await agendarEspera(dbDate(101),"11:00",20,irmao,agenda,"Pendente",clinicoAtivo);
+      const longo=await agendarEspera(dbDate(102),"14:30",35,irmao);
+      const semAceite=await agendarEspera(dbDate(103),"11:00",20,irmao);
+      const pagoEspera=await agendarEspera(dbDate(104),"13:00",20,irmao,agenda,"Pago");
+      const outroProf=await agendarEspera(dbDate(105),"13:30",15,irmao,agendaOutra);
+      assert.equal(await preferencia(apto),false);
+      assert.equal(await preferencia(apto,true),true);
+      assert.equal(await preferencia(apto),true);
+      assert.equal(await preferencia(longo,true),true);
+      assert.equal(await preferencia(outroProf,true),true);
+      await assert.rejects(preferencia(pagoEspera,true),{code:"22023"});
+      await assert.rejects(preferencia(apto,true,outra),{code:"42501"});
+      assert.deepEqual(await fila(vaga),[]); // Reserva não foi cancelada ainda.
+      await atualizarVaga(vaga,"cancelado",{status_clinico:"Cancelado",pagamento_requer_estorno:true});
+      assert.deepEqual(await fila(vaga),[]); // Estorno pendente preservado.
+      await atualizarVaga(vaga,"cancelado",{status_clinico:"Cancelado"});
+      assert.deepEqual((await fila(vaga)).map(v=>[v.agendamento_id,v.pet,v.duracao]),[[apto.id,"Amora",20]]);
+      assert.equal((await ver(apto)).inicio.toISOString(),apto.inicio.toISOString()); // Listar não move.
+      assert.equal(await preferencia(apto,false),false);
+      assert.deepEqual(await fila(vaga),[]);
+      await assert.rejects(antecipar(vaga,apto),/não está mais disponível/);
+      assert.equal(await preferencia(apto,true),true);
+      await db.exec(`set request.jwt.claim.sub = '${uidTutor}'`);
+      await assert.rejects(fila(vaga),{code:"42501"});
+      await assert.rejects(preferencia(apto,true),{code:"42501"});
+      await assert.rejects(antecipar(vaga,apto),{code:"42501"});
+      assert.equal((await db.query("select count(*)::int n from oricse_agenda_interno.antecipacoes")).rows[0].n,0);
+      const dadosPortal = (await db.query("select dados from oricse_agendamentos_online where id=$1",[apto.id])).rows[0].dados;
+      assert.ok(!JSON.stringify(dadosPortal).includes("antecip"));
+      await db.exec("reset request.jwt.claim.sub");
+      const ocupado=await db.query("insert into oricse_agendamentos_online(clinica_id,agenda_id,tutor_id,animal_id,animal_referencia,inicio,fim,estado,tipo,origem,dados) values($1,$2,$3,$4,'Pistache',$5,$5::timestamptz+interval '15 minute','confirmado','Consulta','recepcao','{}') returning id",[c,agenda,tutor,animal,vaga.inicio]).then(r=>r.rows[0]);
+      assert.deepEqual(await fila(vaga),[]);
+      await assert.rejects(antecipar(vaga,apto),/não está mais disponível/);
+      await atualizarVaga(ocupado,"cancelado",{status_clinico:"Cancelado"});
+      const conflitoOutroProf=await db.query("insert into oricse_agendamentos_online(clinica_id,agenda_id,tutor_id,animal_id,animal_referencia,inicio,fim,estado,tipo,origem,dados) values($1,$2,$3,$4,'Amora',$5,$5::timestamptz+interval '15 minute','confirmado','Consulta','recepcao','{}') returning id",[c,agendaOutra,tutor,irmao,vaga.inicio]).then(r=>r.rows[0]);
+      assert.deepEqual(await fila(vaga),[]);
+      await assert.rejects(antecipar(vaga,apto),/não está mais disponível/);
+      await atualizarVaga(conflitoOutroProf,"cancelado",{status_clinico:"Cancelado"});
+      assert.equal((await antecipar(vaga,apto)).rows[0].n,1);
+      const movido=await ver(apto);
+      assert.equal(movido.inicio.toISOString(),vaga.inicio.toISOString());
+      assert.equal(movido.animal_id,irmao);
+      assert.equal(movido.dados.servico_catalogo_id,clinicoAtivo);
+      assert.equal(movido.dados.pagamento,"Pendente");
+      assert.equal((await ver(vaga)).estado,"cancelado");
+      assert.equal((await ver(outraOcorrencia)).estado,"confirmado");
+      assert.equal((await ver(outraOcorrencia)).inicio.toISOString(),outraOcorrencia.inicio.toISOString());
+      assert.equal((await ver(semAceite)).inicio.toISOString(),semAceite.inicio.toISOString());
+      assert.equal(await preferencia(movido),false);
+      await assert.rejects(antecipar(vaga,apto),/agendamento mudou/);
+      assert.deepEqual(await fila(vaga),[]);
+      await db.exec("reset role; set role anon");
+      await assert.rejects(fila(vaga),{code:"42501"});
     } finally {
       await db.close();
     }

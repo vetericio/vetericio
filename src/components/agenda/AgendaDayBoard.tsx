@@ -32,6 +32,11 @@ import { CadastroAnimal } from "@/routes/novo-animal";
 import { AgendaEscolherPaciente, type PetAgenda, type TutorAgenda } from "./AgendaEscolherPaciente";
 import { AgendaCalendarioPeriodo } from "./AgendaCalendarioPeriodo";
 import { AgendaHistorico } from "./AgendaHistorico";
+import {
+  ListaAntecipacao,
+  PreferenciaAntecipacao,
+  type CandidatoAntecipacao,
+} from "./AgendaAntecipacao";
 import { AgendaOutrosPets, type ServicoClinico } from "./AgendaOutrosPets";
 import {
   mesclarGradeComInicios,
@@ -241,6 +246,28 @@ function estadoEvento(e: AgendamentoDb) {
 function horarioAtivo(e: AgendamentoDb) {
   return !["Cancelado", "Expirado", "Não compareceu"].includes(estadoEvento(e));
 }
+function podeEntrarNaLista(evento: AgendamentoDb, relogio: number) {
+  return (
+    evento.estado === "confirmado" &&
+    Date.parse(evento.inicio) > relogio &&
+    !!evento.animal_id &&
+    !!evento.tutor_id &&
+    !evento.serie_id &&
+    ![TIPO_BLOQUEIO, "Banho e Tosa"].includes(evento.tipo) &&
+    statusClinico(evento) === "Agendado" &&
+    ["Pendente", "Presencial", "Isento"].includes(pagamentoEvento(evento)) &&
+    !evento.pagamento_confirmado_em &&
+    !evento.dados?.pagamento_portal_id &&
+    !evento.dados?.comanda_id
+  );
+}
+function mostraListaDaVaga(evento: AgendamentoDb, relogio: number) {
+  return (
+    Date.parse(evento.inicio) > relogio &&
+    ![TIPO_BLOQUEIO, "Banho e Tosa"].includes(evento.tipo) &&
+    evento.dados?.pagamento_requer_estorno !== true
+  );
+}
 function exigeConferenciaFinanceira(e: AgendamentoDb | undefined) {
   return (
     !!e &&
@@ -298,9 +325,20 @@ const bancoAgenda = supabase as unknown as {
     args: Record<string, unknown>,
   ): PromiseLike<RetornoAgenda<ServicoClinico[]>>;
   rpc(
-    nome: "oricse_agenda_salvar_horarios" | "oricse_agenda_salvar_varios_pets",
+    nome:
+      | "oricse_agenda_salvar_horarios"
+      | "oricse_agenda_salvar_varios_pets"
+      | "oricse_agenda_antecipacao_confirmar",
     args: Record<string, unknown>,
   ): PromiseLike<RetornoAgenda<number>>;
+  rpc(
+    nome: "oricse_agenda_antecipacao_preferencia",
+    args: Record<string, unknown>,
+  ): PromiseLike<RetornoAgenda<boolean>>;
+  rpc(
+    nome: "oricse_agenda_antecipacao_candidatos",
+    args: Record<string, unknown>,
+  ): PromiseLike<RetornoAgenda<CandidatoAntecipacao[]>>;
   rpc(
     nome: "oricse_agenda_status_recepcao",
     args: Record<string, unknown>,
@@ -522,6 +560,7 @@ export function AgendaDayBoard({
   const { pode, adminGlobal, clinicaId: clinicaPermissao } = usePermissoes();
   const podeCadastrar = adminGlobal || pode("recepcao.cadastros.criar");
   const podeAtender = adminGlobal || pode("consultorio.atendimentos");
+  const podeAntecipar = mode !== "banho" && (adminGlobal || pode("recepcao.agenda"));
   const controleCarga = useRef(0);
 
   const [clinicaId, setClinicaId] = useState("");
@@ -559,9 +598,11 @@ export function AgendaDayBoard({
   const [eventoModal, setEventoModal] = useState<{
     agenda: AgendaDb;
     evento?: AgendamentoDb;
+    antecipacao?: AgendamentoDb;
     form: EventoForm;
   } | null>(null);
   const [salvando, setSalvando] = useState(false);
+  const [vagaAntecipacao, setVagaAntecipacao] = useState<AgendamentoDb | null>(null);
   const contextoAnterior = useRef(clinicaPermissao);
   const versaoEditor = useRef(0);
   const fecharEditor = useCallback(() => {
@@ -574,6 +615,7 @@ export function AgendaDayBoard({
     if (contextoAnterior.current === clinicaPermissao) return;
     contextoAnterior.current = clinicaPermissao;
     controleCarga.current++;
+    setVagaAntecipacao(null);
     fecharEditor();
     setAgendaModal(null);
     setCadastro(null);
@@ -925,7 +967,12 @@ export function AgendaDayBoard({
     await carregar();
   }
 
-  function abrirHorario(agenda: AgendaDb, hora: string, existente?: AgendamentoDb) {
+  function abrirHorario(
+    agenda: AgendaDb,
+    hora: string,
+    existente?: AgendamentoDb,
+    antecipacao?: AgendamentoDb,
+  ) {
     if (!gradePronta) return;
     if (mode === "banho") {
       if (existente) {
@@ -948,13 +995,22 @@ export function AgendaDayBoard({
     setEventoModal({
       agenda,
       evento: existente,
+      antecipacao,
       form: {
-        data: existente ? dataNoFuso(existente.inicio, agenda.timezone) : data,
+        data: antecipacao
+          ? dataNoFuso(antecipacao.inicio, agenda.timezone)
+          : existente
+            ? dataNoFuso(existente.inicio, agenda.timezone)
+            : data,
         repeticoes: 1,
         passoDias: 7,
         serieToda: false,
         tipo,
-        hora: existente ? horaNoFuso(existente.inicio, agenda.timezone) : hora,
+        hora: antecipacao
+          ? horaNoFuso(antecipacao.inicio, agenda.timezone)
+          : existente
+            ? horaNoFuso(existente.inicio, agenda.timezone)
+            : hora,
         duracaoMin: existente ? duracaoEntre(existente.inicio, existente.fim) : duracaoPadrao(tipo),
         tutorId: existente?.tutor_id || "",
         animalId: existente?.animal_id || "",
@@ -1055,10 +1111,69 @@ export function AgendaDayBoard({
     return data || [];
   }, [clinicaId]);
 
+  const preferenciaEventoId = eventoModal?.evento?.id;
+  const definirPreferenciaAntecipacao = useCallback(
+    async (habilitar?: boolean) => {
+      if (!clinicaId || !preferenciaEventoId) throw new Error("Horário não encontrado.");
+      const { data, error } = await bancoAgenda.rpc("oricse_agenda_antecipacao_preferencia", {
+        p_clinica: clinicaId,
+        p_agendamento: preferenciaEventoId,
+        ...(typeof habilitar === "boolean" ? { p_habilitar: habilitar } : {}),
+      });
+      if (error || data === null) throw error || new Error("Preferência não confirmada.");
+      return data;
+    },
+    [clinicaId, preferenciaEventoId],
+  );
+  const listarAntecipacoes = useCallback(async () => {
+    if (!vagaAntecipacao || !clinicaId) return [];
+    const { data, error } = await bancoAgenda.rpc("oricse_agenda_antecipacao_candidatos", {
+      p_clinica: clinicaId,
+      p_vaga: vagaAntecipacao.id,
+    });
+    if (error) throw error;
+    return data || [];
+  }, [clinicaId, vagaAntecipacao]);
+
+  async function revisarAntecipacao(candidato: CandidatoAntecipacao) {
+    const vaga = vagaAntecipacao;
+    const agenda = agendas.find((a) => a.id === vaga?.agenda_id);
+    const versao = versaoEditor.current;
+    if (!vaga || !agenda || !gradePronta || !podeAntecipar) throw new Error("Agenda indisponível.");
+    const { data, error } = await bancoAgenda
+      .from("oricse_agendamentos_online")
+      .select(
+        "id,clinica_id,agenda_id,tutor_id,animal_id,animal_referencia,inicio,fim,estado,tipo,observacoes,origem,dados,serie_id,serie_excecao,pagamento_expira_em,pagamento_confirmado_em,updated_at",
+      )
+      .eq("clinica_id", clinicaId)
+      .eq("agenda_id", agenda.id)
+      .eq("id", candidato.agendamento_id)
+      .maybeSingle();
+    if (
+      error ||
+      !data ||
+      Date.parse(data.inicio) !== Date.parse(candidato.inicio) ||
+      !podeEntrarNaLista(data, Date.now()) ||
+      versao !== versaoEditor.current
+    )
+      throw error || new Error("Horário indisponível.");
+    setVagaAntecipacao(null);
+    abrirHorario(agenda, horaNoFuso(vaga.inicio, agenda.timezone), data, vaga);
+  }
+
   const salvandoAgendamento = useRef(false);
   async function salvarEvento() {
     if (!eventoModal || !clinicaId || salvandoAgendamento.current) return;
-    const { agenda, evento, form } = eventoModal;
+    const { agenda, evento, form, antecipacao } = eventoModal;
+    if (
+      antecipacao &&
+      (!evento ||
+        !podeAntecipar ||
+        !window.confirm(
+          "O tutor confirmou o novo horário? Esta mudança altera apenas o atendimento do pet selecionado.",
+        ))
+    )
+      return;
     const bloqueio = form.tipo === TIPO_BLOQUEIO;
     if (!bloqueio && (!form.tutorId || !form.animalId))
       return void toast.error("Selecione um tutor e um animal vinculados.");
@@ -1079,41 +1194,49 @@ export function AgendaDayBoard({
     salvandoAgendamento.current = true;
     setSalvando(true);
     try {
-      const { data: quantidade, error } = multiplos
-        ? await bancoAgenda.rpc("oricse_agenda_salvar_varios_pets", {
-            p_clinica: clinicaId,
-            p_agenda: agenda.id,
-            p_tutor: form.tutorId,
-            p_data: form.data,
-            p_horarios: horarios.map((item, i) => ({
-              animal: item.animalId,
-              hora: item.hora,
-              duracao: item.duracaoMin,
-              tipo: item.tipo,
-              pagamento: i === 0 ? form.pagamento : "Pendente",
-              obs: item.observacoes,
-              servico: item.servicoId || null,
-            })),
-          })
-        : await bancoAgenda.rpc("oricse_agenda_salvar_horarios", {
-            p_clinica: clinicaId,
-            p_agenda: agenda.id,
-            p_data: form.data,
-            p_hora: form.hora,
-            p_duracao: form.duracaoMin,
-            p_tipo: form.tipo,
-            p_tutor: form.tutorId || null,
-            p_animal: form.animalId || null,
-            p_pagamento: form.pagamento,
-            p_obs: form.observacoes,
-            p_repeticoes: form.repeticoes,
-            p_passo_dias: form.passoDias,
-            p_editar: evento?.id || null,
-            p_inicio_anterior: evento?.inicio || null,
-            p_toda_serie: form.serieToda,
-          });
+      const { data: quantidade, error } =
+        antecipacao && evento
+          ? await bancoAgenda.rpc("oricse_agenda_antecipacao_confirmar", {
+              p_clinica: clinicaId,
+              p_vaga: antecipacao.id,
+              p_agendamento: evento.id,
+              p_inicio_esperado: evento.inicio,
+            })
+          : multiplos
+            ? await bancoAgenda.rpc("oricse_agenda_salvar_varios_pets", {
+                p_clinica: clinicaId,
+                p_agenda: agenda.id,
+                p_tutor: form.tutorId,
+                p_data: form.data,
+                p_horarios: horarios.map((item, i) => ({
+                  animal: item.animalId,
+                  hora: item.hora,
+                  duracao: item.duracaoMin,
+                  tipo: item.tipo,
+                  pagamento: i === 0 ? form.pagamento : "Pendente",
+                  obs: item.observacoes,
+                  servico: item.servicoId || null,
+                })),
+              })
+            : await bancoAgenda.rpc("oricse_agenda_salvar_horarios", {
+                p_clinica: clinicaId,
+                p_agenda: agenda.id,
+                p_data: form.data,
+                p_hora: form.hora,
+                p_duracao: form.duracaoMin,
+                p_tipo: form.tipo,
+                p_tutor: form.tutorId || null,
+                p_animal: form.animalId || null,
+                p_pagamento: form.pagamento,
+                p_obs: form.observacoes,
+                p_repeticoes: form.repeticoes,
+                p_passo_dias: form.passoDias,
+                p_editar: evento?.id || null,
+                p_inicio_anterior: evento?.inicio || null,
+                p_toda_serie: form.serieToda,
+              });
       if (error) throw error;
-      if (multiplos && quantidade !== horarios.length)
+      if ((multiplos && quantidade !== horarios.length) || (antecipacao && quantidade !== 1))
         throw new Error(
           "Não foi possível confirmar o total. Confira a agenda antes de tentar novamente.",
         );
@@ -1122,17 +1245,19 @@ export function AgendaDayBoard({
         (dataNoFuso(evento.inicio, agenda.timezone) !== form.data ||
           horaNoFuso(evento.inicio, agenda.timezone) !== form.hora);
       toast.success(
-        moveu
-          ? "Horário reagendado."
-          : multiplos
-            ? `${quantidade} pets agendados em horários separados.`
-            : (quantidade || 0) > 1
-              ? `${quantidade} horários salvos na série.`
-              : evento
-                ? "Horário atualizado."
-                : bloqueio
-                  ? "Horário bloqueado."
-                  : "Agendamento criado.",
+        antecipacao
+          ? "Atendimento antecipado. Nenhuma mensagem foi enviada."
+          : moveu
+            ? "Horário reagendado."
+            : multiplos
+              ? `${quantidade} pets agendados em horários separados.`
+              : (quantidade || 0) > 1
+                ? `${quantidade} horários salvos na série.`
+                : evento
+                  ? "Horário atualizado."
+                  : bloqueio
+                    ? "Horário bloqueado."
+                    : "Agendamento criado.",
       );
       fecharEditor();
       if (form.data !== data) setData(form.data);
@@ -1186,6 +1311,16 @@ export function AgendaDayBoard({
     );
   }
   async function cancelarEvento(evento: AgendamentoDb) {
+    const contexto = contextoAnterior.current;
+    function oferecerLista() {
+      if (
+        podeAntecipar &&
+        contextoAnterior.current === contexto &&
+        mostraListaDaVaga(evento, Date.now())
+      ) {
+        setVagaAntecipacao(evento);
+      }
+    }
     if (evento.origem === "portal_tutor") {
       const motivo = window.prompt("Motivo do cancelamento (mínimo de 8 caracteres):");
       if (motivo === null) return;
@@ -1213,6 +1348,7 @@ export function AgendaDayBoard({
         );
         fecharEditor();
         await carregar();
+        if (!r.requerEstorno) oferecerLista();
       } catch (error) {
         toast.error(error instanceof Error ? error.message : "Não foi possível cancelar.");
       } finally {
@@ -1223,7 +1359,7 @@ export function AgendaDayBoard({
     if (!window.confirm("Cancelar este horário?")) return;
     const pago =
       pagamentoEvento(evento) === "Pago" && typeof evento.dados?.pagamento_portal_id === "string";
-    await alterarEvento(
+    const cancelado = await alterarEvento(
       evento,
       {
         estado: "cancelado",
@@ -1239,6 +1375,7 @@ export function AgendaDayBoard({
           ? "Bloqueio removido."
           : "Agendamento cancelado.",
     );
+    if (cancelado && !pago) oferecerLista();
   }
   async function abrirAtendimento(evento: AgendamentoDb) {
     if (!evento.animal_id) return;
@@ -1327,6 +1464,8 @@ export function AgendaDayBoard({
         "Agenda não disponível neste painel. Confira com o responsável antes de criar outro horário.",
       );
   }
+  const fusoVaga =
+    agendasPorId.get(vagaAntecipacao?.agenda_id || "")?.timezone || FUSO_PADRAO_AGENDA;
   const acoes = eventoModal?.evento
     ? acoesAgenda(statusClinico(eventoModal.evento), eventoModal.evento.inicio, relogio)
     : null;
@@ -2139,18 +2278,40 @@ export function AgendaDayBoard({
         </div>
       )}
 
+      {vagaAntecipacao && !eventoModal && podeAntecipar && (
+        <ListaAntecipacao
+          titulo={`${dataPorIso(dataNoFuso(vagaAntecipacao.inicio, fusoVaga)).toLocaleDateString("pt-BR")} às ${horaNoFuso(vagaAntecipacao.inicio, fusoVaga)}`}
+          formatarInicio={(inicio) =>
+            `${dataPorIso(dataNoFuso(inicio, fusoVaga)).toLocaleDateString("pt-BR")} às ${horaNoFuso(inicio, fusoVaga)}`
+          }
+          carregar={listarAntecipacoes}
+          escolher={revisarAntecipacao}
+          fechar={() => setVagaAntecipacao(null)}
+        />
+      )}
+
       {eventoModal && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/35 p-4">
           <div
             role="dialog"
             aria-modal="true"
-            aria-label={eventoModal.evento ? "Detalhes do horário" : "Novo horário"}
+            aria-label={
+              eventoModal.antecipacao
+                ? "Revisar antecipação"
+                : eventoModal.evento
+                  ? "Detalhes do horário"
+                  : "Novo horário"
+            }
             className={`max-h-[90vh] w-full overflow-y-auto rounded-2xl border bg-card p-5 shadow-xl ${cadastro ? "max-w-4xl" : "max-w-xl"}`}
           >
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h3 className="text-xl font-black">
-                  {eventoModal.evento ? eventoModal.form.tipo : "Novo horário"}
+                  {eventoModal.antecipacao
+                    ? "Revisar antecipação"
+                    : eventoModal.evento
+                      ? eventoModal.form.tipo
+                      : "Novo horário"}
                 </h3>
                 <p className="text-xs text-muted-foreground">
                   {eventoModal.agenda.nome} · {eventoModal.form.data} · {eventoModal.form.hora}
@@ -2222,7 +2383,30 @@ export function AgendaDayBoard({
                     cancelar.
                   </p>
                 )}
-                <fieldset disabled={!eventoEditavel || salvando} className="mt-4">
+                {eventoModal.antecipacao && eventoModal.evento && (
+                  <div className="mt-3 rounded-xl border px-3 py-2 text-sm">
+                    <strong>
+                      {animaisPorId.get(eventoModal.form.animalId)?.nome ||
+                        eventoModal.evento.animal_referencia}
+                    </strong>
+                    <p>
+                      Horário atual:{" "}
+                      {dataNoFuso(eventoModal.evento.inicio, eventoModal.agenda.timezone)} às{" "}
+                      {horaNoFuso(eventoModal.evento.inicio, eventoModal.agenda.timezone)}
+                    </p>
+                    <p>
+                      Novo horário: {eventoModal.form.data} às {eventoModal.form.hora}
+                    </p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Só este atendimento será alterado. Confirme com o tutor antes de salvar.
+                      Nenhum aviso será enviado.
+                    </p>
+                  </div>
+                )}
+                <fieldset
+                  disabled={!eventoEditavel || salvando || !!eventoModal.antecipacao}
+                  className="mt-4"
+                >
                   <div className="grid gap-3 sm:grid-cols-2">
                     <Campo label="Tipo">
                       <select
@@ -2318,6 +2502,7 @@ export function AgendaDayBoard({
                       pesquisar={pesquisarPacientes}
                       bloqueado={
                         !eventoEditavel ||
+                        !!eventoModal.antecipacao ||
                         eventoModal.form.outrosPets.length > 0 ||
                         eventoModal.form.serieToda ||
                         eventoModal.evento?.origem === "portal_tutor"
@@ -2436,6 +2621,16 @@ export function AgendaDayBoard({
                     </Campo>
                   )}
                 </fieldset>
+                {podeAntecipar &&
+                  !eventoModal.antecipacao &&
+                  eventoModal.evento &&
+                  podeEntrarNaLista(eventoModal.evento, relogio) && (
+                    <PreferenciaAntecipacao
+                      key={eventoModal.evento.id}
+                      ler={definirPreferenciaAntecipacao}
+                      salvar={definirPreferenciaAntecipacao}
+                    />
+                  )}
                 {eventoModal.evento && historico && (
                   <AgendaHistorico
                     clinicaId={clinicaId}
@@ -2444,7 +2639,7 @@ export function AgendaDayBoard({
                   />
                 )}
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {eventoModal.evento?.estado === "solicitado" && (
+                  {!eventoModal.antecipacao && eventoModal.evento?.estado === "solicitado" && (
                     <button
                       type="button"
                       disabled={salvando}
@@ -2454,7 +2649,8 @@ export function AgendaDayBoard({
                       Aprovar
                     </button>
                   )}
-                  {eventoModal.evento &&
+                  {!eventoModal.antecipacao &&
+                    eventoModal.evento &&
                     acoes?.chegado &&
                     eventoModal.form.tipo !== TIPO_BLOQUEIO && (
                       <button
@@ -2466,7 +2662,8 @@ export function AgendaDayBoard({
                         Registrar chegada
                       </button>
                     )}
-                  {eventoModal.evento &&
+                  {!eventoModal.antecipacao &&
+                    eventoModal.evento &&
                     podeAtender &&
                     acoes?.atender &&
                     eventoModal.evento.animal_id && (
@@ -2481,7 +2678,8 @@ export function AgendaDayBoard({
                           : "Iniciar atendimento"}
                       </button>
                     )}
-                  {eventoModal.evento &&
+                  {!eventoModal.antecipacao &&
+                    eventoModal.evento &&
                     acoes?.falta &&
                     eventoModal.form.tipo !== TIPO_BLOQUEIO && (
                       <button
@@ -2493,18 +2691,36 @@ export function AgendaDayBoard({
                         Marcar falta
                       </button>
                     )}
-                  {eventoModal.evento && horarioAtivo(eventoModal.evento) && (
-                    <button
-                      type="button"
-                      disabled={salvando}
-                      onClick={() => void cancelarEvento(eventoModal.evento!)}
-                      className="rounded-xl border border-destructive/30 px-3 py-2 text-sm font-bold text-destructive"
-                    >
-                      {eventoModal.evento.tipo === TIPO_BLOQUEIO
-                        ? "Remover bloqueio"
-                        : "Cancelar horário"}
-                    </button>
-                  )}
+                  {!eventoModal.antecipacao &&
+                    eventoModal.evento &&
+                    horarioAtivo(eventoModal.evento) && (
+                      <button
+                        type="button"
+                        disabled={salvando}
+                        onClick={() => void cancelarEvento(eventoModal.evento!)}
+                        className="rounded-xl border border-destructive/30 px-3 py-2 text-sm font-bold text-destructive"
+                      >
+                        {eventoModal.evento.tipo === TIPO_BLOQUEIO
+                          ? "Remover bloqueio"
+                          : "Cancelar horário"}
+                      </button>
+                    )}
+                  {podeAntecipar &&
+                    eventoModal.evento &&
+                    statusClinico(eventoModal.evento) === "Cancelado" &&
+                    mostraListaDaVaga(eventoModal.evento, relogio) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const vaga = eventoModal.evento;
+                          fecharEditor();
+                          if (vaga) setVagaAntecipacao(vaga);
+                        }}
+                        className="rounded-xl border px-3 py-2 text-sm font-bold"
+                      >
+                        Ver lista de espera para este horário
+                      </button>
+                    )}
                   {typeof eventoModal.evento?.dados?.comanda_id === "string" && (
                     <a
                       href={`/comandas?comandaId=${encodeURIComponent(eventoModal.evento.dados.comanda_id)}`}
@@ -2549,21 +2765,23 @@ export function AgendaDayBoard({
                       >
                         {salvando
                           ? "Salvando…"
-                          : eventoModal.form.serieToda
-                            ? "Salvar série"
-                            : eventoModal.form.outrosPets.length > 0
-                              ? `Agendar ${1 + eventoModal.form.outrosPets.length} pets`
-                              : eventoModal.evento &&
-                                  (horaNoFuso(
-                                    eventoModal.evento.inicio,
-                                    eventoModal.agenda.timezone,
-                                  ) !== eventoModal.form.hora ||
-                                    dataNoFuso(
+                          : eventoModal.antecipacao
+                            ? "Confirmar novo horário"
+                            : eventoModal.form.serieToda
+                              ? "Salvar série"
+                              : eventoModal.form.outrosPets.length > 0
+                                ? `Agendar ${1 + eventoModal.form.outrosPets.length} pets`
+                                : eventoModal.evento &&
+                                    (horaNoFuso(
                                       eventoModal.evento.inicio,
                                       eventoModal.agenda.timezone,
-                                    ) !== eventoModal.form.data)
-                                ? "Salvar reagendamento"
-                                : "Salvar"}
+                                    ) !== eventoModal.form.hora ||
+                                      dataNoFuso(
+                                        eventoModal.evento.inicio,
+                                        eventoModal.agenda.timezone,
+                                      ) !== eventoModal.form.data)
+                                  ? "Salvar reagendamento"
+                                  : "Salvar"}
                       </button>
                     )}
                   </div>

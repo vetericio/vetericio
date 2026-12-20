@@ -2,12 +2,20 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Clock3, Play, Plus, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
+import { usePendenciasHoje } from "@/hooks/usePendenciasHoje";
+import { usePermissoes } from "@/hooks/usePermissoes";
+import { faltaResponsavelNaChamada } from "@/lib/pendencias-hoje";
 import { supabaseBanco } from "@/integrations/supabase/client";
 import { lerContextoAdminClinica } from "@/lib/admin-clinic-context";
 import { codigoPublicoTutor } from "@/lib/codigo-tutor";
 import { JornadaPacientes, type JornadaTela, type PacienteJornada } from "@/components/fila/JornadaPacientes";
 
-export const Route = createFileRoute("/fila-espera")({ component: FilaEspera });
+export const Route = createFileRoute("/fila-espera")({
+  component: FilaEspera,
+  validateSearch: (search: Record<string, unknown>): { pendencia?: "sem-responsavel-hoje" } => ({
+    pendencia: search.pendencia === "sem-responsavel-hoje" ? "sem-responsavel-hoje" as const : undefined,
+  }),
+});
 
 type Tutor = { id: string; nome: string; telefone?: string; email?: string; cpf?: string; cpfCnpj?: string; codigoPublico?: string; codigo_publico?: string; codigo?: string };
 type Animal = { id: string; tutorId: string; nome: string; especie?: string; raca?: string };
@@ -24,6 +32,11 @@ function emojiEspecie(especie?: string) { const mapa: Record<string,string>={"C�
 
 function FilaEspera() {
   const navigate=useNavigate();
+  const { pendencia } = Route.useSearch();
+  const apenasPendencias = pendencia === "sem-responsavel-hoje";
+  const { clinicaId: clinicaAtivaId, usuarioId, pode, carregando: carregandoPermissoes } = usePermissoes();
+  const janelaHoje = usePendenciasHoje(clinicaAtivaId, usuarioId,
+    apenasPendencias && !carregandoPermissoes && (pode("recepcao.agenda") || pode("consultorio.atendimentos")));
   const requisicao = useRef(0);
   const [jornada, setJornada] = useState<JornadaTela>({ equipe: [], pacientes: [] });
   const [erroJornada, setErroJornada] = useState(false);
@@ -44,11 +57,14 @@ function FilaEspera() {
   async function carregarFila(cid: string) {
     const chamada = ++requisicao.current;
     const [filaRes, jornadaRes] = await Promise.allSettled([
-      (supabaseBanco as any).rpc("oricse_fila_tela", { p_clinica: cid }),
+      apenasPendencias ? Promise.resolve(null)
+        : (supabaseBanco as any).rpc("oricse_fila_tela", { p_clinica: cid }),
       (supabaseBanco as any).rpc("oricse_fila_jornada_tela", { p_clinica: cid }),
     ]);
     if (chamada !== requisicao.current) return;
-    if (filaRes.status === "fulfilled" && !filaRes.value.error) {
+    if (apenasPendencias) {
+      setTutores([]); setAnimais([]); setFila([]); setErroCarregamento("");
+    } else if (filaRes.status === "fulfilled" && !filaRes.value.error) {
       const dados = filaRes.value.data;
       setTutores(dados?.tutores || []); setAnimais(dados?.animais || []); setFila(dados?.fila || []);
       setErroCarregamento("");
@@ -74,6 +90,9 @@ function FilaEspera() {
     let ativo = true;
     let cid: string | null = null;
     let atualizando = false;
+    setJornada({ equipe: [], pacientes: [] });
+    setCarregandoJornada(true);
+    setClinicaId("");
     (async () => {
       try {
         const { data: cidBanco, error } = await (supabaseBanco as any).rpc("oricse_clinica_ativa_obter");
@@ -105,7 +124,7 @@ function FilaEspera() {
     const aoFocar = () => void atualizarFila();
     window.addEventListener("focus", aoFocar);
     return () => { ativo = false; ++requisicao.current; window.clearInterval(timer); window.removeEventListener("focus", aoFocar); };
-  }, []);
+  }, [apenasPendencias, clinicaAtivaId, usuarioId]);
 
   const tutorSelecionado = useMemo(() => tutores.find((t)=>t.id===tutorId), [tutores,tutorId]);
   const codigoTutorItem = (item: ItemFila) => codigoTutor(tutores.find((tutor) => tutor.id === item.tutorId) || { id: item.tutorId, nome: item.tutorNome });
@@ -188,6 +207,29 @@ function FilaEspera() {
   }
 
   const campo="min-h-11 w-full rounded-xl border bg-white px-3 outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/10";
+
+  if (apenasPendencias) {
+    const janela = janelaHoje.dados;
+    const conferindo = carregandoPermissoes || carregandoJornada || janelaHoje.estado === "carregando";
+    const liberada = Boolean(janela && janela.fila !== null && clinicaId === clinicaAtivaId);
+    const pacientes = janela && liberada
+      ? jornada.pacientes.filter(p => faltaResponsavelNaChamada(p, janela)) : [];
+    return <main className="mx-auto min-h-screen w-full max-w-6xl px-4 pb-16 pt-6 sm:px-6">
+      <div className="flex flex-wrap gap-4">
+        <Link to="/inicio" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground">
+          <ArrowLeft aria-hidden="true" size={18}/> Início
+        </Link>
+        <Link to="/fila-espera" search={{ pendencia: undefined }} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary">Ver fila inteira</Link>
+      </div>
+      <h1 className="mt-4 text-2xl font-bold">Pets chamados sem responsável</h1>
+      <p className="mt-1 text-sm text-muted-foreground">Mostra só os pacientes chamados hoje que ainda precisam de um responsável.</p>
+      {conferindo ? <p role="status" className="mt-4 text-sm">Verificando a jornada…</p>
+        : !liberada ? <p role="alert" className="mt-4 text-sm">Não foi possível consultar as pendências da jornada.</p>
+        : <JornadaPacientes dados={{ ...jornada, pacientes }} carregando={false}
+            indisponivel={erroJornada} operando={operando} abrirFicha={abrirFicha}
+            atualizar={atualizarJornada} historico={historicoJornada} somentePendenciasHoje />}
+    </main>;
+  }
 
   return <main className="mx-auto min-h-screen w-full max-w-[1500px] px-4 pb-28 pt-6 sm:px-6">
     <Link to="/recepcao" className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft size={18}/> Voltar para Recepção</Link>
