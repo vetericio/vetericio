@@ -40,9 +40,9 @@ export function RevisarTutorPossivel({
           {resultado.candidatos.map((tutor) => (
             <li key={tutor.id}>
               <button
+                onClick={() => escolher(tutor)}
                 type="button"
                 aria-label={`Usar cadastro de ${tutor.nome}${tutor.codigo ? ` (${tutor.codigo})` : ""}${tutor.pets.length ? `, pets: ${tutor.pets.map((p) => p.nome).join(", ")}` : ""}`}
-                onClick={() => escolher(tutor)}
                 className="min-h-11 w-full break-words rounded-lg border border-amber-200 bg-white px-3 py-2 text-left text-xs hover:border-amber-700"
               >
                 <strong className="text-sm">{tutor.nome}</strong>
