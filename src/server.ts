@@ -1,5 +1,6 @@
 import { responderVitrine, rotasCalculadorasPublicas } from "./public-calculadoras/render";
 import { destinoPortalLegado } from "./lib/portal-tutor-url";
+import { destinoLinkCurto } from "./lib/oricse-links-curtos";
 export { OricseWriteCoordinator } from "./lib/drive-write-coordinator.server";
 import "./lib/error-capture";
 import { setDriveCoordinatorBinding } from "./lib/drive-coordinator-binding.server";
@@ -186,6 +187,24 @@ export default {
           return securityHeaders(new Response(null, {
             status: 308,
             headers: { location: destino, "cache-control": "no-store" },
+          }), url.pathname);
+        }
+      }
+      // Caminhos curtos da bio das redes sociais: /ig, /tt, /x e /fb.
+      // O link visível fica limpo e o rastreio vai no redirecionamento.
+      // Temporário e sem cache, para a campanha poder mudar depois sem
+      // ficar presa no navegador de quem já clicou. Só no domínio
+      // principal, para não tomar caminho de subdomínio de clínica.
+      if (request.method === "GET" || request.method === "HEAD") {
+        const destinoCurto = destinoLinkCurto(url.pathname, url.origin);
+        if (destinoCurto) {
+          return securityHeaders(new Response(null, {
+            status: 302,
+            headers: {
+              location: destinoCurto,
+              "cache-control": "no-store",
+              "x-robots-tag": "noindex, nofollow",
+            },
           }), url.pathname);
         }
       }
