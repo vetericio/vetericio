@@ -40,8 +40,13 @@ function Login() {
   // Só mostramos um formulário quando a clínica ou a plataforma for resolvida.
   if (tenant.loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#FBF7F2] px-4" aria-busy="true">
-        <p role="status" className="text-sm text-[#786b73]">Carregando acesso…</p>
+      <main
+        className="flex min-h-screen items-center justify-center bg-[#FBF7F2] px-4"
+        aria-busy="true"
+      >
+        <p role="status" className="text-sm text-[#786b73]">
+          Carregando acesso…
+        </p>
       </main>
     );
   }
