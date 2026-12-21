@@ -399,11 +399,44 @@ export function PortalTutorClinica({slugDaClinica}:{slugDaClinica:string}){
       data.subscription.unsubscribe();
     };
   }, [carregar]);
+  const escopoAgenda = contexto?.clinica_slug?.toLowerCase() === slug.trim().toLowerCase()
+    ? JSON.stringify([slug, contexto.clinica_id, contexto.tutor_id]) : "";
+  const escopoAgendaAtual = useRef(escopoAgenda);
+  const agendamentoEmCurso = useRef<symbol | null>(null);
+  const [revisaoHorarios, setRevisaoHorarios] = useState(0);
+  const [avisoVaga, setAvisoVaga] = useState(false);
+  const [resultadoAgenda, setResultadoAgenda] = useState<{
+    escopo: string; petId: string; petNome: string; estado: "confirmado" | "solicitado";
+  } | null>(null);
+  const [rascunhoOutroPet, setRascunhoOutroPet] = useState<{ escopo: string; petId: string } | null>(null);
+  const agendaAtual = agendas.find(a => a.id === agendaId);
+  const ultimoAgendamento = resultadoAgenda?.escopo === escopoAgenda ? resultadoAgenda : null;
+  const outroPet = rascunhoOutroPet?.escopo === escopoAgenda &&
+    agendaAtual?.modalidade !== "pagamento" ? rascunhoOutroPet : null;
+  const outrosPets = ultimoAgendamento ? animais.filter(pet => pet.id !== ultimoAgendamento.petId) : [];
+  const horarioExplicito = !!ultimoAgendamento && agendaAtual?.modalidade !== "pagamento";
+  const escolhendoOutroPet = !!outroPet;
+  const seletorOutroPet = useRef<HTMLSelectElement>(null);
+  useEffect(() => {
+    if (escolhendoOutroPet) seletorOutroPet.current?.focus();
+  }, [escolhendoOutroPet]);
+
+  useEffect(() => {
+    escopoAgendaAtual.current = escopoAgenda;
+    agendamentoEmCurso.current = null;
+    setAgendando(false);
+    setResultadoAgenda(null);
+    setRascunhoOutroPet(null);
+    setAvisoVaga(false);
+    setObs("");
+    return () => { escopoAgendaAtual.current = ""; agendamentoEmCurso.current = null; };
+  }, [escopoAgenda]);
+
   useEffect(() => {
     setHorario("");
     setHorarios([]);
     setErroHorarios(false);
-    if (!contexto || !agendaId || !dataAgenda) {
+    if (!escopoAgenda || !agendaId || !dataAgenda) {
       setCarregandoHorarios(false);
       return;
     }
@@ -429,7 +462,7 @@ export function PortalTutorClinica({slugDaClinica}:{slugDaClinica:string}){
         if (!ativo) return;
         if (error) throw error;
         setHorarios(data || []);
-        setHorario(data?.[0]?.inicio || "");
+        if (!horarioExplicito) setHorario(data?.[0]?.inicio || "");
       } catch {
         if (ativo) setErroHorarios(true);
       } finally {
@@ -437,7 +470,7 @@ export function PortalTutorClinica({slugDaClinica}:{slugDaClinica:string}){
       }
     })();
     return () => { ativo = false; };
-  }, [contexto, agendaId, dataAgenda, modoDemoAlvorada]);
+  }, [escopoAgenda, agendaId, dataAgenda, modoDemoAlvorada, revisaoHorarios, horarioExplicito]);
 
   const animal = animais.find(a => a.id === animalId) || animais[0] || null;
   const navegacao = secoesPortal.filter(({ id }) =>
@@ -591,30 +624,81 @@ export function PortalTutorClinica({slugDaClinica}:{slugDaClinica:string}){
   }
   async function concluirRecuperacao(e:React.FormEvent){e.preventDefault();if(!desafioRecuperacao||!animalResposta)return void toast.error("Escolha qual é o seu pet.");if(!senhaPortalValida(senhaRecuperacao))return void toast.error(orientacaoSenhaPortal);if(senhaRecuperacao!==repeteSenhaRecuperacao)return void toast.error("As senhas não coincidem.");setRecuperando(true);try{const{data,error}=await supabase.functions.invoke("oricse-portal-reset-complete",{body:{desafioId:desafioRecuperacao.desafioId,animalId:animalResposta,senha:senhaRecuperacao}});if(error||!data?.ok)throw new Error(data?.error||"Não foi possível redefinir a senha.");toast.success("Senha redefinida. Entre com seu usuário e a nova senha.");setModoRecuperar(false);setDesafioRecuperacao(null);setAnimalResposta("");setSenhaRecuperacao("");setRepeteSenhaRecuperacao("");history.replaceState({},"",location.pathname);}catch(err){toast.error(err instanceof Error?err.message:"Não foi possível redefinir a senha.");}finally{setRecuperando(false);}}
   function voltarRecuperacao(){setModoRecuperar(false);setDesafioRecuperacao(null);setAnimalResposta("");setSenhaRecuperacao("");setRepeteSenhaRecuperacao("");history.replaceState({},"",location.pathname);}
-  async function sair(){if(!modoDemoAlvorada)await supabase.auth.signOut();setModoDemoAlvorada(false);setContexto(null);setAnimais([]);}
+  async function sair(){
+    escopoAgendaAtual.current = "";
+    agendamentoEmCurso.current = null;
+    setResultadoAgenda(null);
+    setRascunhoOutroPet(null);
+    setAvisoVaga(false);
+    setObs("");
+    if(!modoDemoAlvorada)await supabase.auth.signOut();
+    setModoDemoAlvorada(false);setContexto(null);setAnimais([]);
+  }
   async function salvarPerfil(){setSalvandoPerfil(true);try{const{error}=await(supabase as any).rpc("oricse_portal_atualizar_perfil",{p_telefone:telefone,p_email:email});if(error)throw error;setContexto(atual=>atual?{...atual,tutor_telefone:telefone,tutor_email:email}:atual);toast.success("Dados atualizados.");}catch(e){toast.error(e instanceof Error?e.message:"Não foi possível salvar.");}finally{setSalvandoPerfil(false);}}
+  const petDoAgendamento = outroPet ? outrosPets.find(p => p.id === outroPet.petId) : animal;
+
+  function atualizarHorariosDeAgenda() {
+    setHorario("");
+    setHorarios([]);
+    setCarregandoHorarios(true);
+    setRevisaoHorarios(v => v + 1);
+  }
+  function abrirOutroPet() {
+    if (!escopoAgenda || !ultimoAgendamento || !outrosPets.length || agenda?.modalidade === "pagamento") return;
+    setRascunhoOutroPet({ escopo: escopoAgenda, petId: "" });
+    setObs("");
+    setAvisoVaga(false);
+    atualizarHorariosDeAgenda();
+  }
   async function agendar() {
-    if (!animal || !agendaId || !horario) return;
+    if (!escopoAgenda || escopoAgendaAtual.current !== escopoAgenda ||
+      !petDoAgendamento || !agenda || agenda.modalidade === "pagamento" ||
+      !horario || !horarios.some(h => h.inicio === horario) || agendamentoEmCurso.current) return;
     if (modoDemoAlvorada) {
       toast.info("Agendamento demonstrativo.");
       return;
     }
+    const operacao = Symbol();
+    agendamentoEmCurso.current = operacao;
     setAgendando(true);
     try {
       const { data, error } = await supabaseBanco.rpc("oricse_portal_criar_agendamento", {
-        p_agenda_id: agendaId, p_animal_id: animal.id, p_inicio: horario,
+        p_agenda_id: agenda.id, p_animal_id: petDoAgendamento.id, p_inicio: horario,
         ...(obs ? { p_observacoes: obs } : {}),
       });
-      if (error) throw new Error(error.message);
-      toast.success(data?.[0]?.estado === "confirmado" ? "Agendamento confirmado." : "Solicitação enviada.");
-      setHorario("");
-      setHorarios([]);
+      if (escopoAgendaAtual.current !== escopoAgenda || agendamentoEmCurso.current !== operacao) return;
+      if (error) {
+        if (error.code === "23P01") {
+          setAvisoVaga(true);
+          atualizarHorariosDeAgenda();
+          return;
+        }
+        throw new Error(error.message);
+      }
+      const estado = data?.[0]?.estado;
+      if (!data?.[0]?.agendamento_id || (estado !== "confirmado" && estado !== "solicitado")) {
+        throw new Error("Não foi possível confirmar o resultado. Confira Meus agendamentos antes de tentar novamente.");
+      }
+      toast.success(estado === "confirmado" ? "Agendamento confirmado." : "Solicitação enviada.");
+      setResultadoAgenda({ escopo: escopoAgenda, petId: petDoAgendamento.id, petNome: petDoAgendamento.nome, estado });
+      setRascunhoOutroPet(null);
       setObs("");
-      await carregar(true);
+      setAvisoVaga(false);
+      atualizarHorariosDeAgenda();
+      void carregar(true).catch(() => {
+        if (escopoAgendaAtual.current === escopoAgenda) {
+          toast.error("O atendimento foi registrado, mas a lista não pôde ser recarregada.");
+        }
+      });
     } catch (erro) {
-      toast.error(erro instanceof Error ? erro.message : "Não foi possível agendar.");
+      if (escopoAgendaAtual.current === escopoAgenda && agendamentoEmCurso.current === operacao) {
+        toast.error(erro instanceof Error ? erro.message : "Não foi possível agendar.");
+      }
     } finally {
-      setAgendando(false);
+      if (agendamentoEmCurso.current === operacao) {
+        agendamentoEmCurso.current = null;
+        setAgendando(false);
+      }
     }
   }
   async function pagarAgenda(){if(slug==="alvorada")return void toast.info("Cobranças indisponíveis na demonstração.");if(!animal||!agenda||!horario)return;setPagando("agenda");try{const{data,error}=await supabase.functions.invoke("oricse-portal-pagamentos?action=agenda",{body:{agenda_id:agenda.id,animal_id:animal.id,inicio:horario,observacoes:obs||null,slug}});if(error||!data?.checkout_url)throw new Error(data?.error||"Não foi possível abrir o pagamento.");window.location.assign(data.checkout_url);}catch(e){toast.error(e instanceof Error?e.message:"Não foi possível abrir o pagamento.");setPagando(null);}}
@@ -912,7 +996,50 @@ export function PortalTutorClinica({slugDaClinica}:{slugDaClinica:string}){
                   )}
                 </>
               )}
-  {secaoAtual.id==="agenda"&&portalConfig.exibir_agendamento!==false&&<div className="space-y-4"><div className="rounded-2xl border bg-white p-5"><h2 className="text-lg font-semibold">{isVetericio ? "Agendar uma visita" : "Novo agendamento"}</h2>{!animal && <p className="portal-area-muted mt-2 text-sm">Para agendar, peça à clínica para vincular seu pet.</p>}{portalConfig.instrucoes_agendamento && <p className="mt-2 text-sm portal-area-muted">{portalConfig.instrucoes_agendamento}</p>}{Boolean(extrasPublicos.opcoes.politica_cancelamento) && <details className="portal-area-details mt-3"><summary>Política de cancelamento</summary><p className="mt-2 text-sm">{String(extrasPublicos.opcoes.politica_cancelamento)}</p></details>}{agendas.length?<div className="mt-4 grid gap-4 sm:grid-cols-2"><label className="text-sm font-bold">Agenda<select value={agendaId} onChange={e=>{setHorario("");setHorarios([]);setAgendaId(e.target.value);}} className="mt-1 min-h-11 w-full rounded-xl border px-3 font-normal">{agendas.map(a=><option key={a.id} value={a.id}>{a.nome}{a.responsavel?` · ${a.responsavel}`:""}</option>)}</select></label><label className="text-sm font-bold">Data<input type="date" min={dataIso()} value={dataAgenda} onChange={e=>{setHorario("");setHorarios([]);setDataAgenda(e.target.value);}} className="mt-1 min-h-11 w-full rounded-xl border px-3 font-normal"/></label><div className="sm:col-span-2"><p className="text-sm font-bold">Horários livres</p><div className="mt-2 flex flex-wrap gap-2 rounded-xl border bg-slate-50 p-2">{carregandoHorarios?<span role="status" className="p-2 text-sm">Carregando horários…</span>:erroHorarios?<span role="alert" className="p-2 text-sm">Não foi possível consultar os horários. Selecione outra data ou tente novamente.</span>:horarios.length?horarios.map(h=><button key={h.inicio} onClick={()=>setHorario(h.inicio)} className={`rounded-lg px-3 py-2 text-sm font-bold ${horario===h.inicio?"bg-[#702a43] text-white":"border bg-white"}`}>{h.rotulo}</button>):<span className="p-2 text-sm text-slate-500">Nenhum horário disponível nesta data. Selecione outro dia.</span>}</div></div><label className="sm:col-span-2 text-sm font-bold">Observação<textarea value={obs} onChange={e=>setObs(e.target.value)} rows={3} maxLength={1000} className="mt-1 w-full rounded-xl border p-3 font-normal"/></label></div>:<p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm">{estadoAgendas === "carregando" ? "Carregando agendas…" : estadoAgendas === "erro" ? "Não foi possível carregar as agendas. Atualize a página para tentar novamente." : "A clínica ainda não publicou agendas para atendimento online."}</p>}{agenda?.modalidade==="pagamento"?<div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950"><strong className="block">Pagamento online seguro</strong><p className="mt-2 font-semibold">Ao iniciar o pagamento, o horário fica reservado para você por 15 minutos. Se o pagamento não for confirmado nesse prazo, a reserva expira e o horário volta a ficar disponível.</p><p className="mt-1">{agenda.pagamento_descricao||"Confirme o horário após o pagamento."} {agenda.pagamento_valor?"Valor: "+dinheiro(Number(agenda.pagamento_valor))+".":""}</p><button disabled={slug==="alvorada"||!animal||!horario||pagando==="agenda"} onClick={pagarAgenda} className="mt-3 flex items-center gap-2 rounded-xl bg-[#702a43] px-5 py-3 font-bold text-white disabled:opacity-40"><CheckCircle2 size={16}/>{pagando==="agenda"?"Abrindo pagamento...":"Pagar e confirmar horário"}</button></div>:agendas.length>0&&<button disabled={!animal||!horario||agendando} onClick={agendar} className="mt-4 flex items-center gap-2 rounded-xl bg-[#702a43] px-5 py-3 font-bold text-white disabled:opacity-40"><CheckCircle2 size={16}/>{agendando?"Agendando...":agenda?.modalidade==="livre"?"Confirmar":"Enviar solicitação"}</button>}</div><Lista titulo="Meus agendamentos" vazio=""><ListaMarcacoes itens={marcacoesAnimal} estado={estadoMarcacoes} agendas={agendas} /></Lista></div>}
+  {secaoAtual.id==="agenda"&&portalConfig.exibir_agendamento!==false&&<div className="space-y-4"><div className="rounded-2xl border bg-white p-5"><h2 className="text-lg font-semibold">{isVetericio ? "Agendar uma visita" : "Novo agendamento"}</h2>{!animal && <p className="portal-area-muted mt-2 text-sm">Para agendar, peça à clínica para vincular seu pet.</p>}{portalConfig.instrucoes_agendamento && <p className="mt-2 text-sm portal-area-muted">{portalConfig.instrucoes_agendamento}</p>}{Boolean(extrasPublicos.opcoes.politica_cancelamento) && <details className="portal-area-details mt-3"><summary>Política de cancelamento</summary><p className="mt-2 text-sm">{String(extrasPublicos.opcoes.politica_cancelamento)}</p></details>}{ultimoAgendamento && agenda?.modalidade!=="pagamento" && (
+    <section className="mt-4 rounded-xl border bg-slate-50 p-3" aria-label="Último agendamento">
+      <p role="status" className="text-sm font-semibold">
+        {ultimoAgendamento.estado === "confirmado" ? "Agendamento confirmado" : "Solicitação enviada"}: {ultimoAgendamento.petNome}.
+      </p>
+      {!outroPet && outrosPets.length > 0 && (
+        <button type="button" disabled={agendando} onClick={abrirOutroPet} className="mt-2 min-h-11 rounded-xl border bg-white px-3 text-sm font-bold">
+          Agendar outro pet
+        </button>
+      )}
+    </section>
+  )}
+  {outroPet && (
+    <div className="mt-4">
+      <label className="block text-sm font-bold">Qual pet você quer agendar?
+        <select ref={seletorOutroPet} value={outroPet.petId} disabled={agendando} onChange={e=>{
+          if (!e.target.value || outrosPets.some(p => p.id === e.target.value)) {
+            setRascunhoOutroPet({escopo:escopoAgenda,petId:e.target.value});setHorario("");setObs("");setAvisoVaga(false);
+          }
+        }} className="mt-1 min-h-11 w-full rounded-xl border px-3 font-normal">
+          <option value="">Selecione outro pet</option>
+          {outrosPets.map(pet => <option key={pet.id} value={pet.id}>{pet.nome}</option>)}
+        </select>
+      </label>
+      <button type="button" disabled={agendando} className="mt-1 min-h-11 text-sm font-semibold underline"
+        onClick={()=>{setRascunhoOutroPet(null);setObs("");setHorario("");setAvisoVaga(false);}}>
+        Cancelar escolha de outro pet
+      </button>
+    </div>
+  )}
+  {avisoVaga && agenda?.modalidade!=="pagamento" && (
+    <div className="mt-3 rounded-xl border p-3 text-sm" role="status">
+      Este horário acabou de ser ocupado.{ultimoAgendamento && " O agendamento anterior não mudou."}
+      <button type="button" className="ml-2 min-h-11 font-bold underline" disabled={carregandoHorarios || agendando} onClick={atualizarHorariosDeAgenda}>
+        Atualizar horários
+      </button>
+    </div>
+  )}
+  {agendas.length?<div className="mt-4 grid gap-4 sm:grid-cols-2"><label className="text-sm font-bold">Agenda<select value={agendaId} disabled={agendando} onChange={e=>{
+    setHorario("");setHorarios([]);setAvisoVaga(false);setAgendaId(e.target.value);
+    if (agendas.find(a => a.id === e.target.value)?.modalidade === "pagamento" && outroPet) {
+      setRascunhoOutroPet(null);setObs("");
+    }
+  }} className="mt-1 min-h-11 w-full rounded-xl border px-3 font-normal">{agendas.map(a=><option key={a.id} value={a.id}>{a.nome}{a.responsavel?` · ${a.responsavel}`:""}</option>)}</select></label><label className="text-sm font-bold">Data<input type="date" min={dataIso()} value={dataAgenda} disabled={agendando} onChange={e=>{setHorario("");setHorarios([]);setAvisoVaga(false);setDataAgenda(e.target.value);}} className="mt-1 min-h-11 w-full rounded-xl border px-3 font-normal"/></label><div className="sm:col-span-2"><p className="text-sm font-bold">Horários livres</p><div className="mt-2 flex flex-wrap gap-2 rounded-xl border bg-slate-50 p-2">{carregandoHorarios?<span role="status" className="p-2 text-sm">Carregando horários…</span>:erroHorarios?<span role="alert" className="p-2 text-sm">Não foi possível consultar os horários. Selecione outra data ou tente novamente.{outroPet && !avisoVaga && <button type="button" className="ml-2 min-h-11 font-bold underline" onClick={atualizarHorariosDeAgenda}>Atualizar horários</button>}</span>:horarios.length?horarios.map(h=><button key={h.inicio} disabled={agendando || (!!outroPet && !petDoAgendamento)} aria-pressed={horario===h.inicio} onClick={()=>{setHorario(h.inicio);setAvisoVaga(false);}} className={`rounded-lg px-3 py-2 text-sm font-bold ${horario===h.inicio?"bg-[#702a43] text-white":"border bg-white"}`}>{h.rotulo}</button>):<span className="p-2 text-sm text-slate-500">Nenhum horário disponível nesta data. Selecione outro dia.{outroPet && !avisoVaga && <button type="button" className="ml-2 min-h-11 font-bold underline" onClick={atualizarHorariosDeAgenda}>Atualizar horários</button>}</span>}</div></div><label className="sm:col-span-2 text-sm font-bold">Observação<textarea value={obs} disabled={agendando} onChange={e=>setObs(e.target.value)} rows={3} maxLength={1000} className="mt-1 w-full rounded-xl border p-3 font-normal"/></label></div>:<p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm">{estadoAgendas === "carregando" ? "Carregando agendas…" : estadoAgendas === "erro" ? "Não foi possível carregar as agendas. Atualize a página para tentar novamente." : "A clínica ainda não publicou agendas para atendimento online."}</p>}{agenda?.modalidade==="pagamento"?<div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950"><strong className="block">Pagamento online seguro</strong><p className="mt-2 font-semibold">Ao iniciar o pagamento, o horário fica reservado para você por 15 minutos. Se o pagamento não for confirmado nesse prazo, a reserva expira e o horário volta a ficar disponível.</p><p className="mt-1">{agenda.pagamento_descricao||"Confirme o horário após o pagamento."} {agenda.pagamento_valor?"Valor: "+dinheiro(Number(agenda.pagamento_valor))+".":""}</p><button disabled={slug==="alvorada"||!animal||!horario||pagando==="agenda"} onClick={pagarAgenda} className="mt-3 flex items-center gap-2 rounded-xl bg-[#702a43] px-5 py-3 font-bold text-white disabled:opacity-40"><CheckCircle2 size={16}/>{pagando==="agenda"?"Abrindo pagamento...":"Pagar e confirmar horário"}</button></div>:agendas.length>0&&<button disabled={!petDoAgendamento||!horario||carregandoHorarios||agendando} onClick={agendar} className="mt-4 flex items-center gap-2 rounded-xl bg-[#702a43] px-5 py-3 font-bold text-white disabled:opacity-40"><CheckCircle2 size={16}/>{agendando?"Agendando...":agenda?.modalidade==="livre"?"Confirmar":"Enviar solicitação"}</button>}</div><Lista titulo="Meus agendamentos" vazio=""><ListaMarcacoes itens={marcacoesAnimal} estado={estadoMarcacoes} agendas={agendas} /></Lista></div>}
   {secaoAtual.id==="agenda" && portalConfig.exibir_agendamento!==false && !modoDemoAlvorada && <AgendaPortalDoTutor key={contexto.clinica_id+contexto.tutor_id} clinicaId={contexto.clinica_id} tutorId={contexto.tutor_id} animais={animais} marcacoes={marcacoes} recarregarMarcacoes={() => carregar(true)} />}
   {secaoAtual.id==="documentos"&&portalConfig.exibir_documentos!==false&&<Lista titulo="Documentos, laudos e atestados" vazio={isVetericio ? "Os documentos que a equipe compartilhar com você vão aparecer aqui." : "Nenhum documento liberado."}>{docsAnimal.map(d=><div key={d.id} className="rounded-xl border p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><strong>{d.titulo}</strong><p className="text-xs text-slate-500">{d.tipo} · {dataBr(d.data_documento)}</p>{d.observacoes&&<p className="mt-2 text-sm">{d.observacoes}</p>}</div>{d.drive_arquivo_id&&<BotaoArquivo id={d.id} tipo="documento" baixando={baixando} onAbrir={abrirArquivo}/>}</div></div>)}</Lista>}
   {secaoAtual.id==="exames"&&<Lista titulo="Exames" vazio={isVetericio ? "Os exames compartilhados pela equipe vão aparecer aqui." : "Nenhum exame liberado."}>{examesAnimal.map(e=><div key={e.id} className="rounded-xl border p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><strong>{e.titulo}</strong><p className="text-xs text-slate-500">{e.tipo} · {dataBr(e.realizado_em)}</p>{e.resultado_resumo&&<p className="mt-2 whitespace-pre-wrap text-sm">{e.resultado_resumo}</p>}</div>{e.drive_arquivo_id&&<BotaoArquivo id={e.id} tipo="exame" baixando={baixando} onAbrir={abrirArquivo} rotulo="Abrir PDF"/>}</div></div>)}</Lista>}
