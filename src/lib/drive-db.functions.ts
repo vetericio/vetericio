@@ -380,7 +380,10 @@ export async function executarDriveDbInterno(q: z.infer<typeof querySchema>, coo
   }
   // Snapshot dos animais anteriores, para distinguir cadastro novo de edição.
   const animaisAntes = q.table === "oricse_animais"
-    ? rows.map((r: any) => ({ id: String(r.id), clinica_id: String(r.clinica_id) })) : [];
+    ? rows.map((r: any) => ({
+        id: String(r.id), clinica_id: String(r.clinica_id),
+        criadoEm: typeof r.created_at === "string" ? r.created_at : typeof r.criadoEm === "string" ? r.criadoEm : "",
+      })) : [];
   const changes: DriveChange[] = [];
   if (q.operation === "insert") {
     const novos = payload.filter(Boolean).map(ensureId); for (const r of novos) { const cid = rowClinic(r); if (!ctx.admin && (!cid || (!ctx.clinicas.includes(cid) && !(q.table === "oricse_agendamentos_online" && ctx.portal.some((x) => x.clinicaId === cid && x.tutorId === String(r.tutor_id)))))) throw new Error("Registro pertence a outra clínica."); } rows = [...rows, ...novos]; afetados = novos; for (const row of novos) changes.push({ kind: "put", id: String(row.id), data: row });
@@ -421,21 +424,28 @@ export async function executarDriveDbInterno(q: z.infer<typeof querySchema>, coo
     const alvo = new Set(filtros(visiveis)); afetados = rows.filter((r) => alvo.has(r)); rows = rows.filter((r) => !alvo.has(r)); for (const row of afetados) changes.push({ kind: "remove", id: String(row.id) });
   }
   if (q.table === "oricse_animais" && changes.some((change) => change.kind === "put")) {
-    const { validarCotaAnimaisClinica } = await import("@/lib/cota-animais.server");
-    const clinicasComNovos = new Set(
-      changes.filter((change) => change.kind === "put")
-        .map((change) => String((change.data as any)?.clinica_id || "")),
-    );
-    for (const clinicaId of clinicasComNovos) {
+    const { buscarInicioCotaAnimaisDrive, reservarCotaAnimaisDrive } = await import("@/lib/cota-animais.server");
+    const { filtrarHistoricoCotaAnimaisDrive } = await import("@/lib/cota-animais-drive");
+    const novosPorClinica = new Map<string, string[]>();
+    for (const change of changes) {
+      if (change.kind !== "put") continue;
+      const clinicaId = String((change.data as any)?.clinica_id || "");
       if (!clinicaId) throw new Error("Novo animal sem clínica identificada.");
-      const candidatos = changes.filter((change) => change.kind === "put" &&
-        String((change.data as any)?.clinica_id) === clinicaId).map((change) => String(change.id));
-      await validarCotaAnimaisClinica({
-        clinicaId,
-        existentes: animaisAntes.filter((animal) => animal.clinica_id === clinicaId).map((animal) => animal.id),
-        propostos: candidatos,
-      });
+      const ids = novosPorClinica.get(clinicaId) ?? [];
+      ids.push(String(change.id));
+      novosPorClinica.set(clinicaId, ids);
     }
+    // No journal legado, a confirmação pode se perder após o Drive gravar.
+    // A reserva idempotente não é revertida automaticamente nessa situação.
+    const inicios = await buscarInicioCotaAnimaisDrive([...novosPorClinica.keys()]);
+    await reservarCotaAnimaisDrive([...novosPorClinica].map(([clinica_id, novos]) => {
+      const inicio_em = inicios.get(clinica_id);
+      if (!inicio_em) throw new Error("Não foi possível conferir o período mensal de animais.");
+      return {
+        clinica_id, novos, inicio_em,
+        existentes: filtrarHistoricoCotaAnimaisDrive(animaisAntes, clinica_id, novos, inicio_em),
+      };
+    }));
   }
   // Persist only immutable per-operation events; never PATCH the shared table snapshot.
   await appendJournal(journalRequest, base.folderId, q.table, changes, q.requestId, commitTimestamp); let out = afetados.map((r) => project(r, q.columns)); if (q.head) out = [];

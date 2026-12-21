@@ -1,3 +1,5 @@
+import { PromocaoFim2026 } from "@/components/PromocaoFim2026";
+import { usePromocaoFim2026 } from "@/lib/promocao-fim-2026-ui";
 import { RodapeInstitucional } from "@/components/RodapeInstitucional";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
@@ -29,16 +31,18 @@ type Regra = { plano_id: string; funcionalidade_codigo: string; permitido: boole
 const codigosNovos = new Set<string>(NIVEIS_PLANOS);
 const planosIniciais = PLANOS_PADRAO.filter((p) => codigosNovos.has(p.codigo)) as unknown as Plano[];
 const LIMITE_ANIMAIS: Record<string, string> = {
-  "solo-2026": "25 animais",
-  "essencial-2026": "200 animais",
-  "profissional-2026": "1.000 animais",
+  "solo-2026": "20 novos animais por mês",
+  "essencial-2026": "200 novos animais por mês",
+  "profissional-2026": "1.000 novos animais por mês",
   "master-2026": "Animais ilimitados",
 };
+
+const BENEFICIOS_DA_PROMO_2026 = new Set(["Acesso básico ao portal", "Site da clínica"]);
 
 const PERGUNTAS_FREQUENTES = [
   {
     pergunta: "O que acontece ao atingir o limite de animais?",
-    resposta: "Os cadastros existentes permanecem acessíveis. Para cadastrar novos animais, será necessário ampliar o limite ou o plano.",
+    resposta: "Os cadastros existentes permanecem acessíveis. A cota conta a partir do dia de início do plano e renova a cada mês pelo ciclo da assinatura. Vagas não usadas não passam para o próximo período.",
   },
   {
     pergunta: "Posso escolher outros períodos de renovação?",
@@ -94,6 +98,7 @@ const PERGUNTAS_FREQUENTES = [
 function Planos() {
   const [planos, setPlanos] = useState<Plano[]>(planosIniciais);
   const { ciclo = "mensal" } = Route.useSearch();
+  const { ativa: promo2026 } = usePromocaoFim2026();
   const [regras, setRegras] = useState<Map<string, boolean>>(new Map());
   const [comparar, setComparar] = useState(false);
   const [busca, setBusca] = useState("");
@@ -218,9 +223,11 @@ function Planos() {
             </div>
           </div>
 
+          {promo2026 && <div className="mt-8"><PromocaoFim2026 /></div>}
+
           {erroCarregamento && <p className="mt-7 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950" role="status">Exibindo condições de referência. Confirme os valores na etapa de contratação.</p>}
 
-          <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-4" aria-label="Planos disponíveis">
+          <div className="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-4" id="comparar-planos" aria-label="Planos disponíveis">
             {planos.map((p) => {
               const destaque = p.codigo === "profissional-2026";
               const master = p.codigo === "master-2026";
@@ -244,6 +251,7 @@ function Planos() {
                     <div className="rounded-2xl bg-[#f8efeb] px-3 py-3"><span className="block text-[10px] font-extrabold uppercase tracking-[.13em] text-[#9b6170]">Equipe e agendas</span><strong className="mt-1 block text-sm">{p.usuarios_inclusos} usuário{p.usuarios_inclusos !== 1 ? "s" : ""} · {p.usuarios_inclusos} agenda{p.usuarios_inclusos !== 1 ? "s" : ""}</strong></div>
                   </div>
 
+                  {promo2026 && <p className="mt-3 rounded-xl bg-[#fff0c9] px-3 py-2 text-xs font-bold leading-5 text-[#79561d]">{master ? "Promoção: perfis ilimitados enquanto o Master estiver ativo." : "Promoção: mais 1 perfil grátis."}</p>}
                   <ul className="mt-6 space-y-3 text-sm leading-5 text-[#5e3f4b]">
                     {detalhe.destaques.map((item) => <li key={item} className="flex gap-2"><Check size={17} className="mt-0.5 shrink-0 text-[#9b4f66]"/><span>{item}</span></li>)}
                   </ul>
@@ -277,8 +285,9 @@ function Planos() {
               <label className="relative flex w-full max-w-sm items-center"><Search className="absolute left-3 text-[#946b77]" size={17}/><input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Pesquisar benefícios..." aria-label="Pesquisar benefícios" className="min-h-11 w-full rounded-xl border border-[#e5d3d0] bg-[#fffaf8] pl-10 pr-3 text-sm outline-none focus:border-[#7c364c]"/></label>
             </div>
             <div className="mt-5 max-w-full overflow-x-auto rounded-2xl border border-[#eaded8]">
-              <table className="w-full min-w-[700px] border-collapse text-left text-sm"><thead className="sticky top-0 z-10 bg-[#f9efec]"><tr><th scope="col" className="sticky left-0 z-20 min-w-[270px] bg-[#f9efec] px-4 py-3">Benefício</th>{planos.map((p) => <th scope="col" key={p.id} className="min-w-[100px] px-3 py-3 text-center">{p.nome}</th>)}</tr></thead><tbody>{grupos.map(([grupo, beneficios]) => <FragmentoGrupo key={grupo} grupo={grupo} beneficios={beneficios} planos={planos} autorizado={autorizado}/>)}{grupos.length === 0 && <tr><td className="p-5 text-[#765c66]" colSpan={planos.length + 1}>Nenhum benefício encontrado.</td></tr>}</tbody></table>
+              <table className="w-full min-w-[700px] border-collapse text-left text-sm"><thead className="sticky top-0 z-10 bg-[#f9efec]"><tr><th scope="col" className="sticky left-0 z-20 min-w-[270px] bg-[#f9efec] px-4 py-3">Benefício</th>{planos.map((p) => <th scope="col" key={p.id} className="min-w-[100px] px-3 py-3 text-center">{p.nome}</th>)}</tr></thead><tbody>{grupos.map(([grupo, beneficios]) => <FragmentoGrupo key={grupo} grupo={grupo} beneficios={beneficios} planos={planos} autorizado={autorizado} promo2026={promo2026}/>)}{grupos.length === 0 && <tr><td className="p-5 text-[#765c66]" colSpan={planos.length + 1}>Nenhum benefício encontrado.</td></tr>}</tbody></table>
             </div>
+            {promo2026 && <p className="mt-4 rounded-xl bg-[#fff0c9] px-3 py-2 text-sm leading-5 text-[#654614]">A promoção inclui o acesso básico ao Portal do Tutor e o site no endereço Oricse. Domínio próprio, agendamento e pagamento online seguem as condições do plano.</p>}
             <p className="mt-4 text-xs leading-5 text-[#846873]">As condições refletem a configuração comercial global do Admin. Permissões individuais e exceções privadas de cada clínica podem ser diferentes.</p>
           </section>}
 
@@ -292,7 +301,7 @@ function Planos() {
               {PERGUNTAS_FREQUENTES.map((item) => (
                 <article key={item.pergunta} className="flex h-full flex-col rounded-[24px] border border-[#eaded8] bg-white p-6 shadow-[0_8px_25px_rgba(74,24,38,.04)] transition-shadow hover:shadow-[0_12px_35px_rgba(74,24,38,.08)] sm:p-7">
                   <h3 className="text-[17px] font-extrabold leading-snug text-[#4A1826]">{item.pergunta}</h3>
-                  <p className="mt-3 flex-1 text-sm leading-6 text-[#765c66]">{item.resposta}</p>
+                  <p className="mt-3 flex-1 text-sm leading-6 text-[#765c66]">{promo2026 && item.pergunta === "O Portal do Tutor está incluído?" ? "Sim. Nas novas contratações até 31/12/2026, o Portal do Tutor e o site são grátis em todos os planos." : item.resposta}</p>
                   {"link" in item && item.link && (
                     <a href="/demonstracao" className="mt-4 inline-flex w-fit items-center gap-2 text-sm font-bold text-[#7c344b] underline underline-offset-4 hover:text-[#4A1826]">
                       Solicitar demonstração <span aria-hidden="true">→</span>
@@ -309,11 +318,12 @@ function Planos() {
   );
 }
 
-function FragmentoGrupo({grupo,beneficios,planos,autorizado}:{
+function FragmentoGrupo({grupo,beneficios,planos,autorizado,promo2026}:{
   grupo: string;
   beneficios: typeof BENEFICIOS_ORICSE;
   planos: Plano[];
   autorizado: (p: Plano, codigo: string) => boolean;
+  promo2026: boolean;
 }) {
   return <>
     <tr><th scope="rowgroup" colSpan={planos.length + 1} className="bg-[#F5F2EE] px-4 py-3 font-black">{grupo} · {beneficios.length}</th></tr>
@@ -321,6 +331,11 @@ function FragmentoGrupo({grupo,beneficios,planos,autorizado}:{
       <th scope="row" className="sticky left-0 bg-white px-4 py-3 font-medium">{b.nome}</th>
       {planos.map((p) => {
         const sim = autorizado(p,b.codigo);
+        if (!sim && promo2026 && BENEFICIOS_DA_PROMO_2026.has(b.nome)) {
+          return <td key={p.id} className="px-3 py-3 text-center">
+            <span className="inline-block rounded-lg bg-[#fff0c9] px-2 py-1 text-xs font-bold leading-4 text-[#654614]">Incluído na promoção</span>
+          </td>;
+        }
         return <td key={p.id} className="px-3 py-3 text-center" aria-label={p.nome+": "+(sim?"Incluído":"Não incluído")}>
           {sim ? <Check className="mx-auto text-emerald-700" size={18}/> : <X className="mx-auto text-muted-foreground" size={17}/>}
           <span className="sr-only">{sim ? "Incluído" : "Não incluído"}</span>
