@@ -36,8 +36,19 @@ function Login() {
   const [entrando, setEntrando] = useState(false);
   const [mostrarSenha, setMostrarSenha] = useState(false);
 
-  if (tenant.loading && typeof window !== "undefined") {
-    return <main className="min-h-screen bg-[#FBF7F2]" />;
+  // Servidor e navegador precisam começar no mesmo estado durante a hidratação.
+  // Só mostramos um formulário quando a clínica ou a plataforma for resolvida.
+  if (tenant.loading) {
+    return (
+      <main
+        className="flex min-h-screen items-center justify-center bg-[#FBF7F2] px-4"
+        aria-busy="true"
+      >
+        <p role="status" className="text-sm text-[#786b73]">
+          Carregando acesso…
+        </p>
+      </main>
+    );
   }
   if (tenant.portal) return <ClinicLogin clinic={tenant.portal} />;
   if (tenant.error && !acessoDaPlataforma) return <PortalUnavailable message={tenant.error} />;
