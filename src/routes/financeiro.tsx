@@ -26,7 +26,7 @@ import {
   ShoppingCart,
   Activity,
 } from "lucide-react";
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import {
   codigoPublicoTutor,
   lerNomeClinicaLocal,
@@ -46,6 +46,7 @@ import { digitarCentavos } from "@/lib/moeda-centavos";
 import { supabase, supabaseBanco } from "@/integrations/supabase/client";
 import { usePermissoes } from "@/hooks/usePermissoes";
 import { CaixaOperacional } from "@/components/financeiro/CaixaOperacional";
+import { FiscalReservado, useFiscalReservado } from "@/components/financeiro/FiscalReservado";
 import { consultarIndicadoresPainel } from "@/lib/indicadores-painel.functions";
 
 export const Route = createFileRoute("/financeiro")({ component: Financeiro });
@@ -86,10 +87,11 @@ type TutorFinanceiro = {
   codigo?: string;
 };
 
-type Aba = "inicio" | "comandasDia" | "comandasAbertas" | "dia" | "mes" | "periodo" | "tutores" | "receber" | "lancamentos" | "cartoes";
+type Aba = "fiscal" | "inicio" | "comandasDia" | "comandasAbertas" | "dia" | "mes" | "periodo" | "tutores" | "receber" | "lancamentos" | "cartoes";
 
 const TUTORES_KEY = "oricse-tutores-v1";
 const opcoes = [
+  { id: "fiscal" as Aba, titulo: "Fiscal", texto: "Homologação reservada de notas de serviço", icone: ClipboardList, cor: "bg-indigo-500/15 text-indigo-600" },
   { id: "cartoes" as Aba, titulo: "Conciliação de cartões", texto: "Compare o valor previsto com o depósito", icone: CreditCard, cor: "bg-indigo-500/15 text-indigo-600" },
   { id: "comandasDia" as Aba, titulo: "Comandas do dia", texto: "Comandas criadas hoje", icone: ClipboardList, cor: "bg-emerald-500/15 text-emerald-600" },
   { id: "comandasAbertas" as Aba, titulo: "Comandas em aberto", texto: "Comandas pendentes de dias anteriores", icone: CreditCard, cor: "bg-rose-500/15 text-rose-600" },
@@ -220,9 +222,12 @@ function lerTutores(): TutorFinanceiro[] {
 export function Financeiro() {
   const demoAlvorada = useDemoAlvorada();
   const [aba, setAba] = useState<Aba>("inicio");
-  const { clinicaId, pode } = usePermissoes();
+  const { clinicaId, clinicaSlug, usuarioId, carregando: carregandoPermissoes, pode } = usePermissoes();
   const hash = useLocation({ select: (location) => location.hash });
   const podeConferirCartoes = pode("caixa.financeiro.visualizar") || pode("caixa.financeiro.gerenciar");
+  const fiscal = useFiscalReservado(clinicaId, usuarioId, !carregandoPermissoes && clinicaSlug === "vetericio" && podeConferirCartoes);
+  const sairFiscal = useCallback(() => { setAba("inicio"); }, []);
+  useEffect(() => { if (aba === "fiscal" && !fiscal.permitido && !fiscal.verificando) sairFiscal(); }, [aba, fiscal.permitido, fiscal.verificando, sairFiscal]);
   useEffect(() => {
     if (hash.replace(/^#/, "") === "cartoes" && podeConferirCartoes) setAba("cartoes");
   }, [hash, podeConferirCartoes]);
@@ -755,7 +760,7 @@ export function Financeiro() {
       {aba === "inicio" && (
         <>
           <nav aria-label="Áreas do Financeiro" className="mt-4 flex flex-wrap gap-2 rounded-2xl border bg-card p-3 shadow-sm">
-            {opcoes.filter((o) => o.id !== "cartoes" || podeConferirCartoes).map(({ id, titulo, icone: Icone }) => (
+            {opcoes.filter((o) => (o.id !== "cartoes" || podeConferirCartoes) && (o.id !== "fiscal" || fiscal.permitido)).map(({ id, titulo, icone: Icone }) => (
               <button key={id} type="button" onClick={() => setAba(id)}
                 className="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-secondary/30 px-3 text-sm font-semibold text-foreground hover:border-primary hover:bg-primary/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:flex-none">
                 <Icone size={17} className="shrink-0 text-primary" aria-hidden="true"/>
@@ -766,6 +771,8 @@ export function Financeiro() {
 
         </>
       )}
+
+      {aba === "fiscal" && fiscal.permitido && <FiscalReservado key={clinicaId + "/" + usuarioId} clinicaId={clinicaId} usuarioId={usuarioId} onAcessoRevogado={sairFiscal} />}
 
       {(aba === "inicio" || aba === "dia" || aba === "mes") && (
         <section className="mb-5 rounded-2xl border bg-card p-4 sm:p-5" aria-labelledby="titulo-setores">
