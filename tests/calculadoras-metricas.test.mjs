@@ -20,7 +20,7 @@ test("apenas eventos enumerados da página pública, sem valores ou dados pessoa
   {...ok,pagina:"/internacao"},{...ok,acao:"pressionou_tecla"},{...ok,segundos:31},{...ok,segundos:-10},
  ] )assert.equal(validarEventoCalc(x),null);
 });
-test("aviso de escolha e página continuam fora do aplicativo clínico; aba é a última no Admin",async()=>{
+test("aviso de escolha e página continuam fora do aplicativo clínico; calculadoras ficam imediatamente antes do Bulário no Admin",async()=>{
  const r=responderVitrine(new Request("https://oricse.com.br/calculadora"));
  const html=await r.text();
  assert.match(html,/Permitir medição/);
@@ -28,7 +28,7 @@ test("aviso de escolha e página continuam fora do aplicativo clínico; aba é a
  assert.match(html,/Não coletamos o que você digita/);
  assert.doesNotMatch(html,/supabase|\/internacao|name="peso"/);
  const admin=readFileSync("src/components/admin/AdminShell.tsx","utf8");
- assert.match(admin,/id: "acessos-calculadoras"[^\n]+,\n\];/);
+ assert.match(admin,/id: "acessos-calculadoras"[^\n]+,\n\s*\{ id: "bulario"[^\n]+,\n\];/);
  const worker=readFileSync("scripts/patch-wrangler.mjs","utf8");
  assert.match(worker,/if \(pathname === rotaLerCalc\) return lerAcessosCalc/);
 });
