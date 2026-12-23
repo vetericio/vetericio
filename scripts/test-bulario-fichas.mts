@@ -123,6 +123,26 @@ for (const p of BULARIO) {
 assert.equal(configuracaoCalculo("cerenia-inj", "Felina"), null);
 assert.equal(configuracaoCalculo("doxitrat", "Bovina"), null);
 assert.equal(configuracaoCalculo("prednon", "Canina"), null);
+// Uma expansão documental futura, mesmo com fonte e registro iguais, não habilita nova espécie.
+const conveniaDoc = FICHAS_DOCUMENTAIS.convenia;
+const gatoDoc = conveniaDoc.Felina!;
+try {
+  conveniaDoc.Bovina = { ...gatoDoc, status: "documentado" };
+  assert.equal(configuracaoCalculo("convenia", "Bovina"), null);
+  assert.equal(calcularSimulacao({ ...base, especie: "Bovina" }), null);
+  conveniaDoc.Felina = { ...gatoDoc, via: "Intramuscular" };
+  assert.equal(calcularSimulacao(base), null);
+  conveniaDoc.Felina = { ...gatoDoc, fonte: "https://exemplo.invalid/outra-bula.pdf" };
+  assert.equal(calcularSimulacao(base), null);
+  conveniaDoc.Felina = { ...gatoDoc, registro: "Registro substituído" };
+  assert.equal(calcularSimulacao(base), null);
+} finally {
+  delete conveniaDoc.Bovina;
+  conveniaDoc.Felina = gatoDoc;
+}
+assert.equal(calcularSimulacao(base)?.mg, 44);
+assert.equal(configuracaoCalculo("__proto__", "Canina"), null);
+
 console.log(
   "OK: 28 fichas renderizadas, seletores por espécie, limites da faixa, decimais, mg, mL e comprimidos, bloqueios de unidade e curadoria.",
 );
