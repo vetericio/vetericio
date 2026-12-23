@@ -1,0 +1,48 @@
+"""Verificação estrutural do banco em revisão; não constitui validação clínica."""
+import csv
+import json
+import re
+from pathlib import Path
+from urllib.parse import urlparse
+
+BASE = Path(__file__).resolve().parent
+rows = json.loads((BASE / "medicamentos.json").read_text(encoding="utf-8"))
+with (BASE / "medicamentos.csv").open(encoding="utf-8-sig", newline="") as f:
+    csv_rows = list(csv.DictReader(f))
+assert rows == csv_rows, "CSV e JSON divergem"
+assert len(rows) == len({(r["principio_ativo"].strip().casefold(), r["especie"]) for r in rows}), "Duplicação de princípio e espécie"
+assert all(r["especie"] in {"cão", "gato"} for r in rows)
+allowed = {"agener.com.br", "www.uniaoquimica.com.br", "www.zoetis.com.br", "www2.zoetis.com.br", "br.virbac.com", "www.msd-saude-animal.com.br"}
+for r in rows:
+    assert all(isinstance(v, str) for v in r.values()), r["principio_ativo"]
+    assert r["uso_clinico"] == "bloqueado", "Sem autorização clínica"
+    assert all(not re.search(r"[\u2013\u2014]", v) for v in r.values()), r["principio_ativo"]
+    assert urlparse(r["fonte_url"]).scheme == "https"
+    if r["status_revisao"].startswith(("pendente", "parcial")):
+        assert not r["dose_mg_kg"], r["principio_ativo"]
+    if r["data_revisao"]:
+        assert urlparse(r["fonte_url"]).hostname in allowed
+        if r["fonte_complementar_url"]:
+            assert urlparse(r["fonte_complementar_url"]).hostname in allowed
+    if r["status_revisao"] == "bula_fabricante_mapa_identificado":
+        assert r["registro_mapa_bula"] and r["posologia_bula"]
+    if r["dose_mg_kg"]:
+        assert re.fullmatch(r"[0-9]+([.,][0-9]+)?", r["dose_mg_kg"])
+        assert float(r["dose_mg_kg"].replace(",", ".")) > 0
+        assert r["status_revisao"] == "bula_fabricante_mapa_identificado" and r["posologia_bula"]
+
+def one(a, e):
+    return next(r for r in rows if r["principio_ativo"] == a and r["especie"] == e)
+
+for e in ["cão", "gato"]:
+    assert "ceftrat" not in one("Cefalexina", e)["nomes_comerciais"].lower()
+    assert "endogard" not in one("Febantel + Pirantel + Praziquantel", e)["nomes_comerciais"].lower()
+    assert not one("Insulina Suína Lenta", e)["dose_mg_kg"]
+    assert "UI" in one("Insulina Suína Lenta", e)["posologia_bula"]
+assert "Ceftrat" in one("Cefpodoxima", "cão")["nomes_comerciais"]
+assert not one("Maropitant Injetável", "gato")["dose_mg_kg"]
+assert not one("Carprofeno", "cão")["dose_mg_kg"]
+assert "2,2 mg/kg" in one("Carprofeno", "cão")["posologia_bula"]
+assert "0,05 mg/kg" in one("Meloxicam", "gato")["posologia_bula"]
+assert not one("Gentamicina + Tiabendazol + Betametasona + Lidocaína", "gato")["dose_mg_kg"]
+print(f"OK: {len(rows)} registros; CSV e JSON equivalentes; fontes e estados de revisão; bloqueio clínico; unidades e regressões de identidade.")
