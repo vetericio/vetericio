@@ -83,7 +83,7 @@ const produtos: Omit<ProdutoBulario, "conferidoEm">[] = [
   },
   {
     id: "flamavet-caes",
-    nome: "Flamavet comprimidos — cães",
+    nome: "Flamavet comprimidos - cães",
     ativo: "Meloxicam",
     laboratorio: "Agener União",
     classe: "Anti-inflamatório não esteroidal",
@@ -93,7 +93,7 @@ const produtos: Omit<ProdutoBulario, "conferidoEm">[] = [
   },
   {
     id: "flamavet-gatos",
-    nome: "Flamavet comprimidos — gatos",
+    nome: "Flamavet comprimidos - gatos",
     ativo: "Meloxicam",
     laboratorio: "Agener União",
     classe: "Anti-inflamatório não esteroidal",
@@ -108,7 +108,7 @@ const produtos: Omit<ProdutoBulario, "conferidoEm">[] = [
     laboratorio: "Agener União",
     classe: "Anti-inflamatório não esteroidal",
     especies: ["Canina", "Felina"],
-    apresentacoes: ["0,2% — injetável, frasco de 20 mL"],
+    apresentacoes: ["0,2% - injetável, frasco de 20 mL"],
     fonte: "https://agener.com.br/produtos/pequenos-animais/linha-dor/flamavet-2/",
   },
   {
@@ -118,7 +118,7 @@ const produtos: Omit<ProdutoBulario, "conferidoEm">[] = [
     laboratorio: "Agener União",
     classe: "Corticosteroide",
     especies: ["Canina"],
-    apresentacoes: ["4 mg/mL — solução oral"],
+    apresentacoes: ["4 mg/mL - solução oral"],
     fonte: "https://agener.com.br/produtos/pequenos-animais/linha-dor/prednon/",
   },
   {
@@ -129,9 +129,8 @@ const produtos: Omit<ProdutoBulario, "conferidoEm">[] = [
     laboratorio: "Agener União",
     classe: "Otológico",
     especies: ambos,
-    apresentacoes: ["Solução otológica — frasco de 14 mL"],
+    apresentacoes: ["Solução otológica - frasco de 14 mL"],
     fonte: "https://www.uniaoquimica.com.br/wp-content/uploads/2023/01/4036499-OTOCALM.pdf",
-    referenciaPublica: "https://vetsmart.com.br/cg/produto/6021/otocalm",
   },
   {
     id: "endogard",
@@ -141,12 +140,11 @@ const produtos: Omit<ProdutoBulario, "conferidoEm">[] = [
     classe: "Antiparasitário",
     especies: caes,
     apresentacoes: [
-      "Endogard 2,5 — comprimido",
-      "Endogard 10 — comprimido",
-      "Endogard 30 — comprimido",
+      "Endogard 2,5 - comprimido",
+      "Endogard 10 - comprimido",
+      "Endogard 30 - comprimido",
     ],
     fonte: "https://br.virbac.com/products/antiparasitarios-internos/endogard",
-    referenciaPublica: "https://vetsmart.com.br/cg/produto/23/endogard",
   },
   {
     id: "milbemax-caes",
@@ -155,9 +153,8 @@ const produtos: Omit<ProdutoBulario, "conferidoEm">[] = [
     laboratorio: "Elanco",
     classe: "Antiparasitário",
     especies: caes,
-    apresentacoes: ["Comprimido — apresentação C 5 kg", "Comprimido — apresentação C 25 kg"],
+    apresentacoes: ["Comprimido - apresentação C 5 kg", "Comprimido - apresentação C 25 kg"],
     fonte: "https://meupet.elanco.com/br/nossos-produtos/milbemax/milbemax-caes",
-    referenciaPublica: "https://vetsmart.com.br/cg/produto/135/milbemax%E9%82%83-c",
   },
   {
     id: "milbemax-gatos",
@@ -168,7 +165,6 @@ const produtos: Omit<ProdutoBulario, "conferidoEm">[] = [
     especies: gatos,
     apresentacoes: ["4 mg + 10 mg por comprimido", "16 mg + 40 mg por comprimido"],
     fonte: "https://meupet.elanco.com/br/nossos-produtos/milbemax/milbemax-para-gatos",
-    referenciaPublica: "https://vetsmart.com.br/cg/produto/3618/milbemax%E9%82%83-g",
   },
   {
     id: "cerenia-comp",
@@ -193,7 +189,7 @@ const produtos: Omit<ProdutoBulario, "conferidoEm">[] = [
     laboratorio: zoetis,
     classe: "Antiemético",
     especies: caes,
-    apresentacoes: ["10 mg/mL — solução injetável"],
+    apresentacoes: ["10 mg/mL - solução injetável"],
     fonte:
       "https://www2.zoetis.com.br/content/pt/pages/Especies/Caes-e-Gatos/Veterinario/Bulario/_assets/cerenia-injetavel.pdf",
   },
@@ -223,7 +219,7 @@ const produtos: Omit<ProdutoBulario, "conferidoEm">[] = [
   },
   {
     id: "revolution-6-caes",
-    nome: "Revolution 6% — cães",
+    nome: "Revolution 6% - cães",
     ativo: "Selamectina",
     laboratorio: zoetis,
     classe: "Antiparasitário",
@@ -234,7 +230,7 @@ const produtos: Omit<ProdutoBulario, "conferidoEm">[] = [
   },
   {
     id: "revolution-6-gatos",
-    nome: "Revolution 6% — gatos",
+    nome: "Revolution 6% - gatos",
     ativo: "Selamectina",
     laboratorio: zoetis,
     classe: "Antiparasitário",
@@ -276,7 +272,7 @@ const produtos: Omit<ProdutoBulario, "conferidoEm">[] = [
     laboratorio: msd,
     classe: "Antiparasitário",
     especies: caes,
-    apresentacoes: ["150 mg/mL — suspensão injetável"],
+    apresentacoes: ["150 mg/mL - suspensão injetável"],
     fonte: "https://www.msd-saude-animal.com.br/produto/bravecto-365/",
   },
   {
@@ -286,7 +282,7 @@ const produtos: Omit<ProdutoBulario, "conferidoEm">[] = [
     laboratorio: msd,
     classe: "Insulina",
     especies: ambos,
-    apresentacoes: ["40 UI/mL — suspensão injetável"],
+    apresentacoes: ["40 UI/mL - suspensão injetável"],
     fonte: "https://www.msd-saude-animal.com.br/produto/caninsulin/",
   },
   {
@@ -316,7 +312,7 @@ const produtos: Omit<ProdutoBulario, "conferidoEm">[] = [
     laboratorio: msd,
     classe: "Antiparasitário",
     especies: ["Canina", "Bovina"],
-    apresentacoes: ["10% — suspensão oral"],
+    apresentacoes: ["10% - suspensão oral"],
     fonte: "https://www.msd-saude-animal.com.br/produto/panacur-10/",
   },
   {

@@ -92,6 +92,11 @@ jobs:
       - name: Public veterinary calculator arithmetic regression
         run: node --import tsx --test tests/calculadoras-publicas.test.mjs tests/calculadoras-metricas.test.mjs
 
+      - name: Admin formulary reference and calculation regression
+        run: |
+          node --import tsx scripts/test-bulario.mts
+          node --import tsx scripts/test-bulario-admin.mts
+          node --import tsx scripts/test-bulario-fichas.mts
       - name: Build
         run: npm run build
       - name: Typecheck

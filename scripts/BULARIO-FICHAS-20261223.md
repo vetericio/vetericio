@@ -1,0 +1,16 @@
+# Fichas detalhadas e simulação do Bulário ORICSE
+
+Escopo: Admin Geral, somente piloto com dados fictícios; continuação do PR 470. Não há alteração de clínica, receita, prontuário, banco, rota ou política de acesso. A expansão documental PR 472 continua separada e em revisão de Muun, sem importação dos 657 registros.
+
+## Navegação e dados
+Busca e filtros mantidos. O botão Abrir ficha completa abre o produto; cada espécie documentada tem visão independente de indicação, via, frequência, posologia, apresentações, interações, contraindicações e fonte. Boi aparece quando a fonte documenta bovinos, por exemplo Panacur 10%. Dados de revisão parcial não oferecem posologia automática. Nenhuma lacuna é interpretada como ausência de risco. Todas as fontes primárias por espécie estão no arquivo src/lib/bulario-fichas-dados.ts, derivadas do lote documental de 23/12, e o complemento bovino deriva do resumo de bula publicado por MSD Saúde Animal. Número MAPA impresso não equivale a consulta de situação ativa.
+
+19 produtos têm 28 registros documentais por espécie, dos quais 22 constam em bulas de fabricante com número MAPA impresso e seis em revisão parcial. A interface de todas as 28 fichas exibe os campos solicitados, com indicação expressa de lacunas. Dados de identificação permanecem 28 fichas e 54 apresentações. Os links de plataformas secundárias foram retirados da interface e do catálogo; nenhum dado de VetSmart usado.
+
+## Calculadora
+Nove produtos possuem configurações separadas e explícitas, somente para as espécies documentadas: Clinbacter, Zelotril 150 mg, Convenia, Cerenia injetável, Agemoxi CL, Doxitrat 80 e 200 mg, Flamavet cães e gatos, Carproflan 75 mg. A fonte por produto e espécie está na ficha vinculada. Concentrações não são extraídas por expressão regular a partir de rótulos ou inferidas de porcentagens. O caso Agemoxi CL utiliza soma dos dois ativos explicitamente descrita em bula. A dose selecionada fica dentro do esquema documentado. Em faixas, o valor deve ser escolhido expressamente pelo profissional. Sem esquema, peso válido, concentração e confirmação fictícia, não há resultado. Troca de espécie ou ficha reinicia a simulação.
+
+Fórmulas: peso em kg vezes mg/kg por tomada resulta em mg; mg dividido por mg/mL resulta em mL; mg dividido por mg/comprimido resulta na quantidade matemática de comprimidos. Não sugere via, frequência, escolha de tratamento, fracionamento físico, arredondamento administrável ou prescrição. Unidades UI, gotas, pipetas, doses fixas, esquemas por faixa de peso, espécies ou concentrações pendentes não entram na calculadora. Não há integração com o receituário.
+
+## Validação e reversão
+Testes automáticos: node --import tsx scripts/test-bulario-fichas.mts; scripts/test-bulario-admin.mts; scripts/test-bulario.mts; tests/calculadoras-metricas.test.mjs; TypeScript e build. Teste local de navegador Chromium 132 com componente real isolado, CSS produzido pelo build e dados fictícios, 1280 px e 390 px. Verificar abertura, conversão matemática, peso inválido, troca de espécie e bloqueio de unidades incompatíveis. Não é teste de sessão autenticada no sistema publicado. Revisão independente e validação de vigência continuam pendentes. Não habilitar para decisões clínicas. Reversão: reverter o PR, sem alteração persistente.
