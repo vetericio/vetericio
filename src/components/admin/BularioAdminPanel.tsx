@@ -1,9 +1,11 @@
 import { BookOpen, FlaskConical, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { BULARIO, buscarBulario, type EspecieBulario } from "@/lib/bulario";
+import { BularioCards } from "./BularioCards";
 import { BularioFicha } from "./BularioFicha";
 
 export function BularioAdminPanel() {
+  const [visao, setVisao] = useState<"cards" | "fichas">("cards");
   const [termo, setTermo] = useState("");
   const [especie, setEspecie] = useState<EspecieBulario | "">("");
   const [classe, setClasse] = useState("");
@@ -48,6 +50,34 @@ export function BularioAdminPanel() {
         <p className="mt-1 text-sm text-muted-foreground">
           {BULARIO.length} fichas · {totalApresentacoes} apresentações
         </p>
+        <div className="mt-4 grid grid-cols-2 gap-2" role="group" aria-label="Visão do bulário">
+          <button
+            type="button"
+            aria-pressed={visao === "cards"}
+            onClick={() => setVisao("cards")}
+            className={
+              visao === "cards"
+                ? "min-h-12 rounded-xl bg-primary px-3 text-base font-black text-primary-foreground"
+                : "min-h-12 rounded-xl border bg-white px-3 text-base font-black"
+            }
+          >
+            Cards de medicamentos
+          </button>
+          <button
+            type="button"
+            aria-pressed={visao === "fichas"}
+            onClick={() => setVisao("fichas")}
+            className={
+              visao === "fichas"
+                ? "min-h-12 rounded-xl bg-primary px-3 text-base font-black text-primary-foreground"
+                : "min-h-12 rounded-xl border bg-white px-3 text-base font-black"
+            }
+          >
+            Fichas detalhadas
+          </button>
+        </div>
+        {visao === "fichas" ? (
+          <>
         <label className="mt-4 block text-sm font-semibold">
           Pesquisar no bulário
           <div className="mt-1 flex items-center gap-2 rounded-xl border px-3 focus-within:border-primary">
@@ -115,12 +145,20 @@ export function BularioAdminPanel() {
           Avaliação administrativa com dados fictícios. Indicações e doses em revisão. Não altera
           receitas nem prontuários.
         </p>
+          </>
+        ) : (
+          <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-950">
+            Cards aprovados pelo Fabrício em 23/12/2026. Uso clínico bloqueado até revisão do
+            médico-veterinário responsável. Não altera receitas nem prontuários.
+          </p>
+        )}
       </section>
-      {filtradas.length === 0 ? (
+      {visao === "cards" ? <BularioCards /> : null}
+      {visao === "fichas" && filtradas.length === 0 ? (
         <p className="rounded-xl border bg-white p-4 text-sm text-muted-foreground">
           Nenhuma ficha encontrada. Experimente outro termo ou limpe os filtros.
         </p>
-      ) : (
+      ) : visao === "fichas" ? (
         <div className="grid gap-4">
           {filtradas.map((p) => (
             <BularioFicha
@@ -130,7 +168,7 @@ export function BularioAdminPanel() {
             />
           ))}
         </div>
-      )}
+      ) : null}
     </section>
   );
 }

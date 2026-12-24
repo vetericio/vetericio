@@ -12,7 +12,7 @@ with (BASE / "medicamentos.csv").open(encoding="utf-8-sig", newline="") as f:
 assert rows == csv_rows, "CSV e JSON divergem"
 assert len(rows) == len({(r["principio_ativo"].strip().casefold(), r["especie"]) for r in rows}), "Duplicação de princípio e espécie"
 assert all(r["especie"] in {"cão", "gato"} for r in rows)
-required = {"status_revisao", "uso_clinico", "dose_legada_nao_validada", "fonte_legada_url", "posologia_bula", "registro_mapa_bula", "dose_conferida"}
+required = {"status_revisao", "uso_clinico", "dose_legada_nao_validada", "fonte_legada_url", "posologia_bula", "registro_mapa_bula", "dose_conferida", "dose_minima", "dose_maxima", "apresentacoes_status", "fonte_apresentacoes"}
 assert all(required.issubset(r) for r in rows), "Campos de curadoria ou conferência ausentes"
 assert all(set(r) == set(rows[0]) for r in rows), "Esquema inconsistente"
 allowed = {"agener.com.br", "www.uniaoquimica.com.br", "www.zoetis.com.br", "www2.zoetis.com.br", "br.virbac.com", "www.msd-saude-animal.com.br"}
@@ -52,5 +52,7 @@ assert not one("Carprofeno", "cão")["dose_mg_kg"]
 assert "2,2 mg/kg" in one("Carprofeno", "cão")["posologia_bula"]
 assert "0,05 mg/kg" in one("Meloxicam", "gato")["posologia_bula"]
 assert not one("Gentamicina + Tiabendazol + Betametasona + Lidocaína", "gato")["dose_mg_kg"]
+assert all(r["apresentacoes_status"] in {"completo", "parcial", "pendente"} for r in rows), "Status de apresentações inválido"
+assert all(r["dose_minima"] and r["dose_maxima"] for r in rows), "Dose mínima ou máxima vazia"
 print(f"OK: {len(rows)} registros; CSV e JSON equivalentes; fontes e estados de revisão; bloqueio clínico; unidades e regressões de identidade.")
 print("Conferência histórica: " + str(sum(r["dose_conferida"].startswith("OK:") for r in rows)) + " OK; " + str(sum(r["dose_conferida"].startswith("DIVERGENCIA:") for r in rows)) + " divergências; " + str(sum(not r["dose_conferida"] for r in rows)) + " sem marca.")
