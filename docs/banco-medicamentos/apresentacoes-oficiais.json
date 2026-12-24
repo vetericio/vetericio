@@ -1,0 +1,323 @@
+{
+  "data": "2026-12-24",
+  "base": {
+    "total": 657,
+    "pendente": 346,
+    "parcial": 129,
+    "completo": 182
+  },
+  "escopo": "Apresentações, não doses. Nenhuma verificação de vigência MAPA; nenhum cálculo clínico autorizado.",
+  "itens": [
+    {
+      "principio_ativo": "Acepromazina",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Acepran 0,2%",
+      "apresentacao": "solução injetável 2 mg/mL; frasco ampola 20 mL",
+      "fonte_url": "https://vetnil.com.br/produto/acepran-r-0-2-2/",
+      "registro_declarado": null,
+      "nota": "Apresentação IV/IM explicitamente canina; não transferir ao gato.",
+      "status": "catalogo_oficial_fabricante_registro_nao_verificado",
+      "marcas_historicas_substituidas": [
+        "Acepran"
+      ]
+    },
+    {
+      "principio_ativo": "Acepromazina",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Acepran Gotas",
+      "apresentacao": "solução oral 10 mg/mL; frasco conta-gotas 10 mL",
+      "fonte_url": "https://vetnil.com.br/produto/acepran-r-gotas/",
+      "registro_declarado": null,
+      "nota": "Composição original de 1 g em 100 mL.",
+      "status": "catalogo_oficial_fabricante_registro_nao_verificado",
+      "marcas_historicas_substituidas": [
+        "Acepran"
+      ]
+    },
+    {
+      "principio_ativo": "Tramadol",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Cronidor",
+      "apresentacao": "comprimidos de cloridrato de tramadol 12 mg, 40 mg e 80 mg; blíster de 10",
+      "fonte_url": "https://agener.com.br/wp-content/uploads/2020/01/4015101-Cronidor.pdf",
+      "registro_declarado": "SP 000292-5.000003 em 04/01/2006",
+      "nota": "A bula declara contraindicação a cães abaixo de 1 ano e gatos abaixo de 2 anos; concentração expressa como cloridrato.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Cronidor"
+      ]
+    },
+    {
+      "principio_ativo": "Tramadol",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Cronidor 2%",
+      "apresentacao": "solução injetável de cloridrato de tramadol 20 mg/mL; frasco ampola 20 mL",
+      "fonte_url": "https://agener.com.br/wp-content/uploads/2020/01/4014833-Cronidor-2.pdf",
+      "registro_declarado": "SP 000292-5.000002 em 08/04/2015",
+      "nota": "Bula para cães e gatos adultos acima de 1 ano; concentração expressa como cloridrato.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada"
+    },
+    {
+      "principio_ativo": "Dipirona (Metamizol)",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "D-500",
+      "apresentacao": "solução injetável de dipirona sódica 500 mg/mL; frasco ampola 50 mL",
+      "fonte_url": "https://www.zoetis.com.br/global-assets/private/d-500_1.pdf",
+      "registro_declarado": null,
+      "nota": "Cão explicitamente listado na bula antiga. Gato apenas cautela expressa, sem indicação inequívoca por espécie. Apresentação 50 mL confirmada no rótulo oficial https://www2.zoetis.com.br/content/pt/pages/Especies/Bovinos/Bulario/_assets/D-500.pdf. Conservar vigência pendente.",
+      "status": "bula_oficial_fabricante_registro_nao_verificado",
+      "fonte_complementar_url": "https://www2.zoetis.com.br/content/pt/pages/Especies/Bovinos/Bulario/_assets/D-500.pdf",
+      "marcas_historicas_substituidas": [
+        "D-500"
+      ]
+    },
+    {
+      "principio_ativo": "Ondansetrona",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Emedron",
+      "apresentacao": "comprimidos 5 mg, 10 mg e 20 mg de ondansetrona base",
+      "fonte_url": "https://agener.com.br/wp-content/uploads/2022/06/4028022-BU-EMEDRON-COM-2-3.pdf",
+      "registro_declarado": "SP 000292-5.000032 em 04/08/2021",
+      "nota": "Concentrações são de base; não confundir com o sal diidratado. Bula não autoriza animais abaixo de 12 meses.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada"
+    },
+    {
+      "principio_ativo": "Ondansetrona",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Emedron 1%",
+      "apresentacao": "solução injetável 10 mg/mL de ondansetrona base (12,5 mg/mL de cloridrato diidratado); frasco 10 mL",
+      "fonte_url": "https://agener.com.br/wp-content/uploads/2022/06/4020080-BU-EMEDRON-INJ.pdf",
+      "registro_declarado": "SP 000292-5.000015 em 01/07/2019",
+      "nota": "Bula para via IV em cães e gatos; não autoriza animais abaixo de 12 meses. Não inverter base e sal.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada"
+    },
+    {
+      "principio_ativo": "Prednisolona",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Prednon",
+      "apresentacao": "solução oral de prednisolona 4 mg/mL (fosfato sódico 5,380 mg/mL); frasco 30 mL",
+      "fonte_url": "https://agener.com.br/wp-content/uploads/2023/01/4032864-BU-PREDNON-SOL-OR-30ML.pdf",
+      "registro_declarado": "Licença provisória MAPA nº 36/2021, 02/09/2021",
+      "nota": "Não afirmar licença definitiva ou vigência. Espécie cão exclusivamente.",
+      "status": "bula_oficial_licenca_provisoria_vigencia_nao_verificada"
+    },
+    {
+      "principio_ativo": "Auritop (Ciprofloxacino + Cetoconazol + Fluocinolona + Lidocaína)",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Auritop",
+      "apresentacao": "tópico auricular; por 100 g: ciprofloxacina 0,30 g (equiv. cloridrato 0,35 g), cetoconazol 1 g, acetonido de fluocinolona 0,02 g, cloridrato de lidocaína 2 g",
+      "fonte_url": "https://www.ourofinopet.com/produtos/medicamentos/auritop/28/",
+      "registro_declarado": "SP 000005-1.000024 em 03/11/2009",
+      "nota": "Volume/peso comercial não confirmado na bula consultada. Não converter para mL sem densidade; não vincular ao cálculo clínico.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Auritop"
+      ]
+    },
+    {
+      "principio_ativo": "Gentamicina + Miconazol + Betametasona Tópico",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Dermotrat Creme",
+      "apresentacao": "creme dermatológico, bisnaga 20 g: gentamicina 0,04 g (equiv. sulfato 0,34% p/p), miconazol 0,40 g (equiv. nitrato 2,30% p/p), valerato de betametasona 0,02 g",
+      "fonte_url": "https://www.ourofinopet.com/produtos/medicamentos/dermotrat/23/",
+      "registro_declarado": "SP 000005-1.000056 em 21/12/2000",
+      "nota": "Manter base e equivalência de sais conforme bula, sem cálculo em mg/kg.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Dermotrat",
+        "Dermotrat Creme"
+      ]
+    },
+    {
+      "principio_ativo": "Gentamicina + Miconazol + Betametasona Tópico",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Dermotrat Aerosol",
+      "apresentacao": "aerossol dermatológico; por 100 mL: gentamicina 200 mg (equiv. sulfato 340 mg), miconazol 2000 mg, betametasona valerato 100 mg",
+      "fonte_url": "https://www.ourofinopet.com/produtos/medicamentos/dermotrat/150/",
+      "registro_declarado": "7.457 em 11/09/2000",
+      "nota": "Bula traz nota adicional de equivalência a 121,43 mg de valerato de betametasona; por possível ambiguidade de base não converter. Volume comercial não verificado.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Dermotrat",
+        "Dermotrat Aerosol"
+      ]
+    },
+    {
+      "principio_ativo": "Meloxicam",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Maxicam 0,5 mg",
+      "apresentacao": "comprimido 0,5 mg",
+      "fonte_url": "https://www.ourofinopet.com/produtos/medicamentos/maxicam/90/",
+      "registro_declarado": "9.322 em 29/06/2007",
+      "nota": "Marca ausente da versão atual do catálogo; não confundir com Maxicam Plus.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada"
+    },
+    {
+      "principio_ativo": "Meloxicam",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Maxicam 0,2%",
+      "apresentacao": "solução injetável 2 mg/mL",
+      "fonte_url": "https://www.ourofinopet.com/produtos/medicamentos/maxicam-02/42/",
+      "registro_declarado": "SIP 000005-1.000020 em 05/01/2006",
+      "nota": "Volume comercial não confirmado. Bula especifica vias distintas por espécie; não extrapolar.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada"
+    },
+    {
+      "principio_ativo": "Enrofloxacina",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Enrotrat Tabs 25 mg",
+      "apresentacao": "comprimido palatável 25 mg",
+      "fonte_url": "https://www.ourofinopet.com/produtos/medicamentos/enrotrat-tabs/95/",
+      "registro_declarado": "9.573/2010",
+      "nota": "Apresentação designada para gatos e cães de pequeno porte; não extrapolar outras forças aos gatos.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada"
+    },
+    {
+      "principio_ativo": "Enrofloxacina",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Enrotrat Tabs",
+      "apresentacao": "comprimidos palatáveis 100 mg e 200 mg",
+      "fonte_url": "https://www.ourofinopet.com/produtos/medicamentos/enrotrat-tabs/95/",
+      "registro_declarado": "9.573/2010",
+      "nota": "Apresentações destinadas a cães de médio e grande porte respectivamente; não inserir na ficha felina.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada"
+    },
+    {
+      "principio_ativo": "Amoxicilina + Clavulanato",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Agemoxi CL",
+      "apresentacao": "comprimidos 50 mg (40 mg de amoxicilina + 10 mg de ácido clavulânico) e 250 mg (200 mg + 50 mg), ambos com 10 comprimidos",
+      "fonte_url": "https://www.uniaoquimica.com.br/wp-content/uploads/2020/01/4019264-Agemoxi-CL.pdf",
+      "registro_declarado": "SP 000292-5.000009 em 28/12/2004",
+      "nota": "Associação oral específica; não equivale a amoxicilina isolada.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Agemoxi CL"
+      ]
+    }
+  ],
+  "exclusoes_conflitos": [
+    {
+      "principio_ativo": "Acepromazina",
+      "marca": "Acepran 1% injetável",
+      "especies_bula": [
+        "equino"
+      ],
+      "fonte_url": "https://vetnil.com.br/produto/acepran-r-1/",
+      "registro_declarado": null,
+      "status": "excluir_da_ficha_canina_felina",
+      "nota": "10 mg/mL em frasco 20 mL, indicado expressamente a equinos. Não confundir com gotas.",
+      "marcas_historicas_excluidas": [
+        "Acepran 1% injetável"
+      ]
+    },
+    {
+      "principio_ativo": "Amoxicilina",
+      "marca": "Agemoxi injetável",
+      "especies_bula": [
+        "bovino",
+        "suíno"
+      ],
+      "fonte_url": "https://www.uniaoquimica.com.br/wp-content/uploads/2020/01/4033730-BU-AGEMOXI-INJ.indd_.pdf",
+      "registro_declarado": "SP 000292-5.000033 em 17/05/2000",
+      "status": "excluir_da_ficha_canina_felina",
+      "nota": "Não vincular produto injetável de amoxicilina ao cão/gato com base em Agemoxi CL."
+    },
+    {
+      "principio_ativo": "Amoxicilina",
+      "marca": "Agemoxi CL",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "fonte_url": "https://www.uniaoquimica.com.br/wp-content/uploads/2020/01/4019264-Agemoxi-CL.pdf",
+      "registro_declarado": "SP 000292-5.000009 em 28/12/2004",
+      "status": "associacao_nao_monofarmaco",
+      "nota": "Comprimidos de 40+10 mg ou 200+50 mg pertencem à associação Amoxicilina + Clavulanato, não à ficha de amoxicilina simples. Já consta da associação.",
+      "marcas_historicas_excluidas": [
+        "Agemoxi"
+      ]
+    },
+    {
+      "principio_ativo": "Gentamicina + Sulfanilamida + Ureia + Vitamina A",
+      "marca": "Vetaglós Pomada Pet",
+      "especies_bula": [],
+      "fonte_url": "https://vetnil.com.br/produto/vetaglos-pomada-cicatrizante-caes-gatos/",
+      "registro_declarado": null,
+      "status": "composicao_divergente_nao_vincular",
+      "nota": "Página oficial da marca informa 20 g, por 100 g gentamicina sulfato 0,5 g, sulfanilamida 5 g, sulfadiazina 5 g, ureia 5 g, palmitato vitamina A 120000 UI. O título do registro omite sulfadiazina; revisar composição e bula.",
+      "marcas_historicas_excluidas": [
+        "Vetaglós"
+      ]
+    },
+    {
+      "principio_ativo": "Meloxicam",
+      "marca": "Maxicam Plus 2 mg",
+      "especies_bula": [
+        "cão"
+      ],
+      "fonte_url": "https://www.ourofinopet.com/produtos/medicamentos/maxicam-plus/48/",
+      "registro_declarado": null,
+      "status": "associacao_nao_monofarmaco",
+      "nota": "Contém também 400 mg de sulfato de condroitina A por comprimido. Não inserir como meloxicam isolado.",
+      "marcas_historicas_excluidas": [
+        "Maxicam Plus 2 mg"
+      ]
+    },
+    {
+      "principio_ativo": "Dipirona (Metamizol)",
+      "marca": "D-500",
+      "especies_bula": [
+        "cão"
+      ],
+      "fonte_url": "https://www.zoetis.com.br/global-assets/private/d-500_1.pdf",
+      "registro_declarado": null,
+      "status": "felino_pendente",
+      "nota": "Bula antiga contém menção de cautela em gatos sem confirmação inequívoca da indicação específica. Manter pendente para gato."
+    }
+  ]
+}

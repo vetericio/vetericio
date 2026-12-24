@@ -1,3 +1,5 @@
+import { evidenciasApresentacoes } from "./bulario-apresentacoes-oficiais";
+
 /**
  * Cards de medicamentos do Bulário ORICSE, padrão aprovado pelo Fabrício
  * em 23/12/2026. Leitura fácil para pessoa com TDAH e autismo: tudo no
@@ -63,7 +65,8 @@ export function filtrarCards(
   return ordenados.filter((r) => {
     if (especie !== "todos" && especieDoCard(r) !== especie) return false;
     if (!busca) return true;
-    const alvo = semAcento(`${r.principio_ativo} ${r.nomes_comerciais} ${r.classe_terapeutica}`);
+    const marcasOficiais = evidenciasApresentacoes(r.principio_ativo, r.especie).oficiais.map((item) => item.marca).join(" ");
+    const alvo = semAcento(`${r.principio_ativo} ${r.nomes_comerciais} ${r.classe_terapeutica} ${marcasOficiais}`);
     return busca.split(/\s+/).every((parte) => alvo.includes(parte));
   });
 }
@@ -233,6 +236,71 @@ export function viaFrequencia(via: string, frequencia: string): string {
   return nota ? `${pares}, ${nota}` : pares;
 }
 
+export type ReferenciaCard = {
+  texto: string;
+  papeis: string[];
+  href?: string;
+};
+
+/** Exibe as referências já registradas, sem transformar concordância histórica em validação clínica. */
+export function referenciasCard(registro: MedicamentoCard): ReferenciaCard[] {
+  const referencias = new Map<string, ReferenciaCard>();
+  function adicionar(valor: string | undefined, papel: string) {
+    const partes = (valor ?? "").split(/\s*[;|]\s*(?=https?:\/\/)/i);
+    for (const parte of partes) {
+      const texto = parte.trim();
+      if (!texto) continue;
+      const existe = referencias.get(texto);
+      if (existe) {
+        if (!existe.papeis.includes(papel)) existe.papeis.push(papel);
+        continue;
+      }
+      let href: string | undefined;
+      try {
+        const url = new URL(texto);
+        if (/^https?:\/\/[^\s]+$/i.test(texto) && (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password) {
+          href = url.href;
+        }
+      } catch {
+        // Referências bibliográficas e identificadores permanecem texto.
+      }
+      referencias.set(texto, { texto, papeis: [papel], ...(href ? { href } : {}) });
+    }
+  }
+  adicionar(registro.fonte_dose_principal, "Dose principal");
+  adicionar(registro.fonte_url, "Ficha");
+  adicionar(registro.fonte_complementar_url, "Complementar");
+  adicionar(registro.fonte_apresentacoes, "Apresentações");
+  adicionar(registro.fonte_legada_url, "Histórico não validado");
+  adicionar(registro.registro_mapa_bula, "Registro informado na bula");
+  for (const [indice, parte] of (registro.doses_alternativas ?? "").split("||").map((v) => v.trim()).filter(Boolean).entries()) {
+    const anterior = parte.match(/^Fonte anterior \((.*)\):\s*/);
+    if (anterior) {
+      adicionar(anterior[1], `Opção ${indice + 1} (histórico)`);
+    } else {
+      const separador = parte.indexOf(": ");
+      if (separador > 0) adicionar(parte.slice(0, separador), `Opção ${indice + 1}`);
+      else for (const opcao of opcoesDose({ ...registro, doses_alternativas: parte })) {
+        adicionar(opcao.fonte, `Opção ${indice + 1}`);
+      }
+    }
+  }
+  if (/^OK:|^DIVERGENCIA:|^Bretas/i.test(registro.dose_conferida ?? "")) {
+    adicionar(registro.dose_conferida, "Conferência registrada (histórico)");
+  }
+  const { oficiais, conflitos } = evidenciasApresentacoes(registro.principio_ativo, registro.especie);
+  for (const item of oficiais) {
+    adicionar(item.fonte_url, `Apresentação ${item.marca}`);
+    adicionar(item.fonte_complementar_url, `Complementar ${item.marca}`);
+    adicionar(item.registro_declarado ?? undefined, `Licença declarada: ${item.marca} (vigência pendente)`);
+  }
+  for (const item of conflitos) {
+    adicionar(item.fonte_url, `Revisão de identidade: ${item.marca}`);
+    adicionar(item.registro_declarado ?? undefined, `Licença declarada: ${item.marca} (vigência pendente)`);
+  }
+  return [...referencias.values()];
+}
+
 export type SeloDose = { texto: string; tipo: "ok" | "divergencia" | "nao" };
 
 export function seloDose(registro: MedicamentoCard): SeloDose {
@@ -262,6 +330,16 @@ export type OpcaoDose = {
   viaFrequenciaTexto: string;
   bretas: boolean;
 };
+
+/** Só agrupa esquemas com os mesmos textos de dose mínima, máxima, via e frequência.
+ * Não infere equivalência de unidades, vias, indicações ou frequência ausente.
+ */
+export function haDivergenciaDose(opcoes: OpcaoDose[], comparacaoHistorica: string): boolean {
+  if (/^DIVERGENCIA:/i.test(comparacaoHistorica ?? "")) return true;
+  const chave = (opcao: OpcaoDose) => [opcao.doseMinima, opcao.doseMaxima, opcao.viaFrequenciaTexto]
+    .map((valor) => valor.trim().replace(/\s+/g, " ").toLowerCase()).join("\u0000");
+  return new Set(opcoes.map(chave)).size > 1;
+}
 
 const DOSE_RE =
   /(\d+(?:[.,]\d+)?)(?:\s*a\s*(\d+(?:[.,]\d+)?))?\s*(mg\/kg\/minuto|mcg\/kg\/minuto|µg\/kg\/minuto|mg\/animal\/kg|mg\/kg|mcg\/kg|µg\/kg|UI\/kg|ml\/kg|mL\/kg|mEq\/kg|g\/kg|mg\/m²|mcg\/m²|UI\/m²|ng\/kg|mg\/animal|mcg\/animal|mg por animal|gotas)/;
