@@ -270,7 +270,10 @@ export function referenciasCard(registro: MedicamentoCard): ReferenciaCard[] {
   }
   const revisao = revisaoContexto(registro.principio_ativo, registro.especie);
   adicionar(registro.fonte_dose_principal, revisao ? "Referência anterior" : "Dose principal");
-  if (revisao) adicionar(revisao.fonte, "Contextos conferidos na página impressa");
+  if (revisao) {
+    adicionar(revisao.fonte, "Contextos conferidos na página impressa");
+    for (const fonte of revisao.fontes_complementares ?? []) adicionar(fonte, "Revisão de segurança");
+  }
   adicionar(registro.fonte_url, "Ficha");
   adicionar(registro.fonte_complementar_url, "Complementar");
   adicionar(registro.fonte_apresentacoes, "Apresentações");

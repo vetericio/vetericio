@@ -130,6 +130,7 @@ function SeletorDose({
                 <span className="text-xs font-bold">{opcao.viaFrequenciaTexto}</span>
                 {opcao.tipo === "limite" ? <span className="text-xs font-bold">LIMITE, NÃO É DOSE</span> : null}
                 {opcao.tipo === "protocolo" ? <span className="text-xs font-bold">PROTOCOLO, CÁLCULO BLOQUEADO</span> : null}
+                {opcao.tipo === "dose" && !opcao.simulavel ? <span className="text-xs font-bold">REVISÃO CLÍNICA, CÁLCULO BLOQUEADO</span> : null}
                 {opcao.tipo === "pendente" ? <span className="text-xs font-bold">PENDENTE, CÁLCULO BLOQUEADO</span> : null}
                 {ativa ? <span className="text-xs font-bold">SELECIONADA</span> : null}
               </span>

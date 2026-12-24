@@ -15,6 +15,7 @@ export type RevisaoContexto = {
   pagina_impressa: number;
   pagina_pdf: number;
   fonte: string;
+  fontes_complementares?: string[];
   opcoes: RegimeContextualizado[];
   alerta: string;
 };
