@@ -7,6 +7,8 @@ import {
   apresentacoesPorMarca,
   calculadoraDose,
   filtrarCards,
+  indiceDosePadrao,
+  opcoesDose,
   viaFrequencia,
   type MedicamentoCard,
 } from "../src/lib/bulario-cards";
@@ -84,6 +86,60 @@ assert.equal(calculadoraDose({ dose_minima: "1 mg/kg", dose_maxima: "2 mg/kg" },
 assert.equal(calculadoraDose({ dose_minima: "1 mg/kg", dose_maxima: "2 mg/kg" }, "abc").tipo, "instrucao");
 assert.equal(calculadoraDose({ dose_minima: "1 mg/kg", dose_maxima: "2 mg/kg" }, "0").tipo, "instrucao");
 
+// Seleção de dose, pedido do Fabrício em 24/12/2026: várias doses com
+// fonte, Bretas em destaque e já selecionada, calculadora acompanhando.
+const comAlternativas = registros.filter((r) => r.doses_alternativas);
+assert.ok(comAlternativas.length >= 453, `alternativas: ${comAlternativas.length}`);
+for (const r of comAlternativas) {
+  const opcoes = opcoesDose(r);
+  assert.ok(opcoes.length >= 1, r.principio_ativo);
+  assert.ok(opcoes.some((o) => o.bretas), `${r.principio_ativo}: sem opção Bretas`);
+  const padrao = opcoes[indiceDosePadrao(r, opcoes)];
+  if (r.fonte_dose_principal) {
+    assert.ok(padrao.bretas, `${r.principio_ativo}: padrão não é Bretas`);
+  }
+  for (const o of opcoes) {
+    assert.ok(!o.viaFrequenciaTexto.includes("ou 24h"), `${r.principio_ativo}: ${o.viaFrequenciaTexto}`);
+    assert.ok(!o.fonte.includes("—"), r.principio_ativo);
+  }
+}
+const meloxicamCanino = registros.find(
+  (r) => r.principio_ativo === "Meloxicam" && r.especie === "cão",
+)!;
+const opcoesMeloxicam = opcoesDose(meloxicamCanino);
+assert.ok(opcoesMeloxicam.length >= 2);
+assert.equal(opcoesMeloxicam[indiceDosePadrao(meloxicamCanino, opcoesMeloxicam)].doseMinima, "0,2 mg/kg");
+const outraMeloxicam = opcoesMeloxicam.find((o) => !o.bretas)!;
+assert.equal(outraMeloxicam.doseMinima, "0,1 mg/kg");
+// Calculadora acompanha a dose selecionada.
+assert.deepEqual(
+  calculadoraDose(
+    { dose_minima: opcoesMeloxicam[0].doseMinima, dose_maxima: opcoesMeloxicam[0].doseMaxima },
+    "10",
+  ),
+  { tipo: "resultado", linhas: ["Dose: 2 mg"] },
+);
+assert.deepEqual(
+  calculadoraDose(
+    { dose_minima: outraMeloxicam.doseMinima, dose_maxima: outraMeloxicam.doseMaxima },
+    "10",
+  ),
+  { tipo: "resultado", linhas: ["Dose: 1 mg"] },
+);
+// Prednisolona cão: padrão é a faixa do Bretas que contém a dose principal.
+const prednisolonaCanino = registros.find(
+  (r) => r.principio_ativo === "Prednisolona" && r.especie === "cão",
+)!;
+const opcoesPred = opcoesDose(prednisolonaCanino);
+const padraoPred = opcoesPred[indiceDosePadrao(prednisolonaCanino, opcoesPred)];
+assert.ok(padraoPred.bretas);
+assert.equal(padraoPred.doseMinima, "0,5 mg/kg");
+assert.equal(padraoPred.doseMaxima, "2 mg/kg");
+// Sem alternativas: uma opção só, a dose principal do card.
+const semAlternativas = registros.find((r) => !r.doses_alternativas)!;
+assert.equal(opcoesDose(semAlternativas).length, 1);
+assert.equal(opcoesDose(semAlternativas)[0].doseMinima, semAlternativas.dose_minima);
+
 const html = renderToStaticMarkup(createElement(BularioAdminPanel));
 assert.ok(html.includes("Cards de medicamentos"));
 assert.ok(html.includes("Fichas detalhadas"));
@@ -94,5 +150,5 @@ assert.ok(html.includes("Peso do animal (kg)"));
 assert.ok(html.includes("Quantas mg por dose"));
 
 console.log(
-  "OK: 657 cards, 340 caninos e 317 felinos, seletor, busca, formato VO - BID / SC - TID, uso clínico bloqueado.",
+  `OK: 657 cards, 340 caninos e 317 felinos, seletor, busca, formato VO - BID / SC - TID, seleção de dose com Bretas em ${comAlternativas.length} registros, uso clínico bloqueado.`,
 );
