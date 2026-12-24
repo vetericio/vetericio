@@ -96,6 +96,7 @@ type AreaMenu = {
   titulo: string;
   icone: typeof CalendarCheck;
   emPreparacao?: boolean;
+  descricaoPreparacao?: string;
   itens: ItemMenu[];
 };
 
@@ -252,6 +253,13 @@ const areas: AreaMenu[] = [
     itens: [{ to: "/documentos-avulsos", rotulo: "Documentos avulsos", permissao: "consultorio.receituario" }],
   },
   {
+    titulo: "Módulo Fiscal",
+    icone: FileText,
+    emPreparacao: true,
+    descricaoPreparacao: "Lançamento previsto para janeiro/2027",
+    itens: [{ rotulo: "Módulo Fiscal", emBreve: true }],
+  },
+  {
     titulo: "Configurações",
     icone: Settings,
     itens: [
@@ -288,12 +296,6 @@ const areas: AreaMenu[] = [
       { to: "/temas", rotulo: "Temas", permissao: "administracao.temas" },
       {
         rotulo: "Assinatura ICP-Brasil",
-        permissao: "administracao.configuracoes",
-        emBreve: true,
-        moduloEmPreparacao: true,
-      },
-      {
-        rotulo: "Módulo Fiscal",
         permissao: "administracao.configuracoes",
         emBreve: true,
         moduloEmPreparacao: true,
@@ -471,11 +473,11 @@ export function MenuLateral({
             </Link>
           );
           if (area.emPreparacao) return (
-            <div key={area.titulo} className="flex min-h-12 items-center gap-3 rounded-xl border border-dashed border-border px-3 py-2.5">
+            <div key={area.titulo} aria-disabled="true" className="flex min-h-12 items-center gap-3 rounded-xl border border-dashed border-border px-3 py-2.5">
               <Icone className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span className="min-w-0 flex-1 text-sm font-semibold">
                 {area.titulo}
-                <span className="block text-[11px] font-normal text-muted-foreground">Módulo em preparação</span>
+                <span className="block text-[11px] font-normal text-muted-foreground">{area.descricaoPreparacao ?? "Módulo em preparação"}</span>
               </span>
               <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Em breve</span>
             </div>
