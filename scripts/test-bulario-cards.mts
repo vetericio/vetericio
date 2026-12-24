@@ -12,6 +12,7 @@ import {
   haDivergenciaDose,
   indiceDosePadrao,
   opcoesDose,
+  opcoesDoseContextualizadas,
   referenciasCard,
   viaFrequencia,
   type MedicamentoCard,
@@ -216,6 +217,33 @@ const amoxi = registros.find((r) => r.principio_ativo === "Amoxicilina" && r.esp
 const amoxiHtml = renderToStaticMarkup(createElement(BularioCard, { registro: amoxi }));
 assert.ok(!amoxiHtml.includes("<b>Agemoxi</b>"));
 assert.ok(amoxiHtml.includes("Revisão: Agemoxi CL."));
+// Revisão visual do livro: contexto correto por espécie; limite, associação e pendência não calculáveis.
+const porNome = (nome: string, especie: string) => registros.find((r) => r.principio_ativo === nome && r.especie === especie)!;
+const alf = opcoesDoseContextualizadas(porNome("Alfaxalona", "cão")).opcoes;
+assert.equal(alf.find((o) => o.doseMinima === "12 mg/kg")?.tipo, "limite");
+assert.ok(alf.find((o) => o.doseMinima === "12 mg/kg")?.simulavel === false);
+assert.equal(alf.find((o) => o.doseMinima === "1,5 mg/kg")?.contexto, "Manutenção anestésica");
+const alfGato = opcoesDoseContextualizadas(porNome("Alfaxalona", "gato")).opcoes;
+assert.ok(!alfGato.some((o) => o.doseMinima === "12 mg/kg"));
+const cet = opcoesDoseContextualizadas(porNome("Cetamina", "cão")).opcoes;
+assert.ok(!cet.some((o) => ["0,5 mg/kg", "0,066 mg/kg", "1,1 mg/kg", "2,2 mg/kg", "20 mg/kg", "35 mg/kg"].includes(o.doseMinima)));
+assert.ok(cet.every((o) => !o.simulavel));
+const pred = opcoesDoseContextualizadas(porNome("Prednisolona", "gato")).opcoes;
+assert.ok(pred.some((o) => o.contexto === "Imunossupressão" && o.doseMinima === "3 mg/kg" && o.fonte.includes("p. 335")));
+const contextoDoc = JSON.parse(readFileSync("docs/banco-medicamentos/contextos-bretas.json", "utf8"));
+for (const r of contextoDoc.registros) {
+  assert.ok(porNome(r.principio_ativo, r.especie), r.principio_ativo);
+  assert.ok(r.pagina_impressa && r.pagina_pdf);
+  for (const o of r.opcoes) if (o.tipo !== "dose") assert.equal(o.simulavel, false);
+}
+const pendentes = opcoesDoseContextualizadas(porNome("Acebutolol", "cão")).opcoes;
+assert.ok(pendentes.every((o) => o.tipo === "pendente" && !o.simulavel));
+const alfMarkup = renderToStaticMarkup(createElement(BularioCard, { registro: porNome("Alfaxalona", "cão") }));
+assert.ok(alfMarkup.includes("LIMITE, NÃO É DOSE"));
+assert.ok(alfMarkup.includes("Indução anestésica"));
+assert.ok(alfMarkup.includes("Manutenção anestésica"));
+assert.ok(!alfMarkup.includes("Peso do animal (kg)"));
+assert.ok(!alfMarkup.includes("dose certa"));
 const html = renderToStaticMarkup(createElement(BularioAdminPanel));
 assert.ok(html.includes("Cards de medicamentos"));
 assert.ok(html.includes("Fichas detalhadas"));
@@ -226,7 +254,7 @@ assert.ok(html.includes("Buscar por princípio ou marca"));
 assert.ok(html.includes("Carregando cards"));
 const cardHtml = renderToStaticMarkup(createElement(BularioCard, { registro: meloxicamCanino }));
 for (const texto of ["INDICAÇÕES", "APRESENTAÇÃO", "POSOLOGIA", "CALCULADORA",
-  "Peso do animal (kg)", "Quantas mg por dose", "CONTRAINDICAÇÕES", "INTERAÇÕES", "Fontes (", "ESCOLHA A DOSE"]) {
+  "Selecione uma finalidade conferida", "Simulação indisponível", "CONTRAINDICAÇÕES", "INTERAÇÕES", "Fontes (", "FINALIDADE DE CADA DOSE"]) {
   assert.ok(cardHtml.includes(texto), texto);
 }
 assert.ok(cardHtml.includes('aria-label="Posologia e calculadora"'));
@@ -234,11 +262,12 @@ assert.ok(cardHtml.includes('aria-label="Fontes registradas"'));
 assert.ok(cardHtml.includes("Histórico não validado"));
 assert.ok(cardHtml.includes("Referências registradas não equivalem a validação clínica."));
 const antesRodape = cardHtml.slice(0, cardHtml.indexOf("<footer"));
-assert.ok(antesRodape.includes("Fonte:"));
-assert.ok(antesRodape.includes("Bretas"));
+assert.ok(!antesRodape.includes("Fonte:")); // Contextos distintos ou não confirmados não são divergência clínica.
 assert.ok(cardHtml.slice(cardHtml.indexOf("<footer")).includes("Bretas"));
 assert.ok(cardHtml.includes('xl:grid-cols-'));
-assert.ok(!cardHtml.includes("<details"));
+assert.match(cardHtml, /<details[^>]*aria-label="Fontes registradas"[^>]*>/);
+assert.ok(!/<details[^>]*\bopen(?:=|>|\s)/.test(cardHtml));
+assert.match(cardHtml, /<summary[^>]*>.*?Fontes \(/s);
 const cardSource = readFileSync("src/components/admin/BularioCards.tsx", "utf8");
 assert.ok(cardSource.includes('className="grid grid-cols-1 gap-2"'));
 
