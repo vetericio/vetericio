@@ -213,6 +213,24 @@ for (const item of evidenciasDoc.itens) {
     assert.ok(referenciasCard(registro).some((r) => r.texto === item.fonte_url), item.marca);
   }
 }
+// A exclusão por espécie deve preservar a apresentação canina efetivamente documentada.
+const maroC = evidenciasApresentacoes("Maropitant Injetável", "cão");
+const maroG = evidenciasApresentacoes("Maropitant Injetável", "gato");
+assert.ok(maroC.oficiais.some(x => x.marca === "Marovet"));
+assert.ok(!maroC.conflitos.some(x => x.marca === "Marovet"));
+assert.ok(!maroG.oficiais.some(x => x.marca === "Marovet"));
+assert.ok(maroG.marcasOcultas.has("marovet"));
+assert.ok(maroG.marcasOcultas.has("cerenia injetável"));
+assert.ok(evidenciasApresentacoes("Peróxido de Benzoíla 2,5%", "cão").oficiais.some(x => x.marca === "Sanadog"));
+assert.ok(evidenciasApresentacoes("Peróxido de Benzoíla 2,5%", "gato").marcasOcultas.has("sanadog"));
+assert.ok(evidenciasApresentacoes("Peróxido de Benzoíla 2,5%", "cão").marcasOcultas.has("peroxydex"));
+assert.ok(evidenciasApresentacoes("Cefalexina", "gato").oficiais.some(x => x.marca === "Celesporin 150 mg"));
+assert.ok(!evidenciasApresentacoes("Cefalexina", "gato").oficiais.some(x => x.marca === "Celesporin 600 mg"));
+assert.ok(evidenciasApresentacoes("Furosemida Oral", "cão").marcasOcultas.has("diurix"));
+assert.ok(evidenciasApresentacoes("Prednisolona", "gato").marcasOcultas.has("cort-trat"));
+assert.ok(evidenciasApresentacoes("Clotrimazol tópico", "cão").marcasOcultas.has("otomax"));
+assert.ok(evidenciasApresentacoes("Easotic / Otomax", "cão").oficiais.some(x => x.marca === "Otomax"));
+assert.ok(!evidenciasApresentacoes("Easotic / Otomax", "gato").oficiais.some(x => x.marca === "Otomax"));
 const amoxi = registros.find((r) => r.principio_ativo === "Amoxicilina" && r.especie === "cão")!;
 const amoxiHtml = renderToStaticMarkup(createElement(BularioCard, { registro: amoxi }));
 assert.ok(!amoxiHtml.includes("<b>Agemoxi</b>"));
