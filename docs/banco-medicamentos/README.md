@@ -1,31 +1,54 @@
-# Banco de medicamentos veterinários ORICSE, versão 3
+# Banco de medicamentos veterinários ORICSE, versão 5 em revisão
 
-## Conteúdo
+## Escopo e segurança
 
-- `medicamentos.csv` e `medicamentos.json` com os mesmos registros.
-- 653 registros, sendo 356 princípios ativos ou associações únicas, expandidos por espécie, cão e gato, quando a fonte separa ou iguala a posologia.
-- 579 registros com dose coletada da fonte. 217 registros com interações curtas preenchidas.
-- Campos: principio_ativo, nomes_comerciais, classe_terapeutica, especie, dose_mg_kg, via, frequencia, apresentacoes, indicacoes, contraindicacoes, interacoes, controle_especial e fonte_url.
+Este banco é um artefato documental para revisão pelo Muun e aprovação posterior de Fabrício, médico-veterinário responsável. **Nenhum registro está liberado para uso clínico, prescrição ou cálculo automático.** O piloto de navegação do Admin Geral não utiliza este arquivo. Não alteramos nenhuma tela, banco de produção ou regra clínica.
 
-## Fontes e método
+A versão inicial do Muun (commit `948884fe92d0a31c0572263921c16b9a0855b6c7`) permanece íntegra no histórico Git: 494 registros por espécie, 255 princípios ou associações, 391 campos de dose não vazios, dos quais 323 eram valores escalares em mg/kg. A única fonte dos registros legados era a listagem pública do NexoVet. Nenhum dado novo deste lote foi obtido de VetSmart, Petlove ou Vet Alfa.
 
-- Versão 1: Bulário NexoVet, página pública de acesso livre com 255 princípios ativos para cães e gatos, consultada em 23/12/2026.
-- Versão 2, em 23/12/2026: cruzamento com o Bulário Equalis, público, com 262 fichas técnicas. Entraram 135 registros novos, 34 doses felinas pendentes foram preenchidas e interações curtas foram adicionadas onde a ficha trazia.
-- Versão 3, em 23/12/2026: coleta espaçada das fichas Equalis que faltavam em antifúngicos e parte de antiparasitários, cruzamento com o allears.vet/bulario público, que lista 55 princípios ativos, e revisão dos 90 registros sem dose nas fichas do NexoVet e da Equalis. Entraram 24 registros novos, de 12 princípios: anfotericina B, caspofungina, clotrimazol tópico, enilconazol, griseofulvina, miconazol tópico, sulfeto de selênio shampoo, voriconazol, albendazol, amitraz, deltametrina coleira e milbemicina oxima isolada. Dos 90 sem dose, 29 ganharam dose, todas de gato.
-- A coleta Equalis da versão 3 parou ao receber limite de requisições, HTTP 429, na ficha da imidacloprida. Nenhuma requisição foi repetida depois do limite.
-- Foram transcritos apenas dados factuais curtos: princípio ativo, classe, dose de referência, via, frequência, apresentações com concentração quando informada, interações e contraindicações resumidas. URL da ficha registrada em cada linha nova ou alterada no campo fonte_url.
-- Nenhum dado veio da base proprietária da VetSmart ou da Petlove.
-- Dose não foi inventada. Quando a fonte não traz dose em mg/kg, o campo fica vazio e o motivo fica em contraindicacoes ou apresentacoes: contraindicado na espécie, uso tópico, dose fixa por animal, dose por faixa de peso ou suplemento com dose por rótulo.
-- Divergências entre fontes não foram misturadas. Cetoconazol em gato ficou sem dose, porque NexoVet e Equalis contraindicam na espécie, embora o allears.vet traga dose com alerta de hepatotoxicidade. Furosemida injetável e alopurinol em gato mantiveram a dose da ficha específica do NexoVet, diferente da faixa mais ampla do allears.vet.
+A expansão concorrente de Muun até a versão 3 (commit `c697bab3a34c62f05302e235d04f24f3ad53b46e`) contém 653 registros e 356 princípios ou associações distintas. Foi preservada integralmente no histórico e incorporada como conjunto de candidatos, sem eliminar registros ou atribuir status de bula oficial a fontes secundárias. NexoVet, Equalis e allears.vet são referências públicas legadas, não fontes oficiais de validação clínica. Nos 32 registros preexistentes revisados, prevalecem os dados documentais específicos do fabricante; os campos legados anteriores permanecem no histórico.
 
-## Limites e lacunas
+## Resultado do lote 1 da issue 471 (23/12/2026)
 
-- 74 registros seguem sem dose em mg/kg, sendo 50 de gato e 24 de cão. A maior parte é uso tópico, oftálmico, inalado, suplemento, dose fixa por animal, dose por faixa de peso ou contraindicado na espécie, casos em que não existe dose mg/kg na fonte.
-- Fichas da Equalis ainda não coletadas: antiparasitários novos imidacloprida, moxidectina isolada, nitazoxanida e permetrina tópica; antivirais aciclovir, famciclovir e interferon ômega felino; antídotos ácido folínico, etanol, fomepizol, glucagon, piridoxina, pralidoxima e protamina; corticoides metilprednisolona acetato e triamcinolona; dermatológicos acetato de alumínio, ácido bórico, ácido salicílico com lático shampoo, crisaborole, etilactato shampoo, imiquimode tópico e pentoxifilina. Uma próxima coleta espaçada, em outro momento, resolve sem forçar a fonte.
-- Interações e contraindicações são resumos curtos da ficha pública. Completar e conferir nas bulas oficiais do MAPA antes de uso clínico.
-- Apresentações novas trazem concentração quando a ficha informa. Parte dos registros da versão 1 ainda traz só a quantidade listada na fonte.
-- Insulina fica registrada em UI/kg no campo dose_mg_kg, seguindo o padrão da base, com alerta de seringa quando a fonte traz.
+- Total: **657 registros e 359 princípios ativos ou associações distintas**, sem duplicação de princípio e espécie.
+- 32 registros preexistentes tiveram revisão documental ou correção parcial. Quatro foram adicionados: cefpodoxima (cão), associação de quatro ativos do Endogard (cão), e combinação do Otocalm (cão e gato).
+- 22 registros vinculados a bulas públicas de fabricantes com número MAPA impresso. 14 têm revisão parcial (inclui correção de identidade, formulação sem registro confirmado ou espécie não documentada). 621 ainda aguardam fonte oficial individual.
+- A base oficial SIPEAGRO Produto Veterinário não pôde ser baixada em 23/12 (HTTP 503 e reset de conexão). Número MAPA impresso na bula não comprova situação ativa ou última revisão da bula. As fontes oficiais deste lote foram disponibilizadas pelos fabricantes; o registro ativo permanece pendente de validação por produto e apresentação no SIPEAGRO.
+- Corrigimos erros de alto impacto: Ceftrat não é cefalexina; Endogard não é associação tripla; Caninsulin usa UI; carprofeno não deve receber a mesma dose de 4,4 mg/kg em ambos os intervalos; Convenia não deve ter repetição felina inferida da posologia canina. A bula brasileira de Cerenia consultada restringe as apresentações examinadas a cães. A fonte de Meticorten 5 mg inclui gatos, portanto a restrição genérica anterior não deve ser interpretada como contraindicação da molécula. Todas as lacunas permanecem explícitas.
 
-## Aviso clínico
+## Arquivos e campos
 
-Este banco é material de referência e organização para a ORICSE. Dose, via, frequência e indicação precisam de revisão do médico-veterinário responsável antes de qualquer uso clínico ou prescrição. Em caso de divergência, prevalece a bula oficial vigente do fabricante registrada no MAPA e o julgamento clínico do profissional.
+`medicamentos.csv` e `medicamentos.json` contêm os mesmos registros e campos, todos como texto. Execute `python3 docs/banco-medicamentos/validar.py` na raiz do repositório antes de propor uma alteração.
+
+Campos originais: `principio_ativo`, `nomes_comerciais`, `classe_terapeutica`, `especie`, `dose_mg_kg`, `via`, `frequencia`, `apresentacoes`, `indicacoes`, `contraindicacoes`, `interacoes`, `controle_especial`, `fonte_url`.
+
+Campos adicionais:
+
+- `status_revisao`: pendente, parcial ou revisão documental com número MAPA impresso na fonte. Nenhum desses estados equivale à aprovação clínica.
+- `uso_clinico`: sempre `bloqueado` nesta versão.
+- `dose_legada_nao_validada`: valores originais separados. **Nunca usar em cálculos**. Os 579 valores não vazios da versão 3 foram preservados como legado não validado; os 391 da versão inicial permanecem no histórico. O histórico Git contém as demais informações originais.
+- `dose_mg_kg`: mantido vazio nos registros pendentes ou parciais, em unidades não equivalentes a mg/kg, doses por gotas, faixas, associações com doses distintas e esquemas dependentes de indicação ou fase. Apenas sete campos escalares foram preenchidos com base na bula específica, sem autorização para cálculo automático.
+- `posologia_bula`: resumo factual contextualizado da fonte oficial, mantendo doses alternativas, fases e unidades explícitas. Não é uma sugestão de conduta.
+- `fonte_legada_url`: referência histórica original, não qualificada como evidência clínica.
+- `fonte_url`: documentação consultada, fonte oficial primária para informações revisadas; fonte legada apenas quando o status indica pendência. `fonte_complementar_url` registra evidência complementar de revisão.
+- `registro_mapa_bula`: registro impresso na bula quando localizado, não o resultado de consulta de vigência.
+- `data_revisao`, `observacoes_revisao`: data e escopo, inclusive restrição de espécie, formulação e lacunas.
+
+Campos em branco significam ausência de evidência adequada ou informação não segura para representar como valor único, nunca dose zero ou inexistência de risco. A classificação de controle especial precisa de conferência regulatória própria. As marcas e demais campos legados não revisados continuam visíveis apenas como candidatos, com status pendente e uso bloqueado. Não interpretar ausência de interação como ausência de risco.
+
+## Próximos lotes
+
+1. Confirmar registro e apresentação vigentes no SIPEAGRO e arquivar referência da bula por produto, versão, espécie e indicação.
+2. Revisar os 621 registros pendentes, priorizando controlados, insulinas, opioides, anestésicos e anti-inflamatórios. Não transportar regras entre marcas, vias ou espécies.
+3. Completar lacunas felinas, interações, contraindicações e apresentações, com fonte primária e unidades corretas.
+4. Muun revisa cada alteração. Fabrício aprova antes de qualquer uso clínico. Nenhuma integração automática será feita a partir deste documento.
+
+A tabela `REVISAO-2026-12-23.md` lista as fontes dos 36 registros trabalhados no lote. Em caso de divergência, prevalecem a bula oficial vigente do MAPA e o julgamento do médico-veterinário responsável.
+
+## Reconciliação das duas revisões documentais (23/12/2026)
+
+O Muun produziu a comparação independente de fontes no commit `1c5e3b7630aac6490d8072f945f7f49964898ff9`. A versão mesclada em `9c8c551823c89545aab8a283ac74ff3dd143e376` continha 653 registros, mas não preservou os campos de curadoria, bloqueio clínico e quatro registros adicionados no commit `768c6878900196da8659a7cf8ebec4300463b87a`. O validador existente falhava por ausência de `uso_clinico`.
+
+A reconciliação por princípio ativo e espécie reúne as duas revisões sem perder registros: **657 registros**, 36 trabalhados no lote de bulas, 22 com registro MAPA impresso, 14 parciais e 621 pendentes de fonte oficial. Os 653 registros da comparação recebem a coluna original `dose_conferida` do Muun, sem alterar seus textos; os quatro registros adicionais ficam sem essa marca. Assim, 322 têm marca OK de concordância de fontes relatada pelo Muun, 119 têm divergência explicitada e 216 não têm marca. A conferência relatada pelo Muun não valida a identidade da fonte primária, vigência, espécie, indicação, concentração ou uso clínico. A coluna `dose_conferida` refere-se exclusivamente à dose legada e ao esquema da versão 3, não à posologia oficial revisada por produto.
+
+Todos os 579 valores legados ficam em `dose_legada_nao_validada`, separados das sete entradas escalares documentais. Nenhuma divergência possui campo escalar preenchido. Para divergências, preservar lado a lado as comparações históricas e, quando existente, a posologia da bula específica com seu contexto, sem resolver automaticamente. A aprovação clínica depende de Fabrício. Não houve consulta nova nem dose nova nesta reconciliação. O relatório `conferencia-doses.md` mantém as comparações relatadas pelo Muun como registro histórico; fontes secundárias não substituem bula oficial. Nenhum registro está liberado para uso clínico.

@@ -12,12 +12,19 @@ with (BASE / "medicamentos.csv").open(encoding="utf-8-sig", newline="") as f:
 assert rows == csv_rows, "CSV e JSON divergem"
 assert len(rows) == len({(r["principio_ativo"].strip().casefold(), r["especie"]) for r in rows}), "Duplicação de princípio e espécie"
 assert all(r["especie"] in {"cão", "gato"} for r in rows)
+required = {"status_revisao", "uso_clinico", "dose_legada_nao_validada", "fonte_legada_url", "posologia_bula", "registro_mapa_bula", "dose_conferida"}
+assert all(required.issubset(r) for r in rows), "Campos de curadoria ou conferência ausentes"
+assert all(set(r) == set(rows[0]) for r in rows), "Esquema inconsistente"
 allowed = {"agener.com.br", "www.uniaoquimica.com.br", "www.zoetis.com.br", "www2.zoetis.com.br", "br.virbac.com", "www.msd-saude-animal.com.br"}
 for r in rows:
     assert all(isinstance(v, str) for v in r.values()), r["principio_ativo"]
     assert r["uso_clinico"] == "bloqueado", "Sem autorização clínica"
     assert all(not re.search(r"[\u2013\u2014]", v) for v in r.values()), r["principio_ativo"]
     assert urlparse(r["fonte_url"]).scheme == "https"
+    comparacao = r["dose_conferida"]
+    assert not comparacao or comparacao.startswith(("OK:", "DIVERGENCIA:")), "Marca de conferência inválida"
+    if comparacao.startswith("DIVERGENCIA:"):
+        assert not r["dose_mg_kg"], "Divergência não pode autorizar dose escalar"
     if r["status_revisao"].startswith(("pendente", "parcial")):
         assert not r["dose_mg_kg"], r["principio_ativo"]
     if r["data_revisao"]:
@@ -46,3 +53,4 @@ assert "2,2 mg/kg" in one("Carprofeno", "cão")["posologia_bula"]
 assert "0,05 mg/kg" in one("Meloxicam", "gato")["posologia_bula"]
 assert not one("Gentamicina + Tiabendazol + Betametasona + Lidocaína", "gato")["dose_mg_kg"]
 print(f"OK: {len(rows)} registros; CSV e JSON equivalentes; fontes e estados de revisão; bloqueio clínico; unidades e regressões de identidade.")
+print("Conferência histórica: " + str(sum(r["dose_conferida"].startswith("OK:") for r in rows)) + " OK; " + str(sum(r["dose_conferida"].startswith("DIVERGENCIA:") for r in rows)) + " divergências; " + str(sum(not r["dose_conferida"] for r in rows)) + " sem marca.")
