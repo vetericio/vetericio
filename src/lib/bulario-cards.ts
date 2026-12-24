@@ -71,7 +71,8 @@ export function filtrarCards(
     const marcasHistoricas = r.nomes_comerciais.split(";")
       .filter((marca) => !marcasOcultas.has(marca.trim().toLowerCase()))
       .join(" ");
-    const alvo = semAcento(`${r.principio_ativo} ${marcasHistoricas} ${r.classe_terapeutica} ${marcasOficiais}`);
+    const infusaoRevisada = revisaoContexto(r.principio_ativo, r.especie)?.opcoes.some(o => !!rotuloEmSoro(o));
+    const alvo = semAcento(`${r.principio_ativo} ${marcasHistoricas} ${r.classe_terapeutica} ${marcasOficiais}${infusaoRevisada ? " infusao IV cri" : ""}`);
     return busca.split(/\s+/).every((parte) => alvo.includes(parte));
   });
 }
@@ -490,6 +491,7 @@ export type OpcaoContextualizada = OpcaoDose & {
   nota: string;
   tipo: "dose" | "limite" | "protocolo" | "pendente";
   simulavel: boolean;
+  viaRevisada?: "infusao_iv";
 };
 
 /** A leitura visual da página substitui somente as opções do Bretas daquela espécie.
@@ -504,12 +506,23 @@ export function opcoesDoseContextualizadas(registro: MedicamentoCard): {
   const revisao = revisaoContexto(registro.principio_ativo, registro.especie);
   const pendente = (o: OpcaoDose): OpcaoContextualizada => ({
     ...o,
+    viaFrequenciaTexto: "Via em revisão",
     contexto: "Finalidade ainda não conferida",
     nota: "Registro anterior. Não usar como dose de tratamento.",
     tipo: "pendente",
     simulavel: false,
   });
   if (!revisao) {
+    const historico = contextoHistorico(registro.principio_ativo, registro.especie);
+    // Preserve explicit historical limits as limits, never infer a route from the context.
+    if (historico) return {
+      opcoes: historico.opcoes.map((o): OpcaoContextualizada => ({
+        ...pendente({ fonte: historico.fonte, doseMinima: o.doseMinima, doseMaxima: o.doseMaxima,
+          viaFrequenciaTexto: o.viaFrequenciaTexto, bretas: /Bretas/i.test(historico.fonte) }),
+        ...(o.tipo === "limite" ? { contexto: "Limite histórico, não é dose", tipo: "limite" as const } : {}),
+      })),
+      alerta: "A finalidade e a via aguardam revisão visual da fonte. Cálculo bloqueado.",
+    };
     const distintas = [...new Map(anterior.map((o) => [
       [o.doseMinima, o.doseMaxima, o.viaFrequenciaTexto].join("\u0000"), o,
     ])).values()];
@@ -785,4 +798,17 @@ export function calculadoraDose(
     return { tipo: "aviso", texto: "Calculadora não se aplica a essa unidade." };
   }
   return { tipo: "resultado", linhas };
+}
+
+/**
+ * Marcador de infusão somente com metadado explícito de revisão visual.
+ * A via IV não determina diluente, volume ou compatibilidade.
+ */
+export function rotuloEmSoro(
+  opcao: Pick<OpcaoContextualizada, "tipo" | "viaRevisada" | "viaFrequenciaTexto">,
+  _principioAtivo?: string,
+): string | null {
+  if (opcao.tipo !== "protocolo" || opcao.viaRevisada !== "infusao_iv") return null;
+  if (!/\biv\b/i.test(opcao.viaFrequenciaTexto) || /bloqueio local|\bvo\b|\bim\b|\bsc\b/i.test(opcao.viaFrequenciaTexto)) return null;
+  return "💧 Infusão IV, confira a fonte";
 }

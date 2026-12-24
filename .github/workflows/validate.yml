@@ -99,6 +99,7 @@ jobs:
           node --import tsx scripts/test-bulario-fichas.mts
           node --import tsx scripts/test-bulario-cards.mts
           node --import tsx scripts/test-bulario-contextos-lote2.mts
+          node --import tsx scripts/test-bulario-infusao.mts
       - name: Build
         run: npm run build
       - name: Typecheck

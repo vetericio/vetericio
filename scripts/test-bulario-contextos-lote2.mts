@@ -41,7 +41,7 @@ assert.equal(historico.registros.length, 1213);
 assert.equal(visualKeys.size, 35);
 for (const r of base) {
   if (!visualKeys.has(r.principio_ativo + ":" + r.especie)) {
-    assert.ok(opcoesDoseContextualizadas(r).opcoes.every(o => !o.simulavel && o.tipo === "pendente"), r.principio_ativo);
+    assert.ok(opcoesDoseContextualizadas(r).opcoes.every(o => !o.simulavel && (o.tipo === "pendente" || o.tipo === "limite")), r.principio_ativo);
   }
 }
 assert.ok(!opcoesDoseContextualizadas(gato).opcoes.some(o => /cisplatina/i.test(o.contexto)));

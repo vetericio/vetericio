@@ -8,6 +8,7 @@ export type RegimeContextualizado = {
   viaFrequenciaTexto: string;
   nota: string;
   simulavel: boolean;
+  viaRevisada?: "infusao_iv";
   tipo: "dose" | "limite" | "protocolo" | "pendente";
 };
 export type RevisaoContexto = {

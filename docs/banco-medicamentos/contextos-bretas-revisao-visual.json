@@ -752,7 +752,8 @@
           "viaFrequenciaTexto": "Infusão IV contínua",
           "nota": "Taxa por hora; não dose por aplicação.",
           "tipo": "protocolo",
-          "simulavel": false
+          "simulavel": false,
+          "viaRevisada": "infusao_iv"
         }
       ],
       "alerta": "Citrato injetável. Não converter a taxa para dose simples."
@@ -789,7 +790,8 @@
           "viaFrequenciaTexto": "Infusão IV contínua",
           "nota": "Taxa por hora; não dose por aplicação.",
           "tipo": "protocolo",
-          "simulavel": false
+          "simulavel": false,
+          "viaRevisada": "infusao_iv"
         }
       ],
       "alerta": "Título da referência: citrato injetável."
@@ -873,7 +875,8 @@
           "viaFrequenciaTexto": "Infusão IV contínua",
           "nota": "Taxa, não dose unitária.",
           "tipo": "protocolo",
-          "simulavel": false
+          "simulavel": false,
+          "viaRevisada": "infusao_iv"
         }
       ],
       "alerta": "Não imputar anticonvulsivante ou sedação a uma opção sem evidência."
@@ -901,7 +904,8 @@
           "viaFrequenciaTexto": "Infusão IV contínua",
           "nota": "Taxa, não dose unitária.",
           "tipo": "protocolo",
-          "simulavel": false
+          "simulavel": false,
+          "viaRevisada": "infusao_iv"
         }
       ],
       "alerta": "Não imputar anticonvulsivante ou sedação a uma opção sem evidência."
@@ -938,7 +942,8 @@
           "viaFrequenciaTexto": "Gotejamento IV contínuo",
           "nota": "Taxa por hora; não dose unitária.",
           "tipo": "protocolo",
-          "simulavel": false
+          "simulavel": false,
+          "viaRevisada": "infusao_iv"
         }
       ],
       "alerta": "Cabeçalho p. 290 (PDF 286). Extração anterior misturou EP e suprimiu /h."
@@ -985,7 +990,8 @@
           "viaFrequenciaTexto": "IV contínua",
           "nota": "Taxa por minuto. Não usar via epidural.",
           "tipo": "protocolo",
-          "simulavel": false
+          "simulavel": false,
+          "viaRevisada": "infusao_iv"
         }
       ],
       "alerta": "Página impressa 346, não 347. Não remover minuto da unidade."
@@ -1004,7 +1010,8 @@
           "viaFrequenciaTexto": "IV contínua, após indução com outro fármaco",
           "nota": "Não importar o valor do propofol como remifentanil. Protocolo complexo; não usar via epidural.",
           "tipo": "protocolo",
-          "simulavel": false
+          "simulavel": false,
+          "viaRevisada": "infusao_iv"
         }
       ],
       "alerta": ""
