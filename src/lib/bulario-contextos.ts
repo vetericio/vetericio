@@ -7,7 +7,7 @@ export type RegimeContextualizado = {
   viaFrequenciaTexto: string;
   nota: string;
   simulavel: boolean;
-  tipo: "dose" | "limite" | "protocolo";
+  tipo: "dose" | "limite" | "protocolo" | "pendente";
 };
 export type RevisaoContexto = {
   principio_ativo: string;
