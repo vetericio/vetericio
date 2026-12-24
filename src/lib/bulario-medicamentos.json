@@ -4460,7 +4460,7 @@
   "dose_conferida": "OK: Bretas 5ª ed. p. 288. Dose ajustada conforme Bretas 5ª ed. p. 288, dose anterior 1,88 mg por animal a 1,88 mg por animal da fonte anterior, mantida em doses_alternativas para seleção",
   "apresentacoes_status": "parcial",
   "fonte_apresentacoes": "https://bula-anvisa.s3.sa-east-1.amazonaws.com/105250030_paciente.pdf; Bretas 5ª ed. p. 288; http://infosus.saude.sc.gov.br/index.php/Mirtazapina",
-  "doses_alternativas": "Bretas 5ª ed. p. 288: 1,88 mg/kg, VO a cada 2 dias",
+  "doses_alternativas": "Bretas 5ª ed. p. 288: 1,88 mg/kg, VO a cada 2 dias || Fonte anterior (https://www.equalisveterinaria.com.br/bulario/mirtazapina/): 1,88 mg por animal, VO a cada 2 dias, esquema alternativo guardado por decisão de 24/12/2026, Bretas prevalece",
   "fonte_dose_principal": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 288"
  },
  {
@@ -9699,7 +9699,7 @@
   "dose_conferida": "OK: Bretas 5ª ed. p. 288. Dose ajustada conforme Bretas 5ª ed. p. 288, dose anterior 0,5 mg/kg da fonte anterior, mantida em doses_alternativas para seleção",
   "apresentacoes_status": "completo",
   "fonte_apresentacoes": "https://nexovet.app.br/bulario-veterinario/mirtazapina; https://mirataz.com/wp-content/uploads/2021/01/dechra-mirataz-full-pi.pdf",
-  "doses_alternativas": "Bretas 5ª ed. p. 288: 1,88 mg/kg, VO a cada 2 dias || Fonte anterior (https://nexovet.app.br/bulario-veterinario): 0,5 mg/kg, Transdérmica a cada 24h",
+  "doses_alternativas": "Bretas 5ª ed. p. 288: 1,88 mg/kg, VO a cada 2 dias || Fonte anterior (https://nexovet.app.br/bulario-veterinario): 0,5 mg/kg, Transdérmica a cada 24h || Fonte anterior (https://www.equalisveterinaria.com.br/bulario/mirtazapina/): 1,88 mg por animal, VO a cada 2 dias, esquema alternativo guardado por decisão de 24/12/2026, Bretas prevalece",
   "fonte_dose_principal": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 288"
  },
  {
@@ -10080,10 +10080,10 @@
   "classe_terapeutica": "Cardiovascular / Diurético",
   "especie": "cão",
   "dose_mg_kg": "",
-  "dose_minima": "0,2 mg/kg",
-  "dose_maxima": "0,2 mg/kg",
-  "via": "Oral",
-  "frequencia": "a cada 12h ou 24h",
+  "dose_minima": "0,2 mg/animal",
+  "dose_maxima": "0,3 mg/animal",
+  "via": "VO",
+  "frequencia": "a cada 8 a 24h",
   "apresentacoes": "UpCard: comprimido 0,75 mg, comprimido 3 mg, comprimido 7,5 mg; Isemid: comprimido mastigável 1 mg, comprimido mastigável 2 mg, comprimido mastigável 4 mg; Torasemida: apresentação não confirmada; Torsemin: comprimido 2 mg, comprimido 4 mg; Torzemin: Comprimido 2 mg, comprimido 4 mg e comprimido 8 mg de torasemida, uso oral em cães, Avert. Grafia da entrada Torsemin está errada e falta o 8 mg.",
   "indicacoes": "ICC refratária",
   "contraindicacoes": "",
@@ -10099,11 +10099,11 @@
   "observacoes_revisao": "Dados públicos legados, sem conferência individual em bula oficial. Não utilizar em prescrições.",
   "data_revisao": "",
   "fonte_complementar_url": "",
-  "dose_conferida": "OK: Equalis, NexoVet; Bretas 5ª ed. p. 393: dose registrada em doses_alternativas na unidade original do livro, sem conversão, dose principal anterior mantida para seleção",
+  "dose_conferida": "OK: Bretas 5ª ed. p. 393. Dose principal como impressa no livro, 0,2 a 0,3 mg/animal, por decisão de 24/12/2026. Dose em mg/kg de bula e ficha técnica mantida em doses_alternativas para seleção",
   "apresentacoes_status": "parcial",
   "fonte_apresentacoes": "https://www.vetoquinol.com.br/products/upcard; https://nexovet.app.br/bulario-veterinario/torsemida; https://medvet.dgav.pt/products/eu-2-18-232-001-006-isemid-comprimidos-mastigaveis-para-caes-8042; Bretas 5ª ed. p. 393; https://consultaremedios.com.br/torzemin-para-cães-avert/bula; https://drpera.com.br/bulario/torasemida/",
   "doses_alternativas": "Bretas 5ª ed. p. 393: 0,2 a 0,3 mg/animal, VO q8-24h, unidade como impressa no livro || Fonte anterior (OK: Equalis, NexoVet): 0,2 mg/kg, Oral a cada 12h ou 24h || Bula oficial (https://Consultaremedios.Com.br/upcard-para-cães/bula): 0,1 a 0,6 mg/kg, bula UpCard Vetoquinol, VO 1 vez ao dia || Bula oficial (https://consultaremedios.com.br/torzemin-para-cães-avert/bula): 0,2 mg/kg por 14 dias, bula Torzemin Avert, VO a cada 12 horas",
-  "fonte_dose_principal": ""
+  "fonte_dose_principal": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 393, dose principal por decisão de 24/12/2026, Bretas tem sempre razão"
  },
  {
   "principio_ativo": "Torsemida",
@@ -10111,10 +10111,10 @@
   "classe_terapeutica": "Cardiovascular / Diurético",
   "especie": "gato",
   "dose_mg_kg": "",
-  "dose_minima": "0,2 mg/kg",
-  "dose_maxima": "0,2 mg/kg",
-  "via": "Oral",
-  "frequencia": "a cada 12h ou 24h",
+  "dose_minima": "0,2 mg/animal",
+  "dose_maxima": "0,3 mg/animal",
+  "via": "VO",
+  "frequencia": "a cada 8 a 24h",
   "apresentacoes": "UpCard: comprimido 0,75 mg, comprimido 3 mg, comprimido 7,5 mg; Isemid: comprimido mastigável 1 mg, comprimido mastigável 2 mg, comprimido mastigável 4 mg; Torasemida: apresentação não confirmada; Torsemin: comprimido 2 mg, comprimido 4 mg; Torzemin: Comprimido 2 mg, comprimido 4 mg e comprimido 8 mg de torasemida, uso oral em cães, Avert. Grafia da entrada Torsemin está errada e falta o 8 mg.",
   "indicacoes": "ICC refratária",
   "contraindicacoes": "",
@@ -10130,11 +10130,11 @@
   "observacoes_revisao": "Dados públicos legados, sem conferência individual em bula oficial. Não utilizar em prescrições.",
   "data_revisao": "",
   "fonte_complementar_url": "",
-  "dose_conferida": "DIVERGENCIA: base 0,2 mg/kg VO a cada 12h ou 24h; ficha técnica 0,1 a 0,2 mg/kg a cada 24h; NexoVet 0,2 mg/kg; Bretas 5ª ed. p. 393: dose registrada em doses_alternativas na unidade original do livro, sem conversão, dose principal anterior mantida para seleção",
+  "dose_conferida": "OK: Bretas 5ª ed. p. 393. Dose principal como impressa no livro, 0,2 a 0,3 mg/animal, por decisão de 24/12/2026. Dose em mg/kg de bula e ficha técnica mantida em doses_alternativas para seleção",
   "apresentacoes_status": "parcial",
   "fonte_apresentacoes": "https://www.vetoquinol.com.br/products/upcard; https://nexovet.app.br/bulario-veterinario/torsemida; https://medvet.dgav.pt/products/eu-2-18-232-001-006-isemid-comprimidos-mastigaveis-para-caes-8042; Bretas 5ª ed. p. 393; https://consultaremedios.com.br/torzemin-para-cães-avert/bula; https://drpera.com.br/bulario/torasemida/",
   "doses_alternativas": "Bretas 5ª ed. p. 393: 0,2 a 0,3 mg/animal, VO q8-24h, unidade como impressa no livro || Fonte anterior (DIVERGENCIA: base 0,2 mg/kg VO a cada 12h ou 24h; ficha técnica 0,1 a 0,2 mg/kg a cada 24h; NexoVet 0,2 mg/kg): 0,2 mg/kg, Oral a cada 12h ou 24h",
-  "fonte_dose_principal": ""
+  "fonte_dose_principal": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 393, dose principal por decisão de 24/12/2026, Bretas tem sempre razão"
  },
  {
   "principio_ativo": "Zonisamida",
@@ -10297,10 +10297,10 @@
   "classe_terapeutica": "Ansiolítico / Comportamental",
   "especie": "gato",
   "dose_mg_kg": "",
-  "dose_minima": "0,0125 mg/kg",
-  "dose_maxima": "0,025 mg/kg",
-  "via": "Oral",
-  "frequencia": "a cada 12h, conforme necessidade",
+  "dose_minima": "0,125 mg/animal/kg",
+  "dose_maxima": "0,25 mg/animal/kg",
+  "via": "VO",
+  "frequencia": "a cada 8 a 24h",
   "apresentacoes": "Frontal: comprimido 0,25 mg, comprimido 0,5 mg, comprimido 1 mg, comprimido 2 mg; Apraz: comprimido 0,25 mg, comprimido 0,5 mg, comprimido 1 mg, comprimido 2 mg",
   "indicacoes": "Fobia aguda",
   "contraindicacoes": "Posologia diferente em gatos segundo a fonte, dose felina não coletada nesta versão; Pode causar excitação paradoxal em alguns felinos",
@@ -10316,11 +10316,11 @@
   "observacoes_revisao": "Dados públicos legados, sem conferência individual em bula oficial. Não utilizar em prescrições.",
   "data_revisao": "",
   "fonte_complementar_url": "",
-  "dose_conferida": "OK: Equalis, NexoVet; Bretas 5ª ed. p. 39: dose registrada em doses_alternativas na unidade original do livro, sem conversão, dose principal anterior mantida para seleção",
+  "dose_conferida": "OK: Bretas 5ª ed. p. 39. Dose principal como impressa no livro, 0,125 a 0,25 mg/animal/kg, por decisão de 24/12/2026. Dose anterior 0,0125 a 0,025 mg/kg mantida em doses_alternativas para seleção",
   "apresentacoes_status": "completo",
   "fonte_apresentacoes": "https://www.viatris.com/-/media/project/common/viatris/pdf/brazil/leaflets_legacy_myl_brazil/frontal_frocom_19_bula-profissional_net.pdf; https://bula.com.br/original/apraz-comprimidos-025-mg-05-mg-1-mg-e-2-mg",
   "doses_alternativas": "Bretas 5ª ed. p. 39: 0,125 a 0,25 mg/animal/kg, VO q8-24h, unidade como impressa no livro || Fonte anterior (OK: Equalis, NexoVet): 0,0125 mg/kg a 0,025 mg/kg, Oral a cada 12h, conforme necessidade",
-  "fonte_dose_principal": ""
+  "fonte_dose_principal": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 39, dose principal por decisão de 24/12/2026, Bretas tem sempre razão"
  },
  {
   "principio_ativo": "Lotilaner",
