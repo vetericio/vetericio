@@ -1,5 +1,4 @@
 import { ChevronDown, Search } from "lucide-react";
-import { totalContextosVisuais } from "@/lib/bulario-contextos";
 import { evidenciasApresentacoes } from "@/lib/bulario-apresentacoes-oficiais";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -11,6 +10,7 @@ import {
   opcoesDoseContextualizadas,
   referenciasCard,
   rotuloEmSoro,
+  selecaoPorObjetivo,
   seloDose,
   tituloCalculadora,
   topicos,
@@ -116,21 +116,19 @@ function SeletorDose({
 }) {
   return (
     <div className="min-w-0 col-span-full">
-      <p className="text-xs font-extrabold tracking-wide">FINALIDADE DE CADA DOSE</p>
-      <div className="mt-1 grid gap-1" role="radiogroup" aria-label={`Escolha a finalidade de ${registro.principio_ativo}`}>
+      <p className="text-xs font-extrabold tracking-wide">ESCOLHA A DOSE</p>
+      <div className="mt-1 grid gap-1" role="radiogroup" aria-label={`Escolha a dose de ${registro.principio_ativo}`}>
         {opcoes.map((opcao, indice) => {
           const ativa = indice === selecionada;
-          const selecionavel = opcao.tipo === "dose" && opcao.simulavel;
           // Preserve unidades inteiras, inclusive taxas e unidades por animal.
           const faixa = opcao.doseMinima === opcao.doseMaxima
             ? opcao.doseMinima : `${opcao.doseMinima} a ${opcao.doseMaxima}`;
           return (
             <button key={`${opcao.fonte}:${indice}`} type="button" role="radio" aria-checked={ativa}
-              aria-disabled={!selecionavel} disabled={!selecionavel}
-              onClick={() => { if (selecionavel) aoSelecionar(indice); }}
-              className="min-w-0 rounded-md border px-2 py-1.5 text-left focus-visible:ring-2 focus-visible:ring-offset-1 disabled:cursor-not-allowed"
+              onClick={() => aoSelecionar(indice)}
+              className="min-w-0 rounded-md border px-2 py-1.5 text-left focus-visible:ring-2 focus-visible:ring-offset-1"
               style={ativa ? { background: VINHO, borderColor: VINHO, color: OFF_WHITE }
-                : { background: "rgba(255,255,255,0.85)", borderColor: selecionavel ? OCRE : "#c8a46f", color: VINHO }}>
+                : { background: "rgba(255,255,255,0.85)", borderColor: OCRE, color: VINHO }}>
               <span className="block break-words text-sm font-extrabold">{opcao.contexto}</span>
               <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <b className="text-sm">{faixa}</b>
@@ -160,8 +158,9 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
   const felino = especieDoCard(registro) === "felino";
   const selo = seloDose(registro);
   const { opcoes, alerta } = opcoesDoseContextualizadas(registro);
-  const [selecionada, setSelecionada] = useState<number | null>(null);
-  const opcao = selecionada === null ? undefined : opcoes[selecionada];
+  const selecao = selecaoPorObjetivo(registro, opcoes);
+  const [selecionada, setSelecionada] = useState<number>(selecao.indicePadrao);
+  const opcao = opcoes[selecionada] ?? opcoes[selecao.indicePadrao];
   // Só comparar referências quando existe a mesma finalidade e contexto conferidos.
   // Opções históricas sem finalidade não provam divergência clínica.
   const grupos = new Map<string, OpcaoContextualizada[]>();
@@ -237,7 +236,7 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
         >
           <div className="min-w-0">
             <p className="text-xs font-extrabold tracking-wide">POSOLOGIA</p>
-            {opcao && podeSimular ? <>
+            {opcao ? <>
               <p className="mt-1 text-sm font-bold">{opcao.contexto}</p>
               <ul className="mt-1 space-y-1 text-sm leading-snug">
                 <li className="rounded-md bg-white/60 px-2 py-1">Dose mínima: <b>{opcao.doseMinima}</b></li>
@@ -249,8 +248,10 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
                   {rotuloEmSoro(opcao, registro.principio_ativo)}
                 </p>
               ) : null}
-              {divergencia && <p className="mt-0.5 text-xs font-semibold break-words">Fonte: {opcao.fonte}</p>}
-            </> : <p className="mt-1 text-sm font-semibold">Selecione uma finalidade conferida para simular.</p>}
+              {opcao.tipo === "limite" ? <p className="mt-1 text-sm font-extrabold">LIMITE, NÃO É DOSE</p> : null}
+              {opcao.tipo === "protocolo" ? <p className="mt-1 text-sm font-extrabold">PROTOCOLO</p> : null}
+              {(divergencia || !opcao.bretas) && <p className="mt-0.5 text-xs font-semibold break-words">Fonte: {opcao.fonte}</p>}
+            </> : null}
             {registro.posologia_bula ? (
               <p className="mt-1 text-xs font-semibold break-words">Bula: {registro.posologia_bula}</p>
             ) : null}
@@ -258,11 +259,11 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
           {opcao && podeSimular ? <Calculadora key={`${selecionada}:${registro.especie}`} registro={registro} opcao={opcao} /> :
             <div className="min-w-0 rounded-lg bg-white/70 p-2 text-left">
               <p className="text-xs font-extrabold">CALCULADORA</p>
-              <p className="mt-1 text-xs font-medium">Simulação indisponível sem uma finalidade conferida e dose individual.</p>
+              <p className="mt-1 text-xs font-semibold">{opcao?.tipo === "limite" ? "Cálculo bloqueado: limite, não é dose." : opcao?.tipo === "protocolo" ? "Cálculo bloqueado: protocolo." : opcao?.tipo === "pendente" ? "Cálculo bloqueado: finalidade pendente de conferência." : "Cálculo bloqueado nesta dose."}</p>
             </div>}
           {alerta && <p className="col-span-full rounded-md bg-amber-50 p-2 text-xs font-semibold text-amber-900">{alerta}</p>}
-          <SeletorDose registro={registro} opcoes={opcoes} selecionada={selecionada}
-            aoSelecionar={setSelecionada} exibirFontes={divergencia} />
+          {selecao.mostrarSeletor ? <SeletorDose registro={registro} opcoes={opcoes} selecionada={selecionada}
+            aoSelecionar={setSelecionada} exibirFontes={divergencia} /> : null}
         </section>
 
         <div className="min-w-0 space-y-1.5 md:col-span-2 xl:col-span-1">
@@ -361,7 +362,6 @@ export function BularioCards() {
         Uso clínico bloqueado até revisão do médico-veterinário responsável. Card de referência,
         não é prescrição.
       </p>
-      <p className="text-xs font-semibold text-slate-700">{totalContextosVisuais} fichas com finalidade de cada dose revisada. Calculadora liberada só nas doses simuláveis conferidas; protocolo, limite e pendente seguem bloqueados.</p>
 
       <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Selecionar espécie">
         {botoes.map((botao) => (

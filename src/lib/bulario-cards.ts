@@ -596,6 +596,39 @@ export function indiceDosePadrao(
   return 0;
 }
 
+/**
+ * Regra de seleção por objetivo, pedido do Fabrício em 24/12/2026:
+ * objetivo único já fica selecionado, sem seletor. Só mais de um
+ * objetivo mostra o seletor ESCOLHA A DOSE. A dose do Bretas é a
+ * principal e a selecionada por padrão. Alternativas de outras
+ * fontes continuam guardadas nas opções e no rodapé de fontes.
+ * Alternativa histórica sem finalidade conferida não conta como
+ * objetivo, porque a finalidade dela ainda não foi conferida.
+ */
+export function selecaoPorObjetivo(
+  registro: Pick<MedicamentoCard, "dose_minima" | "dose_maxima" | "fonte_dose_principal">,
+  opcoes: OpcaoContextualizada[],
+): { objetivos: string[]; mostrarSeletor: boolean; indicePadrao: number } {
+  const objetivos = [
+    ...new Set(
+      opcoes
+        .map((opcao) => opcao.contexto)
+        .filter((contexto) => contexto !== "Finalidade ainda não conferida"),
+    ),
+  ];
+  const padrao = indiceDosePadrao(registro, opcoes);
+  const simulavel = (opcao: OpcaoContextualizada) => opcao.tipo === "dose" && opcao.simulavel;
+  let indicePadrao = padrao;
+  if (!opcoes[indicePadrao] || !simulavel(opcoes[indicePadrao])) {
+    const primeiraSimulavelBretas = opcoes.findIndex((opcao) => opcao.bretas && simulavel(opcao));
+    const primeiraSimulavel = opcoes.findIndex(simulavel);
+    if (primeiraSimulavelBretas >= 0) indicePadrao = primeiraSimulavelBretas;
+    else if (primeiraSimulavel >= 0) indicePadrao = primeiraSimulavel;
+    else if (!opcoes[indicePadrao]) indicePadrao = 0;
+  }
+  return { objetivos, mostrarSeletor: objetivos.length > 1, indicePadrao };
+}
+
 /** Calculadora de dose ao lado da posologia, pedido do Fabrício em 24/12/2026. */
 const UNIDADES_CALCULADORA: Record<string, string> = {
   "mg/kg": "mg",
