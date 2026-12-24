@@ -5,11 +5,13 @@ import {
   calculadoraDose,
   especieDoCard,
   filtrarCards,
+  indiceDosePadrao,
+  opcoesDose,
   seloDose,
   topicos,
-  viaFrequencia,
   type EspecieCard,
   type MedicamentoCard,
+  type OpcaoDose,
 } from "@/lib/bulario-cards";
 
 const VINHO = "#4A1826";
@@ -40,9 +42,19 @@ function Lista({ itens }: { itens: string[] }) {
   );
 }
 
-function Calculadora({ registro }: { registro: MedicamentoCard }) {
+function Calculadora({
+  registro,
+  opcao,
+}: {
+  registro: MedicamentoCard;
+  opcao: OpcaoDose;
+}) {
   const [peso, setPeso] = useState("");
-  const resultado = calculadoraDose(registro, peso);
+  // A calculadora acompanha a dose selecionada no card.
+  const resultado = calculadoraDose(
+    { dose_minima: opcao.doseMinima, dose_maxima: opcao.doseMaxima },
+    peso,
+  );
   return (
     <div className="rounded-xl bg-white/70 p-4 text-left">
       <p className="text-center text-sm font-extrabold tracking-widest">CALCULADORA</p>
@@ -74,10 +86,83 @@ function Calculadora({ registro }: { registro: MedicamentoCard }) {
   );
 }
 
+function SeletorDose({
+  registro,
+  opcoes,
+  selecionada,
+  aoSelecionar,
+}: {
+  registro: MedicamentoCard;
+  opcoes: OpcaoDose[];
+  selecionada: number;
+  aoSelecionar: (indice: number) => void;
+}) {
+  if (opcoes.length < 2) return null;
+  return (
+    <div className="min-[520px]:col-span-2">
+      <p className="text-center text-sm font-extrabold tracking-widest">ESCOLHA A DOSE</p>
+      <div
+        className="mt-3 grid gap-2"
+        role="radiogroup"
+        aria-label={`Escolha a dose de ${registro.principio_ativo}`}
+      >
+        {opcoes.map((opcao, indice) => {
+          const ativa = indice === selecionada;
+          const faixa =
+            opcao.doseMinima === opcao.doseMaxima
+              ? opcao.doseMinima
+              : `${opcao.doseMinima.replace(/\s+\S+$/, "")} a ${opcao.doseMaxima}`;
+          return (
+            <button
+              key={`${opcao.fonte}:${opcao.doseMinima}:${opcao.doseMaxima}:${indice}`}
+              type="button"
+              role="radio"
+              aria-checked={ativa}
+              onClick={() => aoSelecionar(indice)}
+              className="rounded-xl border-[3px] px-4 py-3 text-left"
+              style={
+                ativa
+                  ? { background: VINHO, borderColor: VINHO, color: OFF_WHITE }
+                  : opcao.bretas
+                    ? { background: "#ffffff", borderColor: OCRE, color: VINHO }
+                    : { background: "rgba(255,255,255,0.6)", borderColor: "transparent", color: VINHO }
+              }
+            >
+              <span className="flex flex-wrap items-center gap-2">
+                <b className="text-[20px]">{faixa}</b>
+                <span className="text-[15px] font-bold">{opcao.viaFrequenciaTexto}</span>
+                {opcao.bretas ? (
+                  <span
+                    className="rounded-full px-2.5 py-0.5 text-[13px] font-black"
+                    style={
+                      ativa
+                        ? { background: OCRE, color: VINHO }
+                        : { background: VINHO, color: OFF_WHITE }
+                    }
+                  >
+                    ★ Bretas, dose certa
+                  </span>
+                ) : null}
+                {ativa ? <span className="text-[13px] font-black">SELECIONADA</span> : null}
+              </span>
+              <span className="mt-0.5 block text-[14px] font-semibold opacity-85">
+                Fonte: {opcao.fonte}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function Card({ registro }: { registro: MedicamentoCard }) {
   const felino = especieDoCard(registro) === "felino";
   const selo = seloDose(registro);
-  const fontes = [registro.fonte_url, registro.fonte_apresentacoes]
+  const opcoes = opcoesDose(registro);
+  const [selecionada, setSelecionada] = useState(() => indiceDosePadrao(registro, opcoes));
+  const opcao = opcoes[selecionada] ?? opcoes[0];
+  const fontes = [registro.fonte_dose_principal, registro.fonte_url, registro.fonte_apresentacoes]
     .filter(Boolean)
     .join(" · ");
   return (
@@ -106,20 +191,25 @@ function Card({ registro }: { registro: MedicamentoCard }) {
           <p className="text-center text-sm font-extrabold tracking-widest">POSOLOGIA</p>
           <ul className="mt-3 space-y-2 text-xl">
             <li className="rounded-xl bg-white/60 px-4 py-2.5">
-              Dose mínima: <b className="text-[22px]">{registro.dose_minima}</b>
+              Dose mínima: <b className="text-[22px]">{opcao.doseMinima}</b>
             </li>
             <li className="rounded-xl bg-white/60 px-4 py-2.5">
-              Dose máxima: <b className="text-[22px]">{registro.dose_maxima}</b>
+              Dose máxima: <b className="text-[22px]">{opcao.doseMaxima}</b>
             </li>
           </ul>
-          <p className="mt-3 text-center text-[17px] font-bold">
-            {viaFrequencia(registro.via, registro.frequencia)}
-          </p>
+          <p className="mt-3 text-center text-[17px] font-bold">{opcao.viaFrequenciaTexto}</p>
+          <p className="mt-1 text-center text-[14px] font-semibold">Fonte: {opcao.fonte}</p>
           {registro.posologia_bula ? (
             <p className="mt-2 text-sm font-semibold">Bula: {registro.posologia_bula}</p>
           ) : null}
         </div>
-        <Calculadora registro={registro} />
+        <Calculadora registro={registro} opcao={opcao} />
+        <SeletorDose
+          registro={registro}
+          opcoes={opcoes}
+          selecionada={selecionada}
+          aoSelecionar={setSelecionada}
+        />
       </section>
 
       <section className="mt-5">

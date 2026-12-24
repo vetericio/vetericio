@@ -32,6 +32,8 @@ export type MedicamentoCard = {
   dose_conferida: string;
   apresentacoes_status: string;
   fonte_apresentacoes: string;
+  doses_alternativas: string;
+  fonte_dose_principal: string;
 };
 
 export type EspecieCard = "canino" | "felino" | "todos";
@@ -180,6 +182,14 @@ export function normalizarFrequencia(frequencia: string): string {
       return codigos.join(" ou ");
     },
   );
+  texto = texto.replace(/\bq(\d+)-(\d+)h\b/gi, (_todo, a: string, b: string) => {
+    const codigos = [converterIntervalo(Number(a)), converterIntervalo(Number(b))];
+    codigos.sort((x, y) => ORDEM_FREQ.indexOf(x) - ORDEM_FREQ.indexOf(y));
+    return codigos.join(" ou ");
+  });
+  texto = texto.replace(/\bq(\d+)h\b/gi, (_todo, horas: string) =>
+    converterIntervalo(Number(horas)),
+  );
   texto = texto
     .replace(/\bdepois 24h\b/gi, "depois SID")
     .replace(/\b1 vez ao dia\b/gi, "SID")
@@ -229,10 +239,188 @@ export function seloDose(registro: MedicamentoCard): SeloDose {
   if (registro.dose_conferida.startsWith("OK:")) {
     return { texto: "✓ Dose conferida", tipo: "ok" };
   }
+  if (/^Bretas/i.test(registro.dose_conferida)) {
+    return { texto: "✓ Dose do Bretas registrada", tipo: "ok" };
+  }
   if (registro.dose_conferida.startsWith("DIVERGENCIA:")) {
     return { texto: "⚠ Divergência entre fontes", tipo: "divergencia" };
   }
   return { texto: "Dose não conferida", tipo: "nao" };
+}
+
+/**
+ * Seleção de dose no card, pedido do Fabrício em 24/12/2026.
+ * Cada registro pode ter várias doses com fonte em doses_alternativas,
+ * separadas por "||", no formato "Fonte: dose unidade, via frequência".
+ * A dose do Bretas é a certa: fica em destaque e já vem selecionada.
+ * A calculadora acompanha a dose selecionada.
+ */
+export type OpcaoDose = {
+  fonte: string;
+  doseMinima: string;
+  doseMaxima: string;
+  viaFrequenciaTexto: string;
+  bretas: boolean;
+};
+
+const DOSE_RE =
+  /(\d+(?:[.,]\d+)?)(?:\s*a\s*(\d+(?:[.,]\d+)?))?\s*(mg\/kg\/minuto|mcg\/kg\/minuto|µg\/kg\/minuto|mg\/animal\/kg|mg\/kg|mcg\/kg|µg\/kg|UI\/kg|ml\/kg|mL\/kg|mEq\/kg|g\/kg|mg\/m²|mcg\/m²|UI\/m²|ng\/kg|mg\/animal|mcg\/animal|mg por animal|gotas)/;
+
+function numeroDose(texto: string): number {
+  return Number(texto.replace(",", "."));
+}
+
+function unidadeNormalizada(unidade: string): string {
+  return unidade.toLowerCase().replace("µg", "mcg");
+}
+
+function fonteCurta(fonte: string): string {
+  const limpa = fonte.replace(/:\s*(iniciar com|começar com)?\s*$/i, "").trim();
+  if (/^Bretas/i.test(limpa)) return limpa;
+  const anterior = limpa.match(/^Fonte anterior \((.*)\)$/i);
+  if (anterior) {
+    const dentro = anterior[1].trim();
+    if (/^OK:/i.test(dentro)) return `Outra fonte: ${dentro.replace(/^OK:\s*/i, "")}`;
+    if (/^DIVERGENCIA:/i.test(dentro)) return "Outra fonte, divergência registrada";
+    return "Outra fonte";
+  }
+  return limpa || "Fonte do card";
+}
+
+/** "VO SID" e "Oral a cada 24h" viram "VO - SID". Sem inventar frequência. */
+export function viaFrequenciaDaOpcao(resto: string): string {
+  const texto = resto.replace(/^,\s*/, "").trim();
+  if (!texto) return "via e frequência não informadas na fonte";
+  if (texto.includes(";")) {
+    return normalizarFrequencia(texto.replace(/\bOral\b/gi, "VO"));
+  }
+  const freq = texto.match(
+    /\b(SID|BID|TID|QID|dose única|infusão contínua|a cada\b.*|com alimento\b.*|q\d+(?:-\d+)?h\b.*|\d+\s*h\b.*)$/i,
+  );
+  if (!freq || freq.index === undefined) {
+    const { codigo, nota } = normalizarVia(texto);
+    const base = codigo || texto.toUpperCase();
+    return nota ? `${base}, ${nota}` : base;
+  }
+  const viaParte = texto.slice(0, freq.index).replace(/,\s*$/, "").trim();
+  const freqTexto = normalizarFrequencia(freq[1]);
+  if (!viaParte) return freqTexto;
+  const { codigo, nota } = normalizarVia(viaParte);
+  const base = `${codigo || viaParte.toUpperCase()} - ${freqTexto}`;
+  return nota ? `${base}, ${nota}` : base;
+}
+
+export function opcoesDose(
+  registro: Pick<
+    MedicamentoCard,
+    "dose_minima" | "dose_maxima" | "via" | "frequencia" | "doses_alternativas" | "fonte_dose_principal"
+  >,
+): OpcaoDose[] {
+  const alternativas = (registro.doses_alternativas ?? "")
+    .split("||")
+    .map((parte) => parte.trim())
+    .filter(Boolean);
+  if (alternativas.length === 0) {
+    const fonte = registro.fonte_dose_principal?.trim() || "Fonte do card";
+    return [
+      {
+        fonte: fonteCurta(fonte),
+        doseMinima: registro.dose_minima,
+        doseMaxima: registro.dose_maxima,
+        viaFrequenciaTexto: viaFrequencia(registro.via, registro.frequencia),
+        bretas: /Bretas/i.test(fonte),
+      },
+    ];
+  }
+  return alternativas.map((parteOriginal) => {
+    // "Fonte anterior (DIVERGENCIA: base X; outra Y): dose, via freq":
+    // a dose da opção é a que vem depois do fecha parêntese, não as
+    // doses citadas dentro da divergência.
+    const anterior = parteOriginal.match(/^(Fonte anterior \(.*\)):\s*(.*)$/);
+    const parte = anterior ? anterior[2] : parteOriginal;
+    const fonteParte = anterior ? anterior[1] : null;
+    const achado = parte.match(DOSE_RE);
+    if (!achado || achado.index === undefined) {
+      // Dose na unidade original do livro, sem conversão inventada:
+      // mostra o texto da opção como está e a calculadora não se aplica.
+      const corte = parteOriginal.indexOf(": ");
+      const textoDose = corte >= 0 ? parteOriginal.slice(corte + 2).trim() : parteOriginal;
+      return {
+        fonte: fonteCurta(fonteParte ?? parteOriginal.slice(0, corte >= 0 ? corte : undefined)),
+        doseMinima: textoDose,
+        doseMaxima: textoDose,
+        viaFrequenciaTexto: "na unidade original da fonte",
+        bretas: /^Bretas/i.test(parteOriginal),
+      };
+    }
+    const unidade = achado[3];
+    const minima = achado[1];
+    const maxima = achado[2] ?? achado[1];
+    return {
+      fonte: fonteCurta(fonteParte ?? parte.slice(0, achado.index)),
+      doseMinima: `${minima} ${unidade}`,
+      doseMaxima: `${maxima} ${unidade}`,
+      viaFrequenciaTexto: viaFrequenciaDaOpcao(parte.slice(achado.index + achado[0].length)),
+      bretas: /^Bretas/i.test(parteOriginal),
+    };
+  });
+}
+
+/**
+ * Dose que já vem selecionada: a do Bretas que bate com a dose principal
+ * do registro, ou a do Bretas cuja faixa contém a dose principal.
+ * Sem Bretas, a primeira opção. Nunca troca a dose em silêncio para
+ * fora do que a base registra.
+ */
+export function indiceDosePadrao(
+  registro: Pick<MedicamentoCard, "dose_minima" | "dose_maxima" | "fonte_dose_principal">,
+  opcoes: OpcaoDose[],
+): number {
+  const minPrincipal = registro.dose_minima.match(DOSE_RE);
+  const maxPrincipal = registro.dose_maxima.match(DOSE_RE);
+  if (minPrincipal && maxPrincipal) {
+    const plo = numeroDose(minPrincipal[1]);
+    const phi = numeroDose(maxPrincipal[2] ?? maxPrincipal[1]);
+    const unidade = unidadeNormalizada(minPrincipal[3]);
+    const faixas = opcoes.map((opcao) => {
+      const min = opcao.doseMinima.match(DOSE_RE);
+      const max = opcao.doseMaxima.match(DOSE_RE);
+      if (!min || !max) return null;
+      return {
+        lo: numeroDose(min[1]),
+        hi: numeroDose(max[2] ?? max[1]),
+        unidade: unidadeNormalizada(min[3]),
+      };
+    });
+    const exataBretas = faixas.findIndex(
+      (faixa, i) =>
+        opcoes[i].bretas && faixa && faixa.lo === plo && faixa.hi === phi && faixa.unidade === unidade,
+    );
+    if (exataBretas >= 0) return exataBretas;
+    const contemBretas = faixas.findIndex(
+      (faixa, i) =>
+        opcoes[i].bretas &&
+        faixa &&
+        faixa.unidade === unidade &&
+        faixa.lo <= plo &&
+        phi <= faixa.hi,
+    );
+    if (contemBretas >= 0) return contemBretas;
+    // Bretas como dose principal do registro: a primeira opção do Bretas.
+    // Sem isso, a dose principal anterior foi mantida de propósito, em
+    // geral porque a dose do Bretas está em unidade original sem
+    // conversão: seleciona a opção que bate com a principal e deixa a
+    // do Bretas em destaque para a pessoa escolher.
+    if (/Bretas/i.test(registro.fonte_dose_principal ?? "")) {
+      const primeiraBretas = opcoes.findIndex((opcao) => opcao.bretas);
+      if (primeiraBretas >= 0) return primeiraBretas;
+    }
+    const exata = faixas.findIndex(
+      (faixa) => faixa && faixa.lo === plo && faixa.hi === phi && faixa.unidade === unidade,
+    );
+    if (exata >= 0) return exata;
+  }
+  return 0;
 }
 
 /** Calculadora de dose ao lado da posologia, pedido do Fabrício em 24/12/2026. */
@@ -240,7 +428,11 @@ const UNIDADES_CALCULADORA: Record<string, string> = {
   "mg/kg": "mg",
   "UI/kg": "UI",
   "µg/kg": "µg",
+  "mcg/kg": "mcg",
   "ng/kg": "ng",
+  "ml/kg": "ml",
+  "mL/kg": "ml",
+  "mEq/kg": "mEq",
 };
 
 function lerDose(texto: string): { valor: number; unidade: string } | null {
