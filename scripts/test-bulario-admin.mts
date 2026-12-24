@@ -11,7 +11,15 @@ assert.ok(html.includes("Não altera receitas nem prontuários"));
 assert.ok(html.includes("Pesquisar no bulário"));
 assert.ok(html.includes("Limpar filtros"));
 assert.equal((html.match(/<article/g) || []).length, BULARIO.length);
-assert.equal((html.match(/Fonte oficial/g) || []).length, BULARIO.length);
+assert.equal(
+  (html.match(/Fonte oficial/g) || []).length,
+  BULARIO.reduce((n, p) => n + p.especies.length, 0),
+);
+assert.equal((html.match(/Apresentações e concentrações/g) || []).length, BULARIO.length);
+assert.ok(!html.includes("Abrir ficha completa"));
+assert.ok(!html.includes("Voltar à pesquisa"));
+assert.ok(!html.includes("Selecione a apresentação"));
+assert.ok(html.includes("Todos") && html.includes("Todas as concentrações conferidas"));
 assert.equal(
   (html.match(/Ficha pública/g) || []).length,
   BULARIO.filter((p) => p.referenciaPublica).length,
