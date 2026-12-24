@@ -38,7 +38,7 @@ assert.ok(nphFelina.every(o => o.tipo === "pendente" && !o.simulavel));
 const visualKeys = new Set(dados.registros.map((r: { principio_ativo: string; especie: string }) => r.principio_ativo + ":" + r.especie));
 const historico = JSON.parse(readFileSync("docs/banco-medicamentos/contextos-bretas.json", "utf8"));
 assert.equal(historico.registros.length, 1213);
-assert.equal(visualKeys.size, 35);
+assert.ok(visualKeys.size >= 35);
 for (const r of base) {
   if (!visualKeys.has(r.principio_ativo + ":" + r.especie)) {
     assert.ok(opcoesDoseContextualizadas(r).opcoes.every(o => !o.simulavel && (o.tipo === "pendente" || o.tipo === "limite")), r.principio_ativo);

@@ -1081,6 +1081,481 @@
         }
       ],
       "alerta": "A linha não inclui gato; não transferir a espécie."
+    },
+    {
+      "principio_ativo": "Insulina Suína Lenta",
+      "especie": "cão",
+      "pagina_impressa": 244,
+      "pagina_pdf": 240,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 244 (PDF p. 240)",
+      "opcoes": [
+        {
+          "contexto": "Insulinoterapia de ação intermediária",
+          "doseMinima": "0,25 UI/kg",
+          "doseMaxima": "0,5 UI/kg",
+          "viaFrequenciaTexto": "SC, a cada 12 h",
+          "nota": "A fonte identifica insulina zíncica suína. UI, não mg. Não converter automaticamente.",
+          "tipo": "protocolo",
+          "simulavel": false
+        }
+      ],
+      "alerta": "Não confundir a concentração da formulação com dose."
+    },
+    {
+      "principio_ativo": "Insulina Suína Lenta",
+      "especie": "gato",
+      "pagina_impressa": 244,
+      "pagina_pdf": 240,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 244 (PDF p. 240)",
+      "opcoes": [
+        {
+          "contexto": "Insulinoterapia de ação intermediária",
+          "doseMinima": "0,25 UI/kg",
+          "doseMaxima": "0,5 UI/kg",
+          "viaFrequenciaTexto": "SC, a cada 12 h",
+          "nota": "A fonte identifica insulina zíncica suína. UI, não mg. Não converter automaticamente.",
+          "tipo": "protocolo",
+          "simulavel": false
+        }
+      ],
+      "alerta": "Não confundir a concentração da formulação com dose."
+    },
+    {
+      "principio_ativo": "Alfentanila",
+      "especie": "cão",
+      "pagina_impressa": 38,
+      "pagina_pdf": 34,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 38 (PDF p. 34)",
+      "opcoes": [
+        {
+          "contexto": "Pré-anestesia em associação antes de propofol",
+          "doseMinima": "0,005 mg/kg",
+          "doseMaxima": "0,005 mg/kg",
+          "viaFrequenciaTexto": "IV, 30 min antes de propofol",
+          "nota": "Protocolo associado a atropina, cuja dose não pertence à alfentanila.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Complemento analgésico intermitente",
+          "doseMinima": "0,002 mg/kg",
+          "doseMaxima": "0,005 mg/kg",
+          "viaFrequenciaTexto": "IV, a cada 20 min",
+          "nota": "",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Analgesia por infusão contínua",
+          "doseMinima": "0,0005 mg/kg/min",
+          "doseMaxima": "0,001 mg/kg/min",
+          "viaFrequenciaTexto": "IV contínua",
+          "nota": "Taxa por minuto; não é bolus.",
+          "tipo": "protocolo",
+          "simulavel": false,
+          "viaRevisada": "infusao_iv"
+        }
+      ],
+      "alerta": "Cabeçalho p. 37 (PDF 33); excluir números da atropina."
+    },
+    {
+      "principio_ativo": "Alfentanila",
+      "especie": "gato",
+      "pagina_impressa": 38,
+      "pagina_pdf": 34,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 38 (PDF p. 34)",
+      "opcoes": [
+        {
+          "contexto": "Complemento analgésico, etapa inicial",
+          "doseMinima": "0,001 mg/kg",
+          "doseMaxima": "0,001 mg/kg",
+          "viaFrequenciaTexto": "IV, seguida de infusão",
+          "nota": "Etapa de protocolo, não repetição independente.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Complemento analgésico, infusão subsequente",
+          "doseMinima": "0,0008 mg/kg/min",
+          "doseMaxima": "0,0008 mg/kg/min",
+          "viaFrequenciaTexto": "IV contínua",
+          "nota": "Taxa por minuto vinculada à etapa inicial.",
+          "tipo": "protocolo",
+          "simulavel": false,
+          "viaRevisada": "infusao_iv"
+        }
+      ],
+      "alerta": "Cabeçalho p. 37 (PDF 33)."
+    },
+    {
+      "principio_ativo": "Carboplatina",
+      "especie": "cão",
+      "pagina_impressa": 91,
+      "pagina_pdf": 87,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 91 (PDF p. 87)",
+      "opcoes": [
+        {
+          "contexto": "Quimioterapia para carcinomas e sarcomas",
+          "doseMinima": "250 mg/m²",
+          "doseMaxima": "300 mg/m²",
+          "viaFrequenciaTexto": "IV, a cada 3 semanas",
+          "nota": "Área corporal, não peso.",
+          "tipo": "protocolo",
+          "simulavel": false
+        }
+      ],
+      "alerta": ""
+    },
+    {
+      "principio_ativo": "Carboplatina",
+      "especie": "gato",
+      "pagina_impressa": 91,
+      "pagina_pdf": 87,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 91 (PDF p. 87)",
+      "opcoes": [
+        {
+          "contexto": "Quimioterapia para carcinomas e sarcomas",
+          "doseMinima": "240 mg/m²",
+          "doseMaxima": "260 mg/m²",
+          "viaFrequenciaTexto": "IV, a cada 3 semanas",
+          "nota": "Área corporal, não peso.",
+          "tipo": "protocolo",
+          "simulavel": false
+        }
+      ],
+      "alerta": ""
+    },
+    {
+      "principio_ativo": "Cisplatina",
+      "especie": "cão",
+      "pagina_impressa": 117,
+      "pagina_pdf": 113,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 117 (PDF p. 113)",
+      "opcoes": [
+        {
+          "contexto": "Quimioterapia antineoplásica",
+          "doseMinima": "30 mg/m²",
+          "doseMaxima": "70 mg/m²",
+          "viaFrequenciaTexto": "IV em 20 min, a cada 3 a 5 semanas",
+          "nota": "Área corporal; protocolo exige avaliação oncológica.",
+          "tipo": "protocolo",
+          "simulavel": false
+        }
+      ],
+      "alerta": "A fonte contraindica uso em felinos; não criar ficha de dose felina.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/3506619/"
+      ]
+    },
+    {
+      "principio_ativo": "Citarabina",
+      "especie": "cão",
+      "pagina_impressa": 118,
+      "pagina_pdf": 114,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 118 (PDF p. 114)",
+      "opcoes": [
+        {
+          "contexto": "Tratamento antineoplásico ou imunossupressor, finalidade não individualizada",
+          "doseMinima": "100 mg/m²",
+          "doseMaxima": "100 mg/m²",
+          "viaFrequenciaTexto": "IV / SC, a cada 24 h, durante 2 a 4 dias",
+          "nota": "A referência não distingue a finalidade entre as duas indicações; área corporal.",
+          "tipo": "protocolo",
+          "simulavel": false
+        }
+      ],
+      "alerta": "A base atual tem somente cão; não acrescentar ficha felina sem revisão própria, embora a linha inclua ambas as espécies."
+    },
+    {
+      "principio_ativo": "Doxorrubicina",
+      "especie": "cão",
+      "pagina_impressa": 168,
+      "pagina_pdf": 164,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 168 (PDF p. 164)",
+      "opcoes": [
+        {
+          "contexto": "Quimioterapia para carcinomas e sarcomas",
+          "doseMinima": "30 mg/m²",
+          "doseMaxima": "30 mg/m²",
+          "viaFrequenciaTexto": "IV, a cada 2 a 3 semanas",
+          "nota": "Dose por superfície corporal.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Limite cumulativo informado",
+          "doseMinima": "180 mg/m²",
+          "doseMaxima": "240 mg/m²",
+          "viaFrequenciaTexto": "Total acumulado ao longo do protocolo",
+          "nota": "Não é dose por sessão; validar limite individual com oncologia.",
+          "tipo": "limite",
+          "simulavel": false
+        }
+      ],
+      "alerta": "Cabeçalho p. 167 (PDF 163); não converter limite cumulativo em dose nem usar números de outras espécies. Limite histórico, não alvo terapêutico; a fonte registra risco de toxicidade cardíaca e, em gatos, renal."
+    },
+    {
+      "principio_ativo": "Doxorrubicina",
+      "especie": "gato",
+      "pagina_impressa": 168,
+      "pagina_pdf": 164,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 168 (PDF p. 164)",
+      "opcoes": [
+        {
+          "contexto": "Quimioterapia para carcinomas e sarcomas",
+          "doseMinima": "20 mg/m²",
+          "doseMaxima": "25 mg/m²",
+          "viaFrequenciaTexto": "IV, a cada 3 a 5 semanas",
+          "nota": "Dose por superfície corporal.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Limite cumulativo informado",
+          "doseMinima": "180 mg/m²",
+          "doseMaxima": "240 mg/m²",
+          "viaFrequenciaTexto": "Total acumulado ao longo do protocolo",
+          "nota": "Não é dose por sessão; validar limite individual com oncologia.",
+          "tipo": "limite",
+          "simulavel": false
+        }
+      ],
+      "alerta": "Cabeçalho p. 167 (PDF 163); não converter limite cumulativo em dose nem usar números de outras espécies. Limite histórico, não alvo terapêutico; a fonte registra risco de toxicidade cardíaca e, em gatos, renal."
+    },
+    {
+      "principio_ativo": "Citrato de Sufentanila",
+      "especie": "cão",
+      "pagina_impressa": 361,
+      "pagina_pdf": 356,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 361 (PDF p. 356)",
+      "opcoes": [
+        {
+          "contexto": "Pré-anestesia",
+          "doseMinima": "3 mcg/kg",
+          "doseMaxima": "3 mcg/kg",
+          "viaFrequenciaTexto": "IV",
+          "nota": "Microgramas, não mg.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Protocolo de infusão, etapa inicial",
+          "doseMinima": "0,7 mcg/kg",
+          "doseMaxima": "1 mcg/kg",
+          "viaFrequenciaTexto": "IV, seguida de infusão",
+          "nota": "Não interpretar como esquema repetitivo.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Protocolo de infusão, etapa subsequente",
+          "doseMinima": "1 mcg/kg/h",
+          "doseMaxima": "2 mcg/kg/h",
+          "viaFrequenciaTexto": "Infusão contínua IV",
+          "nota": "Taxa horária.",
+          "tipo": "protocolo",
+          "simulavel": false,
+          "viaRevisada": "infusao_iv"
+        }
+      ],
+      "alerta": "Cabeçalho p. 360 (PDF 355); não validar a apresentação pela impressão histórica."
+    },
+    {
+      "principio_ativo": "Citrato de Sufentanila",
+      "especie": "gato",
+      "pagina_impressa": 361,
+      "pagina_pdf": 356,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 361 (PDF p. 356)",
+      "opcoes": [
+        {
+          "contexto": "Protocolo de infusão, etapa inicial",
+          "doseMinima": "0,1 mcg/kg",
+          "doseMaxima": "0,5 mcg/kg",
+          "viaFrequenciaTexto": "IV, seguida de infusão",
+          "nota": "Microgramas, não mg.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Protocolo de infusão, etapa subsequente",
+          "doseMinima": "0,5 mcg/kg/h",
+          "doseMaxima": "1 mcg/kg/h",
+          "viaFrequenciaTexto": "Infusão contínua IV",
+          "nota": "Taxa horária.",
+          "tipo": "protocolo",
+          "simulavel": false,
+          "viaRevisada": "infusao_iv"
+        }
+      ],
+      "alerta": "Cabeçalho p. 360 (PDF 355)."
+    },
+    {
+      "principio_ativo": "Ciclofosfamida",
+      "especie": "cão",
+      "pagina_impressa": 112,
+      "pagina_pdf": 108,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 112 (PDF p. 108)",
+      "opcoes": [
+        {
+          "contexto": "Antineoplásico ou imunossupressor, esquema de dias consecutivos",
+          "doseMinima": "50 mg/m²",
+          "doseMaxima": "50 mg/m²",
+          "viaFrequenciaTexto": "IV / VO, a cada 24 h por quatro dias consecutivos por semana",
+          "nota": "A fonte não atribui cada esquema a uma indicação específica.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Antineoplásico ou imunossupressor, esquema alternado",
+          "doseMinima": "50 mg/m²",
+          "doseMaxima": "50 mg/m²",
+          "viaFrequenciaTexto": "IV / VO, em dias alternados",
+          "nota": "Mesmo valor, calendário distinto.",
+          "tipo": "protocolo",
+          "simulavel": false
+        }
+      ],
+      "alerta": ""
+    },
+    {
+      "principio_ativo": "Ciclofosfamida",
+      "especie": "gato",
+      "pagina_impressa": 112,
+      "pagina_pdf": 108,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 112 (PDF p. 108)",
+      "opcoes": [
+        {
+          "contexto": "Antineoplásico, dias consecutivos",
+          "doseMinima": "50 mg/m²",
+          "doseMaxima": "50 mg/m²",
+          "viaFrequenciaTexto": "IV / VO, a cada 24 h por quatro dias consecutivos por semana",
+          "nota": "Área corporal.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Antineoplásico, dias alternados",
+          "doseMinima": "50 mg/m²",
+          "doseMaxima": "50 mg/m²",
+          "viaFrequenciaTexto": "IV / VO, em dias alternados",
+          "nota": "Área corporal.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Esquema oral alternativo, finalidade não discriminada",
+          "doseMinima": "2 mg/kg",
+          "doseMaxima": "2,5 mg/kg",
+          "viaFrequenciaTexto": "VO, a cada 24 h",
+          "nota": "Não inferir que seja exclusivamente imunossupressor.",
+          "tipo": "protocolo",
+          "simulavel": false
+        }
+      ],
+      "alerta": "A alternativa em mg/kg não deve ser fundida com a de mg/m²."
+    },
+    {
+      "principio_ativo": "Vincristina",
+      "especie": "cão",
+      "pagina_impressa": 406,
+      "pagina_pdf": 401,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 406 (PDF p. 401)",
+      "opcoes": [
+        {
+          "contexto": "Quimioterapia, alternativa por massa corporal",
+          "doseMinima": "0,025 mg/kg",
+          "doseMaxima": "0,05 mg/kg",
+          "viaFrequenciaTexto": "IV, a cada 7 a 14 dias",
+          "nota": "A fonte não indica como escolher a base da dose.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Quimioterapia, alternativa por área corporal",
+          "doseMinima": "0,5 mg/m²",
+          "doseMaxima": "0,75 mg/m²",
+          "viaFrequenciaTexto": "IV, a cada 7 a 14 dias",
+          "nota": "Não transformar mg/m² em mg/kg.",
+          "tipo": "protocolo",
+          "simulavel": false
+        }
+      ],
+      "alerta": "A referência descreve indicações oncológicas gerais sem associar cada unidade a uma indicação específica."
+    },
+    {
+      "principio_ativo": "Vincristina",
+      "especie": "gato",
+      "pagina_impressa": 406,
+      "pagina_pdf": 401,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 406 (PDF p. 401)",
+      "opcoes": [
+        {
+          "contexto": "Quimioterapia, alternativa por massa corporal",
+          "doseMinima": "0,025 mg/kg",
+          "doseMaxima": "0,05 mg/kg",
+          "viaFrequenciaTexto": "IV, a cada 7 a 14 dias",
+          "nota": "A fonte não indica como escolher a base da dose.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Quimioterapia, alternativa por área corporal",
+          "doseMinima": "0,5 mg/m²",
+          "doseMaxima": "0,75 mg/m²",
+          "viaFrequenciaTexto": "IV, a cada 7 a 14 dias",
+          "nota": "Não transformar mg/m² em mg/kg.",
+          "tipo": "protocolo",
+          "simulavel": false
+        }
+      ],
+      "alerta": "A referência descreve indicações oncológicas gerais sem associar cada unidade a uma indicação específica."
+    },
+    {
+      "principio_ativo": "Vinorelbina",
+      "especie": "cão",
+      "pagina_impressa": 407,
+      "pagina_pdf": 402,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 407 (PDF p. 402)",
+      "opcoes": [
+        {
+          "contexto": "Quimioterapia antineoplásica",
+          "doseMinima": "15 mg/m²",
+          "doseMaxima": "15 mg/m²",
+          "viaFrequenciaTexto": "IV lento (6 a 10 min), a cada 1 a 2 semanas",
+          "nota": "Área corporal; a fonte indica solução 1 a 3 mg/mL, não dose.",
+          "tipo": "protocolo",
+          "simulavel": false
+        }
+      ],
+      "alerta": ""
+    },
+    {
+      "principio_ativo": "Vinorelbina",
+      "especie": "gato",
+      "pagina_impressa": 407,
+      "pagina_pdf": 402,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 407 (PDF p. 402)",
+      "opcoes": [
+        {
+          "contexto": "Quimioterapia antineoplásica, fase inicial",
+          "doseMinima": "11,5 mg/m²",
+          "doseMaxima": "11,5 mg/m²",
+          "viaFrequenciaTexto": "IV lento (5 min), quatro aplicações semanais",
+          "nota": "Área corporal; solução de 1,5 mg/mL na fonte.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Quimioterapia antineoplásica, fase subsequente",
+          "doseMinima": "11,5 mg/m²",
+          "doseMaxima": "11,5 mg/m²",
+          "viaFrequenciaTexto": "IV lento (5 min), a cada duas semanas após quatro semanais",
+          "nota": "Mesmo valor, fase subsequente do protocolo.",
+          "tipo": "protocolo",
+          "simulavel": false
+        }
+      ],
+      "alerta": ""
     }
   ]
 }
