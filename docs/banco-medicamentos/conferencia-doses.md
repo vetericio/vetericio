@@ -1,7 +1,5 @@
 # Conferência de doses do banco de medicamentos ORICSE
 
-Registro histórico do lote de Muun sobre os 653 registros da versão 3. As marcações são preservadas em dose_conferida, relacionadas à dose legada não validada, sem aprovação clínica. A reconciliação inclui quatro registros adicionais sem marca, total 657. Os números abaixo descrevem apenas o lote original; não representam registro ativo MAPA nem autorização de uso. Consulte o README para as duas trilhas de revisão.
-
 ## Alerta no topo: doses perigosas ou ambíguas
 
 - Noradrenalina cão e gato: base 0,01 mg/kg em CRI sem unidade de tempo, referência 0,05 a 1 µg/kg/min. Se lido como mg/kg/min, equivale a 10 µg/kg/min.

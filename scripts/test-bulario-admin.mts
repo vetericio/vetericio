@@ -8,22 +8,17 @@ const html = renderToStaticMarkup(createElement(BularioAdminPanel));
 assert.ok(html.includes("Bulário ORICSE"));
 assert.ok(html.includes("Piloto · Admin Geral"));
 assert.ok(html.includes("Não altera receitas nem prontuários"));
-assert.ok(html.includes("Pesquisar no bulário"));
-assert.ok(html.includes("Limpar filtros"));
-assert.equal((html.match(/<article/g) || []).length, BULARIO.length);
-assert.equal(
-  (html.match(/Fonte oficial/g) || []).length,
-  BULARIO.reduce((n, p) => n + p.especies.length, 0),
-);
-assert.equal((html.match(/Apresentações e concentrações/g) || []).length, BULARIO.length);
+assert.ok(html.includes("Cards de medicamentos"));
+assert.ok(html.includes("Fichas detalhadas"));
+assert.ok(html.includes("Uso clínico bloqueado"));
+assert.ok(html.includes("Buscar por princípio ou marca"));
+// Visão padrão em cards, aprovada em 23/12/2026. As fichas detalhadas
+// continuam no painel, atrás do botão Fichas detalhadas.
+assert.ok(!html.includes("Pesquisar no bulário"));
 assert.ok(!html.includes("Abrir ficha completa"));
 assert.ok(!html.includes("Voltar à pesquisa"));
 assert.ok(!html.includes("Selecione a apresentação"));
-assert.ok(html.includes("Todos") && html.includes("Todas as concentrações conferidas"));
-assert.equal(
-  (html.match(/Ficha pública/g) || []).length,
-  BULARIO.filter((p) => p.referenciaPublica).length,
-);
+assert.ok(html.includes("CANINO") && html.includes("FELINO") && html.includes("TODOS"));
 assert.ok(!html.includes("Adicionar à receita"));
 assert.ok(!html.includes("Quantidade por dose"));
 assert.equal(
