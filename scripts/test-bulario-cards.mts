@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { BularioAdminPanel } from "../src/components/admin/BularioAdminPanel";
 import {
   apresentacoesPorMarca,
+  calculadoraDose,
   filtrarCards,
   viaFrequencia,
   type MedicamentoCard,
@@ -46,12 +47,39 @@ assert.equal(meloxicam[0].marca, "Maxicam");
 assert.deepEqual(meloxicam[0].itens, ["comprimido 0,5 mg", "comprimido 2 mg"]);
 assert.equal(meloxicam[1].naoConfirmada, true);
 
+// Calculadora ao lado da posologia, pedido do Fabrício em 24/12/2026.
+assert.deepEqual(
+  calculadoraDose({ dose_minima: "0,1 mg/kg", dose_maxima: "0,2 mg/kg" }, "4"),
+  { tipo: "resultado", linhas: ["Dose mínima: 0,4 mg", "Dose máxima: 0,8 mg"] },
+);
+assert.deepEqual(
+  calculadoraDose({ dose_minima: "25 mg/kg", dose_maxima: "25 mg/kg" }, "10"),
+  { tipo: "resultado", linhas: ["Dose: 250 mg"] },
+);
+assert.deepEqual(
+  calculadoraDose({ dose_minima: "0,25 UI/kg", dose_maxima: "0,5 UI/kg" }, "4,5"),
+  { tipo: "resultado", linhas: ["Dose mínima: 1,125 UI", "Dose máxima: 2,25 UI"] },
+);
+assert.equal(
+  calculadoraDose({ dose_minima: "10 mg/m²", dose_maxima: "10 mg/m²" }, "10").tipo,
+  "aviso",
+);
+assert.equal(
+  calculadoraDose({ dose_minima: "5 mg por animal", dose_maxima: "5 mg por animal" }, "10").tipo,
+  "aviso",
+);
+assert.equal(calculadoraDose({ dose_minima: "1 mg/kg", dose_maxima: "2 mg/kg" }, "").tipo, "instrucao");
+assert.equal(calculadoraDose({ dose_minima: "1 mg/kg", dose_maxima: "2 mg/kg" }, "abc").tipo, "instrucao");
+assert.equal(calculadoraDose({ dose_minima: "1 mg/kg", dose_maxima: "2 mg/kg" }, "0").tipo, "instrucao");
+
 const html = renderToStaticMarkup(createElement(BularioAdminPanel));
 assert.ok(html.includes("Cards de medicamentos"));
 assert.ok(html.includes("Fichas detalhadas"));
 assert.ok(html.includes("Uso clínico bloqueado"));
 assert.ok(html.includes("CANINO") && html.includes("FELINO") && html.includes("TODOS"));
 assert.ok(html.includes("Buscar por princípio ou marca"));
+assert.ok(html.includes("Peso do animal (kg)"));
+assert.ok(html.includes("Quantas mg por dose"));
 
 console.log(
   "OK: 657 cards, 340 caninos e 317 felinos, seletor, busca, formato VO - BID / SC - TID, uso clínico bloqueado.",

@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import {
   apresentacoesPorMarca,
+  calculadoraDose,
   especieDoCard,
   filtrarCards,
   seloDose,
@@ -39,6 +40,40 @@ function Lista({ itens }: { itens: string[] }) {
   );
 }
 
+function Calculadora({ registro }: { registro: MedicamentoCard }) {
+  const [peso, setPeso] = useState("");
+  const resultado = calculadoraDose(registro, peso);
+  return (
+    <div className="rounded-xl bg-white/70 p-4 text-left">
+      <p className="text-center text-sm font-extrabold tracking-widest">CALCULADORA</p>
+      <label className="mt-3 block text-base font-bold">
+        Peso do animal (kg)
+        <input
+          value={peso}
+          onChange={(e) => setPeso(e.target.value)}
+          inputMode="decimal"
+          placeholder="Ex.: 4,5"
+          aria-label={`Peso do animal em kg para ${registro.principio_ativo}`}
+          className="mt-1 min-h-12 w-full rounded-xl border-2 bg-white px-3 text-xl font-bold outline-none"
+          style={{ borderColor: OCRE, color: VINHO }}
+        />
+      </label>
+      <p className="mt-3 text-base font-extrabold">Quantas mg por dose</p>
+      {resultado.tipo === "resultado" ? (
+        <ul className="mt-1 list-disc space-y-1 pl-6 text-lg leading-relaxed">
+          {resultado.linhas.map((linha) => (
+            <li key={linha}>
+              <b>{linha}</b>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-1 text-base font-semibold">{resultado.texto}</p>
+      )}
+    </div>
+  );
+}
+
 function Card({ registro }: { registro: MedicamentoCard }) {
   const felino = especieDoCard(registro) === "felino";
   const selo = seloDose(registro);
@@ -63,22 +98,28 @@ function Card({ registro }: { registro: MedicamentoCard }) {
         <Lista itens={topicos(registro.indicacoes)} />
       </section>
 
-      <section className="mt-5 rounded-2xl p-4" style={{ background: BEGE, color: VINHO }}>
-        <p className="text-center text-sm font-extrabold tracking-widest">POSOLOGIA</p>
-        <ul className="mt-3 space-y-2 text-xl">
-          <li className="rounded-xl bg-white/60 px-4 py-2.5">
-            Dose mínima: <b className="text-[22px]">{registro.dose_minima}</b>
-          </li>
-          <li className="rounded-xl bg-white/60 px-4 py-2.5">
-            Dose máxima: <b className="text-[22px]">{registro.dose_maxima}</b>
-          </li>
-        </ul>
-        <p className="mt-3 text-center text-[17px] font-bold">
-          {viaFrequencia(registro.via, registro.frequencia)}
-        </p>
-        {registro.posologia_bula ? (
-          <p className="mt-2 text-sm font-semibold">Bula: {registro.posologia_bula}</p>
-        ) : null}
+      <section
+        className="mt-5 grid gap-3 rounded-2xl p-4 min-[520px]:grid-cols-2"
+        style={{ background: BEGE, color: VINHO }}
+      >
+        <div>
+          <p className="text-center text-sm font-extrabold tracking-widest">POSOLOGIA</p>
+          <ul className="mt-3 space-y-2 text-xl">
+            <li className="rounded-xl bg-white/60 px-4 py-2.5">
+              Dose mínima: <b className="text-[22px]">{registro.dose_minima}</b>
+            </li>
+            <li className="rounded-xl bg-white/60 px-4 py-2.5">
+              Dose máxima: <b className="text-[22px]">{registro.dose_maxima}</b>
+            </li>
+          </ul>
+          <p className="mt-3 text-center text-[17px] font-bold">
+            {viaFrequencia(registro.via, registro.frequencia)}
+          </p>
+          {registro.posologia_bula ? (
+            <p className="mt-2 text-sm font-semibold">Bula: {registro.posologia_bula}</p>
+          ) : null}
+        </div>
+        <Calculadora registro={registro} />
       </section>
 
       <section className="mt-5">

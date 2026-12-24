@@ -229,3 +229,64 @@ export function seloDose(registro: MedicamentoCard): SeloDose {
   }
   return { texto: "Dose não conferida", tipo: "nao" };
 }
+
+/** Calculadora de dose ao lado da posologia, pedido do Fabrício em 24/12/2026. */
+const UNIDADES_CALCULADORA: Record<string, string> = {
+  "mg/kg": "mg",
+  "UI/kg": "UI",
+  "µg/kg": "µg",
+  "ng/kg": "ng",
+};
+
+function lerDose(texto: string): { valor: number; unidade: string } | null {
+  const achado = texto.trim().match(/^([\d]+(?:[.,][\d]+)?)\s*(\S+)$/);
+  if (!achado) return null;
+  return { valor: Number(achado[1].replace(",", ".")), unidade: achado[2] };
+}
+
+export function formatarNumero(valor: number): string {
+  const arredondado = Math.round(valor * 10000) / 10000;
+  return arredondado.toLocaleString("pt-BR", { maximumFractionDigits: 4 });
+}
+
+export type ResultadoCalculadora =
+  | { tipo: "instrucao"; texto: string }
+  | { tipo: "aviso"; texto: string }
+  | { tipo: "resultado"; linhas: string[] };
+
+export function calculadoraDose(
+  registro: Pick<MedicamentoCard, "dose_minima" | "dose_maxima">,
+  pesoTexto: string,
+): ResultadoCalculadora {
+  const minima = lerDose(registro.dose_minima);
+  const maxima = lerDose(registro.dose_maxima);
+  const aplicavel =
+    (minima && UNIDADES_CALCULADORA[minima.unidade]) ||
+    (maxima && UNIDADES_CALCULADORA[maxima.unidade]);
+  if (!aplicavel) {
+    return { tipo: "aviso", texto: "Calculadora não se aplica a essa unidade." };
+  }
+  const peso = Number(pesoTexto.trim().replace(",", "."));
+  if (!pesoTexto.trim() || !Number.isFinite(peso) || peso <= 0) {
+    return { tipo: "instrucao", texto: "Digite o peso para ver a dose por aplicação." };
+  }
+  const linhas: string[] = [];
+  const mesmaDose =
+    minima && maxima && minima.valor === maxima.valor && minima.unidade === maxima.unidade;
+  if (minima && UNIDADES_CALCULADORA[minima.unidade]) {
+    const unidade = UNIDADES_CALCULADORA[minima.unidade];
+    linhas.push(
+      mesmaDose
+        ? `Dose: ${formatarNumero(minima.valor * peso)} ${unidade}`
+        : `Dose mínima: ${formatarNumero(minima.valor * peso)} ${unidade}`,
+    );
+  }
+  if (maxima && UNIDADES_CALCULADORA[maxima.unidade] && !mesmaDose) {
+    const unidade = UNIDADES_CALCULADORA[maxima.unidade];
+    linhas.push(`Dose máxima: ${formatarNumero(maxima.valor * peso)} ${unidade}`);
+  }
+  if (linhas.length === 0) {
+    return { tipo: "aviso", texto: "Calculadora não se aplica a essa unidade." };
+  }
+  return { tipo: "resultado", linhas };
+}
