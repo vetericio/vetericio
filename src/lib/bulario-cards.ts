@@ -53,7 +53,12 @@ export function filtrarCards(
   especie: EspecieCard,
 ): MedicamentoCard[] {
   const busca = semAcento(termo.trim());
-  return registros.filter((r) => {
+  // Ordem alfabética por princípio ativo, sem acento, pedido do Fabrício
+  // em 24/12/2026. Vale nos filtros CANINO, FELINO, TODOS e na busca.
+  const ordenados = [...registros].sort((a, b) =>
+    semAcento(a.principio_ativo).localeCompare(semAcento(b.principio_ativo)),
+  );
+  return ordenados.filter((r) => {
     if (especie !== "todos" && especieDoCard(r) !== especie) return false;
     if (!busca) return true;
     const alvo = semAcento(`${r.principio_ativo} ${r.nomes_comerciais} ${r.classe_terapeutica}`);

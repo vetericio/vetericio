@@ -25,6 +25,18 @@ assert.equal(filtrarCards(registros, "", "felino").length, 317);
 assert.equal(filtrarCards(registros, "", "todos").length, 657);
 assert.ok(filtrarCards(registros, "meloxicam", "felino").length >= 1);
 assert.ok(filtrarCards(registros, "Maxicam", "todos").length >= 1);
+// Ordem alfabética por princípio ativo, sem acento, em todos os filtros.
+for (const especie of ["canino", "felino", "todos"] as const) {
+  const nomes = filtrarCards(registros, "", especie).map((r) =>
+    r.principio_ativo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(),
+  );
+  assert.deepEqual(nomes, [...nomes].sort((a, b) => a.localeCompare(b)));
+}
+assert.equal(filtrarCards(registros, "", "todos")[0].principio_ativo, "Acebutolol");
+assert.equal(
+  filtrarCards(registros, "", "todos").at(-1)?.principio_ativo,
+  "Zonisamida",
+);
 assert.ok(registros.every((r) => r.uso_clinico === "bloqueado"));
 assert.ok(registros.every((r) => r.dose_minima && r.dose_maxima));
 assert.ok(!JSON.stringify(registros).includes("—"));
