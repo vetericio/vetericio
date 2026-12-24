@@ -11,6 +11,7 @@ import {
   opcoesDose,
   referenciasCard,
   seloDose,
+  tituloCalculadora,
   topicos,
   type EspecieCard,
   type MedicamentoCard,
@@ -55,9 +56,17 @@ function Calculadora({
   const [peso, setPeso] = useState("");
   // A calculadora acompanha a dose selecionada no card.
   const resultado = calculadoraDose(
-    { dose_minima: opcao.doseMinima, dose_maxima: opcao.doseMaxima },
+    {
+      dose_minima: opcao.doseMinima,
+      dose_maxima: opcao.doseMaxima,
+      viaFrequenciaTexto: opcao.viaFrequenciaTexto,
+    },
     peso,
   );
+  const titulo = tituloCalculadora({
+    dose_minima: opcao.doseMinima,
+    dose_maxima: opcao.doseMaxima,
+  });
   return (
     <div className="min-w-0 rounded-lg bg-white/70 p-2 text-left">
       <p className="text-xs font-extrabold tracking-wide">CALCULADORA</p>
@@ -73,7 +82,7 @@ function Calculadora({
           style={{ borderColor: OCRE, color: VINHO }}
         />
       </label>
-      <p className="mt-1.5 text-xs font-extrabold">Quantas mg por dose</p>
+      <p className="mt-1.5 text-xs font-extrabold">{titulo}</p>
       {resultado.tipo === "resultado" ? (
         <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-sm leading-snug">
           {resultado.linhas.map((linha) => (
@@ -111,10 +120,15 @@ function SeletorDose({
       >
         {opcoes.map((opcao, indice) => {
           const ativa = indice === selecionada;
+          // Faixa curta só com o número mínimo: cortar a última palavra
+          // quebraria unidade com espaço, como "0,5 UI por animal".
+          const numeroMinimo = opcao.doseMinima.match(/^[\d.,]+/)?.[0];
           const faixa =
             opcao.doseMinima === opcao.doseMaxima
               ? opcao.doseMinima
-              : `${opcao.doseMinima.replace(/\s+\S+$/, "")} a ${opcao.doseMaxima}`;
+              : numeroMinimo
+                ? `${numeroMinimo} a ${opcao.doseMaxima}`
+                : `${opcao.doseMinima} a ${opcao.doseMaxima}`;
           return (
             <button
               key={`${opcao.fonte}:${opcao.doseMinima}:${opcao.doseMaxima}:${indice}`}
