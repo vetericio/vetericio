@@ -67,7 +67,10 @@ export function filtrarCards(
     if (especie !== "todos" && especieDoCard(r) !== especie) return false;
     if (!busca) return true;
     const marcasOficiais = evidenciasApresentacoes(r.principio_ativo, r.especie).oficiais.map((item) => item.marca).join(" ");
-    const alvo = semAcento(`${r.principio_ativo} ${r.nomes_comerciais} ${r.classe_terapeutica} ${marcasOficiais}`);
+    const emSoro = revisaoContexto(r.principio_ativo, r.especie)?.opcoes.some(
+      (opcao) => rotuloEmSoro(opcao, r.principio_ativo),
+    );
+    const alvo = semAcento(`${r.principio_ativo} ${r.nomes_comerciais} ${r.classe_terapeutica} ${marcasOficiais}${emSoro ? " soro infusao cri fluidoterapia" : ""}`);
     return busca.split(/\s+/).every((parte) => alvo.includes(parte));
   });
 }
@@ -776,4 +779,47 @@ export function calculadoraDose(
     return { tipo: "aviso", texto: "Calculadora não se aplica a essa unidade." };
   }
   return { tipo: "resultado", linhas };
+}
+
+/**
+ * Marcação "em soro", pedido do Fabrício em 24/12/2026: o que for em
+ * soro, coloca isso. Só marca quando a própria fonte da opção diz
+ * infusão, CRI, gotejamento, diluição em solução fisiológica, salina
+ * ou glicose, fluidoterapia, ou taxa por tempo em IV. Diluição oral
+ * em água, forma local e nota que nega a infusão não entram. Nenhuma
+ * diluição ou velocidade é inventada: o detalhe continua no texto da
+ * via e da nota da opção.
+ */
+const PRINCIPIOS_SORO = new Set([
+  "Cloreto de Sódio 0,9%",
+  "Solução Glicofisiológica",
+  "Soluções de Ringer",
+  "Hidroxietilamido",
+]);
+
+export function rotuloEmSoro(
+  opcao: Pick<OpcaoContextualizada, "contexto" | "nota" | "viaFrequenciaTexto" | "doseMinima" | "doseMaxima">,
+  principioAtivo?: string,
+): string | null {
+  const texto = `${opcao.contexto} | ${opcao.viaFrequenciaTexto} | ${opcao.nota} | ${opcao.doseMinima} ${opcao.doseMaxima}`;
+  const baixo = texto.toLowerCase();
+  if (/não confundir|não aplicável à forma/.test(baixo)) return null;
+  if (/\bvo\b[^|]*dilu/.test(baixo) && !/\biv\b/.test(baixo)) return null;
+  if (principioAtivo && PRINCIPIOS_SORO.has(principioAtivo) && /\biv\b/.test(baixo)) {
+    return "💧 SORO: fluidoterapia IV";
+  }
+  if (/fluidoterapia/.test(baixo)) return "💧 SORO: fluidoterapia IV";
+  if (/dilu[ií][^|]{0,40}(solução fisiológica|salina|glicose|soro)|dilu[ií]das? em \d|em \d+ ?ml de (solução|glicose|salina)/.test(baixo)) {
+    return "💧 EM SORO: diluir conforme a fonte, não é bolus";
+  }
+  if (/infus|gotejamento|\bcri\b/.test(baixo) || (/\/(h|hora|min|minuto)\b/.test(`${opcao.doseMinima} ${opcao.doseMaxima}`) && /\biv\b|intravenos/.test(baixo))) {
+    if (/seguida|seguido|continuando|após a dose inicial|após bolus/.test(baixo)) {
+      return "💧 EM SORO: dose inicial seguida de infusão IV";
+    }
+    if (/\/(h|hora|min|minuto)\b/.test(`${opcao.doseMinima} ${opcao.doseMaxima}`)) {
+      return "💧 EM SORO: infusão IV contínua, taxa por tempo, não é bolus";
+    }
+    return "💧 EM SORO: infusão IV, não é bolus simples";
+  }
+  return null;
 }
