@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BularioAdminPanel } from "../src/components/admin/BularioAdminPanel";
+import { BularioCard } from "../src/components/admin/BularioCards";
 import {
   apresentacoesPorMarca,
   calculadoraDose,
@@ -26,7 +27,7 @@ assert.equal(filtrarCards(registros, "", "canino").length, 340);
 assert.equal(filtrarCards(registros, "", "felino").length, 317);
 assert.equal(filtrarCards(registros, "", "todos").length, 657);
 assert.ok(filtrarCards(registros, "meloxicam", "felino").length >= 1);
-assert.ok(filtrarCards(registros, "Maxicam", "todos").length >= 1);
+assert.ok(filtrarCards(registros, "Flamavet", "todos").length >= 1);
 // Ordem alfabética por princípio ativo, sem acento, em todos os filtros.
 for (const especie of ["canino", "felino", "todos"] as const) {
   const nomes = filtrarCards(registros, "", especie).map((r) =>
@@ -146,8 +147,19 @@ assert.ok(html.includes("Fichas detalhadas"));
 assert.ok(html.includes("Uso clínico bloqueado"));
 assert.ok(html.includes("CANINO") && html.includes("FELINO") && html.includes("TODOS"));
 assert.ok(html.includes("Buscar por princípio ou marca"));
-assert.ok(html.includes("Peso do animal (kg)"));
-assert.ok(html.includes("Quantas mg por dose"));
+// A lista usa import dinâmico no cliente. O SSR do painel inicialmente está carregando.
+assert.ok(html.includes("Carregando cards"));
+const cardHtml = renderToStaticMarkup(createElement(BularioCard, { registro: meloxicamCanino }));
+for (const texto of ["INDICAÇÕES", "APRESENTAÇÃO", "POSOLOGIA", "CALCULADORA",
+  "Peso do animal (kg)", "Quantas mg por dose", "CONTRAINDICAÇÕES", "INTERAÇÕES", "Fonte:", "ESCOLHA A DOSE"]) {
+  assert.ok(cardHtml.includes(texto), texto);
+}
+assert.ok(cardHtml.includes('aria-label="Posologia e calculadora"'));
+assert.ok(cardHtml.includes('xl:grid-cols-'));
+assert.ok(!cardHtml.includes("<details"));
+const cardSource = readFileSync("src/components/admin/BularioCards.tsx", "utf8");
+assert.ok(cardSource.includes('className="grid grid-cols-1 gap-2"'));
+
 
 console.log(
   `OK: 657 cards, 340 caninos e 317 felinos, seletor, busca, formato VO - BID / SC - TID, seleção de dose com Bretas em ${comAlternativas.length} registros, uso clínico bloqueado.`,

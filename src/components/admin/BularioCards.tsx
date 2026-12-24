@@ -24,7 +24,7 @@ const PAGINA = 60;
 function Titulo({ texto, cor, corTexto = OFF_WHITE }: { texto: string; cor: string; corTexto?: string }) {
   return (
     <span
-      className="inline-block rounded-lg px-3 py-1 text-base font-black tracking-wide"
+      className="inline-block rounded px-2 py-0.5 text-xs font-bold tracking-wide"
       style={{ background: cor, color: corTexto }}
     >
       {texto}
@@ -34,7 +34,7 @@ function Titulo({ texto, cor, corTexto = OFF_WHITE }: { texto: string; cor: stri
 
 function Lista({ itens }: { itens: string[] }) {
   return (
-    <ul className="mt-3 list-disc space-y-1 pl-6 text-lg leading-relaxed">
+    <ul className="mt-1 list-disc space-y-0.5 pl-4 text-sm leading-snug break-words">
       {itens.map((item, indice) => (
         <li key={indice}>{item}</li>
       ))}
@@ -56,9 +56,9 @@ function Calculadora({
     peso,
   );
   return (
-    <div className="rounded-xl bg-white/70 p-4 text-left">
-      <p className="text-center text-sm font-extrabold tracking-widest">CALCULADORA</p>
-      <label className="mt-3 block text-base font-bold">
+    <div className="min-w-0 rounded-lg bg-white/70 p-2 text-left">
+      <p className="text-xs font-extrabold tracking-wide">CALCULADORA</p>
+      <label className="mt-1 block text-xs font-bold">
         Peso do animal (kg)
         <input
           value={peso}
@@ -66,13 +66,13 @@ function Calculadora({
           inputMode="decimal"
           placeholder="Ex.: 4,5"
           aria-label={`Peso do animal em kg para ${registro.principio_ativo}`}
-          className="mt-1 min-h-12 w-full rounded-xl border-2 bg-white px-3 text-xl font-bold outline-none"
+          className="mt-1 min-h-9 w-full rounded-md border bg-white px-2 text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
           style={{ borderColor: OCRE, color: VINHO }}
         />
       </label>
-      <p className="mt-3 text-base font-extrabold">Quantas mg por dose</p>
+      <p className="mt-1.5 text-xs font-extrabold">Quantas mg por dose</p>
       {resultado.tipo === "resultado" ? (
-        <ul className="mt-1 list-disc space-y-1 pl-6 text-lg leading-relaxed">
+        <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-sm leading-snug">
           {resultado.linhas.map((linha) => (
             <li key={linha}>
               <b>{linha}</b>
@@ -80,7 +80,7 @@ function Calculadora({
           ))}
         </ul>
       ) : (
-        <p className="mt-1 text-base font-semibold">{resultado.texto}</p>
+        <p className="mt-0.5 text-xs font-semibold">{resultado.texto}</p>
       )}
     </div>
   );
@@ -99,10 +99,10 @@ function SeletorDose({
 }) {
   if (opcoes.length < 2) return null;
   return (
-    <div className="min-[520px]:col-span-2">
-      <p className="text-center text-sm font-extrabold tracking-widest">ESCOLHA A DOSE</p>
+    <div className="min-w-0 col-span-full">
+      <p className="text-xs font-extrabold tracking-wide">ESCOLHA A DOSE</p>
       <div
-        className="mt-3 grid gap-2"
+        className="mt-1 grid gap-1"
         role="radiogroup"
         aria-label={`Escolha a dose de ${registro.principio_ativo}`}
       >
@@ -119,7 +119,7 @@ function SeletorDose({
               role="radio"
               aria-checked={ativa}
               onClick={() => aoSelecionar(indice)}
-              className="rounded-xl border-[3px] px-4 py-3 text-left"
+              className="min-w-0 rounded-md border px-2 py-1.5 text-left focus-visible:ring-2 focus-visible:ring-offset-1"
               style={
                 ativa
                   ? { background: VINHO, borderColor: VINHO, color: OFF_WHITE }
@@ -128,12 +128,12 @@ function SeletorDose({
                     : { background: "rgba(255,255,255,0.6)", borderColor: "transparent", color: VINHO }
               }
             >
-              <span className="flex flex-wrap items-center gap-2">
-                <b className="text-[20px]">{faixa}</b>
-                <span className="text-[15px] font-bold">{opcao.viaFrequenciaTexto}</span>
+              <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <b className="text-sm">{faixa}</b>
+                <span className="text-xs font-bold">{opcao.viaFrequenciaTexto}</span>
                 {opcao.bretas ? (
                   <span
-                    className="rounded-full px-2.5 py-0.5 text-[13px] font-black"
+                    className="rounded-full px-1.5 py-0.5 text-[10px] font-bold"
                     style={
                       ativa
                         ? { background: OCRE, color: VINHO }
@@ -143,9 +143,9 @@ function SeletorDose({
                     ★ Bretas, dose certa
                   </span>
                 ) : null}
-                {ativa ? <span className="text-[13px] font-black">SELECIONADA</span> : null}
+                {ativa ? <span className="text-[10px] font-bold">SELECIONADA</span> : null}
               </span>
-              <span className="mt-0.5 block text-[14px] font-semibold opacity-85">
+              <span className="mt-0.5 block break-words text-xs font-medium opacity-85">
                 Fonte: {opcao.fonte}
               </span>
             </button>
@@ -156,7 +156,7 @@ function SeletorDose({
   );
 }
 
-function Card({ registro }: { registro: MedicamentoCard }) {
+export function BularioCard({ registro }: { registro: MedicamentoCard }) {
   const felino = especieDoCard(registro) === "felino";
   const selo = seloDose(registro);
   const opcoes = opcoesDose(registro);
@@ -166,91 +166,83 @@ function Card({ registro }: { registro: MedicamentoCard }) {
     .filter(Boolean)
     .join(" · ");
   return (
-    <article className="rounded-[20px] border bg-white p-5 shadow-sm" style={{ borderColor: "#e5dccb" }}>
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-[28px] font-extrabold leading-tight">{registro.principio_ativo}</h3>
+    <article aria-label={`Card de ${registro.principio_ativo}, ${felino ? "felino" : "canino"}`}
+      className="min-w-0 rounded-xl border bg-white p-2.5 shadow-sm sm:p-3" style={{ borderColor: "#e5dccb" }}>
+      <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-[#e5dccb] pb-1.5">
+        <h3 className="min-w-0 break-words text-lg font-extrabold leading-tight">{registro.principio_ativo}</h3>
         <span
-          className="whitespace-nowrap rounded-full px-3.5 py-1.5 text-[15px] font-bold"
+          className="shrink-0 rounded-full px-2 py-0.5 text-xs font-bold"
           style={{ background: felino ? VINHO_SUAVE : VINHO, color: OFF_WHITE }}
         >
           {felino ? "🐱 FELINO" : "🐶 CANINO"}
         </span>
-      </div>
-      <p className="mt-1 text-[15px] text-muted-foreground">{registro.classe_terapeutica}</p>
+        <p className="min-w-0 break-words text-xs text-muted-foreground">{registro.classe_terapeutica}</p>
+      </header>
 
-      <section className="mt-5">
-        <Titulo texto="INDICAÇÕES" cor={VINHO} />
-        <Lista itens={topicos(registro.indicacoes)} />
-      </section>
+      <div className="mt-2 grid min-w-0 gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)_minmax(0,1fr)]">
+        <div className="min-w-0 space-y-2">
+          <section>
+            <Titulo texto="INDICAÇÕES" cor={VINHO} />
+            <Lista itens={topicos(registro.indicacoes)} />
+          </section>
+          <section>
+            <Titulo texto="APRESENTAÇÃO" cor={OCRE} corTexto={VINHO} />
+            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-sm leading-snug break-words">
+              {apresentacoesPorMarca(registro.apresentacoes).map((apresentacao, indice) => (
+                <li key={indice}>
+                  <b>{apresentacao.marca}</b>
+                  {apresentacao.itens.length > 0 ? (
+                    <span className={apresentacao.naoConfirmada ? "font-bold text-amber-700" : undefined}>
+                      {": "}{apresentacao.itens.join(", ")}
+                    </span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
 
-      <section
-        className="mt-5 grid gap-3 rounded-2xl p-4 min-[520px]:grid-cols-2"
-        style={{ background: BEGE, color: VINHO }}
-      >
-        <div>
-          <p className="text-center text-sm font-extrabold tracking-widest">POSOLOGIA</p>
-          <ul className="mt-3 space-y-2 text-xl">
-            <li className="rounded-xl bg-white/60 px-4 py-2.5">
-              Dose mínima: <b className="text-[22px]">{opcao.doseMinima}</b>
-            </li>
-            <li className="rounded-xl bg-white/60 px-4 py-2.5">
-              Dose máxima: <b className="text-[22px]">{opcao.doseMaxima}</b>
-            </li>
-          </ul>
-          <p className="mt-3 text-center text-[17px] font-bold">{opcao.viaFrequenciaTexto}</p>
-          <p className="mt-1 text-center text-[14px] font-semibold">Fonte: {opcao.fonte}</p>
-          {registro.posologia_bula ? (
-            <p className="mt-2 text-sm font-semibold">Bula: {registro.posologia_bula}</p>
+        <section aria-label="Posologia e calculadora"
+          className="grid min-w-0 content-start gap-1.5 rounded-lg p-2 sm:grid-cols-2"
+          style={{ background: BEGE, color: VINHO }}
+        >
+          <div className="min-w-0">
+            <p className="text-xs font-extrabold tracking-wide">POSOLOGIA</p>
+            <ul className="mt-1 space-y-1 text-sm leading-snug">
+              <li className="rounded-md bg-white/60 px-2 py-1">Dose mínima: <b>{opcao.doseMinima}</b></li>
+              <li className="rounded-md bg-white/60 px-2 py-1">Dose máxima: <b>{opcao.doseMaxima}</b></li>
+            </ul>
+            <p className="mt-1 text-sm font-bold break-words">{opcao.viaFrequenciaTexto}</p>
+            <p className="mt-0.5 text-xs font-semibold break-words">Fonte: {opcao.fonte}</p>
+            {registro.posologia_bula ? (
+              <p className="mt-1 text-xs font-semibold break-words">Bula: {registro.posologia_bula}</p>
+            ) : null}
+          </div>
+          <Calculadora registro={registro} opcao={opcao} />
+          <SeletorDose registro={registro} opcoes={opcoes} selecionada={selecionada} aoSelecionar={setSelecionada} />
+        </section>
+
+        <div className="min-w-0 space-y-1.5 md:col-span-2 xl:col-span-1">
+          <section className="rounded-lg p-2 text-xs" style={{ background: "#FDECEC", color: "#7A1020" }}>
+            <b>⚠️ CONTRAINDICAÇÕES:</b>
+            <Lista itens={topicos(registro.contraindicacoes)} />
+          </section>
+          <section className="rounded-lg p-2 text-xs" style={{ background: "#FFF4E0", color: "#7A4A00" }}>
+            <b>🔀 INTERAÇÕES:</b>
+            <Lista itens={topicos(registro.interacoes)} />
+          </section>
+          {selo.tipo === "divergencia" ? (
+            <p className="rounded-lg bg-amber-50 p-2 text-xs font-semibold text-amber-900">
+              {registro.dose_conferida.replace(/^DIVERGENCIA:\s*/, "Divergência: ")}
+            </p>
           ) : null}
         </div>
-        <Calculadora registro={registro} opcao={opcao} />
-        <SeletorDose
-          registro={registro}
-          opcoes={opcoes}
-          selecionada={selecionada}
-          aoSelecionar={setSelecionada}
-        />
-      </section>
+      </div>
 
-      <section className="mt-5">
-        <Titulo texto="APRESENTAÇÃO" cor={OCRE} corTexto={VINHO} />
-        <ul className="mt-3 list-disc space-y-2.5 pl-6 text-lg leading-relaxed">
-          {apresentacoesPorMarca(registro.apresentacoes).map((apresentacao, indice) => (
-            <li key={indice}>
-              <b>{apresentacao.marca}</b>
-              {apresentacao.itens.length > 0 ? (
-                <>
-                  <br />
-                  <span className={apresentacao.naoConfirmada ? "font-bold text-amber-700" : undefined}>
-                    {apresentacao.itens.join(", ")}
-                  </span>
-                </>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="mt-5 rounded-2xl p-4 text-base" style={{ background: "#FDECEC", color: "#7A1020" }}>
-        <b>⚠️ CONTRAINDICAÇÕES:</b>
-        <Lista itens={topicos(registro.contraindicacoes)} />
-      </section>
-
-      <section className="mt-3 rounded-2xl p-4 text-base" style={{ background: "#FFF4E0", color: "#7A4A00" }}>
-        <b>🔀 INTERAÇÕES:</b>
-        <Lista itens={topicos(registro.interacoes)} />
-      </section>
-
-      {selo.tipo === "divergencia" ? (
-        <p className="mt-3 rounded-2xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">
-          {registro.dose_conferida.replace(/^DIVERGENCIA:\s*/, "Divergência: ")}
-        </p>
-      ) : null}
-
-      <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted-foreground">
-        <span className="min-w-0 break-all">Fontes: {fontes}</span>
+      <footer className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#e5dccb] pt-1.5 text-xs text-muted-foreground">
+        <span className="min-w-0 flex-1 basis-48 break-all">Fontes: {fontes}</span>
         <span
-          className="whitespace-nowrap rounded-full px-3 py-1 font-extrabold"
+          className="shrink-0 rounded-full px-2 py-0.5 font-bold"
           style={
             selo.tipo === "ok"
               ? { background: "#E6F4EA", color: "#137333" }
@@ -303,13 +295,13 @@ export function BularioCards() {
   ];
 
   return (
-    <section aria-label="Cards de medicamentos" className="space-y-4">
-      <p className="rounded-2xl border border-red-200 bg-red-50 p-4 text-base font-bold text-red-900">
+    <section aria-label="Cards de medicamentos" className="space-y-2">
+      <p className="rounded-lg border border-red-200 bg-red-50 p-2 text-sm font-bold text-red-900">
         Uso clínico bloqueado até revisão do médico-veterinário responsável. Card de referência,
         não é prescrição.
       </p>
 
-      <div className="grid grid-cols-3 gap-3" role="group" aria-label="Selecionar espécie">
+      <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Selecionar espécie">
         {botoes.map((botao) => (
           <button
             key={botao.valor}
@@ -319,7 +311,7 @@ export function BularioCards() {
               setEspecie(botao.valor);
               setLimite(PAGINA);
             }}
-            className="rounded-[18px] border-[3px] px-2 py-5 text-[22px] font-black"
+            className="min-h-10 rounded-lg border px-1.5 py-1.5 text-sm font-bold"
             style={
               especie === botao.valor
                 ? { background: VINHO, borderColor: VINHO, color: OFF_WHITE }
@@ -327,7 +319,7 @@ export function BularioCards() {
             }
           >
             {botao.rotulo}
-            <small className="mt-1 block text-[15px] font-bold opacity-85">
+            <small className="mt-1 block text-xs font-bold opacity-85">
               {botao.total} cards
             </small>
           </button>
@@ -345,7 +337,7 @@ export function BularioCards() {
               setLimite(PAGINA);
             }}
             placeholder="Ex.: meloxicam, Maxicam, dipirona"
-            className="min-h-12 w-full min-w-0 text-base outline-none"
+            className="min-h-10 w-full min-w-0 text-sm outline-none"
           />
         </span>
       </label>
@@ -361,9 +353,9 @@ export function BularioCards() {
           Nenhum card encontrado. Experimente outro termo ou toque em TODOS.
         </p>
       ) : (
-        <div className="grid gap-4 xl:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2">
           {filtrados.slice(0, limite).map((registro) => (
-            <Card
+            <BularioCard
               key={`${registro.principio_ativo}:${registro.especie}`}
               registro={registro}
             />
