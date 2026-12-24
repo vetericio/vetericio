@@ -9,6 +9,7 @@ import {
   haDivergenciaDose,
   opcoesDoseContextualizadas,
   referenciasCard,
+  rotuloEmSoro,
   seloDose,
   tituloCalculadora,
   topicos,
@@ -70,6 +71,11 @@ function Calculadora({
     <div className="min-w-0 rounded-lg bg-white/70 p-2 text-left">
       <p className="text-xs font-extrabold tracking-wide">CALCULADORA</p>
       <p className="text-xs font-medium">Simulação matemática, não prescrição.</p>
+      {rotuloEmSoro(opcao, registro.principio_ativo) ? (
+        <p className="mt-1 rounded bg-sky-100 px-1.5 py-1 text-xs font-extrabold text-sky-900">
+          {rotuloEmSoro(opcao, registro.principio_ativo)}. Confira a diluição e a velocidade na fonte.
+        </p>
+      ) : null}
       <label className="mt-1 block text-xs font-bold">
         Peso do animal (kg)
         <input
@@ -131,6 +137,11 @@ function SeletorDose({
                 {opcao.tipo === "limite" ? <span className="text-xs font-bold">LIMITE, NÃO É DOSE</span> : null}
                 {opcao.tipo === "protocolo" ? <span className="text-xs font-bold">PROTOCOLO, CÁLCULO BLOQUEADO</span> : null}
                 {opcao.tipo === "pendente" ? <span className="text-xs font-bold">PENDENTE, CÁLCULO BLOQUEADO</span> : null}
+                {rotuloEmSoro(opcao, registro.principio_ativo) ? (
+                  <span className="rounded-full bg-sky-100 px-1.5 py-0.5 text-xs font-extrabold text-sky-900">
+                    {rotuloEmSoro(opcao, registro.principio_ativo)}
+                  </span>
+                ) : null}
                 {ativa ? <span className="text-xs font-bold">SELECIONADA</span> : null}
               </span>
               {opcao.nota && <span className="mt-0.5 block break-words text-xs">{opcao.nota}</span>}
@@ -231,6 +242,11 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
                 <li className="rounded-md bg-white/60 px-2 py-1">Dose máxima: <b>{opcao.doseMaxima}</b></li>
               </ul>
               <p className="mt-1 text-sm font-bold break-words">{opcao.viaFrequenciaTexto}</p>
+              {rotuloEmSoro(opcao, registro.principio_ativo) ? (
+                <p className="mt-1 rounded-md bg-sky-100 px-2 py-1 text-sm font-extrabold text-sky-900">
+                  {rotuloEmSoro(opcao, registro.principio_ativo)}
+                </p>
+              ) : null}
               {divergencia && <p className="mt-0.5 text-xs font-semibold break-words">Fonte: {opcao.fonte}</p>}
             </> : <p className="mt-1 text-sm font-semibold">Selecione uma finalidade conferida para simular.</p>}
             {registro.posologia_bula ? (

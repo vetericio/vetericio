@@ -2021,7 +2021,7 @@
      "contexto": "Hipomagnesemia, dose inicial em 24 horas",
      "doseMinima": "0,75 mEq/kg",
      "doseMaxima": "1 mEq/kg",
-     "viaFrequenciaTexto": "IV em um período de 24h",
+     "viaFrequenciaTexto": "IV em infusão em soro durante 24 horas",
      "nota": "Dose total do período, não é bolus nem dose por aplicação.",
      "simulavel": false,
      "tipo": "protocolo"
@@ -3740,7 +3740,7 @@
      "contexto": "Linfoma canino",
      "doseMinima": "1 mg/kg",
      "doseMaxima": "1 mg/kg",
-     "viaFrequenciaTexto": "IV a cada 3 semanas",
+     "viaFrequenciaTexto": "IV lento em infusão de 30 minutos, a cada 3 semanas",
      "nota": "Cinco aplicações IV lento de 30 minutos a cada 3 semanas, conforme o Bretas.",
      "simulavel": true,
      "tipo": "dose"
@@ -5438,7 +5438,7 @@
      "contexto": "Hipomagnesemia, reposição em 24 h",
      "doseMinima": "0,75 mEq/kg",
      "doseMaxima": "1 mEq/kg",
-     "viaFrequenciaTexto": "IV em período de 24 h",
+     "viaFrequenciaTexto": "IV em infusão em soro durante 24 horas",
      "nota": "Reposição ao longo de 24 h, sem simulação de bolus.",
      "simulavel": false,
      "tipo": "protocolo"
@@ -12754,7 +12754,7 @@
      "contexto": "Redução da cardiotoxicidade da doxorrubicina",
      "doseMinima": "10 vezes a dose da doxorrubicina",
      "doseMaxima": "10 vezes a dose da doxorrubicina",
-     "viaFrequenciaTexto": "IV dose única",
+     "viaFrequenciaTexto": "IV em infusão de 5 a 10 minutos, dose única",
      "nota": "Bretas CAN dose 10 vezes a da doxorrubicina IV em 5 a 10 minutos, doxorrubicina até 10 minutos depois.",
      "simulavel": false,
      "tipo": "dose"
@@ -19825,7 +19825,7 @@
      "contexto": "Linfomas, sarcomas de tecido mole e melanomas",
      "doseMinima": "800 mg/m²",
      "doseMaxima": "1.000 mg/m²",
-     "viaFrequenciaTexto": "IV a cada 2 a 3 semanas",
+     "viaFrequenciaTexto": "IV em gotejamento lento em 4 a 8 horas, a cada 2 a 3 semanas",
      "nota": "Dose principal da entrada. Conferência registrada: OK: Bretas 5ª ed. p. 140",
      "simulavel": false,
      "tipo": "dose"
@@ -19930,7 +19930,7 @@
      "doseMinima": "1,5 ml/kg",
      "doseMaxima": "4 ml/kg",
      "viaFrequenciaTexto": "IV dose única",
-     "nota": "Dose principal da entrada. Conferência registrada: OK: Bretas 5ª ed. p. 262",
+     "nota": "Bretas p. 262: dose inicial IV em um minuto, seguida de infusão de 0,25 ml/kg/min por 60 minutos.",
      "simulavel": true,
      "tipo": "dose"
     }
@@ -20080,7 +20080,7 @@
      "contexto": "Tratamento experimental de carcinomas",
      "doseMinima": "45 mg/m²",
      "doseMaxima": "900 mg/m²",
-     "viaFrequenciaTexto": "IV a cada 7-14 dias",
+     "viaFrequenciaTexto": "IV lento em infusão de 30 a 60 minutos, a cada 7-14 dias",
      "nota": "Dose principal da entrada. Conferência registrada: OK: Bretas 5ª ed. p. 215",
      "simulavel": false,
      "tipo": "dose"
@@ -20496,7 +20496,7 @@
      "contexto": "Finalidade pendente, verbete incompatível com pamidronato",
      "doseMinima": "0,4 mg/kg",
      "doseMaxima": "0,8 mg/kg",
-     "viaFrequenciaTexto": "IV não informada na fonte",
+     "viaFrequenciaTexto": "IV diluídos em 250 ml de solução fisiológica, aplicados em 15 a 30 minutos",
      "nota": "Dose principal da entrada. Conferência registrada: Bretas 5ª ed. p. 316: pendente de leitura, Confirmar indicação e classe: o verbete impresso descreve antineoplásico antimicrotúbulos, incompatível com pamidronato; dose e apresentações conferidas na imagem da p. 316.",
      "simulavel": false,
      "tipo": "dose"
@@ -23608,7 +23608,7 @@
      "doseMinima": "0,25 mg/kg",
      "doseMaxima": "0,5 mg/kg",
      "viaFrequenciaTexto": "IV, dose única",
-     "nota": "Dose principal da entrada. OK: Bretas 5ª ed. p. 178",
+     "nota": "Bretas p. 178: IV em 2 a 5 minutos, seguidos de infusão de 0,01 a 0,2 mg/kg/minuto, dose máxima total de 0,5 mg/kg.",
      "simulavel": true,
      "tipo": "dose"
     }
@@ -23673,7 +23673,7 @@
      "contexto": "Linfomas, sarcomas de tecido mole e melanomas",
      "doseMinima": "800 mg/m²",
      "doseMaxima": "1.000 mg/m²",
-     "viaFrequenciaTexto": "IV, a cada 2 a 3 semanas",
+     "viaFrequenciaTexto": "IV em gotejamento lento em 4 a 8 horas, a cada 2 a 3 semanas",
      "nota": "Dose principal da entrada. OK: Bretas 5ª ed. p. 140",
      "simulavel": false,
      "tipo": "dose"
