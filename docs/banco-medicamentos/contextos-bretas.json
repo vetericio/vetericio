@@ -1,0 +1,526 @@
+{
+  "data": "2026-12-24",
+  "fonte": "Exemplar do Guia Terapêutico Veterinário, 5ª edição, fornecido pelo proprietário. Conferência visual das páginas impressas. Contextos resumidos; não constitui validação clínica.",
+  "registros": [
+    {
+      "principio_ativo": "Alfaxalona",
+      "especie": "cão",
+      "pagina_impressa": 37,
+      "pagina_pdf": 33,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 37 (PDF p. 33)",
+      "opcoes": [
+        {
+          "contexto": "Indução anestésica",
+          "doseMinima": "2,2 mg/kg",
+          "doseMaxima": "2,2 mg/kg",
+          "viaFrequenciaTexto": "IV lento, 60 segundos",
+          "nota": "Titulação conforme profundidade anestésica e monitoração.",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Manutenção anestésica",
+          "doseMinima": "1,5 mg/kg",
+          "doseMaxima": "1,5 mg/kg",
+          "viaFrequenciaTexto": "IV bolus, geralmente a cada 10 minutos",
+          "nota": "Dose complementar, respeitar limite acumulado informado.",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Limite acumulado da manutenção",
+          "doseMinima": "12 mg/kg",
+          "doseMaxima": "12 mg/kg",
+          "viaFrequenciaTexto": "Limite total; não é dose por aplicação",
+          "nota": "Não selecionar nem calcular como dose individual.",
+          "simulavel": false,
+          "tipo": "limite"
+        }
+      ],
+      "alerta": "A extração anterior tratava o limite acumulado como dose. Corrigido na visualização."
+    },
+    {
+      "principio_ativo": "Alfaxalona",
+      "especie": "gato",
+      "pagina_impressa": 37,
+      "pagina_pdf": 33,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 37 (PDF p. 33)",
+      "opcoes": [
+        {
+          "contexto": "Indução anestésica",
+          "doseMinima": "4 mg/kg",
+          "doseMaxima": "4 mg/kg",
+          "viaFrequenciaTexto": "IV lento, 60 segundos",
+          "nota": "Titulação conforme profundidade anestésica e monitoração.",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Manutenção anestésica",
+          "doseMinima": "1 mg/kg",
+          "doseMaxima": "2 mg/kg",
+          "viaFrequenciaTexto": "IV bolus",
+          "nota": "Dose adicional; intervalo não especificado no trecho.",
+          "simulavel": true,
+          "tipo": "dose"
+        }
+      ],
+      "alerta": ""
+    },
+    {
+      "principio_ativo": "Cetamina",
+      "especie": "cão",
+      "pagina_impressa": 107,
+      "pagina_pdf": 103,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 107 (PDF p. 103)",
+      "opcoes": [
+        {
+          "contexto": "Indução geral, após diazepam",
+          "doseMinima": "10 mg/kg",
+          "doseMaxima": "10 mg/kg",
+          "viaFrequenciaTexto": "IV",
+          "nota": "Protocolo combinado; o livro estabelece ajuste de todos os componentes em cães acima de 22,5 kg. Não calcular sem o protocolo completo.",
+          "simulavel": false,
+          "tipo": "protocolo"
+        },
+        {
+          "contexto": "Associação com midazolam",
+          "doseMinima": "6,6 mg/kg",
+          "doseMaxima": "11 mg/kg",
+          "viaFrequenciaTexto": "IM",
+          "nota": "Protocolo combinado; conferir condições e ajuste de peso na fonte.",
+          "simulavel": false,
+          "tipo": "protocolo"
+        },
+        {
+          "contexto": "Associação com xilazina, primeiro esquema",
+          "doseMinima": "22 mg/kg",
+          "doseMaxima": "22 mg/kg",
+          "viaFrequenciaTexto": "IM",
+          "nota": "Protocolo combinado; respeitar sequência e ajuste de peso.",
+          "simulavel": false,
+          "tipo": "protocolo"
+        },
+        {
+          "contexto": "Associação com xilazina, segundo esquema",
+          "doseMinima": "11 mg/kg",
+          "doseMaxima": "11 mg/kg",
+          "viaFrequenciaTexto": "IM",
+          "nota": "Protocolo combinado; respeitar sequência e ajuste de peso.",
+          "simulavel": false,
+          "tipo": "protocolo"
+        }
+      ],
+      "alerta": "A extração anterior misturava doses de diazepam, midazolam, xilazina e de outra espécie. Não são doses de cetamina canina."
+    },
+    {
+      "principio_ativo": "Cetamina",
+      "especie": "gato",
+      "pagina_impressa": 108,
+      "pagina_pdf": 104,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 108 (PDF p. 104)",
+      "opcoes": [
+        {
+          "contexto": "Contenção",
+          "doseMinima": "11 mg/kg",
+          "doseMaxima": "11 mg/kg",
+          "viaFrequenciaTexto": "IM",
+          "nota": "",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Analgesia",
+          "doseMinima": "0,1 mg/kg",
+          "doseMaxima": "1 mg/kg",
+          "viaFrequenciaTexto": "IM / SC, a cada 4 a 6 horas",
+          "nota": "",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Anestesia",
+          "doseMinima": "2 mg/kg",
+          "doseMaxima": "4 mg/kg",
+          "viaFrequenciaTexto": "IV",
+          "nota": "",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Anestesia",
+          "doseMinima": "22 mg/kg",
+          "doseMaxima": "33 mg/kg",
+          "viaFrequenciaTexto": "IM",
+          "nota": "",
+          "simulavel": true,
+          "tipo": "dose"
+        }
+      ],
+      "alerta": "Vias corrigidas pela linha FEL da página 108, sem importar vias de outras espécies."
+    },
+    {
+      "principio_ativo": "Meloxicam",
+      "especie": "cão",
+      "pagina_impressa": 274,
+      "pagina_pdf": 270,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 274 (PDF p. 270)",
+      "opcoes": [
+        {
+          "contexto": "Dose inicial de tratamento",
+          "doseMinima": "0,2 mg/kg",
+          "doseMaxima": "0,2 mg/kg",
+          "viaFrequenciaTexto": "IV / SC / VO, início",
+          "nota": "",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Manutenção do tratamento",
+          "doseMinima": "0,1 mg/kg",
+          "doseMaxima": "0,1 mg/kg",
+          "viaFrequenciaTexto": "VO - SID",
+          "nota": "",
+          "simulavel": true,
+          "tipo": "dose"
+        }
+      ],
+      "alerta": "Referência bibliográfica; conferir apresentação e bula específica."
+    },
+    {
+      "principio_ativo": "Meloxicam",
+      "especie": "gato",
+      "pagina_impressa": 275,
+      "pagina_pdf": 271,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 275 (PDF p. 271)",
+      "opcoes": [
+        {
+          "contexto": "Dose inicial de tratamento",
+          "doseMinima": "0,1 mg/kg",
+          "doseMaxima": "0,1 mg/kg",
+          "viaFrequenciaTexto": "SC / VO, início",
+          "nota": "",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Manutenção do tratamento",
+          "doseMinima": "0,05 mg/kg",
+          "doseMaxima": "0,05 mg/kg",
+          "viaFrequenciaTexto": "A cada 24 horas; via não explicitada separadamente no trecho",
+          "nota": "Não inferir a via a partir de apresentação.",
+          "simulavel": false,
+          "tipo": "protocolo"
+        },
+        {
+          "contexto": "Alternativa de dose única",
+          "doseMinima": "0,3 mg/kg",
+          "doseMaxima": "0,3 mg/kg",
+          "viaFrequenciaTexto": "Dose única; via não informada neste trecho",
+          "nota": "Confirmar apresentação, via e bula específica antes de qualquer uso.",
+          "simulavel": false,
+          "tipo": "protocolo"
+        }
+      ],
+      "alerta": ""
+    },
+    {
+      "principio_ativo": "Prednisolona",
+      "especie": "cão",
+      "pagina_impressa": 335,
+      "pagina_pdf": 332,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 335 (PDF p. 332)",
+      "opcoes": [
+        {
+          "contexto": "Alergia",
+          "doseMinima": "0,5 mg/kg",
+          "doseMaxima": "1 mg/kg",
+          "viaFrequenciaTexto": "IM / VO - BID",
+          "nota": "",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Imunossupressão",
+          "doseMinima": "2 mg/kg",
+          "doseMaxima": "2 mg/kg",
+          "viaFrequenciaTexto": "IM / VO - BID",
+          "nota": "",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Tratamento prolongado",
+          "doseMinima": "0,5 mg/kg",
+          "doseMaxima": "2 mg/kg",
+          "viaFrequenciaTexto": "VO, manhãs alternadas",
+          "nota": "",
+          "simulavel": true,
+          "tipo": "dose"
+        }
+      ],
+      "alerta": "Número de página impresso conferido: 335, não 336 como antes."
+    },
+    {
+      "principio_ativo": "Prednisolona",
+      "especie": "gato",
+      "pagina_impressa": 335,
+      "pagina_pdf": 332,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 335 (PDF p. 332)",
+      "opcoes": [
+        {
+          "contexto": "Alergia",
+          "doseMinima": "1 mg/kg",
+          "doseMaxima": "1 mg/kg",
+          "viaFrequenciaTexto": "IM / VO - BID",
+          "nota": "",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Imunossupressão",
+          "doseMinima": "3 mg/kg",
+          "doseMaxima": "3 mg/kg",
+          "viaFrequenciaTexto": "IM / VO - BID",
+          "nota": "",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Tratamento prolongado",
+          "doseMinima": "2 mg/kg",
+          "doseMaxima": "4 mg/kg",
+          "viaFrequenciaTexto": "VO, noites alternadas",
+          "nota": "",
+          "simulavel": true,
+          "tipo": "dose"
+        }
+      ],
+      "alerta": "Número de página impresso conferido: 335, não 336 como antes."
+    },
+    {
+      "principio_ativo": "Dexametasona Injetável",
+      "especie": "cão",
+      "pagina_impressa": 149,
+      "pagina_pdf": 145,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 149 (PDF p. 145)",
+      "opcoes": [
+        {
+          "contexto": "Ação anti-inflamatória",
+          "doseMinima": "0,07 mg/kg",
+          "doseMaxima": "0,14 mg/kg",
+          "viaFrequenciaTexto": "IV / IM - SID",
+          "nota": "A fonte geral inclui VO; esta ficha é injetável.",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Choque, esquema de referência histórica",
+          "doseMinima": "2 mg/animal",
+          "doseMaxima": "5 mg/animal",
+          "viaFrequenciaTexto": "IV",
+          "nota": "Não é mg/kg. Não calcular automaticamente; confirmar indicação atual.",
+          "simulavel": false,
+          "tipo": "protocolo"
+        }
+      ],
+      "alerta": ""
+    },
+    {
+      "principio_ativo": "Dexametasona Injetável",
+      "especie": "gato",
+      "pagina_impressa": 149,
+      "pagina_pdf": 145,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 149 (PDF p. 145)",
+      "opcoes": [
+        {
+          "contexto": "Ação anti-inflamatória",
+          "doseMinima": "0,14 mg/kg",
+          "doseMaxima": "0,28 mg/kg",
+          "viaFrequenciaTexto": "IV / IM - SID",
+          "nota": "A fonte geral inclui VO; esta ficha é injetável.",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Choque, limite de referência histórica",
+          "doseMinima": "2,5 mg/animal",
+          "doseMaxima": "2,5 mg/animal",
+          "viaFrequenciaTexto": "IV, até o limite indicado",
+          "nota": "Limite absoluto por animal; não dose automática.",
+          "simulavel": false,
+          "tipo": "limite"
+        }
+      ],
+      "alerta": ""
+    },
+    {
+      "principio_ativo": "Furosemida Injetável",
+      "especie": "cão",
+      "pagina_impressa": 213,
+      "pagina_pdf": 209,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 213 (PDF p. 209)",
+      "opcoes": [
+        {
+          "contexto": "Esquema diurético geral",
+          "doseMinima": "2,5 mg/kg",
+          "doseMaxima": "5 mg/kg",
+          "viaFrequenciaTexto": "IV / IM, uma ou duas aplicações ao dia",
+          "nota": "Se duas, o livro especifica intervalo de 6 a 8 horas. A entrada geral também inclui VO, excluída nesta ficha.",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Edema pulmonar, limite de referência",
+          "doseMinima": "8 mg/kg",
+          "doseMaxima": "8 mg/kg",
+          "viaFrequenciaTexto": "IV / IM, até esse valor a cada 1 a 2 horas",
+          "nota": "Não tratar como dose fixa nem automatizar manejo de emergência.",
+          "simulavel": false,
+          "tipo": "limite"
+        }
+      ],
+      "alerta": ""
+    },
+    {
+      "principio_ativo": "Furosemida Injetável",
+      "especie": "gato",
+      "pagina_impressa": 213,
+      "pagina_pdf": 209,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 213 (PDF p. 209)",
+      "opcoes": [
+        {
+          "contexto": "Esquema diurético geral",
+          "doseMinima": "2,5 mg/kg",
+          "doseMaxima": "5 mg/kg",
+          "viaFrequenciaTexto": "IV / IM, uma ou duas aplicações ao dia",
+          "nota": "Se duas, o livro especifica intervalo de 6 a 8 horas. A entrada geral também inclui VO, excluída nesta ficha.",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Edema pulmonar, limite de referência",
+          "doseMinima": "8 mg/kg",
+          "doseMaxima": "8 mg/kg",
+          "viaFrequenciaTexto": "IV / IM, até esse valor a cada 1 a 2 horas",
+          "nota": "Não tratar como dose fixa nem automatizar manejo de emergência.",
+          "simulavel": false,
+          "tipo": "limite"
+        }
+      ],
+      "alerta": ""
+    },
+    {
+      "principio_ativo": "Dexmedetomidina",
+      "especie": "cão",
+      "pagina_impressa": 150,
+      "pagina_pdf": 146,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 150 (PDF p. 146)",
+      "opcoes": [
+        {
+          "contexto": "Sedação e analgesia",
+          "doseMinima": "375 mcg/m²",
+          "doseMaxima": "375 mcg/m²",
+          "viaFrequenciaTexto": "IV",
+          "nota": "Unidade por superfície corporal, não mg/kg.",
+          "simulavel": false,
+          "tipo": "protocolo"
+        },
+        {
+          "contexto": "Sedação e analgesia",
+          "doseMinima": "500 mcg/m²",
+          "doseMaxima": "500 mcg/m²",
+          "viaFrequenciaTexto": "IM",
+          "nota": "Unidade por superfície corporal, não mg/kg.",
+          "simulavel": false,
+          "tipo": "protocolo"
+        },
+        {
+          "contexto": "Pré-anestesia",
+          "doseMinima": "175 mcg/m²",
+          "doseMaxima": "375 mcg/m²",
+          "viaFrequenciaTexto": "IM",
+          "nota": "Unidade por superfície corporal, não mg/kg.",
+          "simulavel": false,
+          "tipo": "protocolo"
+        }
+      ],
+      "alerta": ""
+    },
+    {
+      "principio_ativo": "Dexmedetomidina",
+      "especie": "gato",
+      "pagina_impressa": 150,
+      "pagina_pdf": 146,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 150 (PDF p. 146)",
+      "opcoes": [
+        {
+          "contexto": "Sedação e analgesia",
+          "doseMinima": "40 mcg/kg",
+          "doseMaxima": "40 mcg/kg",
+          "viaFrequenciaTexto": "IM",
+          "nota": "Referência bibliográfica; verificar protocolo e monitorização.",
+          "simulavel": true,
+          "tipo": "dose"
+        }
+      ],
+      "alerta": ""
+    },
+    {
+      "principio_ativo": "Propofol",
+      "especie": "cão",
+      "pagina_impressa": 342,
+      "pagina_pdf": 339,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 342 (PDF p. 339)",
+      "opcoes": [
+        {
+          "contexto": "Indução anestésica",
+          "doseMinima": "7,5 mg/kg",
+          "doseMaxima": "7,5 mg/kg",
+          "viaFrequenciaTexto": "IV",
+          "nota": "Referência bibliográfica; titulação clínica e monitoração indispensáveis.",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Manutenção anestésica",
+          "doseMinima": "3,2 mg/kg",
+          "doseMaxima": "3,2 mg/kg",
+          "viaFrequenciaTexto": "IV",
+          "nota": "Não confundir dose com taxa de infusão; intervalo não especificado.",
+          "simulavel": true,
+          "tipo": "dose"
+        }
+      ],
+      "alerta": "Página impressa 342, não 343."
+    },
+    {
+      "principio_ativo": "Propofol",
+      "especie": "gato",
+      "pagina_impressa": 342,
+      "pagina_pdf": 339,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 342 (PDF p. 339)",
+      "opcoes": [
+        {
+          "contexto": "Indução anestésica",
+          "doseMinima": "8 mg/kg",
+          "doseMaxima": "13 mg/kg",
+          "viaFrequenciaTexto": "IV",
+          "nota": "Referência bibliográfica; titulação clínica e monitoração indispensáveis.",
+          "simulavel": true,
+          "tipo": "dose"
+        },
+        {
+          "contexto": "Manutenção anestésica",
+          "doseMinima": "1,1 mg/kg",
+          "doseMaxima": "4,4 mg/kg",
+          "viaFrequenciaTexto": "IV",
+          "nota": "Não confundir dose com taxa de infusão; intervalo não especificado.",
+          "simulavel": true,
+          "tipo": "dose"
+        }
+      ],
+      "alerta": "Página impressa 342, não 343."
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import { evidenciasApresentacoes } from "./bulario-apresentacoes-oficiais";
+import { revisaoContexto } from "./bulario-contextos";
 
 /**
  * Cards de medicamentos do Bulário ORICSE, padrão aprovado pelo Fabrício
@@ -77,7 +78,7 @@ export function topicos(texto: string): string[] {
     .replace(/concomitantemente/gi, "junto")
     .replace(/concomitante/gi, "junto")
     .trim();
-  if (!limpo) return ["não informado na fonte"];
+  if (!limpo) return ["Não documentado nesta ficha. Consulte a referência."];
   return limpo
     .split(";")
     .map((parte) => parte.trim())
@@ -267,7 +268,9 @@ export function referenciasCard(registro: MedicamentoCard): ReferenciaCard[] {
       referencias.set(texto, { texto, papeis: [papel], ...(href ? { href } : {}) });
     }
   }
-  adicionar(registro.fonte_dose_principal, "Dose principal");
+  const revisao = revisaoContexto(registro.principio_ativo, registro.especie);
+  adicionar(registro.fonte_dose_principal, revisao ? "Referência anterior" : "Dose principal");
+  if (revisao) adicionar(revisao.fonte, "Contextos conferidos na página impressa");
   adicionar(registro.fonte_url, "Ficha");
   adicionar(registro.fonte_complementar_url, "Complementar");
   adicionar(registro.fonte_apresentacoes, "Apresentações");
@@ -279,9 +282,9 @@ export function referenciasCard(registro: MedicamentoCard): ReferenciaCard[] {
       adicionar(anterior[1], `Opção ${indice + 1} (histórico)`);
     } else {
       const separador = parte.indexOf(": ");
-      if (separador > 0) adicionar(parte.slice(0, separador), `Opção ${indice + 1}`);
+      if (separador > 0) adicionar(parte.slice(0, separador), revisao ? "Extração anterior" : `Opção ${indice + 1}`);
       else for (const opcao of opcoesDose({ ...registro, doses_alternativas: parte })) {
-        adicionar(opcao.fonte, `Opção ${indice + 1}`);
+        adicionar(opcao.fonte, revisao ? "Extração anterior" : `Opção ${indice + 1}`);
       }
     }
   }
@@ -442,6 +445,47 @@ export function opcoesDose(
       bretas: /^Bretas/i.test(parteOriginal),
     };
   });
+}
+
+export type OpcaoContextualizada = OpcaoDose & {
+  contexto: string;
+  nota: string;
+  tipo: "dose" | "limite" | "protocolo" | "pendente";
+  simulavel: boolean;
+};
+
+/** A leitura visual da página substitui somente as opções do Bretas daquela espécie.
+ * Valores de outras fontes são mantidos como histórico, sem cálculo.
+ * Sem revisão explícita, nenhuma indicação é inferida da classe ou da posologia geral.
+ */
+export function opcoesDoseContextualizadas(registro: MedicamentoCard): {
+  opcoes: OpcaoContextualizada[];
+  alerta: string;
+} {
+  const anterior = opcoesDose(registro);
+  const revisao = revisaoContexto(registro.principio_ativo, registro.especie);
+  const pendente = (o: OpcaoDose): OpcaoContextualizada => ({
+    ...o,
+    contexto: "Finalidade ainda não conferida",
+    nota: "Registro anterior. Não usar como dose de tratamento.",
+    tipo: "pendente",
+    simulavel: false,
+  });
+  if (!revisao) {
+    const distintas = [...new Map(anterior.map((o) => [
+      [o.doseMinima, o.doseMaxima, o.viaFrequenciaTexto].join("\u0000"), o,
+    ])).values()];
+    return { opcoes: distintas.map(pendente), alerta: "A indicação específica de cada dose aguarda revisão da fonte." };
+  }
+  return {
+    opcoes: [
+      ...revisao.opcoes.map((o): OpcaoContextualizada => ({
+        ...o, fonte: revisao.fonte, bretas: true,
+      })),
+      ...anterior.filter((o) => !o.bretas).map(pendente),
+    ],
+    alerta: revisao.alerta,
+  };
 }
 
 /**
