@@ -25,11 +25,11 @@ const docs = JSON.parse(
   readFileSync("docs/banco-medicamentos/medicamentos.json", "utf8"),
 ) as MedicamentoCard[];
 
-assert.equal(registros.length, 657);
+assert.equal(registros.length, 1213);
 assert.deepEqual(registros, docs);
-assert.equal(filtrarCards(registros, "", "canino").length, 340);
-assert.equal(filtrarCards(registros, "", "felino").length, 317);
-assert.equal(filtrarCards(registros, "", "todos").length, 657);
+assert.equal(filtrarCards(registros, "", "canino").length, 649);
+assert.equal(filtrarCards(registros, "", "felino").length, 564);
+assert.equal(filtrarCards(registros, "", "todos").length, 1213);
 assert.ok(filtrarCards(registros, "meloxicam", "felino").length >= 1);
 assert.ok(filtrarCards(registros, "Flamavet", "todos").length >= 1);
 // Ordem alfabética por princípio ativo, sem acento, em todos os filtros.
@@ -220,6 +220,21 @@ assert.ok(maroC.oficiais.some(x => x.marca === "Marovet"));
 assert.ok(!maroC.conflitos.some(x => x.marca === "Marovet"));
 assert.ok(!maroG.oficiais.some(x => x.marca === "Marovet"));
 assert.ok(maroG.marcasOcultas.has("marovet"));
+assert.ok(filtrarCards(registros, "Marovet", "canino").some(x => x.principio_ativo === "Maropitant Injetável"));
+assert.ok(!filtrarCards(registros, "Marovet", "felino").some(x => x.principio_ativo === "Maropitant Injetável"));
+for (const especie of ["canino", "felino"] as const) {
+  assert.ok(!filtrarCards(registros, "Diurix", especie).some(x => x.principio_ativo === "Furosemida Oral"));
+  assert.ok(!filtrarCards(registros, "Cort-Trat", especie).some(x => x.principio_ativo === "Prednisolona"));
+  assert.ok(!filtrarCards(registros, "Agemoxi", especie).some(x => x.principio_ativo === "Amoxicilina"));
+}
+for (const especie of ["cão", "gato"]) {
+  const registro = registros.find(x => x.principio_ativo === "Maropitant Injetável" && x.especie === especie)!;
+  const markup = renderToStaticMarkup(createElement(BularioCard, { registro }));
+  assert.equal(markup.includes("<b>Marovet</b>"), especie === "cão");
+  assert.equal(markup.includes("Revisão: Marovet."), especie === "gato");
+  assert.ok(referenciasCard(registro).some(x => x.texto === "https://botupharmapet.com.br/marovet/" && x.papeis.some(p => p === (especie === "cão" ? "Apresentação Marovet" : "Revisão de identidade: Marovet"))));
+}
+
 assert.ok(maroG.marcasOcultas.has("cerenia injetável"));
 assert.ok(evidenciasApresentacoes("Peróxido de Benzoíla 2,5%", "cão").oficiais.some(x => x.marca === "Sanadog"));
 assert.ok(evidenciasApresentacoes("Peróxido de Benzoíla 2,5%", "gato").marcasOcultas.has("sanadog"));
@@ -291,5 +306,5 @@ assert.ok(cardSource.includes('className="grid grid-cols-1 gap-2"'));
 
 
 console.log(
-  `OK: 657 cards, 340 caninos e 317 felinos, seletor, busca, formato VO - BID / SC - TID, seleção de dose com Bretas em ${comAlternativas.length} registros, uso clínico bloqueado.`,
+  `OK: 1213 cards, 649 caninos e 564 felinos, seletor, busca, formato VO - BID / SC - TID, seleção de dose com Bretas em ${comAlternativas.length} registros, uso clínico bloqueado.`,
 );

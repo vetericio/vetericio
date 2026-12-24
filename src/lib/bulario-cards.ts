@@ -66,8 +66,12 @@ export function filtrarCards(
   return ordenados.filter((r) => {
     if (especie !== "todos" && especieDoCard(r) !== especie) return false;
     if (!busca) return true;
-    const marcasOficiais = evidenciasApresentacoes(r.principio_ativo, r.especie).oficiais.map((item) => item.marca).join(" ");
-    const alvo = semAcento(`${r.principio_ativo} ${r.nomes_comerciais} ${r.classe_terapeutica} ${marcasOficiais}`);
+    const { oficiais, marcasOcultas } = evidenciasApresentacoes(r.principio_ativo, r.especie);
+    const marcasOficiais = oficiais.map((item) => item.marca).join(" ");
+    const marcasHistoricas = r.nomes_comerciais.split(";")
+      .filter((marca) => !marcasOcultas.has(marca.trim().toLowerCase()))
+      .join(" ");
+    const alvo = semAcento(`${r.principio_ativo} ${marcasHistoricas} ${r.classe_terapeutica} ${marcasOficiais}`);
     return busca.split(/\s+/).every((parte) => alvo.includes(parte));
   });
 }
@@ -273,7 +277,8 @@ export function referenciasCard(registro: MedicamentoCard): ReferenciaCard[] {
   if (revisao) adicionar(revisao.fonte, "Contextos conferidos na página impressa");
   adicionar(registro.fonte_url, "Ficha");
   adicionar(registro.fonte_complementar_url, "Complementar");
-  adicionar(registro.fonte_apresentacoes, "Apresentações");
+  const { oficiais, conflitos } = evidenciasApresentacoes(registro.principio_ativo, registro.especie);
+  adicionar(registro.fonte_apresentacoes, conflitos.length ? "Apresentações anteriores (revisão de identidade)" : "Apresentações");
   adicionar(registro.fonte_legada_url, "Histórico não validado");
   adicionar(registro.registro_mapa_bula, "Registro informado na bula");
   for (const [indice, parte] of (registro.doses_alternativas ?? "").split("||").map((v) => v.trim()).filter(Boolean).entries()) {
@@ -291,7 +296,6 @@ export function referenciasCard(registro: MedicamentoCard): ReferenciaCard[] {
   if (/^OK:|^DIVERGENCIA:|^Bretas/i.test(registro.dose_conferida ?? "")) {
     adicionar(registro.dose_conferida, "Conferência registrada (histórico)");
   }
-  const { oficiais, conflitos } = evidenciasApresentacoes(registro.principio_ativo, registro.especie);
   for (const item of oficiais) {
     adicionar(item.fonte_url, `Apresentação ${item.marca}`);
     adicionar(item.fonte_complementar_url, `Complementar ${item.marca}`);

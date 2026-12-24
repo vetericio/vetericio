@@ -388,7 +388,7 @@ export function BularioCards() {
       <p aria-live="polite" className="text-sm font-semibold text-slate-700">
         {registros === null
           ? "Carregando cards..."
-          : `${filtrados.length} ${filtrados.length === 1 ? "card visível" : "cards visíveis"}`}
+          : `${filtrados.length} ${filtrados.length === 1 ? "encontrado" : "encontrados"} · mostrando ${Math.min(limite, filtrados.length)}`}
       </p>
 
       {registros !== null && filtrados.length === 0 ? (
