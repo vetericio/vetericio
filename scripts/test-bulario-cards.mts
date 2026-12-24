@@ -14,6 +14,7 @@ import {
   opcoesDose,
   opcoesDoseContextualizadas,
   referenciasCard,
+  selecaoPorObjetivo,
   viaFrequencia,
   type MedicamentoCard,
 } from "../src/lib/bulario-cards";
@@ -276,7 +277,8 @@ const alfMarkup = renderToStaticMarkup(createElement(BularioCard, { registro: po
 assert.ok(alfMarkup.includes("LIMITE, NÃO É DOSE"));
 assert.ok(alfMarkup.includes("Indução anestésica"));
 assert.ok(alfMarkup.includes("Manutenção anestésica"));
-assert.ok(!alfMarkup.includes("Peso do animal (kg)"));
+assert.ok(alfMarkup.includes("Peso do animal (kg)"));
+assert.ok(alfMarkup.includes("ESCOLHA A DOSE"));
 assert.ok(!alfMarkup.includes("dose certa"));
 const html = renderToStaticMarkup(createElement(BularioAdminPanel));
 assert.ok(html.includes("Cards de medicamentos"));
@@ -288,7 +290,7 @@ assert.ok(html.includes("Buscar por princípio ou marca"));
 assert.ok(html.includes("Carregando cards"));
 const cardHtml = renderToStaticMarkup(createElement(BularioCard, { registro: meloxicamCanino }));
 for (const texto of ["INDICAÇÕES", "APRESENTAÇÃO", "POSOLOGIA", "CALCULADORA",
-  "Selecione uma finalidade conferida", "Simulação indisponível", "CONTRAINDICAÇÕES", "INTERAÇÕES", "Fontes (", "FINALIDADE DE CADA DOSE"]) {
+  "Peso do animal (kg)", "CONTRAINDICAÇÕES", "INTERAÇÕES", "Fontes (", "ESCOLHA A DOSE"]) {
   assert.ok(cardHtml.includes(texto), texto);
 }
 assert.ok(cardHtml.includes('aria-label="Posologia e calculadora"'));
@@ -306,6 +308,51 @@ const cardSource = readFileSync("src/components/admin/BularioCards.tsx", "utf8")
 assert.ok(cardSource.includes('className="grid grid-cols-1 gap-2"'));
 
 
+// Regra de objetivo único, pedido do Fabrício em 24/12/2026.
+let autoSelecionados = 0;
+let comSeletor = 0;
+let autoComCalculadora = 0;
+for (const r of registros) {
+  const { opcoes } = opcoesDoseContextualizadas(r);
+  const selecao = selecaoPorObjetivo(r, opcoes);
+  const padrao = opcoes[selecao.indicePadrao];
+  assert.ok(padrao, r.principio_ativo);
+  if (selecao.mostrarSeletor) {
+    comSeletor += 1;
+    assert.ok(selecao.objetivos.length > 1, r.principio_ativo);
+  } else {
+    autoSelecionados += 1;
+    assert.equal(selecao.objetivos.length, 1, r.principio_ativo);
+    if (padrao.tipo === "dose" && padrao.simulavel) autoComCalculadora += 1;
+  }
+  // Bretas principal selecionada por padrão quando há dose simulável do Bretas.
+  if (opcoes.some((o) => o.bretas && o.tipo === "dose" && o.simulavel)) {
+    assert.ok(padrao.bretas && padrao.tipo === "dose" && padrao.simulavel, `${r.principio_ativo}: padrão não é Bretas simulável`);
+  }
+}
+assert.equal(autoSelecionados, 875);
+assert.equal(comSeletor, 338);
+assert.equal(autoComCalculadora, 497);
+// Objetivo único: sem seletor, calculadora liberada, sem aviso de seleção.
+const dipirona = porNome("Dipirona (Metamizol)", "cão");
+const dipironaHtml = renderToStaticMarkup(createElement(BularioCard, { registro: dipirona }));
+assert.ok(!dipironaHtml.includes("ESCOLHA A DOSE"));
+assert.ok(dipironaHtml.includes("Peso do animal (kg)"));
+assert.ok(!dipironaHtml.includes("Selecione uma finalidade"));
+assert.ok(!dipironaHtml.includes("Simulação indisponível"));
+// Mesmo objetivo com duas doses do Bretas: principal auto selecionada, sem seletor.
+const urso = porNome("Ácido Ursodesoxicólico", "cão");
+const ursoSelecao = selecaoPorObjetivo(urso, opcoesDoseContextualizadas(urso).opcoes);
+assert.equal(ursoSelecao.mostrarSeletor, false);
+assert.equal(opcoesDoseContextualizadas(urso).opcoes[ursoSelecao.indicePadrao].doseMinima, "15 mg/kg");
+const ursoHtml = renderToStaticMarkup(createElement(BularioCard, { registro: urso }));
+assert.ok(!ursoHtml.includes("ESCOLHA A DOSE"));
+assert.ok(ursoHtml.includes("Peso do animal (kg)"));
+// Mais de um objetivo: seletor ESCOLHA A DOSE, Bretas já selecionada.
+assert.ok(cardHtml.includes("SELECIONADA"));
+assert.ok(!cardHtml.includes("Selecione uma finalidade"));
+
+
 console.log(
-  `OK: 1213 cards, 649 caninos e 564 felinos, seletor, busca, formato VO - BID / SC - TID, seleção de dose com Bretas em ${comAlternativas.length} registros, uso clínico bloqueado.`,
+  `OK: 1213 cards, 649 caninos e 564 felinos, seletor, busca, formato VO - BID / SC - TID, seleção de dose com Bretas em ${comAlternativas.length} registros, uso clínico bloqueado, objetivo único auto selecionado em ${autoSelecionados} e seletor em ${comSeletor}.`,
 );
