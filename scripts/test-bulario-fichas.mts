@@ -98,7 +98,7 @@ assert.equal(calcularSimulacao({ ...associacao, doseEscolhida: "25,1" }), null);
 assert.equal(calcularSimulacao({ ...associacao, doseEscolhida: "12,4" }), null);
 for (const p of BULARIO) {
   assert.ok(!p.referenciaPublica);
-  const html = renderToStaticMarkup(createElement(BularioFicha, { produto: p, voltar: () => {} }));
+  const html = renderToStaticMarkup(createElement(BularioFicha, { produto: p }));
   for (const rotulo of [
     "Para que serve",
     "Administração e doses",
@@ -108,18 +108,38 @@ for (const p of BULARIO) {
     "Medicamentos que não pode usar junto",
     "Contraindicações",
     "Fonte oficial",
-    "Voltar à pesquisa",
   ]) {
     assert.ok(html.includes(rotulo), p.id + ": " + rotulo);
   }
   assert.ok(!html.includes("VetSmart"));
+  assert.ok(!html.includes("Abrir ficha completa") && !html.includes("Selecione a apresentação"));
+  for (const a of p.apresentacoes) assert.ok(html.includes(a), p.id + ": apresentação fixa: " + a);
   for (const e of p.especies) {
     const doc = FICHAS_DOCUMENTAIS[p.id]?.[e];
     const calculo = configuracaoCalculo(p.id, e);
-    if (calculo) assert.equal(doc?.status, "documentado");
+    if (calculo) {
+      assert.equal(doc?.status, "documentado");
+      for (const a of calculo.apresentacoes)
+        assert.ok(html.includes(a.rotulo), p.id + ": concentração fixa: " + a.rotulo);
+    }
     if (doc) assert.ok(doc.fonte.startsWith("https://"));
   }
 }
+const produtoClin = BULARIO.find((p) => p.id === "clinbacter")!;
+const duasEspecies = renderToStaticMarkup(createElement(BularioFicha, { produto: produtoClin }));
+assert.ok(duasEspecies.includes('aria-label="Dados para Cão"'));
+assert.ok(duasEspecies.includes('aria-label="Dados para Gato"'));
+const umGato = renderToStaticMarkup(
+  createElement(BularioFicha, { produto: produtoClin, especieFiltro: "Felina" }),
+);
+assert.ok(umGato.includes('aria-label="Dados para Gato"'));
+assert.ok(!umGato.includes('aria-label="Dados para Cão"'));
+assert.ok(
+  umGato.includes("75 mg/comprimido") &&
+    umGato.includes("150 mg/comprimido") &&
+    umGato.includes("300 mg/comprimido"),
+);
+assert.ok(!umGato.includes("Selecione a apresentação"));
 assert.equal(configuracaoCalculo("cerenia-inj", "Felina"), null);
 assert.equal(configuracaoCalculo("doxitrat", "Bovina"), null);
 assert.equal(configuracaoCalculo("prednon", "Canina"), null);
