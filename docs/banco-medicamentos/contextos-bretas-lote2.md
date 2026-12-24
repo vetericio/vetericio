@@ -7,3 +7,7 @@ Foram separados esquemas intermitentes, infusão contínua, pré-anestesia, seda
 A referência complementar de Knapp et al. (1987), https://pubmed.ncbi.nlm.nih.gov/3506619/, documenta toxicidade pulmonar da cisplatina sistêmica em gatos. O esquema histórico de associação não foi oferecido como opção felina. A linha de insulina NPH não explicita gatos; registro felino permanece pendente. Nenhuma equivalência foi inferida de outra espécie.
 
 A revisão clínica das opções, apresentações e cálculo é necessária antes de uso assistencial. Publicação piloto somente no Admin Geral, mediante autorização específica.
+
+## Reconciliação da expansão #492
+
+O arquivo histórico de 1.213 contextos e os demais dados da main permanecem intactos. A expansão contém opções marcadas como simuláveis que não correspondem à revisão visual (por exemplo, butorfanol associado à cisplatina em gato e taxas de infusão sem denominador). O arquivo separado contextos-bretas-revisao-visual.json contém as 35 fichas já conferidas visualmente. Somente esse catálogo pode habilitar a simulação aritmética que já existia nas 16 fichas do primeiro lote; as demais 19 e as 1.178 fichas fora do catálogo visual permanecem bloqueadas. Fontes históricas preservadas e identificadas. As correções de apresentações do #489 foram conciliadas na mesma revisão para não perder as alterações concorrentes.

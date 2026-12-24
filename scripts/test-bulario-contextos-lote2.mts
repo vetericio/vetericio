@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { BularioCard } from "../src/components/admin/BularioCards";
 import { opcoesDoseContextualizadas, referenciasCard, type MedicamentoCard } from "../src/lib/bulario-cards";
 
-const dados = JSON.parse(readFileSync("docs/banco-medicamentos/contextos-bretas.json", "utf8"));
+const dados = JSON.parse(readFileSync("docs/banco-medicamentos/contextos-bretas-revisao-visual.json", "utf8"));
 const base = JSON.parse(readFileSync("src/lib/bulario-medicamentos.json", "utf8")) as MedicamentoCard[];
 const nomes = new Set(["Buprenorfina", "Butorfanol", "Diazepam", "Fentanil", "Metadona", "Midazolam", "Morfina", "Remifentanil", "Insulina Glargina", "Insulina NPH"]);
 const lote = dados.registros.filter((r: { principio_ativo: string }) => nomes.has(r.principio_ativo));
@@ -35,4 +35,14 @@ assert.notEqual(metadona[0].contexto, metadona[1].contexto);
 assert.ok(!metadona.some(o => o.simulavel));
 const nphFelina = opcoesDoseContextualizadas(buscar("Insulina NPH", "gato")).opcoes;
 assert.ok(nphFelina.every(o => o.tipo === "pendente" && !o.simulavel));
+const visualKeys = new Set(dados.registros.map((r: { principio_ativo: string; especie: string }) => r.principio_ativo + ":" + r.especie));
+const historico = JSON.parse(readFileSync("docs/banco-medicamentos/contextos-bretas.json", "utf8"));
+assert.equal(historico.registros.length, 1213);
+assert.equal(visualKeys.size, 35);
+for (const r of base) {
+  if (!visualKeys.has(r.principio_ativo + ":" + r.especie)) {
+    assert.ok(opcoesDoseContextualizadas(r).opcoes.every(o => !o.simulavel && o.tipo === "pendente"), r.principio_ativo);
+  }
+}
+assert.ok(!opcoesDoseContextualizadas(gato).opcoes.some(o => /cisplatina/i.test(o.contexto)));
 console.log("OK: 19 fichas, 40 contextos, fontes, regimes distintos e todas as conversões bloqueadas.");

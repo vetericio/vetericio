@@ -1,4 +1,5 @@
 import dados from "../../docs/banco-medicamentos/contextos-bretas.json";
+import visual from "../../docs/banco-medicamentos/contextos-bretas-revisao-visual.json";
 
 export type RegimeContextualizado = {
   contexto: string;
@@ -7,7 +8,7 @@ export type RegimeContextualizado = {
   viaFrequenciaTexto: string;
   nota: string;
   simulavel: boolean;
-  tipo: "dose" | "limite" | "protocolo";
+  tipo: "dose" | "limite" | "protocolo" | "pendente";
 };
 export type RevisaoContexto = {
   principio_ativo: string;
@@ -21,7 +22,14 @@ export type RevisaoContexto = {
 };
 
 export function revisaoContexto(principio: string, especie: string): RevisaoContexto | undefined {
-  return (dados.registros as RevisaoContexto[]).find(
+  return (visual.registros as RevisaoContexto[]).find(
     (r) => r.principio_ativo === principio && r.especie === especie,
   );
 }
+
+/** Banco histórico ampliado preservado, sem autorização para simular. */
+export function contextoHistorico(principio: string, especie: string): RevisaoContexto | undefined {
+  return (dados.registros as RevisaoContexto[]).find(r => r.principio_ativo === principio && r.especie === especie);
+}
+
+export const totalContextosVisuais = visual.registros.length;

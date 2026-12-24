@@ -1,4 +1,5 @@
 import { ChevronDown, Search } from "lucide-react";
+import { totalContextosVisuais } from "@/lib/bulario-contextos";
 import { evidenciasApresentacoes } from "@/lib/bulario-apresentacoes-oficiais";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -344,6 +345,7 @@ export function BularioCards() {
         Uso clínico bloqueado até revisão do médico-veterinário responsável. Card de referência,
         não é prescrição.
       </p>
+      <p className="text-xs font-semibold text-slate-700">{totalContextosVisuais} fichas com contexto conferido visualmente. Demais fichas aguardam conferência; cálculos bloqueados.</p>
 
       <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Selecionar espécie">
         {botoes.map((botao) => (
@@ -389,7 +391,7 @@ export function BularioCards() {
       <p aria-live="polite" className="text-sm font-semibold text-slate-700">
         {registros === null
           ? "Carregando cards..."
-          : `${filtrados.length} ${filtrados.length === 1 ? "card visível" : "cards visíveis"}`}
+          : `${filtrados.length} ${filtrados.length === 1 ? "encontrado" : "encontrados"} · mostrando ${Math.min(limite, filtrados.length)}`}
       </p>
 
       {registros !== null && filtrados.length === 0 ? (

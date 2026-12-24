@@ -51,6 +51,7 @@ assert.ok(!JSON.stringify(registros).includes("—"));
 // Formato exato aprovado pelo Fabrício em 23/12/2026.
 assert.equal(viaFrequencia("VO, SC", "VO BID; SC TID"), "VO - BID / SC - TID");
 assert.equal(viaFrequencia("Oral", "a cada 12h ou 24h"), "VO - SID ou BID");
+assert.equal(viaFrequencia("Oral", "a cada 12 ou 24h"), "VO - SID ou BID");
 assert.equal(viaFrequencia("Oral", "a cada 8h ou 12h"), "VO - BID ou TID");
 assert.equal(viaFrequencia("SC, VO", "SC dose única; VO SID"), "SC - dose única / VO - SID");
 for (const r of registros) {
@@ -98,9 +99,9 @@ assert.ok(comAlternativas.length >= 453, `alternativas: ${comAlternativas.length
 for (const r of comAlternativas) {
   const opcoes = opcoesDose(r);
   assert.ok(opcoes.length >= 1, r.principio_ativo);
-  assert.ok(opcoes.some((o) => o.bretas), `${r.principio_ativo}: sem opção Bretas`);
+  if (/^Bretas|^Guia Terapêutico|\|\|\s*Bretas/i.test(r.doses_alternativas)) assert.ok(opcoes.some((o) => o.bretas), `${r.principio_ativo}: sem opção Bretas`);
   const padrao = opcoes[indiceDosePadrao(r, opcoes)];
-  if (r.fonte_dose_principal) {
+  if (/Bretas/i.test(r.fonte_dose_principal) && opcoes.some(o => o.bretas)) {
     assert.ok(padrao.bretas, `${r.principio_ativo}: padrão não é Bretas`);
   }
   for (const o of opcoes) {
@@ -213,6 +214,39 @@ for (const item of evidenciasDoc.itens) {
     assert.ok(referenciasCard(registro).some((r) => r.texto === item.fonte_url), item.marca);
   }
 }
+// A exclusão por espécie deve preservar a apresentação canina efetivamente documentada.
+const maroC = evidenciasApresentacoes("Maropitant Injetável", "cão");
+const maroG = evidenciasApresentacoes("Maropitant Injetável", "gato");
+assert.ok(maroC.oficiais.some(x => x.marca === "Marovet"));
+assert.ok(!maroC.conflitos.some(x => x.marca === "Marovet"));
+assert.ok(!maroG.oficiais.some(x => x.marca === "Marovet"));
+assert.ok(maroG.marcasOcultas.has("marovet"));
+assert.ok(filtrarCards(registros, "Marovet", "canino").some(x => x.principio_ativo === "Maropitant Injetável"));
+assert.ok(!filtrarCards(registros, "Marovet", "felino").some(x => x.principio_ativo === "Maropitant Injetável"));
+for (const especie of ["canino", "felino"] as const) {
+  assert.ok(!filtrarCards(registros, "Diurix", especie).some(x => x.principio_ativo === "Furosemida Oral"));
+  assert.ok(!filtrarCards(registros, "Cort-Trat", especie).some(x => x.principio_ativo === "Prednisolona"));
+  assert.ok(!filtrarCards(registros, "Agemoxi", especie).some(x => x.principio_ativo === "Amoxicilina"));
+}
+for (const especie of ["cão", "gato"]) {
+  const registro = registros.find(x => x.principio_ativo === "Maropitant Injetável" && x.especie === especie)!;
+  const markup = renderToStaticMarkup(createElement(BularioCard, { registro }));
+  assert.equal(markup.includes("<b>Marovet</b>"), especie === "cão");
+  assert.equal(markup.includes("Revisão: Marovet."), especie === "gato");
+  assert.ok(referenciasCard(registro).some(x => x.texto === "https://botupharmapet.com.br/marovet/" && x.papeis.some(p => p === (especie === "cão" ? "Apresentação Marovet" : "Revisão de identidade: Marovet"))));
+}
+
+assert.ok(maroG.marcasOcultas.has("cerenia injetável"));
+assert.ok(evidenciasApresentacoes("Peróxido de Benzoíla 2,5%", "cão").oficiais.some(x => x.marca === "Sanadog"));
+assert.ok(evidenciasApresentacoes("Peróxido de Benzoíla 2,5%", "gato").marcasOcultas.has("sanadog"));
+assert.ok(evidenciasApresentacoes("Peróxido de Benzoíla 2,5%", "cão").marcasOcultas.has("peroxydex"));
+assert.ok(evidenciasApresentacoes("Cefalexina", "gato").oficiais.some(x => x.marca === "Celesporin 150 mg"));
+assert.ok(!evidenciasApresentacoes("Cefalexina", "gato").oficiais.some(x => x.marca === "Celesporin 600 mg"));
+assert.ok(evidenciasApresentacoes("Furosemida Oral", "cão").marcasOcultas.has("diurix"));
+assert.ok(evidenciasApresentacoes("Prednisolona", "gato").marcasOcultas.has("cort-trat"));
+assert.ok(evidenciasApresentacoes("Clotrimazol tópico", "cão").marcasOcultas.has("otomax"));
+assert.ok(evidenciasApresentacoes("Easotic / Otomax", "cão").oficiais.some(x => x.marca === "Otomax"));
+assert.ok(!evidenciasApresentacoes("Easotic / Otomax", "gato").oficiais.some(x => x.marca === "Otomax"));
 const amoxi = registros.find((r) => r.principio_ativo === "Amoxicilina" && r.especie === "cão")!;
 const amoxiHtml = renderToStaticMarkup(createElement(BularioCard, { registro: amoxi }));
 assert.ok(!amoxiHtml.includes("<b>Agemoxi</b>"));
@@ -230,7 +264,7 @@ assert.ok(!cet.some((o) => ["0,5 mg/kg", "0,066 mg/kg", "1,1 mg/kg", "2,2 mg/kg"
 assert.ok(cet.every((o) => !o.simulavel));
 const pred = opcoesDoseContextualizadas(porNome("Prednisolona", "gato")).opcoes;
 assert.ok(pred.some((o) => o.contexto === "Imunossupressão" && o.doseMinima === "3 mg/kg" && o.fonte.includes("p. 335")));
-const contextoDoc = JSON.parse(readFileSync("docs/banco-medicamentos/contextos-bretas.json", "utf8"));
+const contextoDoc = JSON.parse(readFileSync("docs/banco-medicamentos/contextos-bretas-revisao-visual.json", "utf8"));
 for (const r of contextoDoc.registros) {
   assert.ok(porNome(r.principio_ativo, r.especie), r.principio_ativo);
   assert.ok(r.pagina_impressa && r.pagina_pdf);

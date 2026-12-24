@@ -1,4 +1,4 @@
-import evidencias from "../../docs/banco-medicamentos/apresentacoes-oficiais.json";
+import evidencias from "../../docs/banco-medicamentos/apresentacoes-oficiais.json" with {type:"json"};
 
 export type EvidenciaApresentacao = {
   principio_ativo: string;
@@ -22,6 +22,7 @@ export type ConflitoApresentacao = {
   nota: string;
   status: string;
   marcas_historicas_excluidas?: string[];
+  especies_afetadas?: string[];
 };
 
 export function evidenciasApresentacoes(principio: string, especie: string) {
@@ -30,7 +31,8 @@ export function evidenciasApresentacoes(principio: string, especie: string) {
   );
   const conflitos = (evidencias.exclusoes_conflitos as ConflitoApresentacao[]).filter(
     (item) => item.principio_ativo === principio &&
-      (item.status !== "felino_pendente" || especie === "gato"),
+      (item.especies_afetadas ? item.especies_afetadas.includes(especie) :
+        item.status !== "felino_pendente" || especie === "gato"),
   );
   const marcasOcultas = new Set([
     ...oficiais.flatMap((item) => item.marcas_historicas_substituidas ?? []),

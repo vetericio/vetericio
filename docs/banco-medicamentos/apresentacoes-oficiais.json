@@ -238,6 +238,146 @@
       "marcas_historicas_substituidas": [
         "Agemoxi CL"
       ]
+    },
+    {
+      "principio_ativo": "Maropitant Injetável",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Marovet",
+      "apresentacao": "solução injetável de citrato de maropitant 10 mg/mL; frasco 20 mL",
+      "fonte_url": "https://botupharmapet.com.br/marovet/",
+      "registro_declarado": null,
+      "nota": "Nome com V; espécie canina. Não transferir à via oral ou ao gato.",
+      "status": "catalogo_oficial_fabricante_registro_nao_verificado",
+      "marcas_historicas_substituidas": [
+        "Marovet"
+      ],
+      "fonte_complementar_url": "https://botupharmapet.com.br/wp-content/uploads/2024/04/Bula_Marovet_Injetavel.pdf"
+    },
+    {
+      "principio_ativo": "Peróxido de Benzoíla 2,5%",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Sanadog",
+      "apresentacao": "xampu tópico 2,5% (2,50 g/100 mL); frascos 125 mL e 500 mL; galão 5 L",
+      "fonte_url": "https://www.mundoanimal.vet.br/infomativos/pdfs/ESTUDO03.pdf#page=1",
+      "registro_declarado": null,
+      "nota": "Ficha técnica Mundo Animal; espécie canina. Vigência e disponibilidade não verificadas.",
+      "status": "catalogo_oficial_fabricante_registro_nao_verificado",
+      "marcas_historicas_substituidas": [
+        "Sanadog"
+      ]
+    },
+    {
+      "principio_ativo": "Cefalexina",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Celesporin 150 mg",
+      "apresentacao": "comprimido 150 mg de cefalexina (157,90 mg monoidratada)",
+      "fonte_url": "https://www.ourofinopet.com/produtos/medicamentos/celesporin/147/#page=1",
+      "registro_declarado": null,
+      "nota": "Tabela de uso: cães pequenos e gatos.",
+      "status": "catalogo_oficial_fabricante_registro_nao_verificado",
+      "marcas_historicas_substituidas": [
+        "Celesporin"
+      ],
+      "fonte_complementar_url": "https://www.ourofinopet.com/produtos/medicamentos/celesporin/147/#page=3"
+    },
+    {
+      "principio_ativo": "Cefalexina",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Celesporin 600 mg",
+      "apresentacao": "comprimido 600 mg de cefalexina (631,60 mg monoidratada)",
+      "fonte_url": "https://www.ourofinopet.com/produtos/medicamentos/celesporin/147/#page=1",
+      "registro_declarado": null,
+      "nota": "Tabela da bula específica atribui esta apresentação a cães médios e grandes.",
+      "status": "catalogo_oficial_fabricante_registro_nao_verificado",
+      "marcas_historicas_substituidas": [
+        "Celesporin"
+      ],
+      "fonte_complementar_url": "https://www.ourofinopet.com/produtos/medicamentos/celesporin/147/#page=3"
+    },
+    {
+      "principio_ativo": "Cefalexina",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Rilexine Palatável",
+      "apresentacao": "comprimidos 75, 300 e 600 mg de cefalexina; cartucho individual com 2 blísteres de 7 comprimidos de cada teor, ou caixas coletivas de 20 ou 30 blísteres",
+      "fonte_url": "https://br.virbac.com/products/antimicrobianos/rilexine-75--300--600-palatavel",
+      "registro_declarado": null,
+      "nota": "Bula brasileira conjunta para cães e gatos, não confundir com a marca intramamária.",
+      "status": "catalogo_oficial_fabricante_registro_nao_verificado",
+      "marcas_historicas_substituidas": [
+        "Rilexine"
+      ]
+    },
+    {
+      "principio_ativo": "Maropitant",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Cerenia Comprimidos",
+      "apresentacao": "comprimidos 16, 24, 60 e 160 mg de maropitant na forma de citrato",
+      "fonte_url": "https://www2.zoetis.com.br/content/pt/pages/Especies/Caes-e-Gatos/Veterinario/Bulario/_assets/cerenia-comprimidos.pdf#page=1",
+      "registro_declarado": null,
+      "nota": "Bula brasileira é somente canina.",
+      "status": "catalogo_oficial_fabricante_registro_nao_verificado",
+      "marcas_historicas_substituidas": [
+        "Cerenia"
+      ]
+    },
+    {
+      "principio_ativo": "Maropitant",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Cerenia Injetável",
+      "apresentacao": "solução injetável 10 mg/mL de maropitant na forma de citrato; frasco 20 mL",
+      "fonte_url": "https://www2.zoetis.com.br/content/pt/pages/Especies/Caes-e-Gatos/Veterinario/Bulario/_assets/cerenia-injetavel.pdf#page=1",
+      "registro_declarado": "SP 000072-8.000036, licença declarada desde 29/03/2010",
+      "nota": "Bula brasileira localizada indica cães, via SC. Não estender ao gato a partir de documentos de outros países.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Cerenia"
+      ]
+    },
+    {
+      "principio_ativo": "Maropitant Injetável",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Cerenia Injetável",
+      "apresentacao": "solução injetável 10 mg/mL de maropitant na forma de citrato; frasco 20 mL",
+      "fonte_url": "https://www2.zoetis.com.br/content/pt/pages/Especies/Caes-e-Gatos/Veterinario/Bulario/_assets/cerenia-injetavel.pdf#page=1",
+      "registro_declarado": "SP 000072-8.000036, licença declarada desde 29/03/2010",
+      "nota": "Bula brasileira localizada indica cães, via SC. Não estender ao gato a partir de documentos de outros países.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Cerenia Injetável"
+      ]
+    },
+    {
+      "principio_ativo": "Easotic / Otomax",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Otomax",
+      "apresentacao": "pomada em suspensão otológica; por 100 g: gentamicina (sulfato micronizado) 300 mg, valerato de betametasona 122 mg e clotrimazol 1.000 mg",
+      "fonte_url": "https://www.msd-saude-animal.com.br/produto/otomax/",
+      "registro_declarado": null,
+      "nota": "Resumo da bula brasileira para cães. Embalagem não confirmada nesta fonte. Associação, sem dose sistêmica.",
+      "status": "catalogo_oficial_fabricante_registro_nao_verificado",
+      "marcas_historicas_substituidas": [
+        "Otomax"
+      ]
     }
   ],
   "exclusoes_conflitos": [
@@ -318,6 +458,232 @@
       "registro_declarado": null,
       "status": "felino_pendente",
       "nota": "Bula antiga contém menção de cautela em gatos sem confirmação inequívoca da indicação específica. Manter pendente para gato."
+    },
+    {
+      "principio_ativo": "Maropitant Injetável",
+      "marca": "Marovet",
+      "especies_bula": [
+        "cão"
+      ],
+      "especies_afetadas": [
+        "gato"
+      ],
+      "fonte_url": "https://botupharmapet.com.br/marovet/",
+      "registro_declarado": null,
+      "nota": "A documentação brasileira encontrada é para cães; indicação felina não confirmada.",
+      "status": "composicao_ou_especie_nao_confirmada",
+      "marcas_historicas_excluidas": [
+        "Marovet"
+      ]
+    },
+    {
+      "principio_ativo": "Peróxido de Benzoíla 2,5%",
+      "marca": "Sanadog",
+      "especies_bula": [
+        "cão"
+      ],
+      "especies_afetadas": [
+        "gato"
+      ],
+      "fonte_url": "https://www.mundoanimal.vet.br/infomativos/pdfs/ESTUDO03.pdf#page=1",
+      "registro_declarado": null,
+      "nota": "A ficha técnica localizada é canina; não atribuir apresentação ao gato.",
+      "status": "composicao_ou_especie_nao_confirmada",
+      "marcas_historicas_excluidas": [
+        "Sanadog"
+      ]
+    },
+    {
+      "principio_ativo": "Peróxido de Benzoíla 2,5%",
+      "marca": "Peroxydex Spherulites",
+      "especies_bula": [],
+      "especies_afetadas": [
+        "cão",
+        "gato"
+      ],
+      "fonte_url": "https://br.virbac.com/files/live/sites/virbac-br/files/predefined-files/Catalogo-2019/CATALOGO_DIGITAL-compactado.pdf#page=17",
+      "registro_declarado": null,
+      "nota": "Catálogo Virbac informa peróxido de benzoíla 3,5%, não 2,5%. Não vincular a esta concentração.",
+      "status": "concentracao_divergente",
+      "marcas_historicas_excluidas": [
+        "Peroxydex"
+      ]
+    },
+    {
+      "principio_ativo": "Furosemida Oral",
+      "marca": "Diurix",
+      "especies_bula": [],
+      "especies_afetadas": [
+        "cão",
+        "gato"
+      ],
+      "fonte_url": "https://img.drogasil.com.br/raiadrogasil_bula/DiurixTeuto.pdf#page=2",
+      "registro_declarado": null,
+      "nota": "Bula humana Teuto identifica hidroclorotiazida, não furosemida.",
+      "status": "composicao_divergente_nao_vincular",
+      "marcas_historicas_excluidas": [
+        "Diurix"
+      ]
+    },
+    {
+      "principio_ativo": "Prednisolona",
+      "marca": "Cort-Trat SM",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "especies_afetadas": [
+        "cão",
+        "gato"
+      ],
+      "fonte_url": "https://integracao.bartofil.com.br/manual-bula/Cort-Trat_Comprimidos_Santa_Marina_115459.pdf#page=1",
+      "registro_declarado": null,
+      "nota": "Comprimido contém acetato de dexametasona 0,5 mg, não prednisolona. Injetável também é dexametasona; ver documentação do fabricante.",
+      "status": "composicao_divergente_nao_vincular",
+      "marcas_historicas_excluidas": [
+        "Cort-Trat"
+      ]
+    },
+    {
+      "principio_ativo": "Maropitant",
+      "marca": "Cerenia",
+      "especies_bula": [
+        "cão"
+      ],
+      "especies_afetadas": [
+        "gato"
+      ],
+      "fonte_url": "https://www2.zoetis.com.br/content/pt/pages/Especies/Caes-e-Gatos/Veterinario/Bulario/_assets/cerenia-comprimidos.pdf#page=1",
+      "registro_declarado": null,
+      "nota": "Bula brasileira localizada somente para cães; não confirmar autorização, dose nem via para felinos.",
+      "status": "composicao_ou_especie_nao_confirmada",
+      "marcas_historicas_excluidas": [
+        "Cerenia"
+      ]
+    },
+    {
+      "principio_ativo": "Maropitant",
+      "marca": "Prevomax",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "especies_afetadas": [
+        "cão",
+        "gato"
+      ],
+      "fonte_url": "https://www.dechra.pt/produtos/animais-de-companhia/farmaceutico/caes-e-gatos/so-com-receita-veterinaria/prevomax",
+      "registro_declarado": null,
+      "nota": "Fonte primária é de Portugal, não confirma registro ou disponibilidade brasileira; manter fora das apresentações confirmadas.",
+      "status": "registro_brasileiro_nao_confirmado",
+      "marcas_historicas_excluidas": [
+        "Prevomax"
+      ]
+    },
+    {
+      "principio_ativo": "Maropitant Injetável",
+      "marca": "Cerenia",
+      "especies_bula": [
+        "cão"
+      ],
+      "especies_afetadas": [
+        "gato"
+      ],
+      "fonte_url": "https://www2.zoetis.com.br/content/pt/pages/Especies/Caes-e-Gatos/Veterinario/Bulario/_assets/cerenia-injetavel.pdf#page=1",
+      "registro_declarado": null,
+      "nota": "Bula brasileira localizada somente para cães; não confirmar autorização, dose nem via para felinos.",
+      "status": "composicao_ou_especie_nao_confirmada",
+      "marcas_historicas_excluidas": [
+        "Cerenia Injetável"
+      ]
+    },
+    {
+      "principio_ativo": "Maropitant Injetável",
+      "marca": "Prevomax",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "especies_afetadas": [
+        "cão",
+        "gato"
+      ],
+      "fonte_url": "https://www.dechra.pt/produtos/animais-de-companhia/farmaceutico/caes-e-gatos/so-com-receita-veterinaria/prevomax",
+      "registro_declarado": null,
+      "nota": "Fonte primária é de Portugal, não confirma registro ou disponibilidade brasileira; manter fora das apresentações confirmadas.",
+      "status": "registro_brasileiro_nao_confirmado",
+      "marcas_historicas_excluidas": [
+        "Prevomax Injetável"
+      ]
+    },
+    {
+      "principio_ativo": "Easotic / Otomax",
+      "marca": "Otomax",
+      "especies_bula": [
+        "cão"
+      ],
+      "especies_afetadas": [
+        "gato"
+      ],
+      "fonte_url": "https://www.msd-saude-animal.com.br/produto/otomax/",
+      "registro_declarado": null,
+      "nota": "Indicação da bula brasileira localizada é canina; não confirmar para gatos.",
+      "status": "composicao_ou_especie_nao_confirmada",
+      "marcas_historicas_excluidas": [
+        "Otomax"
+      ]
+    },
+    {
+      "principio_ativo": "Clotrimazol tópico",
+      "marca": "Otomax",
+      "especies_bula": [
+        "cão"
+      ],
+      "especies_afetadas": [
+        "cão",
+        "gato"
+      ],
+      "fonte_url": "https://www.msd-saude-animal.com.br/produto/otomax/",
+      "registro_declarado": null,
+      "nota": "Contém três componentes, não é clotrimazol isolado.",
+      "status": "associacao_nao_monofarmaco",
+      "marcas_historicas_excluidas": [
+        "Otomax"
+      ]
+    },
+    {
+      "principio_ativo": "hCG",
+      "marca": "Ovidrel",
+      "especies_bula": [],
+      "especies_afetadas": [
+        "cão"
+      ],
+      "fonte_url": "https://www.merckgroup.com/br-pt/bulario/Ovidrel_Bula_Paciente_24.04.18_tcm512_135070.pdf#page=2",
+      "registro_declarado": null,
+      "nota": "Bula humana de alfacoriogonadotropina recombinante, caneta de 250 mcg/0,5 mL; não é frasco de hCG em UI intercambiável. Evitar conversão automática.",
+      "status": "medicamento_humano_formulacao_distinta",
+      "marcas_historicas_excluidas": [
+        "Ovidrel"
+      ]
+    },
+    {
+      "principio_ativo": "Butorfanol",
+      "marca": "Torbugesic",
+      "especies_bula": [
+        "equino"
+      ],
+      "especies_afetadas": [
+        "cão",
+        "gato"
+      ],
+      "fonte_url": "https://www.zoetis.com.br/global-assets/private/revista-zoetis-net-paginas-mistas-versao-30-01.pdf#page=93",
+      "registro_declarado": null,
+      "nota": "Documento histórico Zoetis indica equinos, 10 mg/mL de base (14,58 mg/mL de tartarato), frasco 10 mL. Não confirma gato ou cão; Turbogesic não confirmado como grafia.",
+      "status": "especie_nao_confirmada",
+      "marcas_historicas_excluidas": [
+        "Torbugesic",
+        "Turbogesic"
+      ]
     }
   ]
 }

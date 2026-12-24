@@ -1,5 +1,5 @@
 import { evidenciasApresentacoes } from "./bulario-apresentacoes-oficiais";
-import { revisaoContexto } from "./bulario-contextos";
+import { revisaoContexto, contextoHistorico } from "./bulario-contextos";
 
 /**
  * Cards de medicamentos do Bulário ORICSE, padrão aprovado pelo Fabrício
@@ -66,8 +66,12 @@ export function filtrarCards(
   return ordenados.filter((r) => {
     if (especie !== "todos" && especieDoCard(r) !== especie) return false;
     if (!busca) return true;
-    const marcasOficiais = evidenciasApresentacoes(r.principio_ativo, r.especie).oficiais.map((item) => item.marca).join(" ");
-    const alvo = semAcento(`${r.principio_ativo} ${r.nomes_comerciais} ${r.classe_terapeutica} ${marcasOficiais}`);
+    const { oficiais, marcasOcultas } = evidenciasApresentacoes(r.principio_ativo, r.especie);
+    const marcasOficiais = oficiais.map((item) => item.marca).join(" ");
+    const marcasHistoricas = r.nomes_comerciais.split(";")
+      .filter((marca) => !marcasOcultas.has(marca.trim().toLowerCase()))
+      .join(" ");
+    const alvo = semAcento(`${r.principio_ativo} ${marcasHistoricas} ${r.classe_terapeutica} ${marcasOficiais}`);
     return busca.split(/\s+/).every((parte) => alvo.includes(parte));
   });
 }
@@ -178,10 +182,10 @@ export function normalizarFrequencia(frequencia: string): string {
     .trim();
   // "a cada 8h ou 12h" vira "BID ou TID". Não existe BID ou 24h, é SID ou BID.
   texto = texto.replace(
-    /a cada (\d+)\s*h(?:\s+ou\s+(\d+)\s*h)?/gi,
-    (_todo, primeira: string, segunda?: string) => {
+    /a cada (\d+)\s*(?:h\s+ou\s+(\d+)\s*h|ou\s+(\d+)\s*h|h)/gi,
+    (_todo, primeira: string, segunda?: string, semH?: string) => {
       const codigos = [converterIntervalo(Number(primeira))];
-      if (segunda) codigos.push(converterIntervalo(Number(segunda)));
+      if (segunda || semH) codigos.push(converterIntervalo(Number(segunda || semH)));
       codigos.sort((a, b) => ORDEM_FREQ.indexOf(a) - ORDEM_FREQ.indexOf(b));
       return codigos.join(" ou ");
     },
@@ -270,13 +274,16 @@ export function referenciasCard(registro: MedicamentoCard): ReferenciaCard[] {
   }
   const revisao = revisaoContexto(registro.principio_ativo, registro.especie);
   adicionar(registro.fonte_dose_principal, revisao ? "Referência anterior" : "Dose principal");
+  const historico = contextoHistorico(registro.principio_ativo, registro.especie);
+  if (historico) adicionar(historico.fonte, "Contexto anterior, revisão visual pendente");
   if (revisao) {
     adicionar(revisao.fonte, "Contextos conferidos na página impressa");
     for (const fonte of revisao.fontes_complementares ?? []) adicionar(fonte, "Revisão de segurança");
   }
   adicionar(registro.fonte_url, "Ficha");
   adicionar(registro.fonte_complementar_url, "Complementar");
-  adicionar(registro.fonte_apresentacoes, "Apresentações");
+  const { oficiais, conflitos } = evidenciasApresentacoes(registro.principio_ativo, registro.especie);
+  adicionar(registro.fonte_apresentacoes, conflitos.length ? "Apresentações anteriores (revisão de identidade)" : "Apresentações");
   adicionar(registro.fonte_legada_url, "Histórico não validado");
   adicionar(registro.registro_mapa_bula, "Registro informado na bula");
   for (const [indice, parte] of (registro.doses_alternativas ?? "").split("||").map((v) => v.trim()).filter(Boolean).entries()) {
@@ -294,7 +301,6 @@ export function referenciasCard(registro: MedicamentoCard): ReferenciaCard[] {
   if (/^OK:|^DIVERGENCIA:|^Bretas/i.test(registro.dose_conferida ?? "")) {
     adicionar(registro.dose_conferida, "Conferência registrada (histórico)");
   }
-  const { oficiais, conflitos } = evidenciasApresentacoes(registro.principio_ativo, registro.especie);
   for (const item of oficiais) {
     adicionar(item.fonte_url, `Apresentação ${item.marca}`);
     adicionar(item.fonte_complementar_url, `Complementar ${item.marca}`);
@@ -507,7 +513,7 @@ export function opcoesDoseContextualizadas(registro: MedicamentoCard): {
     const distintas = [...new Map(anterior.map((o) => [
       [o.doseMinima, o.doseMaxima, o.viaFrequenciaTexto].join("\u0000"), o,
     ])).values()];
-    return { opcoes: distintas.map(pendente), alerta: "A indicação específica de cada dose aguarda revisão da fonte." };
+    return { opcoes: distintas.map(pendente), alerta: "A indicação específica de cada dose aguarda revisão visual da fonte. Cálculo bloqueado." };
   }
   return {
     opcoes: [
