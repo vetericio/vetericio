@@ -361,7 +361,7 @@ export function BularioCards() {
         Uso clínico bloqueado até revisão do médico-veterinário responsável. Card de referência,
         não é prescrição.
       </p>
-      <p className="text-xs font-semibold text-slate-700">{totalContextosVisuais} fichas com contexto conferido visualmente. Demais fichas aguardam conferência; cálculos bloqueados.</p>
+      <p className="text-xs font-semibold text-slate-700">{totalContextosVisuais} fichas com finalidade de cada dose revisada. Calculadora liberada só nas doses simuláveis conferidas; protocolo, limite e pendente seguem bloqueados.</p>
 
       <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Selecionar espécie">
         {botoes.map((botao) => (
