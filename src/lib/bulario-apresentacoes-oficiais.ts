@@ -1,4 +1,4 @@
-import evidencias from "../../docs/banco-medicamentos/apresentacoes-oficiais.json";
+import evidencias from "../../docs/banco-medicamentos/apresentacoes-oficiais.json" with {type:"json"};
 
 export type EvidenciaApresentacao = {
   principio_ativo: string;
