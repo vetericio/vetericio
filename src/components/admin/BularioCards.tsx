@@ -1,12 +1,15 @@
 import { Search } from "lucide-react";
+import { evidenciasApresentacoes } from "@/lib/bulario-apresentacoes-oficiais";
 import { useEffect, useMemo, useState } from "react";
 import {
   apresentacoesPorMarca,
   calculadoraDose,
   especieDoCard,
   filtrarCards,
+  haDivergenciaDose,
   indiceDosePadrao,
   opcoesDose,
+  referenciasCard,
   seloDose,
   topicos,
   type EspecieCard,
@@ -162,9 +165,12 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
   const opcoes = opcoesDose(registro);
   const [selecionada, setSelecionada] = useState(() => indiceDosePadrao(registro, opcoes));
   const opcao = opcoes[selecionada] ?? opcoes[0];
-  const fontes = [registro.fonte_dose_principal, registro.fonte_url, registro.fonte_apresentacoes]
-    .filter(Boolean)
-    .join(" · ");
+  const divergencia = haDivergenciaDose(opcoes, registro.dose_conferida);
+  const fontes = referenciasCard(registro);
+  const { oficiais, conflitos, marcasOcultas } = evidenciasApresentacoes(registro.principio_ativo, registro.especie);
+  const anteriores = apresentacoesPorMarca(registro.apresentacoes).filter(
+    (item) => !marcasOcultas.has(item.marca.trim().toLowerCase()),
+  );
   return (
     <article aria-label={`Card de ${registro.principio_ativo}, ${felino ? "felino" : "canino"}`}
       className="min-w-0 rounded-xl border bg-white p-2.5 shadow-sm sm:p-3" style={{ borderColor: "#e5dccb" }}>
@@ -187,8 +193,21 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
           </section>
           <section>
             <Titulo texto="APRESENTAÇÃO" cor={OCRE} corTexto={VINHO} />
+            {oficiais.length > 0 && (
+              <ul className="mt-1 list-disc space-y-1 pl-4 text-sm leading-snug break-words">
+                {oficiais.map((item) => (
+                  <li key={item.marca + item.fonte_url + item.apresentacao}>
+                    <b>{item.marca}</b>{": "}{item.apresentacao}
+                    <span className="block text-xs font-medium text-emerald-800">Fonte do fabricante localizada. Vigência MAPA pendente.</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {anteriores.length > 0 && oficiais.length > 0 && (
+              <p className="mt-1 text-xs font-semibold text-muted-foreground">Outras apresentações do registro anterior</p>
+            )}
             <ul className="mt-1 list-disc space-y-0.5 pl-4 text-sm leading-snug break-words">
-              {apresentacoesPorMarca(registro.apresentacoes).map((apresentacao, indice) => (
+              {anteriores.map((apresentacao, indice) => (
                 <li key={indice}>
                   <b>{apresentacao.marca}</b>
                   {apresentacao.itens.length > 0 ? (
@@ -199,6 +218,9 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
                 </li>
               ))}
             </ul>
+            {conflitos.length > 0 && <ul className="mt-1 space-y-1 text-xs text-amber-900">
+              {conflitos.map((item) => <li key={item.marca + item.status} className="rounded bg-amber-50 p-1.5"><b>Revisão: {item.marca}.</b> {item.nota}</li>)}
+            </ul>}
           </section>
         </div>
 
@@ -213,13 +235,13 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
               <li className="rounded-md bg-white/60 px-2 py-1">Dose máxima: <b>{opcao.doseMaxima}</b></li>
             </ul>
             <p className="mt-1 text-sm font-bold break-words">{opcao.viaFrequenciaTexto}</p>
-            <p className="mt-0.5 text-xs font-semibold break-words">Fonte: {opcao.fonte}</p>
+            {divergencia && <p className="mt-0.5 text-xs font-semibold break-words">Fonte: {opcao.fonte}</p>}
             {registro.posologia_bula ? (
               <p className="mt-1 text-xs font-semibold break-words">Bula: {registro.posologia_bula}</p>
             ) : null}
           </div>
           <Calculadora registro={registro} opcao={opcao} />
-          <SeletorDose registro={registro} opcoes={opcoes} selecionada={selecionada} aoSelecionar={setSelecionada} />
+          {divergencia && <SeletorDose registro={registro} opcoes={opcoes} selecionada={selecionada} aoSelecionar={setSelecionada} />}
         </section>
 
         <div className="min-w-0 space-y-1.5 md:col-span-2 xl:col-span-1">
@@ -240,7 +262,22 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
       </div>
 
       <footer className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#e5dccb] pt-1.5 text-xs text-muted-foreground">
-        <span className="min-w-0 flex-1 basis-48 break-all">Fontes: {fontes}</span>
+        <section aria-label="Fontes registradas" className="min-w-0 flex-1 basis-48" style={{ maxWidth: "100%", overflowWrap: "anywhere" }}>
+          <p className="font-bold">Fontes ({fontes.length})</p>
+          {fontes.length ? (
+            <ul className="mt-1 grid min-w-0 grid-cols-1 gap-x-3 gap-y-0.5 lg:grid-cols-2">
+              {fontes.map((fonte) => (
+                <li key={fonte.texto} className="min-w-0 break-words" style={{ overflowWrap: "anywhere" }}>
+                  <span className="font-semibold">{fonte.papeis.join(" / ")}: </span>
+                  {fonte.href ? (
+                    <a className="underline underline-offset-2" href={fonte.href} target="_blank" rel="noopener noreferrer">{fonte.texto}</a>
+                  ) : fonte.texto}
+                </li>
+              ))}
+            </ul>
+          ) : <p>Não há referência registrada.</p>}
+          <p className="mt-1">Referências registradas não equivalem a validação clínica.</p>
+        </section>
         <span
           className="shrink-0 rounded-full px-2 py-0.5 font-bold"
           style={

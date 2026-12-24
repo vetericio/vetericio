@@ -4,12 +4,15 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { BularioAdminPanel } from "../src/components/admin/BularioAdminPanel";
 import { BularioCard } from "../src/components/admin/BularioCards";
+import { evidenciasApresentacoes } from "../src/lib/bulario-apresentacoes-oficiais";
 import {
   apresentacoesPorMarca,
   calculadoraDose,
   filtrarCards,
+  haDivergenciaDose,
   indiceDosePadrao,
   opcoesDose,
+  referenciasCard,
   viaFrequencia,
   type MedicamentoCard,
 } from "../src/lib/bulario-cards";
@@ -141,6 +144,78 @@ const semAlternativas = registros.find((r) => !r.doses_alternativas)!;
 assert.equal(opcoesDose(semAlternativas).length, 1);
 assert.equal(opcoesDose(semAlternativas)[0].doseMinima, semAlternativas.dose_minima);
 
+// Fontes: registro exato, apresentação, fontes alternativas e histórico, com duplicatas agrupadas.
+const origem = {
+  ...registros[0],
+  fonte_dose_principal: "Livro fictício p. 12",
+  fonte_url: "https://example.test/a",
+  fonte_complementar_url: "https://example.test/c",
+  fonte_apresentacoes: "https://example.test/a; https://example.test/b",
+  fonte_legada_url: "https://example.test/legacy",
+  registro_mapa_bula: "REG FICTÍCIO",
+  doses_alternativas: "Livro fictício p. 12: 1 mg/kg, VO BID || Outra referência p. 9: 2 mg/kg, VO SID || Fonte anterior (Referência histórica): 3 mg/kg",
+  dose_conferida: "DIVERGENCIA: textos fictícios",
+};
+const refs = referenciasCard(origem);
+assert.deepEqual(refs.find((r) => r.texto === "https://example.test/a")?.papeis, ["Ficha", "Apresentações"]);
+assert.deepEqual(refs.find((r) => r.texto === "Livro fictício p. 12")?.papeis, ["Dose principal", "Opção 1"]);
+for (const valor of ["https://example.test/b", "https://example.test/c", "https://example.test/legacy", "REG FICTÍCIO", "Outra referência p. 9", "Referência histórica", "DIVERGENCIA: textos fictícios"]) {
+  assert.ok(refs.some((r) => r.texto === valor), valor);
+}
+assert.equal(refs.find((r) => r.texto === "https://example.test/a")?.href, "https://example.test/a");
+assert.equal(referenciasCard({...origem, fonte_url: "javascript:alert(1)"}).find((r) => r.texto.startsWith("javascript:"))?.href, undefined);
+for (const registro of registros) {
+  const refs = referenciasCard(registro);
+  for (const campo of ["fonte_url", "fonte_complementar_url", "fonte_apresentacoes", "fonte_legada_url", "fonte_dose_principal", "registro_mapa_bula"] as const) {
+    for (const trecho of (registro[campo] ?? "").split(/\s*[;|]\s*(?=https?:\/\/)/i).map((v) => v.trim()).filter(Boolean)) {
+      assert.ok(refs.some((r) => r.texto === trecho), `${registro.principio_ativo}: ${campo}`);
+    }
+  }
+}
+
+// Opções iguais não repetem fontes na posologia; frequência ou unidade diferentes exigem identificação.
+const mesmaDose = { fonte: "Fonte A", doseMinima: "1 mg/kg", doseMaxima: "1 mg/kg", viaFrequenciaTexto: "VO - BID", bretas: false };
+assert.equal(haDivergenciaDose([mesmaDose, {...mesmaDose, fonte: "Fonte B"}], "OK: A, B"), false);
+assert.equal(haDivergenciaDose([mesmaDose, {...mesmaDose, viaFrequenciaTexto: "VO - SID"}], "OK: A, B"), true);
+assert.equal(haDivergenciaDose([mesmaDose, {...mesmaDose, doseMinima: "1 UI/kg"}], ""), true);
+assert.equal(haDivergenciaDose([mesmaDose], "DIVERGENCIA: histórico"), true);
+const iguais = renderToStaticMarkup(createElement(BularioCard, { registro: {
+  ...origem, dose_minima: "1 mg/kg", dose_maxima: "1 mg/kg", via: "Oral", frequencia: "BID",
+  doses_alternativas: "Fonte A: 1 mg/kg, VO BID || Fonte B: 1 mg/kg, VO BID", dose_conferida: "OK: A, B",
+} }));
+const corpoIguais = iguais.slice(0, iguais.indexOf("<footer"));
+assert.ok(!corpoIguais.includes("Fonte:"));
+assert.ok(!corpoIguais.includes("ESCOLHA A DOSE"));
+assert.ok(iguais.slice(iguais.indexOf("<footer")).includes("Fonte A"));
+assert.ok(iguais.slice(iguais.indexOf("<footer")).includes("Fonte B"));
+
+// Curadoria de apresentações: evidência específica da marca e espécie, sem herdar entre espécies.
+const aceCao = evidenciasApresentacoes("Acepromazina", "cão");
+const aceGato = evidenciasApresentacoes("Acepromazina", "gato");
+assert.ok(aceCao.oficiais.some((x) => x.marca === "Acepran 0,2%"));
+assert.ok(!aceGato.oficiais.some((x) => x.marca === "Acepran 0,2%"));
+assert.ok(aceGato.oficiais.some((x) => x.marca === "Acepran Gotas"));
+assert.ok(aceGato.conflitos.some((x) => x.marca === "Acepran 1% injetável"));
+assert.ok(evidenciasApresentacoes("Amoxicilina", "cão").marcasOcultas.has("agemoxi"));
+assert.equal(evidenciasApresentacoes("Amoxicilina", "cão").oficiais.length, 0);
+assert.ok(evidenciasApresentacoes("Amoxicilina + Clavulanato", "cão").oficiais.some((x) => x.marca === "Agemoxi CL"));
+assert.ok(evidenciasApresentacoes("Enrofloxacina", "gato").oficiais.every((x) => !x.apresentacao.includes("200 mg")));
+assert.ok(filtrarCards(registros, "Maxicam", "todos").some((x) => x.principio_ativo === "Meloxicam"));
+assert.ok(filtrarCards(registros, "Emedron", "todos").some((x) => x.principio_ativo === "Ondansetrona"));
+const evidenciasDoc = JSON.parse(readFileSync("docs/banco-medicamentos/apresentacoes-oficiais.json", "utf8"));
+for (const item of evidenciasDoc.itens) {
+  assert.match(item.fonte_url, /^https:\/\//);
+  for (const especie of item.especies_bula) {
+    const registro = registros.find((r) => r.principio_ativo === item.principio_ativo && r.especie === especie);
+    assert.ok(registro, item.marca);
+    assert.equal(registro.uso_clinico, "bloqueado");
+    assert.ok(referenciasCard(registro).some((r) => r.texto === item.fonte_url), item.marca);
+  }
+}
+const amoxi = registros.find((r) => r.principio_ativo === "Amoxicilina" && r.especie === "cão")!;
+const amoxiHtml = renderToStaticMarkup(createElement(BularioCard, { registro: amoxi }));
+assert.ok(!amoxiHtml.includes("<b>Agemoxi</b>"));
+assert.ok(amoxiHtml.includes("Revisão: Agemoxi CL."));
 const html = renderToStaticMarkup(createElement(BularioAdminPanel));
 assert.ok(html.includes("Cards de medicamentos"));
 assert.ok(html.includes("Fichas detalhadas"));
@@ -151,10 +226,17 @@ assert.ok(html.includes("Buscar por princípio ou marca"));
 assert.ok(html.includes("Carregando cards"));
 const cardHtml = renderToStaticMarkup(createElement(BularioCard, { registro: meloxicamCanino }));
 for (const texto of ["INDICAÇÕES", "APRESENTAÇÃO", "POSOLOGIA", "CALCULADORA",
-  "Peso do animal (kg)", "Quantas mg por dose", "CONTRAINDICAÇÕES", "INTERAÇÕES", "Fonte:", "ESCOLHA A DOSE"]) {
+  "Peso do animal (kg)", "Quantas mg por dose", "CONTRAINDICAÇÕES", "INTERAÇÕES", "Fontes (", "ESCOLHA A DOSE"]) {
   assert.ok(cardHtml.includes(texto), texto);
 }
 assert.ok(cardHtml.includes('aria-label="Posologia e calculadora"'));
+assert.ok(cardHtml.includes('aria-label="Fontes registradas"'));
+assert.ok(cardHtml.includes("Histórico não validado"));
+assert.ok(cardHtml.includes("Referências registradas não equivalem a validação clínica."));
+const antesRodape = cardHtml.slice(0, cardHtml.indexOf("<footer"));
+assert.ok(antesRodape.includes("Fonte:"));
+assert.ok(antesRodape.includes("Bretas"));
+assert.ok(cardHtml.slice(cardHtml.indexOf("<footer")).includes("Bretas"));
 assert.ok(cardHtml.includes('xl:grid-cols-'));
 assert.ok(!cardHtml.includes("<details"));
 const cardSource = readFileSync("src/components/admin/BularioCards.tsx", "utf8");
