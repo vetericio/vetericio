@@ -1,6 +1,6 @@
 {
  "data": "2026-12-24",
- "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, bulas oficiais MAPA, fabricante e Anvisa. Finalidade de cada dose revisada em 24/12/2026 para liberar calculadoras com segurança. Uso clínico bloqueado até revisão do médico-veterinário responsável.",
+ "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, bulas oficiais MAPA, fabricante e Anvisa. Finalidade de cada dose revisada em 24/12/2026 para liberar calculadoras com segurança. Uso clínico bloqueado até revisão do médico-veterinário responsável. Regra de 24/12/2026: em conflito, Bretas é a dose principal e liberada, outra dose fica como alternativa selecionável com fonte.",
  "registros": [
   {
    "principio_ativo": "Dipirona (Metamizol)",
@@ -3810,9 +3810,9 @@
      "doseMinima": "1,88 mg/kg",
      "doseMaxima": "1,88 mg/kg",
      "viaFrequenciaTexto": "VO a cada 2 dias",
-     "nota": "Verbete não separa a dose VO por finalidade. Unidade suspeita: o Bretas imprime 1,88 mg/kg, mas o esquema usual é 1,88 mg por animal. Cálculo bloqueado até decisão do médico-veterinário responsável.",
-     "simulavel": false,
-     "tipo": "pendente"
+     "nota": "Decisão do Fabrício em 24/12/2026: Bretas tem sempre razão. Dose principal do Bretas 5ª ed. p. 288: 1,88 mg/kg VO a cada 2 dias, calculadora liberada. O esquema de 1,88 mg por animal de outra fonte fica guardado como alternativa selecionável com fonte.",
+     "simulavel": true,
+     "tipo": "dose"
     },
     {
      "contexto": "Estimulante do apetite e antiemético, transdérmico",
@@ -3824,7 +3824,7 @@
      "tipo": "protocolo"
     }
    ],
-   "alerta": ""
+   "alerta": "Conflito de unidade resolvido pela decisão de 24/12/2026: vale o Bretas, 1,88 mg/kg."
   },
   {
    "principio_ativo": "Lactulose",
@@ -7725,9 +7725,9 @@
      "doseMinima": "1,88 mg/kg",
      "doseMaxima": "1,88 mg/kg",
      "viaFrequenciaTexto": "VO a cada 2 dias",
-     "nota": "Unidade suspeita: o Bretas imprime 1,88 mg/kg, mas o esquema usual é 1,88 mg por animal. Cálculo bloqueado até decisão do médico-veterinário responsável.",
-     "simulavel": false,
-     "tipo": "pendente"
+     "nota": "Decisão do Fabrício em 24/12/2026: Bretas tem sempre razão. Dose principal do Bretas 5ª ed. p. 288: 1,88 mg/kg VO a cada 2 dias, calculadora liberada. O esquema de 1,88 mg por animal de outra fonte fica guardado como alternativa selecionável com fonte.",
+     "simulavel": true,
+     "tipo": "dose"
     },
     {
      "contexto": "Estímulo do apetite e antiemético, transdérmico",
@@ -7739,7 +7739,7 @@
      "tipo": "protocolo"
     }
    ],
-   "alerta": "O nome da ficha diz transdérmica, mas a dose principal registrada é a oral do Bretas. A forma transdérmica do verbete é por animal."
+   "alerta": "O nome da ficha diz transdérmica, mas a dose principal registrada é a oral do Bretas. A forma transdérmica do verbete é por animal. Conflito de unidade resolvido pela decisão de 24/12/2026: vale o Bretas, 1,88 mg/kg."
   },
   {
    "principio_ativo": "Insulina Glargina",
@@ -8010,56 +8010,56 @@
    "especie": "cão",
    "pagina_impressa": 393,
    "pagina_pdf": 389,
-   "fonte": "Bula do Torzemin, Avert, 0,2 mg/kg VO a cada 12 horas por 14 dias, e Bretas 5ª edição, p. 393, com unidade suspeita na opção pendente",
+   "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 393 (PDF p. 389), dose principal por decisão de 24/12/2026. Alternativa em mg/kg: bula do Torzemin, Avert, e ficha técnica.",
    "opcoes": [
     {
-     "contexto": "ICC refratária",
+     "contexto": "ICC refratária, dose principal do Bretas",
+     "doseMinima": "0,2 mg/animal",
+     "doseMaxima": "0,3 mg/animal",
+     "viaFrequenciaTexto": "VO a cada 8 a 24h, unidade como impressa no livro",
+     "nota": "Decisão do Fabrício em 24/12/2026: Bretas tem sempre razão. Dose principal do Bretas 5ª ed. p. 393 como impressa: 0,2 a 0,3 mg/animal VO a cada 8 a 24h. Dose por animal, sem simulação por peso. A dose em mg/kg de bula e ficha técnica fica como alternativa selecionável com fonte.",
+     "simulavel": false,
+     "tipo": "protocolo"
+    },
+    {
+     "contexto": "ICC refratária, alternativa de bula e ficha técnica",
      "doseMinima": "0,2 mg/kg",
      "doseMaxima": "0,2 mg/kg",
      "viaFrequenciaTexto": "VO a cada 12h, durante 14 dias",
      "nota": "Esquema da bula do Torzemin. Outro produto, UpCard, usa faixa SID própria, seguir a bula do produto usado.",
      "simulavel": true,
      "tipo": "dose"
-    },
-    {
-     "contexto": "ICC refratária",
-     "doseMinima": "0,2 mg/animal",
-     "doseMaxima": "0,3 mg/animal",
-     "viaFrequenciaTexto": "VO a cada 8 a 24h, unidade como impressa no livro",
-     "nota": "Pendente: unidade mg/animal como impressa no Bretas é suspeita frente às bulas em mg/kg, não usar esta opção. Sem simulação por peso.",
-     "simulavel": false,
-     "tipo": "pendente"
     }
    ],
-   "alerta": "Bretas p. 393 registra 0,2 a 0,3 mg/animal como impresso, unidade suspeita frente à dose principal em mg/kg. Segmento do Bretas não simulável."
+   "alerta": "Conflito de unidade resolvido pela decisão de 24/12/2026: vale o Bretas, 0,2 a 0,3 mg/animal como impresso. Alternativa em mg/kg guardada para seleção."
   },
   {
    "principio_ativo": "Torsemida",
    "especie": "gato",
    "pagina_impressa": 393,
    "pagina_pdf": 389,
-   "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 393 (PDF p. 389)",
+   "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 393 (PDF p. 389), dose principal por decisão de 24/12/2026. Alternativa em mg/kg: bula do Torzemin, Avert, e ficha técnica.",
    "opcoes": [
     {
-     "contexto": "ICC refratária",
+     "contexto": "ICC refratária, dose principal do Bretas",
+     "doseMinima": "0,2 mg/animal",
+     "doseMaxima": "0,3 mg/animal",
+     "viaFrequenciaTexto": "VO a cada 8 a 24h",
+     "nota": "Decisão do Fabrício em 24/12/2026: Bretas tem sempre razão. Dose principal do Bretas 5ª ed. p. 393 como impressa: 0,2 a 0,3 mg/animal VO a cada 8 a 24h. Dose por animal, sem simulação por peso. A dose em mg/kg de bula e ficha técnica fica como alternativa selecionável com fonte.",
+     "simulavel": false,
+     "tipo": "protocolo"
+    },
+    {
+     "contexto": "ICC refratária, alternativa de bula e ficha técnica",
      "doseMinima": "0,2 mg/kg",
      "doseMaxima": "0,2 mg/kg",
      "viaFrequenciaTexto": "VO a cada 12 a 24h",
      "nota": "Pendente: divergência entre dose em mg/kg de ficha técnica e unidade impressa no Bretas em mg por animal. Sem simulação.",
      "simulavel": false,
      "tipo": "pendente"
-    },
-    {
-     "contexto": "ICC refratária, unidade como impressa",
-     "doseMinima": "0,2 mg/animal",
-     "doseMaxima": "0,3 mg/animal",
-     "viaFrequenciaTexto": "VO a cada 8 a 24h",
-     "nota": "Unidade como impressa no Bretas, mg por animal, divergente da ficha técnica em mg/kg. Sem simulação por peso.",
-     "simulavel": false,
-     "tipo": "protocolo"
     }
    ],
-   "alerta": "DIVERGENCIA: base 0,2 mg/kg VO a cada 12h ou 24h; ficha técnica 0,1 a 0,2 mg/kg a cada 24h; NexoVet 0,2 mg/kg; Bretas 5ª ed. p. 393: dose registrada em doses_alternativas na unidade original do livro, sem conversão, dose principal anterior mantida para seleção"
+   "alerta": "Conflito de unidade resolvido pela decisão de 24/12/2026: vale o Bretas, 0,2 a 0,3 mg/animal como impresso. Alternativa em mg/kg guardada para seleção."
   },
   {
    "principio_ativo": "Zonisamida",
@@ -8164,25 +8164,25 @@
    "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 39 (PDF p. 35)",
    "opcoes": [
     {
-     "contexto": "Fobia aguda, fonte anterior",
-     "doseMinima": "0,0125 mg/kg",
-     "doseMaxima": "0,025 mg/kg",
-     "viaFrequenciaTexto": "VO BID, conforme necessidade",
-     "nota": "Pendente: divergência de dez vezes entre esta dose e a impressa no Bretas, sem fonte primária que resolva. Não simular.",
-     "simulavel": false,
-     "tipo": "pendente"
-    },
-    {
-     "contexto": "Tranquilizante, unidade como impressa no Bretas",
+     "contexto": "Tranquilizante, dose principal do Bretas como impressa",
      "doseMinima": "0,125 mg/animal/kg",
      "doseMaxima": "0,25 mg/animal/kg",
      "viaFrequenciaTexto": "VO a cada 8 a 24h",
-     "nota": "Pendente: unidade ambígua no Bretas, mg/animal/kg, e dose dez vezes maior que a da fonte anterior. Não simular.",
+     "nota": "Decisão do Fabrício em 24/12/2026: Bretas tem sempre razão. Dose principal do Bretas 5ª ed. p. 39 como impressa: 0,125 a 0,25 mg/animal/kg VO a cada 8 a 24h. Unidade como impressa no livro, sem simulação por peso. A dose de 0,0125 a 0,025 mg/kg de outra fonte fica como alternativa selecionável com fonte.",
+     "simulavel": false,
+     "tipo": "protocolo"
+    },
+    {
+     "contexto": "Fobia aguda, alternativa de outra fonte",
+     "doseMinima": "0,0125 mg/kg",
+     "doseMaxima": "0,025 mg/kg",
+     "viaFrequenciaTexto": "VO BID, conforme necessidade",
+     "nota": "Alternativa selecionável com fonte, divergente da dose principal do Bretas. Sem calculadora nesta opção.",
      "simulavel": false,
      "tipo": "pendente"
     }
    ],
-   "alerta": "Divergência de dez vezes entre Bretas impresso e fonte anterior. Não simular a dose do Bretas."
+   "alerta": "Conflito resolvido pela decisão de 24/12/2026: vale o Bretas como impresso, 0,125 a 0,25 mg/animal/kg. Alternativa guardada para seleção."
   },
   {
    "principio_ativo": "Lotilaner",
@@ -13734,12 +13734,12 @@
      "doseMinima": "500 UI/kg",
      "doseMaxima": "1500 UI/kg",
      "viaFrequenciaTexto": "VO SID",
-     "nota": "Pendente: divergência grande de unidade. O Bretas traz 500 a 1500 UI/kg ao dia para cão, incompatível com a literatura, que registra cerca de 10 a 15 UI/kg ao dia em hepatopatia ou 100 a 400 UI por animal. Suspeita de erro de unidade, não simular.",
-     "simulavel": false,
-     "tipo": "pendente"
+     "nota": "Decisão do Fabrício em 24/12/2026: Bretas tem sempre razão. Dose principal do Bretas 5ª ed. p. 407: 500 a 1500 UI/kg VO SID, calculadora liberada. A faixa de cerca de 10 a 15 UI/kg ao dia da literatura fica registrada como alternativa com fonte.",
+     "simulavel": true,
+     "tipo": "dose"
     }
    ],
-   "alerta": "Divergência grande com a fonte anterior, que registra cerca de 5 a 10 UI/kg ao dia. Não simular até conferência primária."
+   "alerta": "Conflito de unidade resolvido pela decisão de 24/12/2026: vale o Bretas, 500 a 1500 UI/kg. Alternativa da literatura guardada nas doses alternativas."
   },
   {
    "principio_ativo": "Vitamina E",
@@ -22839,9 +22839,9 @@
      "doseMinima": "250 mg/kg",
      "doseMaxima": "500 mg/kg",
      "viaFrequenciaTexto": "VO BID a SID, misturado à alimentação",
-     "nota": "Bretas imprime FEL 250 a 500 mg/kg a cada 12 a 24h, valor muito acima do uso usual por animal. Unidade exige conferência primária antes de simular. Não simular.",
-     "simulavel": false,
-     "tipo": "pendente"
+     "nota": "Decisão do Fabrício em 24/12/2026: Bretas tem sempre razão. Dose principal do Bretas 5ª ed. p. 262: 250 a 500 mg/kg VO BID a SID misturado à alimentação, calculadora liberada. O uso usual por animal de outra fonte fica registrado como divergência.",
+     "simulavel": true,
+     "tipo": "dose"
     }
    ],
    "alerta": ""
