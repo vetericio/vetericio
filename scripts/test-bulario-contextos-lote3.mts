@@ -23,14 +23,14 @@ for(const r of lote) {
   assert.ok(result.opcoes.every(o=>!o.simulavel));
   assert.ok(referenciasCard(c).some(f=>f.texto===r.fonte));
   const html=renderToStaticMarkup(createElement(BularioCard,{registro:c}));
-  assert.match(html,/CÁLCULO BLOQUEADO/);
+  assert.match(html,/cálculo bloqueado/i);
   assert.ok(!html.includes("Peso do animal (kg)"));
   assert.ok(!/<details[^>]*\bopen(?:=|>|\s)/.test(html));
 }
 assert.equal(lote.flatMap((r:any)=>r.opcoes).filter((o:any)=>o.viaRevisada==="infusao_iv").length,4);
 for(const name of ["Alfentanila","Citrato de Sufentanila"]) for(const species of ["cão","gato"]) {
   const options=opcoesDoseContextualizadas(card(name,species)).opcoes;
-  assert.equal(options.filter(o=>rotuloEmSoro(o)==="💧 Infusão IV, confira a fonte").length,1);
+  assert.equal(options.filter(o=>rotuloEmSoro(o,name)==="💧 Infusão IV, confira a fonte").length,1);
   assert.ok(options.every(o=>!o.simulavel));
 }
 for(const species of ["cão","gato"]) {

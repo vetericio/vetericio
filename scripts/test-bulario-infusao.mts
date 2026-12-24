@@ -12,15 +12,16 @@ const albumina = get("Albumina Humana", "gato");
 for (const card of [lid, albumina]) {
   const result = opcoesDoseContextualizadas(card);
   assert.ok(result.opcoes.every(o => !o.simulavel));
-  assert.ok(result.opcoes.every(o => !rotuloEmSoro(o)));
-  assert.ok(result.opcoes.every(o => o.viaFrequenciaTexto === "Via em revisão"));
+  assert.equal(result.opcoes.filter(o => rotuloEmSoro(o) === "💧 Infusão IV, confira a fonte").length, 1);
+  assert.ok(result.opcoes.filter(o => rotuloEmSoro(o)).every(o => o.tipo === "protocolo" && o.viaRevisada === "infusao_iv"));
   const markup = renderToStaticMarkup(createElement(BularioCard, { registro: card }));
-  assert.ok(markup.includes("Via em revisão"));
-  assert.ok(!markup.includes("EM SORO") && !markup.includes("Infusão IV, confira a fonte"));
+  assert.ok(markup.includes("Infusão IV, confira a fonte"));
+  assert.ok(!markup.includes("EM SORO"));
   assert.ok(!markup.includes("Peso do animal (kg)"));
 }
-assert.ok(opcoesDoseContextualizadas(albumina).opcoes.some(o => o.tipo === "limite" && !o.simulavel));
-assert.ok(!filtrarCards(registros, "infusao", "felino").some(r => r.principio_ativo === "Lidocaína 2%"));
+assert.ok(!opcoesDoseContextualizadas(lid).opcoes.some(o => o.tipo !== "pendente" && /bloqueio local/i.test(o.contexto)));
+assert.ok(opcoesDoseContextualizadas(albumina).opcoes.some(o => o.tipo === "limite" && !o.simulavel && !rotuloEmSoro(o)));
+assert.ok(filtrarCards(registros, "infusao", "felino").some(r => r.principio_ativo === "Lidocaína 2%"));
 assert.equal(rotuloEmSoro({tipo:"protocolo",viaFrequenciaTexto:"Bloqueio local Dose única"}), null);
 assert.equal(rotuloEmSoro({tipo:"protocolo",viaRevisada:"infusao_iv",viaFrequenciaTexto:"Bloqueio local IV"}), null);
 assert.equal(rotuloEmSoro({tipo:"limite",viaRevisada:"infusao_iv",viaFrequenciaTexto:"IV infusão"}), null);
@@ -33,7 +34,7 @@ const data = JSON.parse(html.match(/<script id="dados" type="application\/json">
 assert.equal(data.length, registros.length);
 const staticLid = data.find((r: any[])=>r[0]==="Lidocaína 2%" && r[1]==="gato");
 const staticAlb = data.find((r: any[])=>r[0]==="Albumina Humana" && r[1]==="gato");
-assert.equal(staticLid[3],false);
-assert.equal(staticAlb[3],false);
+assert.equal(staticLid[3],true);
+assert.equal(staticAlb[3],true);
 assert.equal(staticAlb[4],true);
 console.log("OK: via contraditória sem selo ou cálculo, limites identificados, infusão revisada sem inferir diluente, referência estática segura.");

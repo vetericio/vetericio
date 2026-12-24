@@ -8,6 +8,7 @@
     "build": "vite build && node scripts/patch-wrangler.mjs",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
+    "test:bulario": "node --import tsx scripts/test-bulario.mts && node --import tsx scripts/test-bulario-admin.mts && node --import tsx scripts/test-bulario-fichas.mts && node --import tsx scripts/test-bulario-cards.mts && node --import tsx scripts/test-bulario-contextos-lote2.mts && node --import tsx scripts/test-bulario-infusao.mts && node --import tsx scripts/test-bulario-contextos-lote3.mts && node --import tsx scripts/test-bulario-seguranca-protocolos.mts",
     "lint": "eslint .",
     "format": "prettier --write ."
   },
