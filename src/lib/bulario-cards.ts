@@ -341,8 +341,30 @@ export function haDivergenciaDose(opcoes: OpcaoDose[], comparacaoHistorica: stri
   return new Set(opcoes.map(chave)).size > 1;
 }
 
-const DOSE_RE =
-  /(\d+(?:[.,]\d+)?)(?:\s*a\s*(\d+(?:[.,]\d+)?))?\s*(mg\/kg\/minuto|mcg\/kg\/minuto|µg\/kg\/minuto|mg\/animal\/kg|mg\/kg|mcg\/kg|µg\/kg|UI\/kg|ml\/kg|mL\/kg|mEq\/kg|g\/kg|mg\/m²|mcg\/m²|UI\/m²|ng\/kg|mg\/animal|mcg\/animal|mg por animal|gotas)/;
+// Unidades reconhecidas, da mais longa para a mais curta: taxa por tempo
+// e dose diária vêm antes de "/kg" para "mg/kg/h" e "mg/kg/dia" nunca
+// serem lidos como dose por aplicação. "UI/animal" e "UI por animal"
+// entram para a ocitocina não cair no texto livre da fonte.
+const UNIDADE_DOSE =
+  "mg/kg/minuto|mcg/kg/minuto|µg/kg/minuto|UI/kg/minuto|ml/kg/minuto|mL/kg/minuto|mEq/kg/minuto|" +
+  "mg/kg/min|mcg/kg/min|µg/kg/min|UI/kg/min|ml/kg/min|mL/kg/min|mEq/kg/min|" +
+  "mg/kg/hora|mcg/kg/hora|µg/kg/hora|UI/kg/hora|ml/kg/hora|mL/kg/hora|mEq/kg/hora|" +
+  "mg/kg/h|mcg/kg/h|µg/kg/h|UI/kg/h|ml/kg/h|mL/kg/h|mEq/kg/h|g/kg/h|" +
+  "mg/kg/dia|mcg/kg/dia|µg/kg/dia|UI/kg/dia|ml/kg/dia|mL/kg/dia|mEq/kg/dia|g/kg/dia|ng/kg/dia|" +
+  "mg/animal/dia|mcg/animal/dia|µg/animal/dia|UI/animal/dia|g/animal/dia|ml/animal/dia|mL/animal/dia|" +
+  "mg/animal/kg|mg/kg|mcg/kg|µg/kg|UI/kg|ml/kg|mL/kg|mEq/kg|g/kg|ng/kg|" +
+  "mg/m²|mcg/m²|µg/m²|UI/m²|g/m²|mg/m2|mcg/m2|µg/m2|UI/m2|g/m2|" +
+  "mg/animal|mcg/animal|µg/animal|UI/animal|g/animal|ml/animal|mL/animal|mEq/animal|" +
+  "mg por animal|mcg por animal|µg por animal|UI por animal|g por animal|ml por animal|mL por animal|mEq por animal|" +
+  "gotas";
+
+// Faixa em três formas, grupos 1, 2 e 3 sempre mínima, máxima e unidade:
+// "0,25 a 0,5 UI/kg", "0,5 UI/kg a 2 UI/kg" com unidade repetida e dose
+// única "0,5 UI/kg". O "a" só abre faixa quando vem número depois, para
+// "0,5 mg/kg a cada 12h" continuar dose única com frequência.
+const DOSE_RE = new RegExp(
+  `(\\d+(?:[.,]\\d+)?)(?:\\s*(?:${UNIDADE_DOSE})\\s+a\\s+(?=\\d)|\\s+a\\s+(?=\\d))?(\\d+(?:[.,]\\d+)?)?\\s*(${UNIDADE_DOSE})`,
+);
 
 function numeroDose(texto: string): number {
   return Number(texto.replace(",", "."));
@@ -422,7 +444,14 @@ export function opcoesDose(
       // Dose na unidade original do livro, sem conversão inventada:
       // mostra o texto da opção como está e a calculadora não se aplica.
       const corte = parteOriginal.indexOf(": ");
-      const textoDose = corte >= 0 ? parteOriginal.slice(corte + 2).trim() : parteOriginal;
+      // Com "Fonte anterior (...): dose", a dose é só o trecho depois do
+      // fecha parêntese. Cortar no primeiro ": " vazaria a fonte citada
+      // dentro do parêntese para dentro da dose exibida.
+      const textoDose = anterior
+        ? parte.trim()
+        : corte >= 0
+          ? parteOriginal.slice(corte + 2).trim()
+          : parteOriginal;
       return {
         fonte: fonteCurta(fonteParte ?? parteOriginal.slice(0, corte >= 0 ? corte : undefined)),
         doseMinima: textoDose,
@@ -508,20 +537,84 @@ const UNIDADES_CALCULADORA: Record<string, string> = {
   "µg/kg": "µg",
   "mcg/kg": "mcg",
   "ng/kg": "ng",
+  "g/kg": "g",
   "ml/kg": "ml",
   "mL/kg": "ml",
   "mEq/kg": "mEq",
 };
 
 function lerDose(texto: string): { valor: number; unidade: string } | null {
-  const achado = texto.trim().match(/^([\d]+(?:[.,][\d]+)?)\s*(\S+)$/);
+  // Unidade pode ter espaço, como "UI por animal" e "mg por animal".
+  const achado = texto.trim().match(/^([\d]+(?:[.,][\d]+)?)\s+(.+)$/);
   if (!achado) return null;
-  return { valor: Number(achado[1].replace(",", ".")), unidade: achado[2] };
+  return { valor: Number(achado[1].replace(",", ".")), unidade: achado[2].trim() };
 }
 
 export function formatarNumero(valor: number): string {
   const arredondado = Math.round(valor * 10000) / 10000;
   return arredondado.toLocaleString("pt-BR", { maximumFractionDigits: 4 });
+}
+
+type TipoUnidadeDose =
+  | "porPeso"
+  | "taxaHora"
+  | "taxaMinuto"
+  | "diaria"
+  | "porAnimalDiaria"
+  | "superficie"
+  | "porAnimal"
+  | "outra";
+
+function tipoUnidadeDose(unidade: string): TipoUnidadeDose {
+  if (/\/kg\/(h|hora)$/.test(unidade)) return "taxaHora";
+  if (/\/kg\/(min|minuto)$/.test(unidade)) return "taxaMinuto";
+  if (/\/animal\/dia$/.test(unidade)) return "porAnimalDiaria";
+  if (/\/dia$/.test(unidade)) return "diaria";
+  if (/\/m(²|2)$/.test(unidade)) return "superficie";
+  if (/(\/animal| por animal)$/.test(unidade) || unidade === "gotas") return "porAnimal";
+  if (UNIDADES_CALCULADORA[unidade]) return "porPeso";
+  return "outra";
+}
+
+/** Unidade do resultado: "mg/kg/h" vira "mg/h", "UI por animal" vira "UI". */
+function unidadeResultado(unidade: string): string {
+  return unidade
+    .replace("/animal/", "/")
+    .replace("/kg/", "/")
+    .replace(/\/kg$/, "")
+    .replace(/\/animal$/, "")
+    .replace(/ por animal$/, "")
+    .replace("mL", "ml");
+}
+
+/**
+ * Título da calculadora pela unidade da dose selecionada: nunca
+ * "Quantas mg" para dose em UI, mcg, ml ou mEq, e taxa por tempo ou
+ * dose diária aparecem no título para não parecer dose por aplicação.
+ */
+export function tituloCalculadora(
+  registro: Pick<MedicamentoCard, "dose_minima" | "dose_maxima">,
+): string {
+  const dose = lerDose(registro.dose_minima) ?? lerDose(registro.dose_maxima);
+  if (!dose) return "Calculadora de dose";
+  const base = unidadeResultado(dose.unidade).split("/")[0];
+  switch (tipoUnidadeDose(dose.unidade)) {
+    case "taxaHora":
+      return `Quantas ${base} por hora`;
+    case "taxaMinuto":
+      return `Quantas ${base} por minuto`;
+    case "diaria":
+    case "porAnimalDiaria":
+      return `Quantas ${base} por dia`;
+    case "superficie":
+      return `Quantas ${base} por m²`;
+    case "porAnimal":
+      return dose.unidade === "gotas" ? "Quantas gotas por animal" : `Quantas ${base} por animal`;
+    case "porPeso":
+      return `Quantas ${base} por dose`;
+    default:
+      return "Calculadora de dose";
+  }
 }
 
 export type ResultadoCalculadora =
@@ -530,37 +623,112 @@ export type ResultadoCalculadora =
   | { tipo: "resultado"; linhas: string[] };
 
 export function calculadoraDose(
-  registro: Pick<MedicamentoCard, "dose_minima" | "dose_maxima">,
+  registro: Pick<MedicamentoCard, "dose_minima" | "dose_maxima"> & {
+    viaFrequenciaTexto?: string;
+  },
   pesoTexto: string,
 ): ResultadoCalculadora {
   const minima = lerDose(registro.dose_minima);
   const maxima = lerDose(registro.dose_maxima);
-  const aplicavel =
-    (minima && UNIDADES_CALCULADORA[minima.unidade]) ||
-    (maxima && UNIDADES_CALCULADORA[maxima.unidade]);
-  if (!aplicavel) {
-    return { tipo: "aviso", texto: "Calculadora não se aplica a essa unidade." };
+  const referencia = minima ?? maxima;
+  if (!referencia) {
+    if (/não informada/i.test(registro.dose_minima)) {
+      return {
+        tipo: "aviso",
+        texto: "Dose não informada na fonte, calculadora por peso não se aplica.",
+      };
+    }
+    return {
+      tipo: "aviso",
+      texto:
+        "Dose na unidade original da fonte, calculadora por peso não se aplica. " +
+        "Confira o texto da dose selecionada.",
+    };
   }
-  const peso = Number(pesoTexto.trim().replace(",", "."));
-  if (!pesoTexto.trim() || !Number.isFinite(peso) || peso <= 0) {
-    return { tipo: "instrucao", texto: "Digite o peso para ver a dose por aplicação." };
-  }
-  const linhas: string[] = [];
+  const tipo = tipoUnidadeDose(referencia.unidade);
   const mesmaDose =
     minima && maxima && minima.valor === maxima.valor && minima.unidade === maxima.unidade;
-  if (minima && UNIDADES_CALCULADORA[minima.unidade]) {
-    const unidade = UNIDADES_CALCULADORA[minima.unidade];
+
+  if (tipo === "superficie") {
+    return {
+      tipo: "aviso",
+      texto:
+        "Dose por superfície corporal (m²): a calculadora por peso não se aplica. " +
+        "Informe a superfície corporal do animal em m² e multiplique pela dose em " +
+        `${referencia.unidade}. Não multiplique pelo peso em kg.`,
+    };
+  }
+  if (tipo === "porAnimalDiaria") {
+    const total = mesmaDose || !maxima
+      ? registro.dose_minima
+      : `${registro.dose_minima} a ${registro.dose_maxima}`;
+    return {
+      tipo: "aviso",
+      texto:
+        `Dose diária por animal já é o total do dia: ${total}. ` +
+        "Não multiplique pelo peso e divida conforme a frequência da fonte.",
+    };
+  }
+  if (tipo === "porAnimal") {
+    const total = mesmaDose || !maxima
+      ? registro.dose_minima
+      : `${registro.dose_minima} a ${registro.dose_maxima}`;
+    return {
+      tipo: "aviso",
+      texto: `Dose por animal já é o total por aplicação: ${total}. Não multiplique pelo peso.`,
+    };
+  }
+  if (tipo === "outra") {
+    return { tipo: "aviso", texto: "Calculadora não se aplica a essa unidade." };
+  }
+  // Infusão contínua sem taxa por tempo na unidade: multiplicar pelo
+  // peso como bolus inventaria uma dose por aplicação que a fonte não deu.
+  if (tipo === "porPeso" && /infus[aã]o cont[ií]nua|\bCRI\b/i.test(registro.viaFrequenciaTexto ?? "")) {
+    return {
+      tipo: "aviso",
+      texto:
+        "Infusão contínua (CRI) sem taxa por tempo na fonte: não é dose por aplicação. " +
+        "Confira a taxa em unidade por hora ou por minuto na fonte antes de calcular. " +
+        "Não multiplique pelo peso como bolus.",
+    };
+  }
+
+  const avisoTempo =
+    tipo === "taxaHora" || tipo === "taxaMinuto"
+      ? "Taxa por tempo de infusão contínua (CRI), não é dose por aplicação nem bolus."
+      : tipo === "diaria"
+        ? "Dose diária total, não é dose por aplicação. Divida conforme a frequência da fonte."
+        : "";
+  const peso = Number(pesoTexto.trim().replace(",", "."));
+  if (!pesoTexto.trim() || !Number.isFinite(peso) || peso <= 0) {
+    const pedido =
+      tipo === "taxaHora"
+        ? "Digite o peso para ver a taxa por hora."
+        : tipo === "taxaMinuto"
+          ? "Digite o peso para ver a taxa por minuto."
+          : tipo === "diaria"
+            ? "Digite o peso para ver a dose diária total."
+            : "Digite o peso para ver a dose por aplicação.";
+    return { tipo: "instrucao", texto: avisoTempo ? `${avisoTempo} ${pedido}` : pedido };
+  }
+  const rotulo =
+    tipo === "taxaHora" || tipo === "taxaMinuto"
+      ? { unica: "Taxa", minima: "Taxa mínima", maxima: "Taxa máxima" }
+      : tipo === "diaria"
+        ? { unica: "Dose diária", minima: "Dose diária mínima", maxima: "Dose diária máxima" }
+        : { unica: "Dose", minima: "Dose mínima", maxima: "Dose máxima" };
+  const linhas: string[] = avisoTempo ? [avisoTempo] : [];
+  if (minima) {
     linhas.push(
-      mesmaDose
-        ? `Dose: ${formatarNumero(minima.valor * peso)} ${unidade}`
-        : `Dose mínima: ${formatarNumero(minima.valor * peso)} ${unidade}`,
+      `${mesmaDose ? rotulo.unica : rotulo.minima}: ${formatarNumero(minima.valor * peso)} ${unidadeResultado(minima.unidade)}`,
     );
   }
-  if (maxima && UNIDADES_CALCULADORA[maxima.unidade] && !mesmaDose) {
-    const unidade = UNIDADES_CALCULADORA[maxima.unidade];
-    linhas.push(`Dose máxima: ${formatarNumero(maxima.valor * peso)} ${unidade}`);
+  if (maxima && !mesmaDose) {
+    linhas.push(
+      `${rotulo.maxima}: ${formatarNumero(maxima.valor * peso)} ${unidadeResultado(maxima.unidade)}`,
+    );
   }
-  if (linhas.length === 0) {
+  if (linhas.length === (avisoTempo ? 1 : 0)) {
     return { tipo: "aviso", texto: "Calculadora não se aplica a essa unidade." };
   }
   return { tipo: "resultado", linhas };
