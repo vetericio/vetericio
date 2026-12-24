@@ -1,159 +1,173 @@
-# Apresentações sem confirmação, 24/12/2026
+# Apresentações sem confirmação, segunda passada em 24/12/2026
 
-Pesquisa em bulas, sites de fabricantes, MAPA, Anvisa, Equalis, NexoVet, Bretas 5ª edição e busca web aberta. Busca web atingiu limite de requisições, erro 429, na reta final de vários lotes, então parte destas marcas pode existir e só não foi confirmada em fonte primária nesta rodada. Nada foi inventado.
+Segunda passada nas 155 marcas sem confirmação da rodada anterior, com buscas espaçadas e fonte primária direta: bula do fabricante, MAPA, Anvisa e site oficial do fabricante. Resultado: 55 confirmadas e aplicadas nos cards, 100 restantes abaixo, separadas por motivo. Nada foi inventado. Marcas que não batem com o princípio foram retiradas do card daquele princípio, com o registro mantido nesta lista.
 
-- Acebutolol: apresentação não confirmada, sem apresentação confirmada em fonte primária nesta rodada
-- Acepromazina: Aprazol, sem apresentação confirmada em fonte primária nesta rodada
-- Amicacina: Amicacin, sem apresentação confirmada em fonte primária nesta rodada
-- Amoxicilina: Amoxivet, sem apresentação confirmada em fonte primária nesta rodada
-- Azatioprina: Imussuprex, sem apresentação confirmada em fonte primária nesta rodada
-- Azitromicina: Azitropet, sem apresentação confirmada em fonte primária nesta rodada
-- Beclometasona inalada: Beclosol, sem apresentação confirmada em fonte primária nesta rodada
-- Brometo de Potássio: Brometo K, sem apresentação confirmada em fonte primária nesta rodada
-- Bupivacaína 0,5%: Marcaína, sem apresentação confirmada em fonte primária nesta rodada
-- Butilbrometo de Escopolamina: Buscopan Simples, sem apresentação confirmada em fonte primária nesta rodada
-- Butorfanol: Butorjet, sem apresentação confirmada em fonte primária nesta rodada
-- Carbonato de Cálcio + Quitosana: Nefrotrat, sem apresentação confirmada em fonte primária nesta rodada
-- Carbonato de Cálcio + Quitosana: Renalof, sem apresentação confirmada em fonte primária nesta rodada
-- Carboximetilcelulose / Lubrificante Ocular: Refresh, sem apresentação confirmada em fonte primária nesta rodada
-- Cefadroxila: Drocef, sem apresentação confirmada em fonte primária nesta rodada
-- Cefalexina: Cefalkan, sem apresentação confirmada em fonte primária nesta rodada
-- Cefalexina: Ceftrat, sem apresentação confirmada em fonte primária nesta rodada
-- Ceruminolítico / Solução de Limpeza Auricular: Epi-Otic, sem apresentação confirmada em fonte primária nesta rodada
-- Ceruminolítico / Solução de Limpeza Auricular: Epiotic, sem apresentação confirmada em fonte primária nesta rodada
-- Cetorolaco de Trometamol Colírio 0,5%: Cetorolaco Colírio, sem apresentação confirmada em fonte primária nesta rodada
-- Clindamicina: Clindapet, sem apresentação confirmada em fonte primária nesta rodada
-- Clomipramina: Anafranil, sem apresentação confirmada em fonte primária nesta rodada
-- Clorexidina + Miconazol + Ácido Bórico Otológico: OtoClean, sem apresentação confirmada em fonte primária nesta rodada
-- Clorexidina + Miconazol + Ácido Bórico Otológico: Ácido Bórico Otológico, sem apresentação confirmada em fonte primária nesta rodada
-- Clorexidina + Miconazol + Ácido Bórico Otológico: Phisio Anti-Odor, sem apresentação confirmada em fonte primária nesta rodada
-- Clorexidina 2% + Miconazol 2%: Micodine, sem apresentação confirmada em fonte primária nesta rodada
-- Clorexidina 2% + Miconazol 2%: Dermogen Antifúngico, sem apresentação confirmada em fonte primária nesta rodada
-- Clorexidina Dermatológica: Douxo Pyo, sem apresentação confirmada em fonte primária nesta rodada
-- Clorexidina Dermatológica: Clorexiderm, sem apresentação confirmada em fonte primária nesta rodada
-- Clotrimazol tópico: Otomax, sem apresentação confirmada em fonte primária nesta rodada
-- Coenzima Q10: Sem marca citada, sem apresentação confirmada em fonte primária nesta rodada
-- Condroitina + Glucosamina / GAGs: Condroplex, sem apresentação confirmada em fonte primária nesta rodada
-- Condroitina + Glucosamina / GAGs: Gerioox, sem apresentação confirmada em fonte primária nesta rodada
-- Desmopressina (DDAVP): Minirin, sem apresentação confirmada em fonte primária nesta rodada
-- Dexclorfeniramina: Histamin, sem apresentação confirmada em fonte primária nesta rodada
-- Dexmedetomidina: Dexmed, sem apresentação confirmada em fonte primária nesta rodada
-- Difenidramina: Benadryl, sem apresentação confirmada em fonte primária nesta rodada
-- Dipropionato de Imidocarb: Imidovet, sem apresentação confirmada em fonte primária nesta rodada
-- Dorzolamida Colírio 2%: Ocusoft, sem apresentação confirmada em fonte primária nesta rodada
-- Doxiciclina: Doxivet, sem apresentação confirmada em fonte primária nesta rodada
-- Easotic / Otomax: Otomax, sem apresentação confirmada em fonte primária nesta rodada
-- Easotic / Otomax: Otodem Plus, sem apresentação confirmada em fonte primária nesta rodada
-- Easotic / Otomax: Natalene, sem apresentação confirmada em fonte primária nesta rodada
-- Enalapril: Enalapet, sem apresentação confirmada em fonte primária nesta rodada
-- Esqualano Ceruminolítico Oleoso: Clean-Up, sem apresentação confirmada em fonte primária nesta rodada
-- Febantel + Pirantel + Praziquantel: Drontal, sem apresentação confirmada em fonte primária nesta rodada
-- Febantel + Pirantel + Praziquantel: Vermivet Plus, sem apresentação confirmada em fonte primária nesta rodada
-- Febendazol: Petzi, sem apresentação confirmada em fonte primária nesta rodada
-- Febendazol: Giardivet, sem apresentação confirmada em fonte primária nesta rodada
-- Felbamato: Felbamato manipulado/comercial, sem apresentação confirmada em fonte primária nesta rodada
-- Fenobarbital: Phenobarbital, sem apresentação confirmada em fonte primária nesta rodada
-- Fipronil: Effipro, sem apresentação confirmada em fonte primária nesta rodada
-- Fluralaner Injetável Anual: Bravecto Injetável, sem apresentação confirmada em fonte primária nesta rodada
-- Fluralaner Injetável Anual: Bravecto 12 meses, sem apresentação confirmada em fonte primária nesta rodada
-- Furosemida Injetável: Diurex, sem apresentação confirmada em fonte primária nesta rodada
-- Furosemida Injetável: Furosan, sem apresentação confirmada em fonte primária nesta rodada
-- Furosemida Oral: Furosan, sem apresentação confirmada em fonte primária nesta rodada
-- Furosemida Oral: Furosemida Vet, sem apresentação confirmada em fonte primária nesta rodada
-- Furosemida Oral: Diurix, sem apresentação confirmada em fonte primária nesta rodada
-- Gabapentina: Progresse, sem apresentação confirmada em fonte primária nesta rodada
-- Gabapentina: Gavapent, sem apresentação confirmada em fonte primária nesta rodada
-- Gentamicina + Sulfanilamida + Ureia + Vitamina A: Alantol, sem apresentação confirmada em fonte primária nesta rodada
-- Gentamicina + Sulfanilamida + Ureia + Vitamina A: Nebacetin, sem apresentação confirmada em fonte primária nesta rodada
-- Gluconato / Citrato de Potássio: K-Plus, sem apresentação confirmada em fonte primária nesta rodada
-- Griseofulvina: Griseofulvina, sem apresentação confirmada em fonte primária nesta rodada
-- hCG: Ovidrel, sem apresentação confirmada em fonte primária nesta rodada
-- Hialuronato de Sódio Colírio: Optive, sem apresentação confirmada em fonte primária nesta rodada
-- Hialuronato de Sódio Colírio: Lacrima, sem apresentação confirmada em fonte primária nesta rodada
-- Hipromelose: Filmcel, sem apresentação confirmada em fonte primária nesta rodada
-- Hipromelose: GenTeal Gel, sem apresentação confirmada em fonte primária nesta rodada
-- Hipromelose: Lacrima Plus, sem apresentação confirmada em fonte primária nesta rodada
-- Hipromelose: Artelac, sem apresentação confirmada em fonte primária nesta rodada
-- Insulina Glargina: Lantus, sem apresentação confirmada em fonte primária nesta rodada
-- Insulina Glargina: Toujeo, sem apresentação confirmada em fonte primária nesta rodada
-- Insulina NPH: Novolin N, sem apresentação confirmada em fonte primária nesta rodada
-- Itraconazol: Itratrat, sem apresentação confirmada em fonte primária nesta rodada
-- Itraconazol: Itrazol, sem apresentação confirmada em fonte primária nesta rodada
-- Itraconazol: ITL, sem apresentação confirmada em fonte primária nesta rodada
-- L-Carnitina: L-Carnitina manipulado/comercial, sem apresentação confirmada em fonte primária nesta rodada
-- Lactulose: Farlac, sem apresentação confirmada em fonte primária nesta rodada
-- Levetiracetam: Leve, sem apresentação confirmada em fonte primária nesta rodada
-- Levetiracetam: Zetam, sem apresentação confirmada em fonte primária nesta rodada
-- Levotiroxina Sódica: Forthyron, sem apresentação confirmada em fonte primária nesta rodada
-- Lomustina (CCNU): CeeNU, sem apresentação confirmada em fonte primária nesta rodada
-- Maropitant: Maropet, sem apresentação confirmada em fonte primária nesta rodada
-- Maropitant Injetável: Maropet Injetável, sem apresentação confirmada em fonte primária nesta rodada
-- Maropitant Injetável: Marovet, sem apresentação confirmada em fonte primária nesta rodada
-- Metadona: Metadon, sem apresentação confirmada em fonte primária nesta rodada
-- Metimazol Tópico Auricular: Metimazol Tópico Auricular manipulado, sem apresentação confirmada em fonte primária nesta rodada
-- Metoclopramida: Metoclop, sem apresentação confirmada em fonte primária nesta rodada
-- Metronidazol: Metronil, sem apresentação confirmada em fonte primária nesta rodada
-- Metronidazol: Metronidazol Vet, sem apresentação confirmada em fonte primária nesta rodada
-- Mexiletina: Mexiletina, sem apresentação confirmada em fonte primária nesta rodada
-- Midazolam: Midazol, sem apresentação confirmada em fonte primária nesta rodada
-- Milbemicina Oxima + Praziquantel: Interceptor, sem apresentação confirmada em fonte primária nesta rodada
-- Mirtazapina: Zispin, sem apresentação confirmada em fonte primária nesta rodada
-- Moxifloxacino Colírio 0,5%: Moxiflox, sem apresentação confirmada em fonte primária nesta rodada
-- N-Acetilcisteína: Flucistein, sem apresentação confirmada em fonte primária nesta rodada
-- N-Acetilcisteína: NAC, sem apresentação confirmada em fonte primária nesta rodada
-- Ofloxacino Colírio 0,3%: Floxtat, sem apresentação confirmada em fonte primária nesta rodada
-- Omeprazol Injetável: Losec IV, sem apresentação confirmada em fonte primária nesta rodada
-- Peróxido de Benzoíla 2,5%: Sebolytic, sem apresentação confirmada em fonte primária nesta rodada
-- Peróxido de Benzoíla 2,5%: Sanadog, sem apresentação confirmada em fonte primária nesta rodada
-- Pimobendana: Pimobendan Vet, sem apresentação confirmada em fonte primária nesta rodada
-- Pirantel + Praziquantel Felino: Chemital Gatos, sem apresentação confirmada em fonte primária nesta rodada
-- Pirantel + Praziquantel Felino: Helfine Gatos, sem apresentação confirmada em fonte primária nesta rodada
-- Prednisolona: Cort-Trat, sem apresentação confirmada em fonte primária nesta rodada
-- Prednisolona Acetato Colírio 1%: Prednisolona Colírio, sem apresentação confirmada em fonte primária nesta rodada
-- Prednisona: Articort, sem apresentação confirmada em fonte primária nesta rodada
-- Pregabalina: Doreta, sem apresentação confirmada em fonte primária nesta rodada
-- Pregabalina Solução Oral Felina: Pregabalina Felina, sem apresentação confirmada em fonte primária nesta rodada
-- Probiótico + Prebiótico Veterinário: Probiótico Vetnil, sem apresentação confirmada em fonte primária nesta rodada
-- Probiótico + Prebiótico Veterinário: Biobac, sem apresentação confirmada em fonte primária nesta rodada
-- Probiótico + Prebiótico Veterinário: Florentero, sem apresentação confirmada em fonte primária nesta rodada
-- Prometazina: Fenergan, sem apresentação confirmada em fonte primária nesta rodada
-- Promun Dog Tabs: Promun Dog Tabs, sem apresentação confirmada em fonte primária nesta rodada
-- Promun Dog Tabs: Promundog Tabs, sem apresentação confirmada em fonte primária nesta rodada
-- Ranitidina: Antak, sem apresentação confirmada em fonte primária nesta rodada
-- Ranitidina: Label, sem apresentação confirmada em fonte primária nesta rodada
-- Retinol + Aminoácidos + Cloranfenicol Pomada Oftálmica: Epitezan, sem apresentação confirmada em fonte primária nesta rodada
-- Retinol + Aminoácidos + Cloranfenicol Pomada Oftálmica: Regencel, sem apresentação confirmada em fonte primária nesta rodada
-- Rifampicina: Rifocina, sem apresentação confirmada em fonte primária nesta rodada
-- Ropivacaína 0,75%: Naropin, sem apresentação confirmada em fonte primária nesta rodada
-- Ropivacaína 0,75%: Ropi, sem apresentação confirmada em fonte primária nesta rodada
-- Salbutamol: Aerojet, sem apresentação confirmada em fonte primária nesta rodada
-- Salmeterol inalado: Serevent, sem apresentação confirmada em fonte primária nesta rodada
-- SAMe (S-Adenosilmetionina): Same, sem apresentação confirmada em fonte primária nesta rodada
-- SAMe (S-Adenosilmetionina): Hepato-Protect, sem apresentação confirmada em fonte primária nesta rodada
-- Sevelamer: Renvela, sem apresentação confirmada em fonte primária nesta rodada
-- Sevoflurano: Sevorane, sem apresentação confirmada em fonte primária nesta rodada
-- Silimarina: Silibin, sem apresentação confirmada em fonte primária nesta rodada
-- Sucralfato: Sucral, sem apresentação confirmada em fonte primária nesta rodada
-- Sulfadiazina + Trimetoprim: Vetrim, sem apresentação confirmada em fonte primária nesta rodada
-- Sulfato de Cobre tópico: Sem marca citada, sem apresentação confirmada em fonte primária nesta rodada
-- Sulfato Ferroso: Sulfato Ferroso, sem apresentação confirmada em fonte primária nesta rodada
-- Tacrolimus Oftálmico 0,03%: Tacrolimus Colírio, sem apresentação confirmada em fonte primária nesta rodada
-- Tiabendazol + Neomicina + Dexametasona: Otodem Plus, sem apresentação confirmada em fonte primária nesta rodada
-- Tiabendazol + Neomicina + Dexametasona: Natalene, sem apresentação confirmada em fonte primária nesta rodada
-- Tiabendazol + Neomicina + Dexametasona: Otosporin, sem apresentação confirmada em fonte primária nesta rodada
-- Tobramicina Colírio 0,3%: Tobramina, sem apresentação confirmada em fonte primária nesta rodada
-- Toltrazuril: Toltrazuril Vet, sem apresentação confirmada em fonte primária nesta rodada
-- Torsemida: Torasemida, sem apresentação confirmada em fonte primária nesta rodada
-- Trazodona: Donaren Retard, sem apresentação confirmada em fonte primária nesta rodada
-- TrizEDTA + Clorexidina Otológica: TrizULTRA, sem apresentação confirmada em fonte primária nesta rodada
-- TrizEDTA + Clorexidina Otológica: TrizEDTA, sem apresentação confirmada em fonte primária nesta rodada
-- TrizEDTA + Clorexidina Otológica: TrizULTRA+Keto, sem apresentação confirmada em fonte primária nesta rodada
-- Tropicamida: Tropinal, sem apresentação confirmada em fonte primária nesta rodada
-- Velagliflozina: Velagliflozina, sem apresentação confirmada em fonte primária nesta rodada
-- Vitamina B12: B12 oral, sem apresentação confirmada em fonte primária nesta rodada
-- Vitamina D3: Vitamina D3, sem apresentação confirmada em fonte primária nesta rodada
-- Vitamina D3: Vitagold, sem apresentação confirmada em fonte primária nesta rodada
-- Vitamina D3: ADE Injetável, sem apresentação confirmada em fonte primária nesta rodada
-- Vitamina K1 (Fitomenadiona): Veta-K, sem apresentação confirmada em fonte primária nesta rodada
-- Vitamina K1 (Fitomenadiona): Kavit, sem apresentação confirmada em fonte primária nesta rodada
-- Ômega 3 EPA/DHA: Ograx, sem apresentação confirmada em fonte primária nesta rodada
+## Sem registro ativo no Brasil: 21
+
+- Amicacina: Amicacin, Registro sanitário da marca Amicacin consta como cancelado ou caduco. O genérico sulfato de amicacina possui registro válido, mas não é a marca pesquisada. Fonte consultada: InfoSUS, Secretaria de Estado da Saúde de Santa Catarina, com base em registro Anvisa http://infosus.saude.sc.gov.br/index.php/Amicacina,_sulfato_de
+- Bupivacaína 0,5%: Marcaína, Registro da marca no Brasil cancelado, conforme publicação de cancelamento de registro de medicamento da Anvisa. Sem bula vigente de fabricante no Brasil localizada. Fonte consultada: Diário Oficial da União, cancelamento de registro Anvisa da Marcaína com epinefrina https://transparencia.mpf.mp.br/conteudo/diarios-e-boletins/diario-oficial-da-uniao-1/2014/dou1_2014_12_29_suplementar.pdf/at_download/file
+- Clindamicina: Clindapet, Só foi localizada apresentação estrangeira, comprimidos de 150 mg, 300 mg e 600 mg e solução oral de 25 mg/mL, sem registro ou fonte primária brasileira da marca Clindapet. Fonte consultada: Busca em MAPA, SIPEAGRO e gov.br sem registro brasileiro localizado, produto estrangeiro descrito em https://theveterinarymedicine.com/product-detail/clindapet-clindamycin-for-cats-dogs-dosage-antirobe-dose-ear-infection/
+- Clorexidina Dermatológica: Douxo Pyo, A linha estrangeira Douxo S3 Pyo tem digluconato de clorexidina 3% em xampu, mousse e discos de limpeza, mas não foi localizado registro brasileiro nem página brasileira da Ceva para o produto, apenas venda como importado. Fonte consultada: Site oficial Douxo, linha estrangeira Ceva https://www.douxo.com/pt/douxo-s3-solucoes/douxo-s3-pyo
+- Desmopressina (DDAVP): Minirin, Minirin é nome usado fora do Brasil e não foi localizado registro brasileiro com essa marca. A marca brasileira da Ferring é DDAVP, com comprimidos de 0,1 mg e 0,2 mg, spray nasal de 0,1 mg/mL e solução nasal de 0,1 mg/mL. Fonte consultada: Bula brasileira Ferring do DDAVP https://img.drogasil.com.br/raiadrogasil_bula/DDAVPFerring.pdf
+- Dexmedetomidina: Dexmed, Não há marca Dexmed entre os registros brasileiros de cloridrato de dexmedetomidina na lista da Anvisa. As marcas registradas citadas incluem Dex, Dexlla, Simbilex, Extodin e Precedex, solução injetável de 100 mcg/mL. Fonte consultada: Lista oficial Anvisa de anestésicos registrados https://www.gov.br/anvisa/pt-br/assuntos/noticias-anvisa/2020/veja-os-anestesicos-e-relaxantes-musculares-registrados
+- Difenidramina: Benadryl, Não foi localizado registro brasileiro ativo da marca Benadryl, apenas bula antiga de xarope associado com difenidramina 12,5 mg/5 mL, cloreto de amônio, citrato de sódio e mentol. A difenidramina brasileira atual localizada é o Difenidrin, solução injetável de 50 mg/mL. Fonte consultada: Bula do fabricante Cristália do Difenidrin https://cristalia.com.br/produto/256/bula-profissional
+- Enalapril: Enalapet, Busca sem bula de fabricante, site oficial ou registro no Brasil com esse nome comercial.
+- Felbamato: Felbamato manipulado/comercial, Sem registro na Anvisa e sem produto comercial produzido no Brasil segundo a nota técnica, acesso por importação. Manipulado não confirmado em fonte primária. Fonte consultada: Nota técnica NatJus TJDFT sobre felbamato, https://www.tjdft.jus.br/informacoes/notas-laudos-e-pareceres/natjus-df/nt1717.pdf
+- Fenobarbital: Phenobarbital, Nome genérico em inglês, busca sem bula de fabricante ou registro no Brasil com essa marca comercial.
+- Furosemida Oral: Furosemida Vet, Nome descritivo genérico, busca sem fabricante, bula ou registro no Brasil com essa marca comercial.
+- Furosemida Oral: Diurix, Busca sem bula de fabricante, site oficial ou registro no Brasil com esse nome comercial.
+- Gluconato / Citrato de Potássio: K-Plus, Localizado apenas produto estrangeiro em gel com gluconato de potassio 2 mEq por 2,5 mL. Nao localizado registro MAPA, Anvisa ou bula de fabricante no Brasil para K-Plus. Fonte consultada: Rotulo estrangeiro K-Plus Renal Support, Pet Health Solutions https://www.drugs.com/vet/k-plus-renal-support-dog-cat-gel.html
+- Levotiroxina Sódica: Forthyron, Produto localizado apenas em site estrangeiro do fabricante, sem registro brasileiro localizado no MAPA ou em site brasileiro do fabricante. Fonte consultada: Site oficial do fabricante Dechra Nova Zelândia: https://www.dechra.co.nz/forthyron/
+- Lomustina (CCNU): CeeNU, A Anvisa informa que o CeeNU não possui registro válido no Brasil e que o registro brasileiro de lomustina era o Citostal, com descontinuação definitiva notificada. Fonte consultada: Anvisa, voto sobre importação excepcional: https://www.gov.br/anvisa/pt-br/composicao/diretoria-colegiada/reunioes-da-diretoria/votos-dos-circuitos-deliberativos/2022/cd-4-2022-voto.pdf/@@display-file/file
+- Mirtazapina: Zispin, Marca localizada apenas em registro estrangeiro, sem registro brasileiro localizado na Anvisa ou em site brasileiro do fabricante. Fonte consultada: Resumo oficial do produto na autoridade irlandesa HPRA: https://assets.hpra.ie/products/Human/23295/Licence_PA23198-025-001_30072021171331.pdf
+- Ranitidina: Antak, Ranitidina sem registro sanitário ativo no Brasil, com proibição definitiva de comercialização, fabricação, importação e manipulação pela Resolução RE Anvisa 3.259 de 2020. Fonte consultada: InfoSUS Santa Catarina, registro Anvisa da ranitidina: https://ceos.webservice.saude.sc.gov.br/index.php?title=Ranitidina,_cloridrato&mobileaction=toggle_view_desktop
+- Ranitidina: Label, Ranitidina sem registro sanitário ativo no Brasil, com proibição definitiva de comercialização, fabricação, importação e manipulação pela Resolução RE Anvisa 3.259 de 2020. Fonte consultada: InfoSUS Santa Catarina, registro Anvisa da ranitidina: https://ceos.webservice.saude.sc.gov.br/index.php?title=Ranitidina,_cloridrato&mobileaction=toggle_view_desktop
+- TrizEDTA + Clorexidina Otológica: TrizULTRA, Sem registro, pagina da Dechra Brasil ou bula brasileira localizada. A fonte primaria localizada e estrangeira e da versao com cetoconazol, sem clorexidina. Fonte consultada: DailyMed, rotulo Dechra do TrizUltra+Keto Flush https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=3a839f1a-c9f2-4d60-824b-68132e5c18a1
+- Velagliflozina: Velagliflozina, Velagliflozina e o nome do principio. A marca estrangeira e Senvelgo, solucao oral 15 mg/mL para gatos, sem registro ou comercializacao brasileira localizada. O artigo de 2026 lista dapagliflozina, canagliflozina e empagliflozina como as gliflozinas disponiveis no Brasil. Fonte consultada: Arquivo Brasileiro de Medicina Veterinaria e Zootecnia, SciELO http://www.scielo.br/pdf/abmvz/v78n3/0102-0935-abmvz-78-03-e13591.pdf
+- Vitamina K1 (Fitomenadiona): Veta-K, Produto estrangeiro da Bimeda, fitomenadiona solucao injetavel 10 mg/mL e capsula oral 25 mg no exterior, sem registro, bula brasileira ou pagina de fabricante no Brasil localizada. Fonte consultada: DailyMed, rotulo Bimeda do Veta-K1 https://dailymed.nlm.nih.gov/dailymed/getFile.cfm?setid=b08d2ba5-c3c5-47ce-a9d6-64d7cee9483b&type=pdf
+
+## Só manipulado: 11
+
+- Acebutolol: apresentação não confirmada, Nenhuma marca ou registro no Brasil localizado em fonte primária da Anvisa, do MAPA ou de fabricante. Uso veterinário apenas como manipulado, sem forma e concentração padronizadas confirmáveis.
+- Brometo de Potássio: Brometo K, Nenhuma marca registrada localizada em fonte primária do MAPA, da Anvisa ou de fabricante. No Brasil o uso veterinário é como manipulado, sem forma e concentração padronizadas confirmáveis para a marca.
+- Coenzima Q10: Sem marca citada, Sem marca citada, o uso localizado é magistral, como insumo para manipulação oral em cães e gatos. A concentração depende da prescrição e da farmácia de manipulação. Fonte consultada: Ficha técnica veterinária Infinity Pharma https://www.infinitypharma.com.br/wp-content/uploads/2023/06/COENZIMA-Q10-Vet.pdf
+- L-Carnitina: L-Carnitina manipulado/comercial, Marca informada e generica e indica manipulado ou comercial sem fabricante definido. Sem marca comercial unica para confirmar forma e concentracao em bula primaria, o uso localizado e por manipulacao sob demanda. Fonte consultada: Farmacia de manipulacao veterinaria Efarmapet, formula com L-carnitina https://www.efarmapet.com.br/controle-de-peso-e-metabolismo-para-caes-formula-veterinaria-60-capsulas-6867dd8a42180/?sku=4445873.235881.0
+- Metimazol Tópico Auricular: Metimazol Tópico Auricular manipulado, A formulação transdérmica auricular é preparada por farmácia de manipulação, com concentração definida na prescrição. Fonte consultada: Ficha técnica Copervet de tiamazol (metimazol): https://copervet.com/docs/124-ficha-tecnica.pdf
+- Pimobendana: Pimobendan Vet, Farmácia de manipulação declara que os produtos são produzidos sob encomenda e manipulados, sem concentração industrial fixa na página. Fonte consultada: Farmacam, página oficial Pimobendan Vet: https://www.farmacam.com.br/pimobendan-vet
+- SAMe (S-Adenosilmetionina): Same, Same é o nome do princípio, não marca industrial localizada. Ofertas localizadas são cápsulas manipuladas sob demanda em doses variadas. Fonte consultada: Farmácia de manipulação veterinária Efarmapet https://www.efarmapet.com.br/same-200mg-60-capsulas-uso-veterinario/?sku=3087331.235877.0
+- Silimarina: Silibin, Silibin aparece como insumo e fórmula manipulada, sem bula de marca industrial brasileira localizada. Não confundir com Silibom. Fonte consultada: Farmácia de manipulação Pharmes https://www.pharmes.com.br/silibin-phosphocomplex-150mg-30-capsulas
+- Sulfato de Cobre tópico: Sem marca citada, Sem marca citada e sem produto tópico veterinário de fabricante ou registro MAPA localizado em fonte primária. A referência localizada lista manipulado ou comercial com forma e concentração variáveis. Fonte consultada: Equalis Veterinária https://www.equalisveterinaria.com.br/bulario/sulfato-cobre-topico/
+- Tacrolimus Oftálmico 0,03%: Tacrolimus Colírio, Não há colírio veterinário pronto de tacrolimus localizado no Brasil. A preparação oftálmica 0,03% é manipulada sob prescrição. Fonte consultada: Farmácia de manipulação veterinária Le Pet Santé https://blog.lepetsante.com.br/tacrolimus-colirio-para-cachorro/ e parecer NATJUS TJDFT https://www.tjdft.jus.br/informacoes/notas-laudos-e-pareceres/natjus-df/1511.pdf
+- Vitamina B12: B12 oral, Nome generico descrito como manipulado em comprimido, sem fabricante nem concentracao fixa localizada em fonte primaria. Fonte consultada: Equalis Veterinaria, ficha da vitamina B12 https://www.equalisveterinaria.com.br/bulario/vitamina-b12/
+
+## Marca não bate com o princípio: 26
+
+- Beclometasona inalada: Beclosol, Princípio real: dipropionato de beclometasona em spray nasal aquoso de uso intranasal, não apresentação inalatória pulmonar. Fonte consultada: Bula oficial GSK Brasil https://br.softlaunch.gsk.com/media/ifbg3k0u/beclosol-aq-nasal.pdf
+- Carbonato de Cálcio + Quitosana: Renalof, Princípio real: Cynodon dactylon, com maltodextrina e cloreto de sódio. Não contém carbonato de cálcio nem quitosana na composição oficial. Fonte consultada: Site oficial do fabricante Catalysis Pet https://www.catalysispet.es/en/renalof-pets-2/
+- Cefalexina: Ceftrat, Princípio real: cefpodoxime, ou cefpodoxima. Não é cefalexina. Fonte consultada: Site oficial do fabricante União Química, linha Agener https://www.uniaoquimica.com.br/produtos/agener/pequenos-animais/antimicrobianos/ceftrat-100mg/
+- Clorexidina + Miconazol + Ácido Bórico Otológico: OtoClean, OtoClean é limpador auricular com ácido salicílico, ácido láctico e ácido oleico e extratos vegetais. Não contém clorexidina, miconazol nem ácido bórico. Fonte consultada: Ficha de segurança do fabricante Ecuphar https://pim-prod20190821211516565500000001.s3.amazonaws.com/274b6520-49b3-ee11-bea0-0022488e3359/ae7450c4cd37164/F62050_0_SDS_en-us.pdf
+- Clorexidina + Miconazol + Ácido Bórico Otológico: Phisio Anti-Odor, Phisio Antiodor é limpador auricular para limpeza regular e neutralização de maus odores das orelhas de cães e gatos, com polissorbato 20, triglicerídeos e trietanolamina. Não contém clorexidina, miconazol nem ácido bórico. Fonte consultada: FISPQ Virbac do Brasil https://br.virbac.com/files/live/sites/virbac-br/files/FISQP%20atualizado%20site/fisqp-fet/FISPQ_PHISIOANTIODOR.pdf
+- Clorexidina 2% + Miconazol 2%: Micodine, O Micodine brasileiro, da Syntec, é xampu com cetoconazol e clorexidina, sem miconazol. As concentrações localizadas são cetoconazol 2% e clorexidina 0,5%. Fonte consultada: Site oficial Syntec https://syntec.com.br/blog/limpeza-e-higienizacao-sao-fundamentais-para-proteger-pets-de-alergias-e-doencas-de-pele
+- Clorexidina 2% + Miconazol 2%: Dermogen Antifúngico, Dermogen é xampu hidratante com ácido lático, glicerina, germe de trigo, queratina hidrolisada e lipossomas, em frascos de 200 mL e 500 mL. Não contém clorexidina nem miconazol. Fonte consultada: Site oficial Agener União https://agener.com.br/produtos/pequenos-animais/linha-equilibrio/dermogen/
+- Dorzolamida Colírio 2%: Ocusoft, OCuSOFT é marca de produtos de higiene de pálpebras e cílios, como o Lid Scrub, limpador cosmético de pálpebras. Não é colírio de dorzolamida 2%. Fonte consultada: Ficha de segurança do fabricante OCuSOFT https://cdn.shopify.com/s/files/1/0559/9484/3286/files/SDS_9OCSFT_OCUSOFT_LID_SCRUB_PACKET.pdf?v=1772459524
+- Esqualano Ceruminolítico Oleoso: Clean-Up, Clean-Up da Agener é solução otológica com ácido salicílico, Tris-EDTA, extrato de aloe vera e óleo de calêndula, frasco 100 mL, sem esqualano na fórmula oficial. Fonte consultada: Site oficial Agener União, https://agener.com.br/produtos/pequenos-animais/dermatologicos/clean-up/
+- Febendazol: Petzi, O produto localizado é Petzi Plus, com pamoato de oxantel, pamoato de pirantel e praziquantel, sem febendazol. Fonte consultada: FISPQ oficial Ceva Petzi Plus, https://www.ceva.com.br/content/download/2862/file/Petzi%20Plus_Rev%2001.pdf?version=1
+- Febendazol: Giardivet, Grafia próxima localizada é GiardVet, suspensão com benzoilmetronidazol equivalente a metronidazol 5,00 g/100 mL e sulfadimetoxina 5,00 g/100 mL, sem febendazol. Fonte consultada: Bula GiardVet suspensão, https://16ae2068-44a6-487b-9ae4-65ca643e34fd.filesusr.com/ugd/7b4675_b3f9dd49180549d49f00bb71d6e5260c.pdf
+- Gentamicina + Sulfanilamida + Ureia + Vitamina A: Alantol, Principio real: alantoina 3,0 g por 100 g e oxido de zinco 3,0 g por 100 g, pomada em bisnagas de 25 g, 60 g e 250 g. Nao contem gentamicina, sulfanilamida, ureia nem vitamina A. Fonte consultada: Site oficial Vetnil, Alantol https://vetnil.com.br/en/produto/alantol-r-en/
+- Gentamicina + Sulfanilamida + Ureia + Vitamina A: Nebacetin, Principio real: sulfato de neomicina 5 mg/g e bacitracina zincica 250 UI/g, pomada dermatologica em bisnagas de 15 g ou 50 g. Nao contem gentamicina, sulfanilamida, ureia nem vitamina A. Fonte consultada: Bula Cosmed Nebacetin, registro 1.7817.0904 https://farmacia.salvador.br/bula/documentos/178170904-health_professional-aef21c9a8b0d72bc4a2a2e50455f33ab.pdf
+- Hialuronato de Sódio Colírio: Optive, Principio real: carmelose sodica e glicerol como lubrificantes, com hialuronato de sodio entre os componentes sem concentracao declarada na instrucao de uso, solucao oftalmica em frascos de 2 mL, 5 mL, 10 mL ou 15 mL. Nao e colirio de hialuronato de sodio isolado com concentracao confirmada. Fonte consultada: Instrucao de uso Allergan Optive, registro Anvisa 80143600086 https://elixdata.com.br/api/ps-anexo/80143600086/T35358988
+- Hialuronato de Sódio Colírio: Lacrima, Produto localizado na linha Lacrima e o Lacrima Plus. Principio real: dextrana 70 1,0 mg/mL e hipromelose 3,0 mg/mL, solucao oftalmica esteril em frasco de 15 mL. Nao contem hialuronato de sodio. Fonte consultada: Bula Novartis Alcon Lacrima Plus https://portal.novartis.com.br/medicamentos/wp-content/uploads/2021/10/00_OLD_Bula-LACRIMA-PLUS-Solucao-Oftalmica-Esteril-Paciente.pdf
+- Milbemicina Oxima + Praziquantel: Interceptor, Interceptor contém apenas milbemicina oxima. A associação milbemicina oxima mais praziquantel corresponde ao Interceptor Plus, produto estrangeiro da Elanco. Fonte consultada: Bula do fabricante Elanco no DailyMed: https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=77a42e00-d311-4cae-9130-b75bb4b40864 ; site oficial Elanco do Interceptor Plus: https://my.elanco.com/us/interceptor-plus?gad_campaignid=21534762132
+- Peróxido de Benzoíla 2,5%: Sebolytic, Princípio real na fonte oficial: piroctona olamina 0,5%. Não é peróxido de benzoíla. Fonte consultada: Virbac Brasil, página oficial Sebolytic: https://br.virbac.com/products/dermatologicos/sebolytic
+- Pregabalina: Doreta, Princípios reais da marca Doreta da KRKA: tramadol + paracetamol. Não é pregabalina e não foi localizado registro brasileiro dessa marca. Fonte consultada: KRKA, relatório oficial do fabricante: https://www.krka.biz/_assets/Unaudited-Interim-report-of-the-Krka-Group-and-Krka-d.-d.-Novo-mesto-for-the-nine-months-ended-30-September-2024.pdf
+- Rifampicina: Rifocina, Princípio real: rifamicina SV sódica, solução tópica spray 10 mg/mL, frasco 20 mL. Não é rifampicina. Fonte consultada: Bula Anvisa Sanofi Medley https://bula-anvisa.s3.sa-east-1.amazonaws.com/1008902710101_paciente.pdf
+- Tiabendazol + Neomicina + Dexametasona: Natalene, Princípios reais por 100 mL: diazinon 1.000 mg, pimaricina 300 mg, neomicina 375 mg e acetato de dexametasona 10 mg, frascos 25 mL ou 50 mL. Não contém tiabendazol. Fonte consultada: Bula do fabricante Virbac do Brasil reproduzida https://www.bulario.vet.br/2016/06/bula-natalene-virbac-do-brasil.html
+- Tiabendazol + Neomicina + Dexametasona: Otosporin, Princípios reais: hidrocortisona 10 mg/mL, sulfato de neomicina 5 mg/mL e sulfato de polimixina B 10.000 UI/mL, suspensão otológica frasco gotejador 10 mL. Não contém tiabendazol nem dexametasona. Fonte consultada: Bula Anvisa Farmoquímica https://bula-anvisa.s3.sa-east-1.amazonaws.com/1039001540018_paciente.pdf
+- TrizEDTA + Clorexidina Otológica: TrizEDTA, Principio real: trometamina 0,99% e EDTA dissodico 0,12% em solucao otologica aquosa. Nao contem clorexidina. Fonte consultada: Dechra Canada, pagina oficial do TrizEDTA https://www.dechra.ca/our-products/ca/companion-animal/cat/non-prescription/trizedta
+- TrizEDTA + Clorexidina Otológica: TrizULTRA+Keto, Principio real: cetoconazol 0,15% com TrizEDTA, trometamina e EDTA dissodico, em solucao de lavagem. Nao contem clorexidina. Fonte consultada: DailyMed, rotulo Dechra do TrizUltra+Keto Flush https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=3a839f1a-c9f2-4d60-824b-68132e5c18a1
+- Tropicamida: Tropinal, Principio real: dipirona 300 mg, butilbrometo de escopolamina 6,5 mcg, bromidrato de hiosciamina 104 mcg e metilbrometo de homatropina 1 mg, em comprimido e solucao oral. Nao e tropicamida. Fonte consultada: Bula EMS do Tropinal https://product-data.raiadrogasil.io/documents/19515010.pdf
+- Vitamina D3: Vitagold, Principio real: suplemento multivitaminico oral com nicotinamida, vitaminas A, B1, B2, B6, B12, D3 e E. Nao e vitamina D3 isolada. Fonte consultada: Bula Fabiani do Vitagold Potenciado https://bichospet.com.br/uploads/produto_arquivos/2019091609135151_fa_bula_vitagold_potenciado_mar19.pdf
+- Vitamina D3: ADE Injetável, Principio real: vitaminas A, D3 e E associadas em solucao injetavel, com retinol 2.500.000 UI, calciferol 500.000 UI e tocoferol 1.650 UI por 100 mL na bula Ceva. Nao e vitamina D3 isolada. Fonte consultada: Bula Ceva do Injetavel ADE https://ruminants.ceva.com/app/uploads/sites/16/2023/10/ADE-100mL-Bula-1.pdf
+
+## Ainda sem confirmação em fonte primária: 42
+
+- Acepromazina: Aprazol, Marca localizada apenas em listagem secundária, sem bula de fabricante, registro MAPA ou SIPEAGRO que confirme forma e concentração.
+- Amoxicilina: Amoxivet, Nenhuma bula de fabricante, registro MAPA ou SIPEAGRO localizado para a marca no Brasil. Apenas listagens secundárias sem apresentação da marca.
+- Azitromicina: Azitropet, Marca localizada apenas em listagem secundária, sem bula de fabricante, registro MAPA ou SIPEAGRO que confirme forma e concentração.
+- Butorfanol: Butorjet, Marca localizada apenas em listagem secundária, sem bula de fabricante, registro MAPA ou SIPEAGRO que confirme forma e concentração.
+- Carbonato de Cálcio + Quitosana: Nefrotrat, Marca localizada apenas em listagem secundária, sem bula de fabricante, registro MAPA ou SIPEAGRO que confirme composição, forma e concentração.
+- Cefadroxila: Drocef, Apenas referências antigas e secundárias da marca, sem bula vigente de fabricante ou registro Anvisa localizado que confirme apresentação atual.
+- Cefalexina: Cefalkan, Marca localizada apenas em listagem secundária, sem bula de fabricante, registro MAPA ou SIPEAGRO que confirme forma e concentração.
+- Clorexidina + Miconazol + Ácido Bórico Otológico: Ácido Bórico Otológico, O nome parece genérico, sem fabricante, bula ou registro brasileiro localizado de produto comercial com a associação completa de clorexidina, miconazol e ácido bórico. Fontes secundárias citam ácido bórico manipulado, sem confirmar a associação completa. Fonte consultada: Sem fonte primária localizada, referência secundária Equalis https://www.equalisveterinaria.com.br/bulario/acido-borico/
+- Furosemida Injetável: Diurex, Busca sem bula atual de fabricante, Anvisa ou MAPA que confirme apresentação injetável dessa marca no Brasil.
+- Furosemida Injetável: Furosan, Busca sem bula atual de fabricante, Anvisa ou MAPA que confirme apresentação injetável dessa marca no Brasil.
+- Furosemida Oral: Furosan, Busca sem bula atual de fabricante, Anvisa ou MAPA que confirme apresentação oral dessa marca no Brasil.
+- Gabapentina: Progresse, Só localizada bula antiga reproduzida de terceiros, sem bula atual do fabricante ou do bulário da Anvisa para confirmar vigência e apresentação.
+- Gabapentina: Gavapent, Nao localizada bula do fabricante, registro Anvisa ou MAPA para Gavapent no Brasil. A lista de nomes comerciais consultada traz outras marcas de gabapentina. Fonte consultada: InfoSUS gabapentina, nomes comerciais sem Gavapent http://infosus.saude.sc.gov.br/index.php?title=Gabapentina&oldid=36342
+- Griseofulvina: Griseofulvina, Marca informada e o nome do principio. Nao localizada bula atual de produto comercial brasileiro chamado Griseofulvina. A bula antiga localizada e do Fulcin, comprimido de 500 mg, sem confirmacao de vigencia atual. Fonte consultada: Bula antiga Fulcin AstraZeneca https://catalogoproduto.s3.us-east-2.amazonaws.com/bula/ean/7896206400231.pdf
+- Hipromelose: GenTeal Gel, Nao localizada bula atual no portal do fabricante nem no bulario Anvisa para GenTeal Gel. A reproducao secundaria antiga indica gel com hipromelose 3,0 mg/g e carbomero 980 2,2 mg/g em tubo de 10 g, sem confirmacao primaria vigente. Fonte consultada: Reproducao secundaria de bula antiga Genteal Gel Novartis https://erclinic.com.br/v2/bula/genteal-gel-novartis-6182/detalhes
+- Itraconazol: Itratrat, Nao localizada bula do fabricante, registro MAPA ou Anvisa para Itratrat. A marca aparece apenas em listagem secundaria, sem forma e concentracao proprias confirmadas em fonte primaria. Fonte consultada: Listagem secundaria de marcas de itraconazol https://nexovet.app.br/bulario-veterinario/itraconazol
+- Itraconazol: Itrazol, Nao localizada bula atual no site do fabricante nem no bulario Anvisa para Itrazol. A reproducao secundaria antiga indica capsula de 100 mg, sem confirmacao primaria vigente. Fonte consultada: Reproducao secundaria de bula antiga Itrazol Biolab https://bula.com.br/original/itrazol
+- Itraconazol: ITL, Nao localizada bula do fabricante, registro MAPA ou Anvisa para a marca ITL de itraconazol no Brasil. Fonte consultada: Bula Eurofarma itraconazol generico, sem marca ITL https://eurofarma.com.br/produtos/bulas/listen/patient/pt/bula-itraconazol
+- Levetiracetam: Leve, Nenhuma bula de fabricante, registro MAPA ou Anvisa com a marca Leve foi localizada. A marca aparece apenas em fonte secundária veterinária.
+- Levetiracetam: Zetam, Nenhuma bula de fabricante, registro MAPA ou Anvisa com a marca Zetam foi localizada. A marca aparece apenas em fonte secundária veterinária.
+- Maropitant: Maropet, Nenhuma fonte primária brasileira da marca foi localizada. Há apenas referência estrangeira secundária a produto de maropitant com nome semelhante.
+- Maropitant Injetável: Maropet Injetável, Nenhuma bula de fabricante, registro MAPA ou site oficial brasileiro com a marca Maropet Injetável foi localizada.
+- Metadona: Metadon, Nenhuma bula primária atual com a marca Metadon foi localizada. A bula atual da Cristália para cloridrato de metadona usa a marca Mytedom.
+- Metoclopramida: Metoclop, Nenhuma bula de fabricante, registro MAPA ou Anvisa com a marca Metoclop foi localizada. A marca aparece apenas em fonte secundária veterinária.
+- Metronidazol: Metronil, A marca é citada em listagem secundária como produto da Cazi, mas nenhuma bula primária com forma e concentração foi localizada.
+- Metronidazol: Metronidazol Vet, Nenhuma bula de fabricante, registro MAPA ou site oficial com a marca Metronidazol Vet foi localizada.
+- Mexiletina: Mexiletina, Nenhuma bula primária brasileira com marca Mexiletina foi localizada. Foram localizados apenas produto importado e referências estrangeiras.
+- Midazolam: Midazol, Nenhuma bula de fabricante, registro MAPA ou Anvisa com a marca Midazol foi localizada. A marca aparece apenas em fonte secundária veterinária.
+- Moxifloxacino Colírio 0,5%: Moxiflox, Nenhuma bula de fabricante, registro MAPA ou Anvisa com a marca Moxiflox foi localizada. A marca aparece apenas em fonte secundária veterinária.
+- Ofloxacino Colírio 0,3%: Floxtat, Nenhuma fonte primária brasileira da marca foi localizada. A marca aparece apenas em fonte estrangeira secundária, fora do Brasil.
+- Omeprazol Injetável: Losec IV, Fonte primária brasileira atual localizada para Losec Mups oral e para omeprazol sódico injetável genérico, sem bula ou página oficial brasileira que confirme Losec IV.
+- Peróxido de Benzoíla 2,5%: Sanadog, Produto localizado em varejo como shampoo da Mundo Animal, sem bula, página oficial do fabricante ou registro MAPA acessível que confirme forma e concentração em fonte primária direta.
+- Prednisolona: Cort-Trat, Produto localizado em varejo como Cort-Trat SM, sem bula ou página oficial do fabricante acessível que confirme forma e concentração em fonte primária direta.
+- Prednisona: Articort, Sem bula, registro brasileiro ou página oficial de fabricante que confirme Articort como prednisona no Brasil. Busca localizada retornou produto estrangeiro de triancinolona e bulário não primário.
+- Pregabalina Solução Oral Felina: Pregabalina Felina, Nome descritivo genérico, sem marca brasileira com esse nome em fonte primária direta. Solução oral felina localizada com outros nomes comerciais, sem página primária brasileira acessível para confirmar apresentação.
+- SAMe (S-Adenosilmetionina): Hepato-Protect, Nenhuma fonte primária brasileira localizada ligando Hepato-Protect a SAMe. Produto homônimo estrangeiro do fabricante Lab-v tem cardo mariano, alcachofra e lecitina de soja, sem SAMe na composição listada. Fonte consultada: Fabricante estrangeiro Lab-v https://lab-v.pl/product-eng-181-Lab-v-Hepato-Protect-liver-support-for-dogs-and-cats-90-capsules.html
+- Sucralfato: Sucral, Marca exata Sucral não localizada em fonte primária. A marca de sucralfato confirmada na bula Anvisa é Sucrafilm, comprimido mastigável 1 g e suspensão oral 200 mg/mL. Fonte consultada: Bula Anvisa EMS Sucrafilm https://bula-anvisa.s3.sa-east-1.amazonaws.com/1356906170011_paciente.pdf
+- Sulfadiazina + Trimetoprim: Vetrim, Nenhuma fonte primária brasileira, MAPA ou fabricante nacional localizada para Vetrim. Homônimo estrangeiro Vetrim T250 contém tilosina, sulfadiazina e trimetoprim, composição diferente da listada. Fonte consultada: Fabricante estrangeiro Vetz Pharmaceutical https://vetzpharma.com/product/vetrim-t250-oral-liquid/
+- Tobramicina Colírio 0,3%: Tobramina, Marca exata Tobramina não localizada em bula primária atual, Anvisa ou site de fabricante. A apresentação genérica confirmada é solução oftálmica de tobramicina 3 mg/mL, frasco gotejador 5 mL, mas não prova a marca Tobramina. Fonte consultada: Bula do fabricante Aché de tobramicina genérica https://uploads.consultaremedios.com.br/drug_leaflet/pro/Bula-Tobramicina-Ache-Profissional-Consulta-Remedios.pdf
+- Toltrazuril: Toltrazuril Vet, Marca nao localizada em fonte primaria brasileira, sem fabricante identificado. So aparece em listagem secundaria sem bula, MAPA ou site de fabricante que confirme forma e concentracao.
+- Torsemida: Torasemida, Torasemida e o nome do principio, nao uma marca localizada. O produto veterinario brasileiro da Vetoquinol e o UpCard, comprimido de 0,75 mg e 3 mg, com outra marca. Fonte consultada: Vetoquinol Brasil, pagina oficial do UpCard https://www.vetoquinol.com.br/products/upcard
+- Vitamina D3: Vitamina D3, Nome generico do principio, com apresentacoes manipuladas e comerciais de fabricantes e concentracoes variadas. Sem fabricante identificado na entrada, nao da para confirmar uma apresentacao unica em fonte primaria. Fonte consultada: Equalis Veterinaria, ficha da vitamina D3 https://www.equalisveterinaria.com.br/bulario/vitamina-d3-colecalciferol/
+
+## Confirmadas nesta passada: 55
+
+- Azatioprina: Imussuprex, comprimido revestido 50 mg. Fonte: Bula do fabricante Germed Farmacêutica Ltda https://www.sara.com.br/bula-do-paciente-imussuprex-50mg-com-50-comprimidos-revestidos-brace-pharma/7896004775326/pdf
+- Butilbrometo de Escopolamina: Buscopan Simples, drágea 10 mg, solução gotas 10 mg/mL, solução injetável 20 mg/mL. Fonte: Site oficial Buscopan, bula https://www.buscopan.com.br/bula/buscopan ; bula oficial gotas https://www.buscopan.com.br/assets/files/bula-buscopan-gotas.pdf ; bula do fabricante Cosmed, solução injetável https://uploads.consultaremedios.com.br/drug_leaflet/Bula-Buscopan-Injetavel-Paciente-Consulta-Remedios.pdf
+- Carboximetilcelulose / Lubrificante Ocular: Refresh, emulsão oftálmica estéril carmelose sódica 5 mg/mL + glicerol 10 mg/mL + polissorbato 80 5 mg/mL. Fonte: Bula do fabricante Allergan, Refresh Advanced https://uploads.consultaremedios.com.br/drug_leaflet/Bula-Refresh-Advanced-Paciente-Consulta-Remedios.pdf
+- Ceruminolítico / Solução de Limpeza Auricular: Epi-Otic, solução otológica ácido salicílico 200 mg por 100 mL, frascos de 25 mL e 100 mL. Fonte: Site oficial do fabricante Virbac Brasil https://br.virbac.com/products/dermatologicos/epiotic
+- Ceruminolítico / Solução de Limpeza Auricular: Epiotic, solução otológica ácido salicílico 200 mg por 100 mL, frascos de 25 mL e 100 mL. Fonte: Site oficial do fabricante Virbac Brasil https://br.virbac.com/products/dermatologicos/epiotic
+- Cetorolaco de Trometamol Colírio 0,5%: Cetorolaco Colírio, solução oftálmica estéril 5 mg/mL, equivalente a 0,5%, frasco gotejador de 5 mL. Fonte: Bula do fabricante Cristália, trometamol cetorolaco genérico https://uploads.consultaremedios.com.br/drug_leaflet/bula-Cetorolaco-Trometamol-Cristalia-paciente-consulta-remedios.pdf
+- Clomipramina: Anafranil, drágea 25 mg, comprimido revestido de liberação lenta 75 mg. Fonte: Bula do fabricante Sandoz do Brasil https://uploads.consultaremedios.com.br/drug_leaflet/pro/Bula-Anafranil-Profissional-Consulta-Remedios.pdf
+- Clorexidina Dermatológica: Clorexiderm, xampu gluconato de clorexidina 4%. Fonte: Site oficial Cepav https://www.cepav.com.br/produtos/clorexiderm
+- Clotrimazol tópico: Otomax, pomada otológica clotrimazol 10 mg/g. Fonte: Rótulo do fabricante Merck Animal Health no DailyMed https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=d387b7de-0dee-49d8-b66a-73aabbda9959&type=display
+- Condroitina + Glucosamina / GAGs: Condroplex, cápsula 500 com condroitina 100 mg e glucosamina 150 mg, cápsula 1000 com condroitina 200 mg e glucosamina 300 mg, comprimido 500 com condroitina 125 mg e glucosamina 187,5 mg, comprimido 1000 com condroitina 250 mg e glucosamina 375 mg, comprimido LB com condroitina 500 mg e glucosamina 750 mg, pasta com condroitina 125 mg/g e glucosamina 187,5 mg/g. Fonte: Site oficial Avert Saúde Animal https://avertsaudeanimal.com.br/linhas/articular/condroplex-1000-comprimidos
+- Condroitina + Glucosamina / GAGs: Gerioox, comprimido com condroitina 150 mg e glucosamina 140 mg. Fonte: Site oficial Labyes https://labyes.com/productos/gerioox/
+- Dexclorfeniramina: Histamin, comprimido 2 mg, xarope 2 mg/5 mL. Fonte: Bula do fabricante Brainfarma https://uploads.consultaremedios.com.br/drug_leaflet/Bula-Histamin-Paciente-Consulta-Remedios.pdf
+- Dipropionato de Imidocarb: Imidovet, solução injetável 120 mg/mL. Fonte: Site oficial JA Saúde Animal https://www.jasaudeanimal.com.br/produtos/antiparasitarios/imidovet
+- Doxiciclina: Doxivet, pó oral 20%, pó oral 75%. Fonte: Site oficial Sauvet https://sauvet.com.br/?page_id=12247
+- Easotic / Otomax: Otomax, pomada de suspensão otológica gentamicina 300 mg/100 g, valerato de betametasona 122 mg/100 g, clotrimazol 1.000 mg/100 g, tubo 7,5 g, tubo 15 g. Fonte: Bula Otomax MSD reproduzida no Bulário Veterinário, registro MAPA 5179, https://www.bulario.vet.br/2015/08/bula-otomax.html
+- Easotic / Otomax: Otodem Plus, solução otológica e dermatológica tiabendazol 4,00 g/100 mL, sulfato de neomicina 0,32 g/100 mL, dexametasona 0,10 g/100 mL, cloridrato de lidocaína 1,50 g/100 mL, frasco conta-gotas 20 mL, frasco conta-gotas 50 mL. Fonte: Bula Otodem Plus Sespo/Ceva reproduzida no Consulta Remédios, https://Consultaremedios.Com.br/otodem-plus-para-caes-e-gatos/bula e material oficial Ceva, https://www.cevavet.com.br/wp-content/uploads/2018/12/CEVA_57-E-book-Ceva-Vet-_OTITES-E-book-7-.pdf
+- Easotic / Otomax: Natalene, solução tópica diazinon 1.000 mg/100 mL, pimaricina 300 mg/100 mL, neomicina 375 mg/100 mL, acetato de dexametasona 10 mg/100 mL, frasco 25 mL, frasco 50 mL. Fonte: Bula Natalene Virbac reproduzida no Bulário Veterinário, registro MAPA 3.588/91, https://www.bulario.vet.br/2016/06/bula-natalene-virbac-do-brasil.html
+- Febantel + Pirantel + Praziquantel: Drontal, comprimido palatável febantel 150 mg, pamoato de pirantel 144 mg, praziquantel 50 mg, comprimido palatável febantel 525 mg, pamoato de pirantel 504 mg, praziquantel 175 mg. Fonte: Bula Elanco Drontal Plus Mais Sabor 10 kg, https://assets.elanco.com/0cec44ed-3eaa-0009-2029-666567e7e4de/d43f3763-b317-4aa5-ae91-9864b97d975c/Drontal%20Plus%20_%20Sabor_10kg.pdf e bula Elanco Drontal Plus Mais Sabor 35 kg, https://integracao.bartofil.com.br/manual-bula/Drontal_Plus_35kg_Carne_2_Comp_Elanco_Pet_135610.pdf
+- Febantel + Pirantel + Praziquantel: Vermivet Plus, comprimido febantel 75 mg, pamoato de pirantel 72,5 mg, praziquantel 25 mg, comprimido febantel 150 mg, pamoato de pirantel 145 mg, praziquantel 50 mg, comprimido febantel 450 mg, pamoato de pirantel 435 mg, praziquantel 150 mg. Fonte: Bula Bio-Vet Vermivet Plus, https://biovet.app.br/wp-content/uploads/2024/10/Para-Site-Bula-Vermivet-Plus-881-ME-1.pdf
+- Fipronil: Effipro, solução tópica fipronil 10 g/100 mL, pipeta 0,5 mL para gatos, pipeta 0,67 mL, pipeta 1,34 mL, pipeta 2,68 mL, pipeta 4,02 mL para cães. Fonte: Site oficial Virbac Brasil Effipro, https://br.virbac.com/products/antiparasitarios-externos/effipro
+- Fluralaner Injetável Anual: Bravecto Injetável, pó e solvente para suspensão injetável fluralaner 150 mg/mL após reconstituição, frasco de pó 2,51 g com solvente para reconstituição com 15 mL. Fonte: Bula MSD Bravecto injetável, https://www.msd-animal-health.pt/downloads/bravecto-injetavel/ e lista oficial MSD Saúde Animal Brasil com Bravecto 365, https://www.msd-saude-animal.com.br/produto/?faceted_produto=eyJzcGVjaWVzIjpbIiIsImNhY2hvcnJvIiwiYXZlcyJdLCJpbmRpY2F0aW9uIjpbImVjdG9wYXJhc2l0YXMiXX0%3D
+- Fluralaner Injetável Anual: Bravecto 12 meses, pó e solvente para suspensão injetável fluralaner 150 mg/mL após reconstituição, frasco de pó 2,51 g com solvente para reconstituição com 15 mL. Fonte: Bula MSD Bravecto injetável, https://www.msd-animal-health.pt/downloads/bravecto-injetavel/ e lista oficial MSD Saúde Animal Brasil com Bravecto 365, https://www.msd-saude-animal.com.br/produto/?faceted_produto=eyJzcGVjaWVzIjpbIiIsImNhY2hvcnJvIiwiYXZlcyJdLCJpbmRpY2F0aW9uIjpbImVjdG9wYXJhc2l0YXMiXX0%3D
+- hCG: Ovidrel, solucao injetavel 250 mcg/0,5 mL. Fonte: Bula Merck Ovidrel https://www.merckgroup.com/br-pt/bulario/Ovidrel_Bula_Paciente_24.04.18_tcm512_135070.pdf
+- Hipromelose: Filmcel, solucao oftalmica esteril 5 mg/mL (0,5%). Fonte: Bulario Anvisa, bula Allergan Filmcel https://bula-anvisa.s3.sa-east-1.amazonaws.com/1014700590019_paciente.pdf
+- Hipromelose: Lacrima Plus, solucao oftalmica esteril dextrana 70 1,0 mg/mL + hipromelose 3,0 mg/mL. Fonte: Bula Novartis Alcon Lacrima Plus https://portal.novartis.com.br/medicamentos/wp-content/uploads/2021/10/00_OLD_Bula-LACRIMA-PLUS-Solucao-Oftalmica-Esteril-Paciente.pdf
+- Hipromelose: Artelac, solucao oftalmica esteril 3,2 mg/mL. Fonte: Bulario Anvisa, bula BL Industria Otica Artelac https://bula-anvisa.s3.sa-east-1.amazonaws.com/119610006_paciente.pdf
+- Insulina Glargina: Lantus, solucao injetavel 100 U/mL. Fonte: Bulario Anvisa, bula Sanofi Lantus https://bula-anvisa.s3.sa-east-1.amazonaws.com/1832603480025_paciente.pdf
+- Insulina Glargina: Toujeo, solucao injetavel 300 U/mL. Fonte: Bulario Anvisa, bula Sanofi Toujeo https://bula-anvisa.s3.sa-east-1.amazonaws.com/183260334_paciente.pdf
+- Insulina NPH: Novolin N, suspensao injetavel 100 UI/mL. Fonte: Bula oficial Novo Nordisk Novolin N https://www.novonordisk.com.br/content/dam/nncorp/br/pt/pdfs/bulas/hcp/Novolin_N_Frasco_Bula_Profissional.pdf
+- Lactulose: Farlac, xarope 667 mg/mL. Fonte: Bula Cosmed Farlac, registro 1.7817.0047 https://drogariasp.vteximg.com.br/arquivos/38385---farlac-667mg-xarope-mantecorp-farmasa-120ml.pdf
+- Maropitant Injetável: Marovet, solução injetável 10 mg/mL. Fonte: Site oficial do fabricante Botupharma Pet: https://botupharmapet.com.br/marovet/
+- N-Acetilcisteína: Flucistein, solução injetável 100 mg/mL, granulado 200 mg, xarope 20 mg/mL. Fonte: Bula do fabricante União Química aprovada pela Anvisa: https://farmacia.salvador.br/bula/documentos/104971149-health_professional-a799d572f6a4deeb300d9c0d4e0f62f9.pdf ; bula do xarope: https://farmacia.salvador.br/bula/documentos/104971505-patient-42c6a020f9864dde1a7303f93aa721a2.pdf
+- N-Acetilcisteína: NAC, granulado para solução oral 200 mg, granulado para solução oral 600 mg. Fonte: Bulário eletrônico da Anvisa, bula EMS Sigma Pharma: https://bula-anvisa.s3.sa-east-1.amazonaws.com/1356902810022_paciente.pdf
+- Pirantel + Praziquantel Felino: Chemital Gatos, comprimido pamoato de pirantel 230 mg + praziquantel 20 mg. Fonte: Chemitec, guia oficial de produtos pet: https://chemitec.com.br/wp-content/uploads/2026/06/Chemitec2026_Pets_GuiaRapido_6P_Digital.pdf
+- Pirantel + Praziquantel Felino: Helfine Gatos, comprimido palatável pamoato de pirantel 230 mg + praziquantel 20 mg. Fonte: Bula do fabricante Agener União, Helfine Plus Gatos: https://uploads.consultaremedios.com.br/drug_leaflet/Bula-Helfine-Plus-Gatos-Agener-Uniao-Paciente-Consulta-Remedios.pdf
+- Prednisolona Acetato Colírio 1%: Prednisolona Colírio, suspensão oftálmica acetato de prednisolona 10 mg/mL (1%), frasco gotejador 5 mL. Fonte: Bula do fabricante Geolab, acetato de prednisolona genérico: https://dadosmedicamentos.com.br/bulas-pdf/154230190/profissional
+- Probiótico + Prebiótico Veterinário: Probiótico Vetnil, pasta em seringa 14 g, Bifidobacterium bifidum 3,33 x 10^7 UFC/g, Lactobacillus acidophilus 3,33 x 10^7 UFC/g, Enterococcus faecium 1,66 x 10^7 UFC/g, Lactobacillus plantarum 1,66 x 10^7 UFC/g, Saccharomyces cerevisiae 3,33 x 10^5 UFC/g. Fonte: Vetnil, página oficial Probiótico Vetnil Cães e Gatos: https://vetnil.com.br/en/produto/probiotico-r-vetnil-caes-e-gatos-en/
+- Probiótico + Prebiótico Veterinário: Biobac, gel oral em seringa 34 g, microrganismos totais mínimo 1,0 x 10^7 UFC/g. Fonte: Ourofino e Chr Hansen, ficha técnica Biobac Gel: https://hmg-institucional.ourofino.com/wp-content/uploads/2026/01/Bula_Biobac_2018.pdf
+- Probiótico + Prebiótico Veterinário: Florentero, comprimido palatável, pasta palatável em seringa dosadora 15 mL. Fonte: Candioli, brochura Florentero ACT: https://vedmedagri.net/wp-content/uploads/2026/02/FlorenteroAct_brochure_new_single.pdf
+- Prometazina: Fenergan, comprimido revestido 25 mg, solução injetável 25 mg/mL ampola 2 mL. Fonte: Bulário Anvisa, bula Fenergan Sanofi Medley: https://bula-anvisa.s3.sa-east-1.amazonaws.com/183260358_paciente.pdf
+- Promun Dog Tabs: Promun Dog Tabs, tablete palatável 1,75 g, pote com 30 tabletes 52,5 g, pote com 60 tabletes 105 g. Fonte: Organnact, página oficial Promun Dog Tabs: https://organnact.com.br/caes/suplemento-para-caes/promun-dog-tabs/
+- Promun Dog Tabs: Promundog Tabs, tablete palatável 1,75 g, pote com 30 tabletes 52,5 g, pote com 60 tabletes 105 g. Fonte: Organnact, página oficial Promun Dog Tabs: https://organnact.com.br/caes/suplemento-para-caes/promun-dog-tabs/
+- Retinol + Aminoácidos + Cloranfenicol Pomada Oftálmica: Epitezan, pomada oftálmica estéril acetato de retinol 10.000 UI/g + aminoácidos 25 mg/g + metionina 5 mg/g + cloranfenicol 5 mg/g, tubo 3,5 g. Fonte: Bula do fabricante Allergan, Epitezan: https://uploads.consultaremedios.com.br/drug_leaflet/pro/Bula-Epitezan-Profissional-Consulta-Remedios.pdf
+- Retinol + Aminoácidos + Cloranfenicol Pomada Oftálmica: Regencel, pomada oftálmica estéril acetato de retinol 10.000 UI/g + aminoácidos 25 mg/g + metionina 5 mg/g + cloranfenicol 5 mg/g, bisnaga 3,5 g. Fonte: Bula do fabricante Cristália https://www.cristalia.com.br/produto/314/bula-paciente
+- Ropivacaína 0,75%: Naropin, solução injetável 2 mg/mL, solução injetável 7,5 mg/mL, solução injetável 10 mg/mL. Fonte: Bula do fabricante Aspen Pharma https://static.farmaindex.com/manual/137640157.pdf
+- Ropivacaína 0,75%: Ropi, solução injetável 2 mg/mL, solução injetável 7,5 mg/mL, solução injetável 10 mg/mL. Fonte: Bula do fabricante Cristália https://cristalia.com.br/produto/153/bula-paciente
+- Salbutamol: Aerojet, aerossol inalatório 100 mcg/dose, xarope 2 mg/5 mL. Fonte: Bula do fabricante Chiesi https://uploads.consultaremedios.com.br/drug_leaflet/bula-aerojet-geral.pdf e https://www.saudedireta.com.br/catinc/drugs/bulas/aerojet.pdf
+- Salmeterol inalado: Serevent, suspensão aerossol para inalação 25 mcg/dose, pó inalante Diskus 50 mcg/dose. Fonte: Bula do fabricante GSK Brasil https://br.gsk.com/media/6216/rec_1501220148313412323_bl_serev_-spr_gds25_ipi08_v7-sem-cfc-120-doses-exig-anvisa.pdf e bula GSK Diskus https://uploads.consultaremedios.com.br/drug_leaflet/Bula-Serevent-Diskus-Paciente-Consulta-Remedios.pdf
+- Sevelamer: Renvela, comprimido revestido 800 mg, pó para suspensão oral 1,6 g por sachê, pó para suspensão oral 2,4 g por sachê. Fonte: Folheto e bula do fabricante Genzyme Sanofi https://uploads.consultaremedios.com.br/drug_leaflet/Folheto-Renvela-Consulta-Remedios.pdf
+- Sevoflurano: Sevorane, líquido inalante 1 mL/mL, frasco 100 mL, líquido inalante 1 mL/mL, frasco 250 mL. Fonte: Bula do fabricante AbbVie https://uploads.consultaremedios.com.br/drug_leaflet/pro/Bula-Sevorane-Profissional-Consulta-Remedios.pdf
+- Sulfato Ferroso: Sulfato Ferroso, solução oral 25 mg de ferro elementar/mL, comprimido revestido 40 mg de ferro elementar. Fonte: Bula do fabricante FURP aprovada pela Anvisa https://uploads.consultaremedios.com.br/drug_leaflet/pro/Bula-Sulfato-Ferroso-Furp-Profissional-Consulta-Remedios.pdf
+- Tiabendazol + Neomicina + Dexametasona: Otodem Plus, solução otológica e dermatológica tiabendazol 40 mg/mL + sulfato de neomicina 3,2 mg/mL + dexametasona 1 mg/mL + cloridrato de lidocaína 15 mg/mL, frasco conta-gotas 20 mL. Fonte: Ceva Saúde Animal https://www.cevavet.com.br/wp-content/uploads/2018/12/CEVA_57-E-book-Ceva-Vet-_OTITES-E-book-7-.pdf e bula do fabricante Sespo Ceva reproduzida https://Consultaremedios.Com.br/otodem-plus-para-caes-e-gatos/bula
+- Trazodona: Donaren Retard, comprimido de liberacao prolongada 150 mg. Fonte: Bula Apsen no bulário Anvisa https://bula-anvisa.s3.sa-east-1.amazonaws.com/1011806010038_paciente.pdf
+- Vitamina K1 (Fitomenadiona): Kavit, solucao injetavel 10 mg/mL. Fonte: Bula Cristalia do Kavit https://cristalia.com.br/produto/111/bula-profissional
+- Ômega 3 EPA/DHA: Ograx, capsula gelatinosa 500 mg com EPA 162 mg e DHA 108 mg, capsula gelatinosa 1000 mg com EPA 324 mg e DHA 216 mg, capsula gelatinosa 1500 mg com EPA 605 mg e DHA 462 mg. Fonte: Avert Saude Animal, linha oficial Ograx https://avertsaudeanimal.com.br/linhas/omega-3

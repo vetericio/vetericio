@@ -262,11 +262,12 @@ assert.ok(cardHtml.includes('aria-label="Fontes registradas"'));
 assert.ok(cardHtml.includes("Histórico não validado"));
 assert.ok(cardHtml.includes("Referências registradas não equivalem a validação clínica."));
 const antesRodape = cardHtml.slice(0, cardHtml.indexOf("<footer"));
-assert.ok(antesRodape.includes("Fonte:"));
-assert.ok(antesRodape.includes("Bretas"));
+assert.ok(!antesRodape.includes("Fonte:")); // Contextos distintos ou não confirmados não são divergência clínica.
 assert.ok(cardHtml.slice(cardHtml.indexOf("<footer")).includes("Bretas"));
 assert.ok(cardHtml.includes('xl:grid-cols-'));
-assert.ok(!cardHtml.includes("<details"));
+assert.match(cardHtml, /<details[^>]*aria-label="Fontes registradas"[^>]*>/);
+assert.ok(!/<details[^>]*\bopen(?:=|>|\s)/.test(cardHtml));
+assert.match(cardHtml, /<summary[^>]*>.*?Fontes \(/s);
 const cardSource = readFileSync("src/components/admin/BularioCards.tsx", "utf8");
 assert.ok(cardSource.includes('className="grid grid-cols-1 gap-2"'));
 

@@ -1,4 +1,4 @@
-import { Search } from "lucide-react";
+import { ChevronDown, Search } from "lucide-react";
 import { evidenciasApresentacoes } from "@/lib/bulario-apresentacoes-oficiais";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -10,6 +10,7 @@ import {
   opcoesDoseContextualizadas,
   referenciasCard,
   seloDose,
+  tituloCalculadora,
   topicos,
   type EspecieCard,
   type MedicamentoCard,
@@ -54,9 +55,17 @@ function Calculadora({
   const [peso, setPeso] = useState("");
   // A calculadora acompanha a dose selecionada no card.
   const resultado = calculadoraDose(
-    { dose_minima: opcao.doseMinima, dose_maxima: opcao.doseMaxima },
+    {
+      dose_minima: opcao.doseMinima,
+      dose_maxima: opcao.doseMaxima,
+      viaFrequenciaTexto: opcao.viaFrequenciaTexto,
+    },
     peso,
   );
+  const titulo = tituloCalculadora({
+    dose_minima: opcao.doseMinima,
+    dose_maxima: opcao.doseMaxima,
+  });
   return (
     <div className="min-w-0 rounded-lg bg-white/70 p-2 text-left">
       <p className="text-xs font-extrabold tracking-wide">CALCULADORA</p>
@@ -73,7 +82,7 @@ function Calculadora({
           style={{ borderColor: OCRE, color: VINHO }}
         />
       </label>
-      <p className="mt-1.5 text-xs font-extrabold">Quantas mg por dose</p>
+      <p className="mt-1.5 text-xs font-extrabold">{titulo}</p>
       {resultado.tipo === "resultado" ? (
         <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-sm leading-snug">
           {resultado.linhas.map((linha) => (
@@ -105,8 +114,9 @@ function SeletorDose({
         {opcoes.map((opcao, indice) => {
           const ativa = indice === selecionada;
           const selecionavel = opcao.tipo === "dose" && opcao.simulavel;
+          // Preserve unidades inteiras, inclusive taxas e unidades por animal.
           const faixa = opcao.doseMinima === opcao.doseMaxima
-            ? opcao.doseMinima : `${opcao.doseMinima.replace(/\s+\S+$/, "")} a ${opcao.doseMaxima}`;
+            ? opcao.doseMinima : `${opcao.doseMinima} a ${opcao.doseMaxima}`;
           return (
             <button key={`${opcao.fonte}:${indice}`} type="button" role="radio" aria-checked={ativa}
               aria-disabled={!selecionavel} disabled={!selecionavel}
@@ -139,7 +149,16 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
   const { opcoes, alerta } = opcoesDoseContextualizadas(registro);
   const [selecionada, setSelecionada] = useState<number | null>(null);
   const opcao = selecionada === null ? undefined : opcoes[selecionada];
-  const divergencia = new Set(opcoes.map((o) => o.fonte)).size > 1 && haDivergenciaDose(opcoes, registro.dose_conferida);
+  // Só comparar referências quando existe a mesma finalidade e contexto conferidos.
+  // Opções históricas sem finalidade não provam divergência clínica.
+  const grupos = new Map<string, OpcaoContextualizada[]>();
+  for (const o of opcoes.filter((o) => o.tipo === "dose" && o.simulavel)) {
+    const chave = JSON.stringify([o.contexto, o.viaFrequenciaTexto, o.tipo]);
+    grupos.set(chave, [...(grupos.get(chave) ?? []), o]);
+  }
+  const divergencia = [...grupos.values()].some((g) =>
+    new Set(g.map((o) => o.fonte)).size > 1 && haDivergenciaDose(g, ""),
+  );
   const podeSimular = opcao?.tipo === "dose" && opcao.simulavel;
   const fontes = referenciasCard(registro);
   const { oficiais, conflitos, marcasOcultas } = evidenciasApresentacoes(registro.principio_ativo, registro.especie);
@@ -239,15 +258,18 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
           </section>
           {selo.tipo === "divergencia" ? (
             <p className="rounded-lg bg-amber-50 p-2 text-xs font-semibold text-amber-900">
-              {registro.dose_conferida.replace(/^DIVERGENCIA:\s*/, "Divergência: ")}
+              Comparação histórica de valores: finalidade ainda não reconciliada.
             </p>
           ) : null}
         </div>
       </div>
 
       <footer className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#e5dccb] pt-1.5 text-xs text-muted-foreground">
-        <section aria-label="Fontes registradas" className="min-w-0 flex-1 basis-48" style={{ maxWidth: "100%", overflowWrap: "anywhere" }}>
-          <p className="font-bold">Fontes ({fontes.length})</p>
+        <details aria-label="Fontes registradas" className="group min-w-0 flex-1 basis-48" style={{ maxWidth: "100%", overflowWrap: "anywhere" }}>
+          <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1.5 rounded font-bold focus-visible:outline-none focus-visible:ring-2 [&::-webkit-details-marker]:hidden">
+            <ChevronDown aria-hidden="true" className="size-4 shrink-0 transition-transform group-open:rotate-180" />
+            Fontes ({fontes.length})
+          </summary>
           {fontes.length ? (
             <ul className="mt-1 grid min-w-0 grid-cols-1 gap-x-3 gap-y-0.5 lg:grid-cols-2">
               {fontes.map((fonte) => (
@@ -261,7 +283,7 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
             </ul>
           ) : <p>Não há referência registrada.</p>}
           <p className="mt-1">Referências registradas não equivalem a validação clínica.</p>
-        </section>
+        </details>
         <span
           className="shrink-0 rounded-full px-2 py-0.5 font-bold"
           style={
