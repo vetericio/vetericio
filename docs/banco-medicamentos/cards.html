@@ -24,6 +24,16 @@ footer{display:flex;justify-content:space-between;gap:10px;align-items:center;ma
 .selo{border-radius:999px;padding:5px 12px;font-weight:800;white-space:nowrap}.ok{background:#E6F4EA;color:#137333}.div{background:#FFF4E0;color:#7A4A00}.nao{background:#eee;color:#666}
 .conf{font-size:13px;color:#777;margin-top:10px;word-break:break-all}
 .oculto{display:none}
+
+.posologia{display:grid;gap:12px;text-align:left}
+@media(min-width:520px){.posologia{grid-template-columns:1fr 1fr}}
+.calc{background:rgba(255,255,255,.7);border-radius:12px;padding:14px;text-align:left}
+.calc label{font-size:16px;font-weight:700;display:block}
+.calc input{margin-top:6px;padding:12px;font-size:20px;font-weight:700;border:2px solid #C59A5C;color:#4A1826;background:#fff}
+.calc .calc-titulo{text-align:center;font-size:13px;font-weight:800;letter-spacing:1px}
+.calc .calc-pergunta{font-size:16px;font-weight:800;margin:12px 0 4px}
+.calc ul{margin:4px 0 0;font-size:18px}
+.calc .calc-texto{font-size:16px;font-weight:600;margin:4px 0 0}
 </style></head><body>
 <header><h1>ORICSE · Medicamentos</h1><p>Escolha a espécie. Tudo no card, sem precisar abrir nada. Uso clínico bloqueado até revisão do médico-veterinário responsável.</p>
 <div class="seletor"><button data-f="canino">🐶 CANINO<small>340 cards</small></button><button data-f="felino">🐱 FELINO<small>317 cards</small></button><button data-f="todos" class="ativo">TODOS<small>657 cards</small></button></div>
@@ -7921,4 +7931,37 @@ document.querySelectorAll('.card').forEach(c=>{const ok=(filtro==='todos'||c.dat
 document.getElementById('contador').textContent=n+' cards visíveis';}
 document.querySelectorAll('.seletor button').forEach(b=>b.onclick=()=>{filtro=b.dataset.f;document.querySelectorAll('.seletor button').forEach(x=>x.classList.toggle('ativo',x===b));aplicar();window.scrollTo(0,0)});
 document.getElementById('busca').oninput=aplicar;aplicar();
-</script></body></html>
+</script>
+<script>
+// Calculadora de dose ao lado da posologia, pedido do Fabrício em 24/12/2026.
+(function(){
+ var unidades={'mg/kg':'mg','UI/kg':'UI','µg/kg':'µg','ng/kg':'ng'};
+ function lerDose(texto){var m=(texto||'').trim().match(/^([\d]+(?:[.,][\d]+)?)\s*(\S+)$/);return m?{valor:parseFloat(m[1].replace(',','.')),unidade:m[2]}:null;}
+ function fmt(v){return (Math.round(v*10000)/10000).toLocaleString('pt-BR',{maximumFractionDigits:4});}
+ document.querySelectorAll('.posologia').forEach(function(pos){
+  var itens=pos.querySelectorAll('.dose-topicos b');
+  var minima=lerDose(itens[0]?itens[0].textContent:'');
+  var maxima=lerDose(itens[1]?itens[1].textContent:'');
+  var esquerda=document.createElement('div');
+  while(pos.firstChild) esquerda.appendChild(pos.firstChild);
+  pos.appendChild(esquerda);
+  var calc=document.createElement('div'); calc.className='calc';
+  calc.innerHTML='<div class="calc-titulo">CALCULADORA</div><label>Peso do animal (kg)<input inputmode="decimal" placeholder="Ex.: 4,5"></label><p class="calc-pergunta">Quantas mg por dose</p><div class="calc-saida"></div>';
+  pos.appendChild(calc);
+  var input=calc.querySelector('input'), saida=calc.querySelector('.calc-saida');
+  function atualizar(){
+   var aplicavel=(minima&&unidades[minima.unidade])||(maxima&&unidades[maxima.unidade]);
+   if(!aplicavel){saida.innerHTML='<p class="calc-texto">Calculadora não se aplica a essa unidade.</p>';return;}
+   var peso=parseFloat(input.value.trim().replace(',','.'));
+   if(!input.value.trim()||!isFinite(peso)||peso<=0){saida.innerHTML='<p class="calc-texto">Digite o peso para ver a dose por aplicação.</p>';return;}
+   var mesma=minima&&maxima&&minima.valor===maxima.valor&&minima.unidade===maxima.unidade;
+   var linhas=[];
+   if(minima&&unidades[minima.unidade]) linhas.push((mesma?'Dose: ':'Dose mínima: ')+fmt(minima.valor*peso)+' '+unidades[minima.unidade]);
+   if(maxima&&unidades[maxima.unidade]&&!mesma) linhas.push('Dose máxima: '+fmt(maxima.valor*peso)+' '+unidades[maxima.unidade]);
+   saida.innerHTML='<ul>'+linhas.map(function(l){return '<li><b>'+l+'</b></li>';}).join('')+'</ul>';
+  }
+  input.addEventListener('input',atualizar); atualizar();
+ });
+})();
+</script>
+</body></html>
