@@ -1,4 +1,6 @@
-# Medicamentos em soro no Bulário ORICSE
+# Marcação histórica de infusão no Bulário ORICSE
+
+**Arquivo histórico, não validado para administração.** A marcação automática anterior não confirma via, compatibilidade ou diluente. A lista abaixo é preservada para auditoria e não deve orientar cálculo ou tratamento. No Admin Geral, o selo é permitido somente em contextos visualmente conferidos com metadado explícito de infusão IV; os limites e vias em revisão não recebem selo. A revisão estática não tem calculadora.
 
 Pedido do Fabrício em 24/12/2026: o que for em soro, coloca isso.
 

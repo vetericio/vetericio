@@ -1,5 +1,5 @@
 import { evidenciasApresentacoes } from "./bulario-apresentacoes-oficiais";
-import { revisaoContexto } from "./bulario-contextos";
+import { revisaoContexto, contextoHistorico } from "./bulario-contextos";
 
 /**
  * Cards de medicamentos do Bulário ORICSE, padrão aprovado pelo Fabrício
@@ -66,11 +66,13 @@ export function filtrarCards(
   return ordenados.filter((r) => {
     if (especie !== "todos" && especieDoCard(r) !== especie) return false;
     if (!busca) return true;
-    const marcasOficiais = evidenciasApresentacoes(r.principio_ativo, r.especie).oficiais.map((item) => item.marca).join(" ");
-    const emSoro = revisaoContexto(r.principio_ativo, r.especie)?.opcoes.some(
-      (opcao) => rotuloEmSoro(opcao, r.principio_ativo),
-    );
-    const alvo = semAcento(`${r.principio_ativo} ${r.nomes_comerciais} ${r.classe_terapeutica} ${marcasOficiais}${emSoro ? " soro infusao cri fluidoterapia" : ""}`);
+    const { oficiais, marcasOcultas } = evidenciasApresentacoes(r.principio_ativo, r.especie);
+    const marcasOficiais = oficiais.map((item) => item.marca).join(" ");
+    const marcasHistoricas = r.nomes_comerciais.split(";")
+      .filter((marca) => !marcasOcultas.has(marca.trim().toLowerCase()))
+      .join(" ");
+    const infusaoRevisada = revisaoContexto(r.principio_ativo, r.especie)?.opcoes.some(o => !!rotuloEmSoro(o));
+    const alvo = semAcento(`${r.principio_ativo} ${marcasHistoricas} ${r.classe_terapeutica} ${marcasOficiais}${infusaoRevisada ? " infusao IV cri" : ""}`);
     return busca.split(/\s+/).every((parte) => alvo.includes(parte));
   });
 }
@@ -181,10 +183,10 @@ export function normalizarFrequencia(frequencia: string): string {
     .trim();
   // "a cada 8h ou 12h" vira "BID ou TID". Não existe BID ou 24h, é SID ou BID.
   texto = texto.replace(
-    /a cada (\d+)\s*h(?:\s+ou\s+(\d+)\s*h)?/gi,
-    (_todo, primeira: string, segunda?: string) => {
+    /a cada (\d+)\s*(?:h\s+ou\s+(\d+)\s*h|ou\s+(\d+)\s*h|h)/gi,
+    (_todo, primeira: string, segunda?: string, semH?: string) => {
       const codigos = [converterIntervalo(Number(primeira))];
-      if (segunda) codigos.push(converterIntervalo(Number(segunda)));
+      if (segunda || semH) codigos.push(converterIntervalo(Number(segunda || semH)));
       codigos.sort((a, b) => ORDEM_FREQ.indexOf(a) - ORDEM_FREQ.indexOf(b));
       return codigos.join(" ou ");
     },
@@ -273,10 +275,16 @@ export function referenciasCard(registro: MedicamentoCard): ReferenciaCard[] {
   }
   const revisao = revisaoContexto(registro.principio_ativo, registro.especie);
   adicionar(registro.fonte_dose_principal, revisao ? "Referência anterior" : "Dose principal");
-  if (revisao) adicionar(revisao.fonte, "Contextos conferidos na página impressa");
+  const historico = contextoHistorico(registro.principio_ativo, registro.especie);
+  if (historico) adicionar(historico.fonte, "Contexto anterior, revisão visual pendente");
+  if (revisao) {
+    adicionar(revisao.fonte, "Contextos conferidos na página impressa");
+    for (const fonte of revisao.fontes_complementares ?? []) adicionar(fonte, "Revisão de segurança");
+  }
   adicionar(registro.fonte_url, "Ficha");
   adicionar(registro.fonte_complementar_url, "Complementar");
-  adicionar(registro.fonte_apresentacoes, "Apresentações");
+  const { oficiais, conflitos } = evidenciasApresentacoes(registro.principio_ativo, registro.especie);
+  adicionar(registro.fonte_apresentacoes, conflitos.length ? "Apresentações anteriores (revisão de identidade)" : "Apresentações");
   adicionar(registro.fonte_legada_url, "Histórico não validado");
   adicionar(registro.registro_mapa_bula, "Registro informado na bula");
   for (const [indice, parte] of (registro.doses_alternativas ?? "").split("||").map((v) => v.trim()).filter(Boolean).entries()) {
@@ -294,7 +302,6 @@ export function referenciasCard(registro: MedicamentoCard): ReferenciaCard[] {
   if (/^OK:|^DIVERGENCIA:|^Bretas/i.test(registro.dose_conferida ?? "")) {
     adicionar(registro.dose_conferida, "Conferência registrada (histórico)");
   }
-  const { oficiais, conflitos } = evidenciasApresentacoes(registro.principio_ativo, registro.especie);
   for (const item of oficiais) {
     adicionar(item.fonte_url, `Apresentação ${item.marca}`);
     adicionar(item.fonte_complementar_url, `Complementar ${item.marca}`);
@@ -484,6 +491,7 @@ export type OpcaoContextualizada = OpcaoDose & {
   nota: string;
   tipo: "dose" | "limite" | "protocolo" | "pendente";
   simulavel: boolean;
+  viaRevisada?: "infusao_iv";
 };
 
 /** A leitura visual da página substitui somente as opções do Bretas daquela espécie.
@@ -498,16 +506,27 @@ export function opcoesDoseContextualizadas(registro: MedicamentoCard): {
   const revisao = revisaoContexto(registro.principio_ativo, registro.especie);
   const pendente = (o: OpcaoDose): OpcaoContextualizada => ({
     ...o,
+    viaFrequenciaTexto: "Via em revisão",
     contexto: "Finalidade ainda não conferida",
     nota: "Registro anterior. Não usar como dose de tratamento.",
     tipo: "pendente",
     simulavel: false,
   });
   if (!revisao) {
+    const historico = contextoHistorico(registro.principio_ativo, registro.especie);
+    // Preserve explicit historical limits as limits, never infer a route from the context.
+    if (historico) return {
+      opcoes: historico.opcoes.map((o): OpcaoContextualizada => ({
+        ...pendente({ fonte: historico.fonte, doseMinima: o.doseMinima, doseMaxima: o.doseMaxima,
+          viaFrequenciaTexto: o.viaFrequenciaTexto, bretas: /Bretas/i.test(historico.fonte) }),
+        ...(o.tipo === "limite" ? { contexto: "Limite histórico, não é dose", tipo: "limite" as const } : {}),
+      })),
+      alerta: "A finalidade e a via aguardam revisão visual da fonte. Cálculo bloqueado.",
+    };
     const distintas = [...new Map(anterior.map((o) => [
       [o.doseMinima, o.doseMaxima, o.viaFrequenciaTexto].join("\u0000"), o,
     ])).values()];
-    return { opcoes: distintas.map(pendente), alerta: "A indicação específica de cada dose aguarda revisão da fonte." };
+    return { opcoes: distintas.map(pendente), alerta: "A indicação específica de cada dose aguarda revisão visual da fonte. Cálculo bloqueado." };
   }
   return {
     opcoes: [
@@ -782,44 +801,14 @@ export function calculadoraDose(
 }
 
 /**
- * Marcação "em soro", pedido do Fabrício em 24/12/2026: o que for em
- * soro, coloca isso. Só marca quando a própria fonte da opção diz
- * infusão, CRI, gotejamento, diluição em solução fisiológica, salina
- * ou glicose, fluidoterapia, ou taxa por tempo em IV. Diluição oral
- * em água, forma local e nota que nega a infusão não entram. Nenhuma
- * diluição ou velocidade é inventada: o detalhe continua no texto da
- * via e da nota da opção.
+ * Marcador de infusão somente com metadado explícito de revisão visual.
+ * A via IV não determina diluente, volume ou compatibilidade.
  */
-const PRINCIPIOS_SORO = new Set([
-  "Cloreto de Sódio 0,9%",
-  "Solução Glicofisiológica",
-  "Soluções de Ringer",
-  "Hidroxietilamido",
-]);
-
 export function rotuloEmSoro(
-  opcao: Pick<OpcaoContextualizada, "contexto" | "nota" | "viaFrequenciaTexto" | "doseMinima" | "doseMaxima">,
-  principioAtivo?: string,
+  opcao: Pick<OpcaoContextualizada, "tipo" | "viaRevisada" | "viaFrequenciaTexto">,
+  _principioAtivo?: string,
 ): string | null {
-  const texto = `${opcao.contexto} | ${opcao.viaFrequenciaTexto} | ${opcao.nota} | ${opcao.doseMinima} ${opcao.doseMaxima}`;
-  const baixo = texto.toLowerCase();
-  if (/não confundir|não aplicável à forma/.test(baixo)) return null;
-  if (/\bvo\b[^|]*dilu/.test(baixo) && !/\biv\b/.test(baixo)) return null;
-  if (principioAtivo && PRINCIPIOS_SORO.has(principioAtivo) && /\biv\b/.test(baixo)) {
-    return "💧 SORO: fluidoterapia IV";
-  }
-  if (/fluidoterapia/.test(baixo)) return "💧 SORO: fluidoterapia IV";
-  if (/dilu[ií][^|]{0,40}(solução fisiológica|salina|glicose|soro)|dilu[ií]das? em \d|em \d+ ?ml de (solução|glicose|salina)/.test(baixo)) {
-    return "💧 EM SORO: diluir conforme a fonte, não é bolus";
-  }
-  if (/infus|gotejamento|\bcri\b/.test(baixo) || (/\/(h|hora|min|minuto)\b/.test(`${opcao.doseMinima} ${opcao.doseMaxima}`) && /\biv\b|intravenos/.test(baixo))) {
-    if (/seguida|seguido|continuando|após a dose inicial|após bolus/.test(baixo)) {
-      return "💧 EM SORO: dose inicial seguida de infusão IV";
-    }
-    if (/\/(h|hora|min|minuto)\b/.test(`${opcao.doseMinima} ${opcao.doseMaxima}`)) {
-      return "💧 EM SORO: infusão IV contínua, taxa por tempo, não é bolus";
-    }
-    return "💧 EM SORO: infusão IV, não é bolus simples";
-  }
-  return null;
+  if (opcao.tipo !== "protocolo" || opcao.viaRevisada !== "infusao_iv") return null;
+  if (!/\biv\b/i.test(opcao.viaFrequenciaTexto) || /bloqueio local|\bvo\b|\bim\b|\bsc\b/i.test(opcao.viaFrequenciaTexto)) return null;
+  return "💧 Infusão IV, confira a fonte";
 }

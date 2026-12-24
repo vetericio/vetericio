@@ -1,4 +1,5 @@
 import { ChevronDown, Search } from "lucide-react";
+import { totalContextosVisuais } from "@/lib/bulario-contextos";
 import { evidenciasApresentacoes } from "@/lib/bulario-apresentacoes-oficiais";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -73,7 +74,7 @@ function Calculadora({
       <p className="text-xs font-medium">Simulação matemática, não prescrição.</p>
       {rotuloEmSoro(opcao, registro.principio_ativo) ? (
         <p className="mt-1 rounded bg-sky-100 px-1.5 py-1 text-xs font-extrabold text-sky-900">
-          {rotuloEmSoro(opcao, registro.principio_ativo)}. Confira a diluição e a velocidade na fonte.
+          {rotuloEmSoro(opcao, registro.principio_ativo)}.
         </p>
       ) : null}
       <label className="mt-1 block text-xs font-bold">
@@ -136,6 +137,7 @@ function SeletorDose({
                 <span className="text-xs font-bold">{opcao.viaFrequenciaTexto}</span>
                 {opcao.tipo === "limite" ? <span className="text-xs font-bold">LIMITE, NÃO É DOSE</span> : null}
                 {opcao.tipo === "protocolo" ? <span className="text-xs font-bold">PROTOCOLO, CÁLCULO BLOQUEADO</span> : null}
+                {opcao.tipo === "dose" && !opcao.simulavel ? <span className="text-xs font-bold">REVISÃO CLÍNICA, CÁLCULO BLOQUEADO</span> : null}
                 {opcao.tipo === "pendente" ? <span className="text-xs font-bold">PENDENTE, CÁLCULO BLOQUEADO</span> : null}
                 {rotuloEmSoro(opcao, registro.principio_ativo) ? (
                   <span className="rounded-full bg-sky-100 px-1.5 py-0.5 text-xs font-extrabold text-sky-900">
@@ -359,6 +361,7 @@ export function BularioCards() {
         Uso clínico bloqueado até revisão do médico-veterinário responsável. Card de referência,
         não é prescrição.
       </p>
+      <p className="text-xs font-semibold text-slate-700">{totalContextosVisuais} fichas com contexto conferido visualmente. Demais fichas aguardam conferência; cálculos bloqueados.</p>
 
       <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Selecionar espécie">
         {botoes.map((botao) => (
@@ -404,7 +407,7 @@ export function BularioCards() {
       <p aria-live="polite" className="text-sm font-semibold text-slate-700">
         {registros === null
           ? "Carregando cards..."
-          : `${filtrados.length} ${filtrados.length === 1 ? "card visível" : "cards visíveis"}`}
+          : `${filtrados.length} ${filtrados.length === 1 ? "encontrado" : "encontrados"} · mostrando ${Math.min(limite, filtrados.length)}`}
       </p>
 
       {registros !== null && filtrados.length === 0 ? (
