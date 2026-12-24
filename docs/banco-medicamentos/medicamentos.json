@@ -3512,7 +3512,7 @@
   "dose_maxima": "2 mg/kg",
   "via": "IV/SC/VO",
   "frequencia": "BID",
-  "apresentacoes": "",
+  "apresentacoes": "Carproflan 75 mg: apresentação não confirmada para gato, bula do fabricante é para cão",
   "indicacoes": "",
   "contraindicacoes": "Carproflan 75 mg não e indicado para felinos na bula consultada.",
   "interacoes": "",
@@ -13170,7 +13170,7 @@
   "fonte_complementar_url": "",
   "dose_conferida": "OK: Equalis, NexoVet",
   "apresentacoes_status": "pendente",
-  "fonte_apresentacoes": "",
+  "fonte_apresentacoes": "Sem confirmação em fonte primária na auditoria de 24/12/2026, ver apresentacoes-sem-confirmacao.md",
   "doses_alternativas": "",
   "fonte_dose_principal": ""
  },
@@ -13201,7 +13201,7 @@
   "fonte_complementar_url": "",
   "dose_conferida": "OK: Equalis, NexoVet",
   "apresentacoes_status": "pendente",
-  "fonte_apresentacoes": "",
+  "fonte_apresentacoes": "Sem confirmação em fonte primária na auditoria de 24/12/2026, ver apresentacoes-sem-confirmacao.md",
   "doses_alternativas": "",
   "fonte_dose_principal": ""
  },
@@ -13294,7 +13294,7 @@
   "fonte_complementar_url": "",
   "dose_conferida": "",
   "apresentacoes_status": "pendente",
-  "fonte_apresentacoes": "",
+  "fonte_apresentacoes": "Sem confirmação em fonte primária na auditoria de 24/12/2026, ver apresentacoes-sem-confirmacao.md",
   "doses_alternativas": "",
   "fonte_dose_principal": ""
  },
@@ -13325,7 +13325,7 @@
   "fonte_complementar_url": "",
   "dose_conferida": "",
   "apresentacoes_status": "pendente",
-  "fonte_apresentacoes": "",
+  "fonte_apresentacoes": "Sem confirmação em fonte primária na auditoria de 24/12/2026, ver apresentacoes-sem-confirmacao.md",
   "doses_alternativas": "",
   "fonte_dose_principal": ""
  },
@@ -15625,7 +15625,7 @@
  },
  {
   "principio_ativo": "Ácido Fusídico tópico",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Fucidin; Verutex",
   "classe_terapeutica": "Antibióticos, antibiótico tópico (fusidanina)",
   "especie": "cão",
   "dose_mg_kg": "",
@@ -15656,7 +15656,7 @@
  },
  {
   "principio_ativo": "Ácido Fusídico tópico",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Fucidin; Verutex",
   "classe_terapeutica": "Antibióticos, antibiótico tópico (fusidanina)",
   "especie": "gato",
   "dose_mg_kg": "",
@@ -15687,7 +15687,7 @@
  },
  {
   "principio_ativo": "Cefazolina oftálmica fortificada",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Cefazolina",
   "classe_terapeutica": "Antibióticos, cefalosporina 1ª geração tópica",
   "especie": "cão",
   "dose_mg_kg": "",
@@ -15718,7 +15718,7 @@
  },
  {
   "principio_ativo": "Cefazolina oftálmica fortificada",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Cefazolina",
   "classe_terapeutica": "Antibióticos, cefalosporina 1ª geração tópica",
   "especie": "gato",
   "dose_mg_kg": "",
@@ -15749,7 +15749,7 @@
  },
  {
   "principio_ativo": "Cloranfenicol oftálmico",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Quemicetina oftálmica; Cloranfenicol pomada oft",
   "classe_terapeutica": "Antibióticos, antibiótico tópico (anfenicol)",
   "especie": "cão",
   "dose_mg_kg": "",
@@ -15780,7 +15780,7 @@
  },
  {
   "principio_ativo": "Cloranfenicol oftálmico",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Quemicetina oftálmica; Cloranfenicol pomada oft",
   "classe_terapeutica": "Antibióticos, antibiótico tópico (anfenicol)",
   "especie": "gato",
   "dose_mg_kg": "",
@@ -15904,7 +15904,7 @@
  },
  {
   "principio_ativo": "Mupirocina tópica",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Bactroban",
   "classe_terapeutica": "Antibióticos",
   "especie": "cão",
   "dose_mg_kg": "",
@@ -15935,7 +15935,7 @@
  },
  {
   "principio_ativo": "Mupirocina tópica",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Bactroban",
   "classe_terapeutica": "Antibióticos",
   "especie": "gato",
   "dose_mg_kg": "",
@@ -15991,13 +15991,13 @@
   "fonte_complementar_url": "",
   "dose_conferida": "DIVERGENCIA: base 3 a 10 mg/kg BID a TID; referência sem dose clínica estabelecida; Equalis",
   "apresentacoes_status": "pendente",
-  "fonte_apresentacoes": "",
+  "fonte_apresentacoes": "Sem confirmação em fonte primária na auditoria de 24/12/2026, ver apresentacoes-sem-confirmacao.md",
   "doses_alternativas": "",
   "fonte_dose_principal": ""
  },
  {
   "principio_ativo": "Atorvastatina",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Lipitor; Atorvastatina",
   "classe_terapeutica": "Cardiovasculares, estatina",
   "especie": "cão",
   "dose_mg_kg": "",
@@ -16028,7 +16028,7 @@
  },
  {
   "principio_ativo": "Carvedilol",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Coreg; Carvedilol",
   "classe_terapeutica": "Cardiovasculares, beta bloqueador não seletivo + alfa1",
   "especie": "cão",
   "dose_mg_kg": "",
@@ -16121,7 +16121,7 @@
  },
  {
   "principio_ativo": "Dopamina",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Revivam",
   "classe_terapeutica": "Cardiovasculares, catecolamina mista",
   "especie": "cão",
   "dose_mg_kg": "",
@@ -16152,7 +16152,7 @@
  },
  {
   "principio_ativo": "Dopamina",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Revivam",
   "classe_terapeutica": "Cardiovasculares, catecolamina mista",
   "especie": "gato",
   "dose_mg_kg": "",
@@ -16214,7 +16214,7 @@
  },
  {
   "principio_ativo": "Hidroclorotiazida",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "HCTZ genérico",
   "classe_terapeutica": "Cardiovasculares, diurético tiazídico",
   "especie": "cão",
   "dose_mg_kg": "",
@@ -16245,7 +16245,7 @@
  },
  {
   "principio_ativo": "Ivabradina",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Procoralan",
   "classe_terapeutica": "Cardiovasculares, inibidor de canal If sinoatrial",
   "especie": "cão",
   "dose_mg_kg": "",
@@ -16307,7 +16307,7 @@
  },
  {
   "principio_ativo": "Mexiletina",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Mexiletina",
   "classe_terapeutica": "Cardiovasculares, antiarrítmico classe IB",
   "especie": "cão",
   "dose_mg_kg": "",
@@ -16338,7 +16338,7 @@
  },
  {
   "principio_ativo": "Nitroprussiato de Sódio",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Nipride",
   "classe_terapeutica": "Cardiovasculares, doador de NO",
   "especie": "cão",
   "dose_mg_kg": "",
@@ -16369,7 +16369,7 @@
  },
  {
   "principio_ativo": "Nitroprussiato de Sódio",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Nipride",
   "classe_terapeutica": "Cardiovasculares, doador de NO",
   "especie": "gato",
   "dose_mg_kg": "",
@@ -16400,7 +16400,7 @@
  },
  {
   "principio_ativo": "Ramipril",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Vasotop",
   "classe_terapeutica": "Cardiovasculares, inibidor da ECA",
   "especie": "cão",
   "dose_mg_kg": "",
@@ -16710,7 +16710,7 @@
  },
  {
   "principio_ativo": "Acetazolamida",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Diamox",
   "classe_terapeutica": "Diuréticos, inibidor de anidrase carbônica",
   "especie": "cão",
   "dose_mg_kg": "",
@@ -17175,7 +17175,7 @@
  },
  {
   "principio_ativo": "Fludrocortisona",
-  "nomes_comerciais": "",
+  "nomes_comerciais": "Florinef",
   "classe_terapeutica": "Endócrinos, mineralocorticoide sintético",
   "especie": "cão",
   "dose_mg_kg": "",
@@ -20221,7 +20221,7 @@
   "dose_maxima": "2 mg/kg",
   "via": "VO",
   "frequencia": "1x ao mês",
-  "apresentacoes": "Milbemax G: comprimido 4 mg de milbemicina oxima + 10 mg de praziquantel, comprimido 16 mg de milbemicina oxima + 40 mg de praziquantel; outras associações (sempre em associação): apresentação não confirmada",
+  "apresentacoes": "Milbemax G: comprimido 4 mg de milbemicina oxima + 10 mg de praziquantel, comprimido 16 mg de milbemicina oxima + 40 mg de praziquantel",
   "indicacoes": "Prevenção da dirofilariose e controle de endoparasitas, com decisão conforme risco epidemiológico local",
   "contraindicacoes": "Hipersensibilidade ao princípio ativo ou excipientes; considerar teste para dirofilariose antes da prevenção em área de risco",
   "interacoes": "Espinosade: relato de caso com ataxia, tremores e convulsões em gato, causalidade não estabelecida; cautela com fármacos que aumentem neurotoxicidade",
@@ -20237,7 +20237,7 @@
   "data_revisao": "",
   "fonte_complementar_url": "",
   "dose_conferida": "OK: Bretas 5ª ed. p. 286, Equalis, allears",
-  "apresentacoes_status": "parcial",
+  "apresentacoes_status": "completo",
   "fonte_apresentacoes": "https://fls-a1f9b312-f08d-4ddf-b466-92e301a4bae8.laravel.cloud/bulas/EUO5kzv5Az90VRPf6uvH1aZWdLo2HPKMFGNNKWyN.pdf",
   "doses_alternativas": "Bretas 5ª ed. p. 286: 2 mg/kg, VO || Fonte anterior (OK: Equalis, allears): 2 mg/kg, VO 1x ao mês",
   "fonte_dose_principal": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 286"
