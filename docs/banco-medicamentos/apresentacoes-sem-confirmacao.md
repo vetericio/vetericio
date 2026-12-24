@@ -1,0 +1,159 @@
+# Apresentações sem confirmação, 24/12/2026
+
+Pesquisa em bulas, sites de fabricantes, MAPA, Anvisa, Equalis, NexoVet, Bretas 5ª edição e busca web aberta. Busca web atingiu limite de requisições, erro 429, na reta final de vários lotes, então parte destas marcas pode existir e só não foi confirmada em fonte primária nesta rodada. Nada foi inventado.
+
+- Acebutolol: apresentação não confirmada, sem apresentação confirmada em fonte primária nesta rodada
+- Acepromazina: Aprazol, sem apresentação confirmada em fonte primária nesta rodada
+- Amicacina: Amicacin, sem apresentação confirmada em fonte primária nesta rodada
+- Amoxicilina: Amoxivet, sem apresentação confirmada em fonte primária nesta rodada
+- Azatioprina: Imussuprex, sem apresentação confirmada em fonte primária nesta rodada
+- Azitromicina: Azitropet, sem apresentação confirmada em fonte primária nesta rodada
+- Beclometasona inalada: Beclosol, sem apresentação confirmada em fonte primária nesta rodada
+- Brometo de Potássio: Brometo K, sem apresentação confirmada em fonte primária nesta rodada
+- Bupivacaína 0,5%: Marcaína, sem apresentação confirmada em fonte primária nesta rodada
+- Butilbrometo de Escopolamina: Buscopan Simples, sem apresentação confirmada em fonte primária nesta rodada
+- Butorfanol: Butorjet, sem apresentação confirmada em fonte primária nesta rodada
+- Carbonato de Cálcio + Quitosana: Nefrotrat, sem apresentação confirmada em fonte primária nesta rodada
+- Carbonato de Cálcio + Quitosana: Renalof, sem apresentação confirmada em fonte primária nesta rodada
+- Carboximetilcelulose / Lubrificante Ocular: Refresh, sem apresentação confirmada em fonte primária nesta rodada
+- Cefadroxila: Drocef, sem apresentação confirmada em fonte primária nesta rodada
+- Cefalexina: Cefalkan, sem apresentação confirmada em fonte primária nesta rodada
+- Cefalexina: Ceftrat, sem apresentação confirmada em fonte primária nesta rodada
+- Ceruminolítico / Solução de Limpeza Auricular: Epi-Otic, sem apresentação confirmada em fonte primária nesta rodada
+- Ceruminolítico / Solução de Limpeza Auricular: Epiotic, sem apresentação confirmada em fonte primária nesta rodada
+- Cetorolaco de Trometamol Colírio 0,5%: Cetorolaco Colírio, sem apresentação confirmada em fonte primária nesta rodada
+- Clindamicina: Clindapet, sem apresentação confirmada em fonte primária nesta rodada
+- Clomipramina: Anafranil, sem apresentação confirmada em fonte primária nesta rodada
+- Clorexidina + Miconazol + Ácido Bórico Otológico: OtoClean, sem apresentação confirmada em fonte primária nesta rodada
+- Clorexidina + Miconazol + Ácido Bórico Otológico: Ácido Bórico Otológico, sem apresentação confirmada em fonte primária nesta rodada
+- Clorexidina + Miconazol + Ácido Bórico Otológico: Phisio Anti-Odor, sem apresentação confirmada em fonte primária nesta rodada
+- Clorexidina 2% + Miconazol 2%: Micodine, sem apresentação confirmada em fonte primária nesta rodada
+- Clorexidina 2% + Miconazol 2%: Dermogen Antifúngico, sem apresentação confirmada em fonte primária nesta rodada
+- Clorexidina Dermatológica: Douxo Pyo, sem apresentação confirmada em fonte primária nesta rodada
+- Clorexidina Dermatológica: Clorexiderm, sem apresentação confirmada em fonte primária nesta rodada
+- Clotrimazol tópico: Otomax, sem apresentação confirmada em fonte primária nesta rodada
+- Coenzima Q10: Sem marca citada, sem apresentação confirmada em fonte primária nesta rodada
+- Condroitina + Glucosamina / GAGs: Condroplex, sem apresentação confirmada em fonte primária nesta rodada
+- Condroitina + Glucosamina / GAGs: Gerioox, sem apresentação confirmada em fonte primária nesta rodada
+- Desmopressina (DDAVP): Minirin, sem apresentação confirmada em fonte primária nesta rodada
+- Dexclorfeniramina: Histamin, sem apresentação confirmada em fonte primária nesta rodada
+- Dexmedetomidina: Dexmed, sem apresentação confirmada em fonte primária nesta rodada
+- Difenidramina: Benadryl, sem apresentação confirmada em fonte primária nesta rodada
+- Dipropionato de Imidocarb: Imidovet, sem apresentação confirmada em fonte primária nesta rodada
+- Dorzolamida Colírio 2%: Ocusoft, sem apresentação confirmada em fonte primária nesta rodada
+- Doxiciclina: Doxivet, sem apresentação confirmada em fonte primária nesta rodada
+- Easotic / Otomax: Otomax, sem apresentação confirmada em fonte primária nesta rodada
+- Easotic / Otomax: Otodem Plus, sem apresentação confirmada em fonte primária nesta rodada
+- Easotic / Otomax: Natalene, sem apresentação confirmada em fonte primária nesta rodada
+- Enalapril: Enalapet, sem apresentação confirmada em fonte primária nesta rodada
+- Esqualano Ceruminolítico Oleoso: Clean-Up, sem apresentação confirmada em fonte primária nesta rodada
+- Febantel + Pirantel + Praziquantel: Drontal, sem apresentação confirmada em fonte primária nesta rodada
+- Febantel + Pirantel + Praziquantel: Vermivet Plus, sem apresentação confirmada em fonte primária nesta rodada
+- Febendazol: Petzi, sem apresentação confirmada em fonte primária nesta rodada
+- Febendazol: Giardivet, sem apresentação confirmada em fonte primária nesta rodada
+- Felbamato: Felbamato manipulado/comercial, sem apresentação confirmada em fonte primária nesta rodada
+- Fenobarbital: Phenobarbital, sem apresentação confirmada em fonte primária nesta rodada
+- Fipronil: Effipro, sem apresentação confirmada em fonte primária nesta rodada
+- Fluralaner Injetável Anual: Bravecto Injetável, sem apresentação confirmada em fonte primária nesta rodada
+- Fluralaner Injetável Anual: Bravecto 12 meses, sem apresentação confirmada em fonte primária nesta rodada
+- Furosemida Injetável: Diurex, sem apresentação confirmada em fonte primária nesta rodada
+- Furosemida Injetável: Furosan, sem apresentação confirmada em fonte primária nesta rodada
+- Furosemida Oral: Furosan, sem apresentação confirmada em fonte primária nesta rodada
+- Furosemida Oral: Furosemida Vet, sem apresentação confirmada em fonte primária nesta rodada
+- Furosemida Oral: Diurix, sem apresentação confirmada em fonte primária nesta rodada
+- Gabapentina: Progresse, sem apresentação confirmada em fonte primária nesta rodada
+- Gabapentina: Gavapent, sem apresentação confirmada em fonte primária nesta rodada
+- Gentamicina + Sulfanilamida + Ureia + Vitamina A: Alantol, sem apresentação confirmada em fonte primária nesta rodada
+- Gentamicina + Sulfanilamida + Ureia + Vitamina A: Nebacetin, sem apresentação confirmada em fonte primária nesta rodada
+- Gluconato / Citrato de Potássio: K-Plus, sem apresentação confirmada em fonte primária nesta rodada
+- Griseofulvina: Griseofulvina, sem apresentação confirmada em fonte primária nesta rodada
+- hCG: Ovidrel, sem apresentação confirmada em fonte primária nesta rodada
+- Hialuronato de Sódio Colírio: Optive, sem apresentação confirmada em fonte primária nesta rodada
+- Hialuronato de Sódio Colírio: Lacrima, sem apresentação confirmada em fonte primária nesta rodada
+- Hipromelose: Filmcel, sem apresentação confirmada em fonte primária nesta rodada
+- Hipromelose: GenTeal Gel, sem apresentação confirmada em fonte primária nesta rodada
+- Hipromelose: Lacrima Plus, sem apresentação confirmada em fonte primária nesta rodada
+- Hipromelose: Artelac, sem apresentação confirmada em fonte primária nesta rodada
+- Insulina Glargina: Lantus, sem apresentação confirmada em fonte primária nesta rodada
+- Insulina Glargina: Toujeo, sem apresentação confirmada em fonte primária nesta rodada
+- Insulina NPH: Novolin N, sem apresentação confirmada em fonte primária nesta rodada
+- Itraconazol: Itratrat, sem apresentação confirmada em fonte primária nesta rodada
+- Itraconazol: Itrazol, sem apresentação confirmada em fonte primária nesta rodada
+- Itraconazol: ITL, sem apresentação confirmada em fonte primária nesta rodada
+- L-Carnitina: L-Carnitina manipulado/comercial, sem apresentação confirmada em fonte primária nesta rodada
+- Lactulose: Farlac, sem apresentação confirmada em fonte primária nesta rodada
+- Levetiracetam: Leve, sem apresentação confirmada em fonte primária nesta rodada
+- Levetiracetam: Zetam, sem apresentação confirmada em fonte primária nesta rodada
+- Levotiroxina Sódica: Forthyron, sem apresentação confirmada em fonte primária nesta rodada
+- Lomustina (CCNU): CeeNU, sem apresentação confirmada em fonte primária nesta rodada
+- Maropitant: Maropet, sem apresentação confirmada em fonte primária nesta rodada
+- Maropitant Injetável: Maropet Injetável, sem apresentação confirmada em fonte primária nesta rodada
+- Maropitant Injetável: Marovet, sem apresentação confirmada em fonte primária nesta rodada
+- Metadona: Metadon, sem apresentação confirmada em fonte primária nesta rodada
+- Metimazol Tópico Auricular: Metimazol Tópico Auricular manipulado, sem apresentação confirmada em fonte primária nesta rodada
+- Metoclopramida: Metoclop, sem apresentação confirmada em fonte primária nesta rodada
+- Metronidazol: Metronil, sem apresentação confirmada em fonte primária nesta rodada
+- Metronidazol: Metronidazol Vet, sem apresentação confirmada em fonte primária nesta rodada
+- Mexiletina: Mexiletina, sem apresentação confirmada em fonte primária nesta rodada
+- Midazolam: Midazol, sem apresentação confirmada em fonte primária nesta rodada
+- Milbemicina Oxima + Praziquantel: Interceptor, sem apresentação confirmada em fonte primária nesta rodada
+- Mirtazapina: Zispin, sem apresentação confirmada em fonte primária nesta rodada
+- Moxifloxacino Colírio 0,5%: Moxiflox, sem apresentação confirmada em fonte primária nesta rodada
+- N-Acetilcisteína: Flucistein, sem apresentação confirmada em fonte primária nesta rodada
+- N-Acetilcisteína: NAC, sem apresentação confirmada em fonte primária nesta rodada
+- Ofloxacino Colírio 0,3%: Floxtat, sem apresentação confirmada em fonte primária nesta rodada
+- Omeprazol Injetável: Losec IV, sem apresentação confirmada em fonte primária nesta rodada
+- Peróxido de Benzoíla 2,5%: Sebolytic, sem apresentação confirmada em fonte primária nesta rodada
+- Peróxido de Benzoíla 2,5%: Sanadog, sem apresentação confirmada em fonte primária nesta rodada
+- Pimobendana: Pimobendan Vet, sem apresentação confirmada em fonte primária nesta rodada
+- Pirantel + Praziquantel Felino: Chemital Gatos, sem apresentação confirmada em fonte primária nesta rodada
+- Pirantel + Praziquantel Felino: Helfine Gatos, sem apresentação confirmada em fonte primária nesta rodada
+- Prednisolona: Cort-Trat, sem apresentação confirmada em fonte primária nesta rodada
+- Prednisolona Acetato Colírio 1%: Prednisolona Colírio, sem apresentação confirmada em fonte primária nesta rodada
+- Prednisona: Articort, sem apresentação confirmada em fonte primária nesta rodada
+- Pregabalina: Doreta, sem apresentação confirmada em fonte primária nesta rodada
+- Pregabalina Solução Oral Felina: Pregabalina Felina, sem apresentação confirmada em fonte primária nesta rodada
+- Probiótico + Prebiótico Veterinário: Probiótico Vetnil, sem apresentação confirmada em fonte primária nesta rodada
+- Probiótico + Prebiótico Veterinário: Biobac, sem apresentação confirmada em fonte primária nesta rodada
+- Probiótico + Prebiótico Veterinário: Florentero, sem apresentação confirmada em fonte primária nesta rodada
+- Prometazina: Fenergan, sem apresentação confirmada em fonte primária nesta rodada
+- Promun Dog Tabs: Promun Dog Tabs, sem apresentação confirmada em fonte primária nesta rodada
+- Promun Dog Tabs: Promundog Tabs, sem apresentação confirmada em fonte primária nesta rodada
+- Ranitidina: Antak, sem apresentação confirmada em fonte primária nesta rodada
+- Ranitidina: Label, sem apresentação confirmada em fonte primária nesta rodada
+- Retinol + Aminoácidos + Cloranfenicol Pomada Oftálmica: Epitezan, sem apresentação confirmada em fonte primária nesta rodada
+- Retinol + Aminoácidos + Cloranfenicol Pomada Oftálmica: Regencel, sem apresentação confirmada em fonte primária nesta rodada
+- Rifampicina: Rifocina, sem apresentação confirmada em fonte primária nesta rodada
+- Ropivacaína 0,75%: Naropin, sem apresentação confirmada em fonte primária nesta rodada
+- Ropivacaína 0,75%: Ropi, sem apresentação confirmada em fonte primária nesta rodada
+- Salbutamol: Aerojet, sem apresentação confirmada em fonte primária nesta rodada
+- Salmeterol inalado: Serevent, sem apresentação confirmada em fonte primária nesta rodada
+- SAMe (S-Adenosilmetionina): Same, sem apresentação confirmada em fonte primária nesta rodada
+- SAMe (S-Adenosilmetionina): Hepato-Protect, sem apresentação confirmada em fonte primária nesta rodada
+- Sevelamer: Renvela, sem apresentação confirmada em fonte primária nesta rodada
+- Sevoflurano: Sevorane, sem apresentação confirmada em fonte primária nesta rodada
+- Silimarina: Silibin, sem apresentação confirmada em fonte primária nesta rodada
+- Sucralfato: Sucral, sem apresentação confirmada em fonte primária nesta rodada
+- Sulfadiazina + Trimetoprim: Vetrim, sem apresentação confirmada em fonte primária nesta rodada
+- Sulfato de Cobre tópico: Sem marca citada, sem apresentação confirmada em fonte primária nesta rodada
+- Sulfato Ferroso: Sulfato Ferroso, sem apresentação confirmada em fonte primária nesta rodada
+- Tacrolimus Oftálmico 0,03%: Tacrolimus Colírio, sem apresentação confirmada em fonte primária nesta rodada
+- Tiabendazol + Neomicina + Dexametasona: Otodem Plus, sem apresentação confirmada em fonte primária nesta rodada
+- Tiabendazol + Neomicina + Dexametasona: Natalene, sem apresentação confirmada em fonte primária nesta rodada
+- Tiabendazol + Neomicina + Dexametasona: Otosporin, sem apresentação confirmada em fonte primária nesta rodada
+- Tobramicina Colírio 0,3%: Tobramina, sem apresentação confirmada em fonte primária nesta rodada
+- Toltrazuril: Toltrazuril Vet, sem apresentação confirmada em fonte primária nesta rodada
+- Torsemida: Torasemida, sem apresentação confirmada em fonte primária nesta rodada
+- Trazodona: Donaren Retard, sem apresentação confirmada em fonte primária nesta rodada
+- TrizEDTA + Clorexidina Otológica: TrizULTRA, sem apresentação confirmada em fonte primária nesta rodada
+- TrizEDTA + Clorexidina Otológica: TrizEDTA, sem apresentação confirmada em fonte primária nesta rodada
+- TrizEDTA + Clorexidina Otológica: TrizULTRA+Keto, sem apresentação confirmada em fonte primária nesta rodada
+- Tropicamida: Tropinal, sem apresentação confirmada em fonte primária nesta rodada
+- Velagliflozina: Velagliflozina, sem apresentação confirmada em fonte primária nesta rodada
+- Vitamina B12: B12 oral, sem apresentação confirmada em fonte primária nesta rodada
+- Vitamina D3: Vitamina D3, sem apresentação confirmada em fonte primária nesta rodada
+- Vitamina D3: Vitagold, sem apresentação confirmada em fonte primária nesta rodada
+- Vitamina D3: ADE Injetável, sem apresentação confirmada em fonte primária nesta rodada
+- Vitamina K1 (Fitomenadiona): Veta-K, sem apresentação confirmada em fonte primária nesta rodada
+- Vitamina K1 (Fitomenadiona): Kavit, sem apresentação confirmada em fonte primária nesta rodada
+- Ômega 3 EPA/DHA: Ograx, sem apresentação confirmada em fonte primária nesta rodada
