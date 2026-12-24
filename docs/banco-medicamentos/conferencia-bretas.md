@@ -99,3 +99,10 @@ Pasta: prints-para-leitura. Não marquei OK nem troquei dose nestes casos.
 1. Fabrício lê os 19 prints, 13 do lote 1 e 6 do lote 2, e confirma número, unidade, via e frequência dos 28 registros duvidosos.
 2. Fabrício decide se a página citada segue PDF mais 4 ou passa a ser a página impressa no rodapé, com correção dos trechos deslocados.
 3. Interface do card: selecionar dose em doses_alternativas, Bretas em destaque, calculadora acompanhando a selecionada.
+
+## Prints lidos em 24/12/2026
+- Fabrício aprovou os prints 1, 2 e 3: Ácido Tranexâmico cão e gato p. 27, L-Asparaginase cão e gato p. 56 e Carbonato de Cálcio cão p. 91. Aplicados, 5 registros.
+- Os outros 16 prints foram relidos em alta resolução nas páginas impressas e todos ficaram com leitura certa. Aplicados, 23 registros: Ciclofosfamida gato p. 112, Cisplatina cão p. 117, Clorambucil cão e gato p. 127, Dexametasona Injetável gato p. 149, Diltiazem cão e gato p. 158, Spinosad cão e gato p. 180, Fluticasona Inalatória gato p. 209, Dipropionato de Imidocarb gato p. 239, Iohexol cão e gato p. 245, Lokivetmab cão p. 263, Mitotano cão p. 288, Remifentanil gato p. 346, Silimarina cão e gato p. 355, Toltrazuril cão e gato p. 393, Vimblastina cão p. 406 e Vincristina cão e gato p. 406.
+- Total desta rodada: 28 registros, nenhum duvidoso restante dos 19 prints.
+- Alerta: Lokivetmab p. 263 traz via VO impressa no livro. A dose entrou como principal, a via principal foi mantida SC da fonte anterior e a via impressa ficou registrada em doses_alternativas para decisão do Fabrício.
+- Páginas citadas são as impressas no rodapé, que em alguns casos diferem em 1 da citação anterior por deslocamento do scan.
