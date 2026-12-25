@@ -443,3 +443,20 @@ for(const nome of ["Drontal Plus + Sabor","Drontal Puppy","Drontal Gatos comprim
 }
 assert.ok(catalogo.filter(r=>r.principio_ativo==="Pamoato de Pirantel").every(r=>!r.nomes_comerciais.includes("Drontal")));
 console.log("OK: 47 fichas informativas, secnidazol por espécie, seis referências de produto e histórico preservado.");
+
+const puppy=catalogo.find(r=>r.principio_ativo==="Drontal Puppy")!;
+const puppyHTML=renderToStaticMarkup(createElement(BularioCard,{registro:puppy}));
+assert.match(puppyHTML,/SP 000626-2\.000014/);
+assert.match(puppyHTML,/Giardíase:/);
+assert.match(puppyHTML,/10, 20 e 100 mL/);
+assert.match(puppyHTML,/Bula%20Drontal%20Puppy\.pdf/);
+const spot=catalogo.find(r=>r.principio_ativo==="Drontal Gatos SpotOn")!;
+const spotHTML=renderToStaticMarkup(createElement(BularioCard,{registro:spot}));
+assert.match(spotHTML,/Peso mínimo em conferência/);
+assert.match(spotHTML,/0,5 kg/);
+assert.match(spotHTML,/1 kg/);
+assert.match(spotHTML,/bula-drontal-gatos-spoton\.pdf/);
+assert.match(spotHTML,/elanco-para-gatos/);
+assert.match(spotHTML,/9\.230\/2006/);
+assert.doesNotMatch(spotHTML,/Peso do animal \(kg\)|Catálogo informa idade mínima de oito semanas e peso mínimo de 0,5 kg/);
+console.log("OK: bulas Puppy e SpotOn registradas, divergência de peso explícita e cálculo bloqueado.");

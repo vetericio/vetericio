@@ -498,25 +498,27 @@
       "composicao": "Pamoato de pirantel + febantel",
       "finalidade": "Vermes intestinais redondos e giardíase em filhotes caninos.",
       "apresentacoes": [
-        "Suspensão oral, frasco de 20 mL com seringa.",
-        "Teor dos ativos não confirmado em bula brasileira integral."
+        "Suspensão oral: febantel 15 mg/mL e pamoato de pirantel 14,4 mg/mL, conforme composição da bula.",
+        "Frascos de 10, 20 e 100 mL com dosificador, descritos na bula. Disponibilidade atual não conferida."
       ],
       "protocolos": [
-        "Verminoses: catálogo do fabricante registra administração oral única de 1 mL/kg.",
-        "Giardíase: consultar o regime próprio da bula, não inferir frequência da vermifugação."
+        "Verminoses intestinais: administração oral única de 1 mL/kg, conforme bula.",
+        "Giardíase: 1 mL/kg por via oral a cada 24 h, durante três dias, conforme bula."
       ],
-      "ressalva": "Regime de produto informado pelo fabricante, não dose isolada de febantel ou pirantel. Não usar em gatos. Bula integral e licença específicas pendentes.",
+      "ressalva": "Referência documental da bula brasileira do fabricante, código 90211354. A licença é a declarada no documento, sem confirmação da vigência atual. Não extrapolar para outros produtos ou espécies.",
       "fontes": [
         "https://meupet.elanco.com/br/nossos-produtos/drontal/drontal-caes-puppy",
-        "https://vet.elanco.com/br/produtos/drontal"
+        "https://vet.elanco.com/br/produtos/drontal",
+        "https://assets-us-01.kc-usercontent.com/0cec44ed-3eaa-0009-2029-666567e7e4de/4926b4d7-0619-48f0-a6f9-d40bcf2a534d/Bula%20Drontal%20Puppy.pdf#page=1"
       ],
       "contraindicacoes": [
-        "Catálogo informa filhotes a partir de 15 dias."
+        "Não administrar em gatos.",
+        "Catálogo informa filhotes a partir de 15 dias; confirmar idade e apresentação na bula da embalagem."
       ],
       "interacoes": [
-        "Interações específicas aguardam bula brasileira integral."
+        "A bula consultada não especifica interações. Isso não comprova compatibilidade com outros medicamentos."
       ],
-      "registro": null,
+      "registro": "Licença MAPA declarada na bula: SP 000626-2.000014 (08/08/1995). Vigência não conferida.",
       "existente": false,
       "modo": "documental",
       "calculadora": "bloqueada"
@@ -556,24 +558,27 @@
       "composicao": "Praziquantel + emodepsida",
       "finalidade": "Vermes intestinais redondos e achatados em gatos.",
       "apresentacoes": [
-        "Solução tópica em pipeta, apresentação de 1,12 mL no catálogo.",
-        "Outros volumes e teores individuais dependem de bula brasileira."
+        "Solução tópica: praziquantel 85,75 mg/mL e emodepsida 21,43 mg/mL, conforme composição da bula consultada.",
+        "Volumes descritos na bula: pipetas de 0,35 mL, 0,70 mL e 1,12 mL. Confirmar embalagem vigente."
       ],
       "protocolos": [
-        "Aplicação tópica prevista no catálogo; dose por faixa de peso não conferida na bula integral."
+        "Aplicação tópica conforme tabela de faixa de peso da bula da embalagem. Seleção de pipeta e dose em conferência, devido à divergência entre fontes do fabricante."
       ],
-      "ressalva": "Não fracionar pipetas nem inferir concentração. Não confundir com Drontal comprimidos.",
+      "ressalva": "Divergência de peso mínimo entre bula brasileira e portfólio profissional da Elanco. A aplicabilidade ao produto comercializado atualmente está em conferência. Não fracionar pipetas, não calcular por mL/kg e não confundir com comprimidos.",
       "fontes": [
         "https://meupet.elanco.com/br/nossos-produtos/drontal/drontal-gatos-spoton",
-        "https://vet.elanco.com/br/produtos/drontal"
+        "https://vet.elanco.com/br/produtos/drontal",
+        "https://assets-us-01.kc-usercontent.com/0cec44ed-3eaa-0009-2029-666567e7e4de/6e7e5ad4-b244-45ce-9831-25103aa3fa96/bula-drontal-gatos-spoton.pdf#page=2",
+        "https://vet.elanco.com/br/acoes-elanco/elanco-para-gatos"
       ],
       "contraindicacoes": [
-        "Catálogo informa idade mínima de oito semanas e peso mínimo de 0,5 kg."
+        "Peso mínimo em conferência: a bula consultada declara 0,5 kg; o portfólio profissional da Elanco declara 1 kg. Ambas as fontes indicam idade mínima de oito semanas. Não usar esta ficha para decidir elegibilidade.",
+        "A bula consultada contraindica administração oral e aplicação em pele lesionada."
       ],
       "interacoes": [
-        "Interações específicas aguardam bula brasileira integral."
+        "A bula consultada não especifica interações medicamentosas. Isso não comprova compatibilidade."
       ],
-      "registro": null,
+      "registro": "Licença MAPA declarada na bula: 9.230/2006 (20/06/2006). Vigência não conferida.",
       "existente": false,
       "modo": "documental",
       "calculadora": "bloqueada"
