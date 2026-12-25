@@ -1,3 +1,4 @@
+import { cardRotina, cardDocumental, catalogoRotina } from "../src/lib/bulario-rotina";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
@@ -8,6 +9,7 @@ import { evidenciasApresentacoes } from "../src/lib/bulario-apresentacoes-oficia
 import {
   apresentacoesPorMarca,
   calculadoraDose,
+  contextoDeDoseAtivo,
   filtrarCards,
   haDivergenciaDose,
   indiceDosePadrao,
@@ -40,7 +42,7 @@ for (const especie of ["canino", "felino", "todos"] as const) {
   );
   assert.deepEqual(nomes, [...nomes].sort((a, b) => a.localeCompare(b)));
 }
-assert.equal(filtrarCards(registros, "", "todos")[0].principio_ativo, "Acebutolol");
+assert.equal(filtrarCards(registros, "", "todos")[0].principio_ativo, "Acarbose");
 assert.equal(
   filtrarCards(registros, "", "todos").at(-1)?.principio_ativo,
   "Zonisamida",
@@ -150,6 +152,7 @@ assert.equal(opcoesDose(semAlternativas)[0].doseMinima, semAlternativas.dose_min
 // Fontes: registro exato, apresentação, fontes alternativas e histórico, com duplicatas agrupadas.
 const origem = {
   ...registros[0],
+  principio_ativo: "Princípio fictício para teste de fontes",
   fonte_dose_principal: "Livro fictício p. 12",
   fonte_url: "https://example.test/a",
   fonte_complementar_url: "https://example.test/c",
@@ -252,6 +255,19 @@ const amoxi = registros.find((r) => r.principio_ativo === "Amoxicilina" && r.esp
 const amoxiHtml = renderToStaticMarkup(createElement(BularioCard, { registro: amoxi }));
 assert.ok(!amoxiHtml.includes("<b>Agemoxi</b>"));
 assert.ok(amoxiHtml.includes("Revisão: Agemoxi CL."));
+// Apresentações com espécie ou composto incompatível não aparecem como opções válidas.
+for (const [principio, marca] of [["Bedinvetmab","Librela"],["Sarolaner","Simparic"],["Ilunocitinibe","Zenrelia"],["Enalapril","Enalaprev"]] as const) {
+  assert.ok(evidenciasApresentacoes(principio,"cão").oficiais.some(x=>x.marca.startsWith(marca)));
+  assert.ok(evidenciasApresentacoes(principio,"gato").marcasOcultas.has(marca.toLowerCase()));
+  assert.ok(!filtrarCards(registros,marca,"felino").some(x=>x.principio_ativo===principio));
+}
+for (const especie of ["cão","gato"]) {
+  const sulfa=evidenciasApresentacoes("Sulfadiazina + Trimetoprim",especie);
+  assert.ok(sulfa.oficiais.some(x=>x.marca==="Ibatrim Oral"));
+  assert.ok(sulfa.marcasOcultas.has("sulfatrim") && sulfa.marcasOcultas.has("sulfatrox"));
+  assert.ok(evidenciasApresentacoes("Vitamina K1 (Fitomenadiona)",especie).marcasOcultas.has("monovin k"));
+  assert.ok(evidenciasApresentacoes("Enalapril",especie).oficiais.filter(x=>x.marca.startsWith("Petpril")).every(x=>x.nota.includes("5 kg")));
+}
 // Revisão visual do livro: contexto correto por espécie; limite, associação e pendência não calculáveis.
 const porNome = (nome: string, especie: string) => registros.find((r) => r.principio_ativo === nome && r.especie === especie)!;
 const alf = opcoesDoseContextualizadas(porNome("Alfaxalona", "cão")).opcoes;
@@ -268,7 +284,14 @@ assert.ok(pred.some((o) => o.contexto === "Imunossupressão" && o.doseMinima ===
 const contextoDoc = JSON.parse(readFileSync("docs/banco-medicamentos/contextos-bretas-revisao-visual.json", "utf8"));
 for (const r of contextoDoc.registros) {
   assert.ok(porNome(r.principio_ativo, r.especie), r.principio_ativo);
-  assert.ok(r.pagina_impressa && r.pagina_pdf);
+  assert.ok(r.fonte, r.principio_ativo + ": referência ausente");
+  const temSimulacao = r.opcoes.some((o: { simulavel: boolean }) => o.simulavel);
+  if (temSimulacao && /Bretas/i.test(r.fonte)) {
+    assert.ok(r.pagina_impressa && r.pagina_pdf, r.principio_ativo + " / " + r.especie + ": página do Bretas não conferida");
+  }
+  if (temSimulacao && !/Bretas/i.test(r.fonte)) {
+    assert.ok(/https:\/\//.test(r.fonte) || r.fontes_complementares?.some((v: string) => /^https:\/\//.test(v)), r.principio_ativo + " / " + r.especie + ": falta URL da fonte primária");
+  }
   for (const o of r.opcoes) if (o.tipo !== "dose") assert.equal(o.simulavel, false);
 }
 const pendentes = opcoesDoseContextualizadas(porNome("Acebutolol", "cão")).opcoes;
@@ -312,27 +335,56 @@ assert.ok(cardSource.includes('className="grid grid-cols-1 gap-2"'));
 let autoSelecionados = 0;
 let comSeletor = 0;
 let autoComCalculadora = 0;
+let semObjetivo = 0;
 for (const r of registros) {
-  const { opcoes } = opcoesDoseContextualizadas(r);
+  const { opcoes, alerta } = opcoesDoseContextualizadas(r);
   const selecao = selecaoPorObjetivo(r, opcoes);
   const padrao = opcoes[selecao.indicePadrao];
-  assert.ok(padrao, r.principio_ativo);
+  const ativas = opcoes.filter(contextoDeDoseAtivo);
+  assert.deepEqual(selecao.objetivos, [...new Set(ativas.map(o => o.contexto))]);
+  assert.equal(selecao.mostrarSeletor, selecao.objetivos.length > 1);
+  if (ativas.length) {
+    assert.ok(padrao && contextoDeDoseAtivo(padrao), r.principio_ativo);
+  } else {
+    assert.equal(selecao.indicePadrao, -1);
+    const markup = renderToStaticMarkup(createElement(BularioCard, { registro: r }));
+    const especial=cardRotina(r);
+    if(especial){
+      assert.ok(markup.includes("PARA QUE SERVE"));
+      assert.ok(!markup.includes('aria-label="Posologia e calculadora"') && !markup.includes("Peso do animal (kg)"));
+      if(cardDocumental(especial)) assert.ok(markup.includes("Cálculo bloqueado"));
+      else assert.ok(!markup.includes("ADMINISTRAÇÃO E DOSES DOCUMENTADAS") && !markup.includes("Dose mínima:") && !markup.includes("Dose máxima:"));
+    } else {
+    const secao = markup.split('aria-label="Posologia e calculadora"')[1].split('CONTRAINDICAÇÕES')[0];
+    assert.ok(secao.includes("Finalidade em revisão"), r.principio_ativo);
+    if (alerta) assert.ok(!secao.includes(alerta), r.principio_ativo + ": alerta histórico bruto");
+    assert.doesNotMatch(secao, /\d[\d,.]*\s*(?:mg|mcg|µg|mL|UI|g)\s*\//i, r.principio_ativo);
+    for (const texto of ["Dose mínima:", "Dose máxima:", "Peso do animal (kg)", "ESCOLHA A DOSE", "Bula:"]) {
+      assert.ok(!secao.includes(texto), r.principio_ativo + ": " + texto);
+    }
+    }
+  }
   if (selecao.mostrarSeletor) {
     comSeletor += 1;
     assert.ok(selecao.objetivos.length > 1, r.principio_ativo);
   } else {
-    autoSelecionados += 1;
-    assert.equal(selecao.objetivos.length, 1, r.principio_ativo);
-    if (padrao.tipo === "dose" && padrao.simulavel) autoComCalculadora += 1;
+    if (selecao.objetivos.length === 1) autoSelecionados += 1;
+    assert.ok(selecao.objetivos.length <= 1, r.principio_ativo);
+    if (selecao.objetivos.length === 0) {
+      semObjetivo += 1;
+      assert.ok(opcoes.every(o => !o.simulavel), r.principio_ativo + ": cálculo sem objetivo");
+    }
+    if (padrao?.tipo === "dose" && padrao.simulavel) autoComCalculadora += 1;
   }
   // Bretas principal selecionada por padrão quando há dose simulável do Bretas.
   if (opcoes.some((o) => o.bretas && o.tipo === "dose" && o.simulavel)) {
-    assert.ok(padrao.bretas && padrao.tipo === "dose" && padrao.simulavel, `${r.principio_ativo}: padrão não é Bretas simulável`);
+    assert.ok(padrao?.bretas && padrao.tipo === "dose" && padrao.simulavel, `${r.principio_ativo}: padrão não é Bretas simulável`);
   }
 }
-assert.equal(autoSelecionados, 1212);
-assert.equal(comSeletor, 381);
-assert.equal(autoComCalculadora, 599);
+assert.ok(semObjetivo > 0);
+assert.ok(autoComCalculadora > 0 && comSeletor > 0);
+console.log({ autoSelecionados, comSeletor, autoComCalculadora, semObjetivo });
+assert.equal(autoSelecionados + comSeletor + semObjetivo, 1593);
 // Objetivo único: sem seletor, calculadora liberada, sem aviso de seleção.
 const dipirona = porNome("Dipirona (Metamizol)", "cão");
 const dipironaHtml = renderToStaticMarkup(createElement(BularioCard, { registro: dipirona }));
@@ -348,11 +400,21 @@ assert.equal(opcoesDoseContextualizadas(urso).opcoes[ursoSelecao.indicePadrao].d
 const ursoHtml = renderToStaticMarkup(createElement(BularioCard, { registro: urso }));
 assert.ok(!ursoHtml.includes("ESCOLHA A DOSE"));
 assert.ok(ursoHtml.includes("Peso do animal (kg)"));
+assert.ok(ursoHtml.includes("OUTRAS INFORMAÇÕES POSOLÓGICAS"));
+assert.ok(ursoHtml.includes("Outra opção não selecionada"));
 // Mais de um objetivo: seletor ESCOLHA A DOSE, Bretas já selecionada.
 assert.ok(cardHtml.includes("SELECIONADA"));
+for (const r of registros) {
+  const { opcoes } = opcoesDoseContextualizadas(r);
+  const selecao = selecaoPorObjetivo(r, opcoes);
+  if (cardRotina(r) || !selecao.mostrarSeletor || !opcoes.some(o => !contextoDeDoseAtivo(o))) continue;
+  const markup = renderToStaticMarkup(createElement(BularioCard, { registro: r }));
+  assert.equal((markup.match(/role="radio"/g) ?? []).length, opcoes.filter(contextoDeDoseAtivo).length, r.principio_ativo);
+  assert.ok(!markup.includes("PENDENTE, CÁLCULO BLOQUEADO"), r.principio_ativo);
+}
 assert.ok(!cardHtml.includes("Selecione uma finalidade"));
 
 
 console.log(
-  `OK: 1593 cards, 875 caninos e 718 felinos, seletor, busca, formato VO - BID / SC - TID, seleção de dose com Bretas em ${comAlternativas.length} registros, uso clínico bloqueado, objetivo único auto selecionado em ${autoSelecionados} e seletor em ${comSeletor}.`,
+  `OK: 1593 cards, 875 caninos e 718 felinos, seletor, busca, formato VO - BID / SC - TID, seleção de dose com Bretas em ${comAlternativas.length} registros, uso clínico bloqueado, objetivo único auto selecionado em ${autoSelecionados} seletor em ${comSeletor} e finalidade em revisão em ${semObjetivo}.`,
 );

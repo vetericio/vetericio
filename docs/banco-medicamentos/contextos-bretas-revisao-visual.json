@@ -390,20 +390,23 @@
       "principio_ativo": "Ondansetrona",
       "especie": "gato",
       "pagina_impressa": 0,
-      "pagina_pdf": 0,
-      "fonte": "Bula do Emedron, União Química, licenciada no MAPA, conferida em 2026-12-24",
+      "pagina_pdf": 1,
+      "fonte": "Bula Emedron comprimidos, União Química, PDF p. 1-2, licença declarada SP 000292-5.000032",
       "opcoes": [
         {
           "contexto": "Controle de vômitos",
           "doseMinima": "0,5 mg/kg",
           "doseMaxima": "1 mg/kg",
-          "viaFrequenciaTexto": "VO BID ou TID",
-          "nota": "Dose conferida na bula brasileira do Emedron, União Química, antiemético para cães e gatos.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "VO, intervalo terapêutico não especificado na tabela",
+          "nota": "A bula descreve o intervalo de 8 horas no estudo de segurança, não como frequência geral da faixa terapêutica. A frequência BID/TID do registro anterior não foi confirmada.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Frequência terapêutica em revisão; cálculo bloqueado. Vigência MAPA pendente.",
+      "fontes_complementares": [
+        "https://agener.com.br/wp-content/uploads/2022/06/4028022-BU-EMEDRON-COM-2-3.pdf"
+      ]
     },
     {
       "principio_ativo": "Maropitant",
@@ -1292,38 +1295,45 @@
       "especie": "cão",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Bula Acepran 0,2% acepromazina, Vetnil, registro no MAPA, cães 0,05 a 0,2 mg/kg IV/IM",
+      "fonte": "Vetnil, Acepran 0,2%, página oficial, consultada em 24/12/2026",
       "opcoes": [
         {
           "contexto": "Tranquilização e pré-anestesia",
           "doseMinima": "0,05 mg/kg",
           "doseMaxima": "0,2 mg/kg",
-          "viaFrequenciaTexto": "IV/IM dose única",
-          "nota": "Faixa da bula do Acepran 0,2%, Vetnil. Usar o menor intervalo de dose em cães acima de 30 kg.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "IV ou IM, frequência individualizada",
+          "nota": "A faixa depende da profundidade e duração da sedação. O fabricante admite complementação sob supervisão veterinária; não informa esquema de dose única. Em cães acima de 30 kg, recomenda a faixa inferior.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Protocolo anestésico individualizado; cálculo bloqueado. Vigência MAPA pendente.",
+      "fontes_complementares": [
+        "https://vetnil.com.br/produto/acepran-r-0-2-2/"
+      ]
     },
     {
       "principio_ativo": "Acepromazina",
       "especie": "gato",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Bula Acepran 0,2%, Vetnil, https://www.bulario.vet.br/2016/05/bula-acepromazina-acepran-02-vetnil.html",
+      "fonte": "Vetnil, Acepran 0,2%, catálogo oficial, consultado em 24/12/2026",
       "opcoes": [
         {
-          "contexto": "Tranquilização e medicação pré anestésica",
-          "doseMinima": "0,05 mg/kg",
-          "doseMaxima": "0,2 mg/kg",
-          "viaFrequenciaTexto": "IV, IM ou SC dose única",
-          "nota": "Faixa de bula para cães e gatos. Dose de 0,03 mg/kg da entrada estava abaixo da faixa e foi corrigida.",
-          "simulavel": true,
-          "tipo": "dose"
+          "contexto": "Tranquilização felina, apresentação injetável ainda não validada",
+          "doseMinima": "Não calcular",
+          "doseMaxima": "Não calcular",
+          "viaFrequenciaTexto": "Via e frequência em revisão",
+          "nota": "A fonte atual de Acepran 0,2% declara cães e vias IV/IM; não comprova dose injetável para gatos. Gotas é produto oral distinto.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Não herdar a indicação canina ou a via SC da fonte secundária para gatos; aguardar fonte oficial específica.",
+      "fontes_complementares": [
+        "https://vetnil.com.br/produto/acepran-r-0-2-2/",
+        "https://vetnil.com.br/produto/acepran-r-gotas/"
+      ]
     },
     {
       "principio_ativo": "Ceftriaxona",
@@ -1662,62 +1672,73 @@
       "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 259 (PDF p. 255)",
       "opcoes": [
         {
-          "contexto": "Arritmias ventriculares, bolus",
+          "contexto": "Esquema sistêmico histórico, etapa inicial",
           "doseMinima": "2 mg/kg",
           "doseMaxima": "8 mg/kg",
-          "viaFrequenciaTexto": "IV lento, dose única",
-          "nota": "Faixa IV do Bretas. Bloqueios locais não têm dose separada neste trecho.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "IV lento, seguida de gotejamento",
+          "nota": "Trecho não individualiza a indicação da etapa; requer avaliação.",
+          "tipo": "protocolo",
+          "simulavel": false
         },
         {
-          "contexto": "Arritmias ventriculares, infusão após o bolus",
-          "doseMinima": "0,025 mg/kg/minuto",
-          "doseMaxima": "0,08 mg/kg/minuto",
-          "viaFrequenciaTexto": "IV em gotejamento de solução a 0,1%",
-          "nota": "Taxa de infusão parseável. Dose máxima total de 8 mg/kg a cada 10 minutos no Bretas, somando bolus e infusão.",
-          "simulavel": true,
-          "tipo": "dose"
+          "contexto": "Esquema sistêmico histórico, etapa de gotejamento",
+          "doseMinima": "0,025 mg/kg/min",
+          "doseMaxima": "0,08 mg/kg/min",
+          "viaFrequenciaTexto": "Gotejamento IV contínuo",
+          "nota": "Solução a 0,1% no livro, não é apresentação concentrada 2%. Taxa por minuto.",
+          "tipo": "protocolo",
+          "simulavel": false,
+          "viaRevisada": "infusao_iv"
+        },
+        {
+          "contexto": "Limite total informado para cada 10 minutos",
+          "doseMinima": "8 mg/kg",
+          "doseMaxima": "8 mg/kg",
+          "viaFrequenciaTexto": "Limite total por período de 10 min",
+          "nota": "Não é dose selecionável.",
+          "tipo": "limite",
+          "simulavel": false
+        },
+        {
+          "contexto": "Esquema intramuscular alternativo, finalidade não individualizada",
+          "doseMinima": "4 mg/kg",
+          "doseMaxima": "4 mg/kg",
+          "viaFrequenciaTexto": "IM, a cada 90 min",
+          "nota": "Não confundir com bloqueio local.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
-      "alerta": ""
+      "alerta": "A linha canina não especifica anestesia local; não herdar infiltração de outras espécies. Não calcular ou converter."
     },
     {
       "principio_ativo": "Lidocaína 2%",
       "especie": "gato",
-      "pagina_impressa": 259,
-      "pagina_pdf": 0,
-      "fonte": "DIVERGENCIA: base 3 mg/kg bloqueio local; referência teto local 2 a 4 mg/kg e IV 0,25 a 0,5 mg/kg; Equalis máximo 3 mg/kg; Bretas 5ª ed. p. 259: dose registrada em doses_alternativas na unidade original do livro, sem conversão, dose principal anterior mantida para seleção",
+      "pagina_impressa": 260,
+      "pagina_pdf": 256,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 260 (PDF p. 256)",
       "opcoes": [
         {
-          "contexto": "Bloqueio local a 3 mg/kg",
-          "doseMinima": "3 mg/kg",
-          "doseMaxima": "3 mg/kg",
-          "viaFrequenciaTexto": "Bloqueio local Dose única",
-          "nota": "Pendente: 3 mg/kg em bloqueio local está acima do teto local citado no Bretas e sem dose felina local conferida. Sem calculadora.",
-          "simulavel": false,
-          "tipo": "pendente"
-        },
-        {
-          "contexto": "Arritmias ventriculares IV",
+          "contexto": "Esquema sistêmico histórico, etapa inicial",
           "doseMinima": "0,25 mg/kg",
           "doseMaxima": "0,75 mg/kg",
-          "viaFrequenciaTexto": "IV lento, dose única",
-          "nota": "Protocolo: dose IV lenta do Bretas para arritmias ventriculares em gatos, com alerta de toxicidade felina. Sem calculadora livre.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "IV lento, seguida de gotejamento",
+          "nota": "A fonte salienta toxicidade elevada em gatos; não interpretar como dose de bloqueio local.",
+          "tipo": "protocolo",
+          "simulavel": false
         },
         {
-          "contexto": "Infusão IV para arritmia",
-          "doseMinima": "0,01 mg/kg/minuto",
-          "doseMaxima": "0,02 mg/kg/minuto",
-          "viaFrequenciaTexto": "IV em infusão contínua",
-          "nota": "Protocolo de infusão do Bretas, com monitorização e alerta de toxicidade felina. Sem calculadora livre.",
+          "contexto": "Esquema sistêmico histórico, gotejamento subsequente",
+          "doseMinima": "0,01 mg/kg/min",
+          "doseMaxima": "0,02 mg/kg/min",
+          "viaFrequenciaTexto": "Gotejamento IV contínuo",
+          "nota": "Taxa por minuto, referência histórica; toxicidade felina elevada.",
+          "tipo": "protocolo",
           "simulavel": false,
-          "tipo": "protocolo"
+          "viaRevisada": "infusao_iv"
         }
       ],
-      "alerta": ""
+      "alerta": "Cabeçalho p.259 (PDF255); a linha FEL está na p.260, não na p.259. Não inclui dose de infiltração local. O contexto anterior misturou via local e IV, portanto excluir bloqueio local desta referência e manter apenas revisão clínica sem cálculo."
     },
     {
       "principio_ativo": "Marbofloxacino",
@@ -2447,19 +2468,22 @@
       "especie": "cão",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Bula Simparic, Zoetis, sarolaner para cães, dose mínima de 2 mg/kg uma vez por mês, https://uploads.consultaremedios.com.br/drug_leaflet/Bula-Simparic-Zoetis-Paciente-Consulta-Remedios.pdf",
+      "fonte": "Bula Simparic, Zoetis, edição 2023, registro declarado SIPEAGRO 000072-8.000033",
       "opcoes": [
         {
           "contexto": "Pulgas e carrapatos em cães",
           "doseMinima": "2 mg/kg",
           "doseMaxima": "2 mg/kg",
           "viaFrequenciaTexto": "VO uma vez por mês",
-          "nota": "Dose mínima da bula do Simparic, Zoetis, 2 mg/kg uma vez por mês. Eficácia descrita por até 35 dias não é o intervalo de administração. Corrigido o intervalo de 35 dias da entrada.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "A quantidade por kg é mínima, não uma quantidade exata. A bula estabelece comprimidos inteiros por faixa de peso, não fracionamento pela multiplicação simples. O cálculo genérico não representa esse esquema.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": "Intervalo corrigido para mensal conforme a bula. Eficácia por até 35 dias não define o intervalo."
+      "alerta": "Usar tabela de faixas de peso específica do produto após validação. Intervalo mensal confirmado; 35 dias de eficácia não é frequência. Vigência MAPA pendente.",
+      "fontes_complementares": [
+        "https://www2.zoetis.com.br/content/pt/pages/Especies/Caes-e-Gatos/Veterinario/Antiparasitarios/Simparic/_assets/Simparic_bula_2023_50091702-1.pdf"
+      ]
     },
     {
       "principio_ativo": "Sarolaner",
@@ -3280,20 +3304,20 @@
       "principio_ativo": "Metilprednisolona",
       "especie": "gato",
       "pagina_impressa": 279,
-      "pagina_pdf": 0,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 279",
+      "pagina_pdf": 275,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 279 (PDF p. 275)",
       "opcoes": [
         {
-          "contexto": "Anti-inflamatório e imunossupressor, sal acetato",
+          "contexto": "Anti-inflamatório ou imunossupressão, exclusivamente sal acetato",
           "doseMinima": "1 mg/kg",
           "doseMaxima": "2 mg/kg",
           "viaFrequenciaTexto": "IM, a cada 14 dias",
-          "nota": "Sal acetato, via IM a cada 14 dias conforme Bretas. A via SC do OCR é de outra linha de espécie.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Acetato de metilprednisolona, IM a cada 14 dias. As apresentações de succinato e comprimidos do registro não são intercambiáveis com o acetato.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Cálculo bloqueado até separar o sal e a apresentação."
     },
     {
       "principio_ativo": "Hidrocortisona",
@@ -5462,114 +5486,102 @@
     {
       "principio_ativo": "Noradrenalina",
       "especie": "cão",
-      "pagina_impressa": 302,
-      "pagina_pdf": 298,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 302 (PDF p. 298)",
+      "pagina_impressa": 303,
+      "pagina_pdf": 299,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 303 (PDF p. 299)",
       "opcoes": [
         {
-          "contexto": "Vasopressor em choque e hipotensão grave",
-          "doseMinima": "0,01 mg/kg",
-          "doseMaxima": "0,01 mg/kg",
-          "viaFrequenciaTexto": "Intravenosa Contínua (CRI) infusão contínua",
-          "nota": "Dose principal da entrada. Conferência registrada: DIVERGENCIA: base 0,01 mg/kg CRI sem tempo; Equalis 0,05 a 1 µg/kg/min; NexoVet 0,01 mg/kg; Bretas 5ª ed. p. 302: dose registrada em doses_alternativas na unidade original do livro, sem conversão, dose principal anterior mantida para seleção",
+          "contexto": "Protocolo vasopressor histórico, início",
+          "doseMinima": "0,1 mcg/kg/min",
+          "doseMaxima": "0,1 mcg/kg/min",
+          "viaFrequenciaTexto": "Infusão IV",
+          "nota": "Referência para hemitartarato de norepinefrina, conferir equivalência sal/base.",
+          "tipo": "protocolo",
           "simulavel": false,
-          "tipo": "protocolo"
+          "viaRevisada": "infusao_iv"
         },
         {
-          "contexto": "Vasopressor em choque, infusão intravenosa contínua",
-          "doseMinima": "0,1 mcg/kg/minuto",
-          "doseMaxima": "2 mcg/kg/minuto",
-          "viaFrequenciaTexto": "IV em infusão contínua, titular",
-          "nota": "Iniciar com 0,1 mcg/kg/minuto e titular até 1 a 2 mcg/kg/minuto, conforme o Bretas. Taxa parseável.",
-          "simulavel": true,
-          "tipo": "dose"
+          "contexto": "Protocolo vasopressor histórico, progressão descrita",
+          "doseMinima": "1 mcg/kg/min",
+          "doseMaxima": "2 mcg/kg/min",
+          "viaFrequenciaTexto": "Infusão IV",
+          "nota": "Faixa de progressão, nunca dose inicial. Não converter concentração da apresentação sem equivalência.",
+          "tipo": "protocolo",
+          "simulavel": false,
+          "viaRevisada": "infusao_iv"
         }
       ],
-      "alerta": ""
+      "alerta": "Cabeçalho p.302 (PDF298); a linha CAN/FEL está na p.303. A fonte não separa indicações por faixa."
     },
     {
       "principio_ativo": "Noradrenalina",
       "especie": "gato",
-      "pagina_impressa": 302,
-      "pagina_pdf": 298,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 302 (PDF p. 298)",
+      "pagina_impressa": 303,
+      "pagina_pdf": 299,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 303 (PDF p. 299)",
       "opcoes": [
         {
-          "contexto": "Choque séptico",
-          "doseMinima": "0,01 mg/kg",
-          "doseMaxima": "0,01 mg/kg",
-          "viaFrequenciaTexto": "Intravenosa Contínua (CRI), infusão contínua",
-          "nota": "Pendente: 0,01 mg/kg em CRI sem tempo não é taxa de infusão e a unidade está errada para noradrenalina. Sem calculadora nesta opção.",
+          "contexto": "Protocolo vasopressor histórico, início",
+          "doseMinima": "0,1 mcg/kg/min",
+          "doseMaxima": "0,1 mcg/kg/min",
+          "viaFrequenciaTexto": "Infusão IV",
+          "nota": "Referência para hemitartarato de norepinefrina, conferir equivalência sal/base.",
+          "tipo": "protocolo",
           "simulavel": false,
-          "tipo": "pendente"
+          "viaRevisada": "infusao_iv"
         },
         {
-          "contexto": "Choque séptico",
-          "doseMinima": "0,1 mcg/kg/minuto",
-          "doseMaxima": "0,1 mcg/kg/minuto",
-          "viaFrequenciaTexto": "IV em infusão contínua",
-          "nota": "Protocolo de infusão do Bretas: iniciar 0,1 mcg/kg por minuto IV, podendo chegar a 1 a 2 mcg/kg por minuto, com monitorização. Sem calculadora livre.",
+          "contexto": "Protocolo vasopressor histórico, progressão descrita",
+          "doseMinima": "1 mcg/kg/min",
+          "doseMaxima": "2 mcg/kg/min",
+          "viaFrequenciaTexto": "Infusão IV",
+          "nota": "Faixa de progressão, nunca dose inicial. Não converter concentração da apresentação sem equivalência.",
+          "tipo": "protocolo",
           "simulavel": false,
-          "tipo": "protocolo"
-        },
-        {
-          "contexto": "CRI",
-          "doseMinima": "0,01 mg/kg",
-          "doseMaxima": "0,01 mg/kg",
-          "viaFrequenciaTexto": "Intravenosa Contínua (CRI) infusão contínua",
-          "nota": "Pendente: 0,01 mg/kg em CRI sem tempo não é taxa de infusão e a unidade está errada para noradrenalina. Sem calculadora nesta opção.",
-          "simulavel": false,
-          "tipo": "pendente"
+          "viaRevisada": "infusao_iv"
         }
       ],
-      "alerta": "DIVERGENCIA: base 0,01 mg/kg CRI sem tempo; Equalis 0,05 a 1 µg/kg/min; NexoVet 0,01 mg/kg; Bretas 5ª ed. p. 302: dose registrada em doses_alternativas na unidade original do livro, sem conversão, dose principal anterior mantida para seleção"
+      "alerta": "Cabeçalho p.302 (PDF298); a linha CAN/FEL está na p.303. A fonte não separa indicações por faixa."
     },
     {
       "principio_ativo": "Dobutamina",
       "especie": "cão",
       "pagina_impressa": 163,
       "pagina_pdf": 159,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 163 (PDF p. 159)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 163 (PDF p. 159)",
       "opcoes": [
         {
-          "contexto": "Choque cardiogênico em infusão contínua",
+          "contexto": "Suporte inotrópico em insuficiência cardíaca aguda ou choque, esquema de infusão",
           "doseMinima": "1 mcg/kg/min",
           "doseMaxima": "5 mcg/kg/min",
-          "viaFrequenciaTexto": "IV infusão contínua",
-          "nota": "Taxa de infusão contínua IV, titular pelo efeito. Protocolo, sem simulação de dose individual.",
+          "viaFrequenciaTexto": "Infusão IV",
+          "nota": "Taxa por minuto; a expressão de teto na fonte omite denominador por tempo. Não interpretar teto nem converter.",
+          "tipo": "protocolo",
           "simulavel": false,
-          "tipo": "protocolo"
+          "viaRevisada": "infusao_iv"
         }
       ],
-      "alerta": ""
+      "alerta": "No trecho CAN/FEL há diluição especificada, mas sem validação do produto atual e unidade do teto não calcular nem reproduzir receita de diluição."
     },
     {
       "principio_ativo": "Dobutamina",
       "especie": "gato",
       "pagina_impressa": 163,
       "pagina_pdf": 159,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 163 (PDF p. 159); ficha conferida também em Equalis, NexoVet",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 163 (PDF p. 159)",
       "opcoes": [
         {
-          "contexto": "Insuficiência cardíaca aguda e choque, infusão contínua",
+          "contexto": "Suporte inotrópico em insuficiência cardíaca aguda ou choque, esquema de infusão",
           "doseMinima": "1 mcg/kg/min",
           "doseMaxima": "5 mcg/kg/min",
-          "viaFrequenciaTexto": "IV em infusão contínua",
-          "nota": "Taxa de infusão, não é dose individual por aplicação.",
+          "viaFrequenciaTexto": "Infusão IV",
+          "nota": "Taxa por minuto; a expressão de teto na fonte omite denominador por tempo. Não interpretar teto nem converter.",
+          "tipo": "protocolo",
           "simulavel": false,
-          "tipo": "protocolo"
-        },
-        {
-          "contexto": "Limite citado da infusão",
-          "doseMinima": "15 mcg/kg/min",
-          "doseMaxima": "15 mcg/kg/min",
-          "viaFrequenciaTexto": "IV em infusão contínua",
-          "nota": "Valor máximo citado no Bretas, até 15 mcg/kg/min, não tratar como dose inicial.",
-          "simulavel": false,
-          "tipo": "limite"
+          "viaRevisada": "infusao_iv"
         }
       ],
-      "alerta": ""
+      "alerta": "No trecho CAN/FEL há diluição especificada, mas sem validação do produto atual e unidade do teto não calcular nem reproduzir receita de diluição."
     },
     {
       "principio_ativo": "Manitol 20%",
@@ -5972,38 +5984,42 @@
       "especie": "cão",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Ficha técnica do fabricante Infinity Pharma, SAMe Vet, https://www.infinitypharma.com.br/wp-content/uploads/2023/06/SAME-Vet.pdf",
+      "fonte": "Ficha técnica de insumo SAMe Vet, Infinity Pharma, não equivale a bula oficial",
       "opcoes": [
         {
           "contexto": "Suporte hepático",
-          "doseMinima": "20 mg/kg",
-          "doseMaxima": "20 mg/kg",
-          "viaFrequenciaTexto": "VO SID em jejum",
-          "nota": "Administrar antes da alimentação, conforme o fabricante.",
-          "simulavel": true,
-          "tipo": "dose"
+          "doseMinima": "Não calcular",
+          "doseMaxima": "Não calcular",
+          "viaFrequenciaTexto": "Esquema em revisão",
+          "nota": "A ficha técnica localizada inclui referência a base de terceiros que não foi autorizada. Não foi possível comprovar a dose por bula oficial independente.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Cálculo bloqueado até revisão específica.",
+      "fontes_complementares": []
     },
     {
       "principio_ativo": "SAMe (S-Adenosilmetionina)",
       "especie": "gato",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Literatura de hepatologia felina, SAMe 20 mg/kg VO uma vez ao dia em jejum, e tabela do fabricante Denamarin de 90 mg por gato até 5,5 kg",
+      "fonte": "Denamarin, fabricante Nutramax, rótulo estrangeiro de suplemento composto",
       "opcoes": [
         {
           "contexto": "Suporte hepático",
-          "doseMinima": "20 mg/kg",
-          "doseMaxima": "20 mg/kg",
-          "viaFrequenciaTexto": "VO, a cada 24h, em jejum",
-          "nota": "Administrar em jejum, pelo menos uma hora antes da refeição, com comprimido gastrorresistente inteiro. Tabela do fabricante usa 90 mg por gato até 5,5 kg.",
-          "simulavel": true,
-          "tipo": "dose"
+          "doseMinima": "Não calcular",
+          "doseMaxima": "Não calcular",
+          "viaFrequenciaTexto": "Esquema em revisão",
+          "nota": "O produto combina SAMe e complexo de silibina. A tabela de comprimidos inteiros não sustenta a extrapolação para dose universal de SAMe isolado. Sem confirmação brasileira.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Cálculo bloqueado até revisão específica.",
+      "fontes_complementares": [
+        "https://www.denamarin.com/coated-tablets"
+      ]
     },
     {
       "principio_ativo": "Ácido Ursodesoxicólico",
@@ -6607,19 +6623,22 @@
       "especie": "cão",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Bula do Librela, Zoetis, 0,5 a 1 mg/kg SC uma vez ao mês: https://www.zoetispets.com/_assets/pdf/bula-librela.pdf",
+      "fonte": "Librela, Zoetis, bula brasileira 2023",
       "opcoes": [
         {
           "contexto": "Dor associada à osteoartrite em cães",
           "doseMinima": "0,5 mg/kg",
           "doseMaxima": "1 mg/kg",
           "viaFrequenciaTexto": "SC uma vez ao mês",
-          "nota": "Bula recomenda 0,5 a 1 mg/kg uma vez ao mês, com frasco inteiro por faixa de peso a partir de 5 kg.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "O esquema depende de faixas de peso e apresentação de frascos de 1 mL; há regra específica para animais abaixo de 5 kg. O cálculo genérico de mL por concentração não representa a tabela. Vigência MAPA pendente.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Cálculo bloqueado até revisão específica.",
+      "fontes_complementares": [
+        "https://www2.zoetis.com.br/content/pt/pages/Especies/Caes-e-Gatos/Veterinario/Dor-e-inflamacao/Librela/_assets/Librela_bula_2023_40034165.pdf"
+      ]
     },
     {
       "principio_ativo": "Bedinvetmab",
@@ -6765,20 +6784,20 @@
       "principio_ativo": "Etomidato",
       "especie": "gato",
       "pagina_impressa": 186,
-      "pagina_pdf": 0,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 186",
+      "pagina_pdf": 182,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 186 (PDF p. 182)",
       "opcoes": [
         {
-          "contexto": "Indução anestésica, inclusive em cardiopatas",
+          "contexto": "Indução anestésica, protocolo associado",
           "doseMinima": "1,5 mg/kg",
           "doseMaxima": "1,5 mg/kg",
-          "viaFrequenciaTexto": "IV dose única",
-          "nota": "Dose dentro da faixa IV do Bretas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "IV, frequência não especificada",
+          "nota": "A faixa da fonte refere-se à indução IV de cães e gatos, preferencialmente associada a diazepam. A fonte não especifica dose única nem distingue cardiopatas nesta linha; o valor anterior é apenas um ponto dentro da faixa.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Protocolo anestésico em revisão, sem cálculo."
     },
     {
       "principio_ativo": "Remifentanil",
@@ -7401,25 +7420,25 @@
       "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 112 (PDF p. 108)",
       "opcoes": [
         {
-          "contexto": "Antineoplásico ou imunossupressor",
+          "contexto": "Antineoplásico ou imunossupressor, esquema de dias consecutivos",
           "doseMinima": "50 mg/m²",
           "doseMaxima": "50 mg/m²",
-          "viaFrequenciaTexto": "IV/VO q24h, quatro dias seguidos por semana ou em dias alternados, antineoplásico ou imunossupressor",
-          "nota": "Sem simulação por peso.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "IV / VO, a cada 24 h por quatro dias consecutivos por semana",
+          "nota": "A fonte não atribui cada esquema a uma indicação específica.",
+          "tipo": "protocolo",
+          "simulavel": false
         },
         {
-          "contexto": "Protocolos quimioterápicos, dose principal da entrada",
-          "doseMinima": "1,5 mg/kg",
-          "doseMaxima": "1,5 mg/kg",
-          "viaFrequenciaTexto": "Oral, conforme protocolo oncológico",
-          "nota": "Diverge da dose do Bretas em mg/m².",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "contexto": "Antineoplásico ou imunossupressor, esquema alternado",
+          "doseMinima": "50 mg/m²",
+          "doseMaxima": "50 mg/m²",
+          "viaFrequenciaTexto": "IV / VO, em dias alternados",
+          "nota": "Mesmo valor, calendário distinto.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
-      "alerta": "A dose principal em mg/kg diverge do Bretas em mg/m². Não converter sem protocolo."
+      "alerta": ""
     },
     {
       "principio_ativo": "Ciclofosfamida",
@@ -7429,25 +7448,34 @@
       "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 112 (PDF p. 108)",
       "opcoes": [
         {
-          "contexto": "Antineoplásico, protocolo quimioterápico",
+          "contexto": "Antineoplásico, dias consecutivos",
           "doseMinima": "50 mg/m²",
           "doseMaxima": "50 mg/m²",
-          "viaFrequenciaTexto": "IV ou VO SID, 4 dias seguidos por semana ou em dias alternados",
-          "nota": "Bretas FEL 50 mg/m², antineoplásico. Dose por superfície corporal, não por peso.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "IV / VO, a cada 24 h por quatro dias consecutivos por semana",
+          "nota": "Área corporal.",
+          "tipo": "protocolo",
+          "simulavel": false
         },
         {
-          "contexto": "Imunossupressão, finalidade inferida do verbete",
+          "contexto": "Antineoplásico, dias alternados",
+          "doseMinima": "50 mg/m²",
+          "doseMaxima": "50 mg/m²",
+          "viaFrequenciaTexto": "IV / VO, em dias alternados",
+          "nota": "Área corporal.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Esquema oral alternativo, finalidade não discriminada",
           "doseMinima": "2 mg/kg",
           "doseMaxima": "2,5 mg/kg",
-          "viaFrequenciaTexto": "VO SID",
-          "nota": "Bretas FEL 2 a 2,5 mg/kg q24h VO, sem rótulo explícito na linha.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "VO, a cada 24 h",
+          "nota": "Não inferir que seja exclusivamente imunossupressor.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
-      "alerta": "A dose mg/kg felina do Bretas não traz rótulo de finalidade na linha FEL. Finalidade imunossupressora é inferida do verbete, que é antineoplásico e imunossupressor. Confirmar protocolo antes de simular."
+      "alerta": "A alternativa em mg/kg não deve ser fundida com a de mg/m²."
     },
     {
       "principio_ativo": "Lomustina (CCNU)",
@@ -7906,19 +7934,20 @@
       "especie": "gato",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "MSD Veterinary Manual, megacólon felino, cisaprida 0,5 a 1 mg/kg VO a cada 8 a 12 horas, conferido em 2026-12-24",
+      "fonte": "Registro anterior atribuído ao MSD Veterinary Manual; fonte oficial brasileira não localizada",
       "opcoes": [
         {
           "contexto": "Constipação e megacólon felino",
-          "doseMinima": "0,5 mg/kg",
-          "doseMaxima": "1 mg/kg",
-          "viaFrequenciaTexto": "VO BID ou TID",
-          "nota": "Dose conferida no MSD Veterinary Manual para megacólon em gatos.",
-          "simulavel": true,
-          "tipo": "dose"
+          "doseMinima": "Não calcular",
+          "doseMaxima": "Não calcular",
+          "viaFrequenciaTexto": "Esquema em revisão",
+          "nota": "A referência anterior não é bula oficial MAPA nem documento de fabricante com a indicação felina. Não validar a posologia por fonte secundária.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Sem fonte de dose registrada na ficha e verbete não localizado no OCR do Bretas."
+      "alerta": "Cálculo bloqueado até revisão específica.",
+      "fontes_complementares": []
     },
     {
       "principio_ativo": "Hidróxido de Alumínio",
@@ -8225,21 +8254,21 @@
     {
       "principio_ativo": "Praziquantel",
       "especie": "cão",
-      "pagina_impressa": 335,
-      "pagina_pdf": 0,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 335",
+      "pagina_impressa": 333,
+      "pagina_pdf": 330,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, pp. 333-334 (PDF pp. 330-331)",
       "opcoes": [
         {
-          "contexto": "Cestódeos",
+          "contexto": "Cestódeos, espécie da linha não individualizada",
           "doseMinima": "5 mg/kg",
           "doseMaxima": "5 mg/kg",
-          "viaFrequenciaTexto": "IM, SC ou VO, dose única, repetir após 14 dias se necessário",
-          "nota": "Dose de 5 mg/kg dentro da faixa MAM de 5 a 10 mg/kg do Bretas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "Via e repetição caninas em revisão",
+          "nota": "O intervalo citado pertence à linha de mamíferos não primatas; não é uma indicação explicitamente canina nem define repetição condicional. Confirmar espécie e apresentação em bula específica.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Não extrapolar a linha genérica de mamíferos. Cálculo bloqueado."
     },
     {
       "principio_ativo": "Praziquantel",
@@ -9025,40 +9054,48 @@
     {
       "principio_ativo": "Sulfadiazina + Trimetoprim",
       "especie": "cão",
-      "pagina_impressa": 361,
-      "pagina_pdf": 357,
-      "fonte": "Bula do Ibatrim Oral Cães e Gatos, Laboratório Ibasa, 30 mg da associação por kg VO a cada 12 ou 24 horas",
+      "pagina_impressa": 0,
+      "pagina_pdf": 0,
+      "fonte": "Ibatrim Oral, Ibasa, informação oficial do fabricante",
       "opcoes": [
         {
-          "contexto": "Infecções bacterianas sensíveis, dose da associação sulfadiazina com trimetoprim",
+          "contexto": "Infecções por microrganismos sensíveis, Ibatrim Oral específico",
           "doseMinima": "30 mg/kg",
           "doseMaxima": "30 mg/kg",
           "viaFrequenciaTexto": "VO a cada 12 ou 24h, durante cinco dias",
-          "nota": "Dose da associação pela bula do Ibatrim Oral, 1 ml para cada 8 kg. Não confundir com a dose da sulfadiazina isolada do Bretas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "A apresentação oral do fabricante tem proporção fixa de dois princípios ativos. As apresentações injetáveis do registro anterior não podem receber o esquema oral. Não extrapolar a dose de sulfadiazina isolada para o total da associação.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": "O Bretas consultado é sulfadiazina em mamíferos, sem dose separada da associação com trimetoprim no trecho."
+      "alerta": "Cálculo bloqueado. O esquema oral da associação não se aplica a formulações injetáveis nem ao princípio isolado. Vigência MAPA pendente.",
+      "fontes_complementares": [
+        "https://www.ibasa.com.br/ibatrim-antibacteriano-ibasa-caes-gatos-50ml?page=2&sort=name",
+        "https://www.ibasa.com.br/ibatrim-antibacteriano-ibasa-caes-gatos-20ml?sort=DESC"
+      ]
     },
     {
       "principio_ativo": "Sulfadiazina + Trimetoprim",
       "especie": "gato",
-      "pagina_impressa": 361,
-      "pagina_pdf": 356,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 361 (PDF p. 356)",
+      "pagina_impressa": 0,
+      "pagina_pdf": 0,
+      "fonte": "Ibatrim Oral, Ibasa, informação oficial do fabricante",
       "opcoes": [
         {
-          "contexto": "Infecções por bactérias sensíveis, incluindo urinárias",
-          "doseMinima": "15 mg/kg",
-          "doseMaxima": "30 mg/kg",
-          "viaFrequenciaTexto": "IM, SC ou VO BID",
-          "nota": "Dose do componente sulfadiazina, linha MAM do Bretas. Via conforme a especialidade da associação.",
-          "simulavel": true,
-          "tipo": "dose"
+          "contexto": "Infecções por microrganismos sensíveis, Ibatrim Oral específico",
+          "doseMinima": "Não calcular",
+          "doseMaxima": "Não calcular",
+          "viaFrequenciaTexto": "VO, esquema por produto em revisão",
+          "nota": "A apresentação oral do fabricante tem proporção fixa de dois princípios ativos. As apresentações injetáveis do registro anterior não podem receber o esquema oral. Não extrapolar a dose de sulfadiazina isolada para o total da associação.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Cálculo bloqueado. O esquema oral da associação não se aplica a formulações injetáveis nem ao princípio isolado. Vigência MAPA pendente.",
+      "fontes_complementares": [
+        "https://www.ibasa.com.br/ibatrim-antibacteriano-ibasa-caes-gatos-50ml?page=2&sort=name",
+        "https://www.ibasa.com.br/ibatrim-antibacteriano-ibasa-caes-gatos-20ml?sort=DESC"
+      ]
     },
     {
       "principio_ativo": "Eritromicina",
@@ -9186,19 +9223,22 @@
       "especie": "cão",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Bula do fabricante Elanco, Zenrelia: https://assets.elanco.com/0cec44ed-3eaa-0009-2029-666567e7e4de/996330b9-7ee4-4995-b783-ee650ac187f7/Bula%20Zenrelia_BR%20%281%29.pdf",
+      "fonte": "Zenrelia, Elanco, bula brasileira, licença declarada SP-000626-2.000040",
       "opcoes": [
         {
           "contexto": "Controle do prurido associado à dermatite alérgica e controle da dermatite atópica",
           "doseMinima": "0,6 mg/kg",
           "doseMaxima": "0,8 mg/kg",
           "viaFrequenciaTexto": "VO SID",
-          "nota": "Cães a partir de 12 meses, conforme a bula do fabricante.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "A bula confirma a faixa anterior, mas define quantidades de comprimidos por peso e apresentação. O cálculo genérico não implementa a tabela. Vigência MAPA pendente.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Cálculo bloqueado até revisão específica.",
+      "fontes_complementares": [
+        "https://assets.elanco.com/0cec44ed-3eaa-0009-2029-666567e7e4de/9fe37acd-a530-462d-8bb7-5dd1bb17d6bf/Bula%20Zenrelia_BR.pdf"
+      ]
     },
     {
       "principio_ativo": "Ilunocitinibe",
@@ -10277,38 +10317,38 @@
       "especie": "cão",
       "pagina_impressa": 244,
       "pagina_pdf": 240,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 244 (PDF p. 240); ficha conferida também em NexoVet",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 244 (PDF p. 240)",
       "opcoes": [
         {
-          "contexto": "Diabetes mellitus, insulina de ação intermediária",
+          "contexto": "Insulinoterapia de ação intermediária",
           "doseMinima": "0,25 UI/kg",
           "doseMaxima": "0,5 UI/kg",
-          "viaFrequenciaTexto": "SC BID",
-          "nota": "Ajuste pela glicemia e pela resposta, conforme acompanhamento.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "SC, a cada 12 h",
+          "nota": "A fonte identifica insulina zíncica suína. UI, não mg. Não converter automaticamente.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
-      "alerta": ""
+      "alerta": "Não confundir a concentração da formulação com dose."
     },
     {
       "principio_ativo": "Insulina Suína Lenta",
       "especie": "gato",
       "pagina_impressa": 244,
       "pagina_pdf": 240,
-      "fonte": "Bretas 5ª ed., p. 244",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 244 (PDF p. 240)",
       "opcoes": [
         {
-          "contexto": "Diabetes mellitus, insulina de ação intermediária",
+          "contexto": "Insulinoterapia de ação intermediária",
           "doseMinima": "0,25 UI/kg",
           "doseMaxima": "0,5 UI/kg",
-          "viaFrequenciaTexto": "SC BID",
-          "nota": "Ajuste conforme glicemia, dose inicial por peso.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "SC, a cada 12 h",
+          "nota": "A fonte identifica insulina zíncica suína. UI, não mg. Não converter automaticamente.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
-      "alerta": ""
+      "alerta": "Não confundir a concentração da formulação com dose."
     },
     {
       "principio_ativo": "Pivalato de Desoxicorticosterona (DOCP)",
@@ -10644,19 +10684,23 @@
       "especie": "cão",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Bula do Propalin, DGAV e fabricante Vétoquinol, conferida em 2026-12-24",
+      "fonte": "Propalin, registro europeu de xarope canino; bula brasileira não localizada",
       "opcoes": [
         {
           "contexto": "Incontinência urinária esfincteriana",
-          "doseMinima": "1 mg/kg",
-          "doseMaxima": "1,5 mg/kg",
-          "viaFrequenciaTexto": "VO BID ou TID",
-          "nota": "Dose diária total de 3 mg/kg por dia, dividida em 2 ou 3 doses, conforme bula do Propalin. Não usar 1,5 mg/kg TID.",
-          "simulavel": true,
-          "tipo": "dose"
+          "doseMinima": "Não calcular",
+          "doseMaxima": "Não calcular",
+          "viaFrequenciaTexto": "Esquema em revisão",
+          "nota": "A apresentação estrangeira distingue base e cloridrato. O regime anterior não foi validado para apresentação brasileira.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Cálculo bloqueado até revisão específica.",
+      "fontes_complementares": [
+        "https://medicines.health.europa.eu/veterinary/en/600000083529",
+        "https://medicines.health.europa.eu/veterinary/mt/documents/download/e38dee93-b25e-4fdf-9eeb-40ef15e45265"
+      ]
     },
     {
       "principio_ativo": "Fenilpropanolamina",
@@ -10720,38 +10764,44 @@
       "especie": "cão",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Fabricante Vétoquinol, Ipakitine, conferido em 2026-12-24",
+      "fonte": "Ipakitine, ficha técnica estrangeira do fabricante Vétoquinol",
       "opcoes": [
         {
-          "contexto": "Hiperfosfatemia na DRC",
+          "contexto": "Suporte renal nutricional, quantidade do pó completo",
           "doseMinima": "200 mg/kg",
           "doseMaxima": "200 mg/kg",
           "viaFrequenciaTexto": "VO BID, misturado ao alimento",
-          "nota": "Dose do produto Ipakitine para hiperfosfatemia na doença renal crônica, equivalente a 1 g para cada 5 kg, misturado ao alimento, conforme fabricante Vétoquinol.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "A quantidade expressa é de pó do produto completo, e não de carbonato de cálcio ou quitosana isolados. Sem rótulo brasileiro confirmado.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Cálculo bloqueado até revisão específica.",
+      "fontes_complementares": [
+        "https://auscountry.platform.vetoquinol.com/sites/aus-country.platform.vetoquinol.com/files/field/brochure_ipakitine.pdf"
+      ]
     },
     {
       "principio_ativo": "Carbonato de Cálcio + Quitosana",
       "especie": "gato",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Rótulo do Ipakitine, Vetoquinol, 1 g para cada 5 kg duas vezes ao dia misturado ao alimento",
+      "fonte": "Ipakitine, ficha técnica estrangeira do fabricante Vétoquinol",
       "opcoes": [
         {
-          "contexto": "Hiperfosfatemia na DRC",
+          "contexto": "Suporte renal nutricional, quantidade do pó completo",
           "doseMinima": "200 mg/kg",
           "doseMaxima": "200 mg/kg",
           "viaFrequenciaTexto": "Oral com alimento a cada 12h",
-          "nota": "Rótulo do Ipakitine: 1 g para cada 5 kg, duas vezes ao dia, misturado ao alimento, o que equivale a 200 mg/kg BID.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "A quantidade expressa é de pó do produto completo, e não de carbonato de cálcio ou quitosana isolados. Sem rótulo brasileiro confirmado.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Cálculo bloqueado até revisão específica.",
+      "fontes_complementares": [
+        "https://auscountry.platform.vetoquinol.com/sites/aus-country.platform.vetoquinol.com/files/field/brochure_ipakitine.pdf"
+      ]
     },
     {
       "principio_ativo": "Probiótico + Prebiótico Veterinário",
@@ -10946,15 +10996,15 @@
       "principio_ativo": "Ômega 3 EPA/DHA",
       "especie": "gato",
       "pagina_impressa": 28,
-      "pagina_pdf": 0,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 28",
+      "pagina_pdf": 24,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 28 (PDF p. 24)",
       "opcoes": [
         {
           "contexto": "Dermatite atópica, doença renal crônica e demais casos, soma EPA e DHA",
           "doseMinima": "120 mg/kg/dia",
           "doseMaxima": "150 mg/kg/dia",
-          "viaFrequenciaTexto": "VO SID",
-          "nota": "Dose diária total, soma de EPA e DHA, conforme Bretas.",
+          "viaFrequenciaTexto": "VO, quantidade total diária",
+          "nota": "A fonte descreve quantidade diária pela soma de EPA e DHA, não pela massa total do óleo. Não informa o fracionamento diário.",
           "simulavel": false,
           "tipo": "protocolo"
         },
@@ -10962,32 +11012,35 @@
           "contexto": "Osteoartrite, 300 mg/kg/dia",
           "doseMinima": "300 mg/kg/dia",
           "doseMaxima": "300 mg/kg/dia",
-          "viaFrequenciaTexto": "VO SID",
-          "nota": "Dose diária para osteoartrite conforme Bretas, soma de EPA e DHA.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "VO, quantidade total diária",
+          "nota": "A fonte descreve quantidade diária pela soma de EPA e DHA, não pela massa total do óleo. Não informa o fracionamento diário.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Conferir a composição por unidade; não usar cálculo genérico nem inferir SID."
     },
     {
       "principio_ativo": "Polivitamínico / Suporte Hematopoiético",
       "especie": "cão",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Fabricante Vetnil, Hemolitan Gold líquido, https://vetnil.com.br/en/produto/hemolitan-r-gold-en/",
+      "fonte": "Hemolitan Gold, Vetnil, página oficial do fabricante",
       "opcoes": [
         {
-          "contexto": "Suporte nutricional e hematopoiético, dose inicial",
+          "contexto": "Suporte nutricional, etapa inicial de Hemolitan Gold líquido",
           "doseMinima": "0,1 mL/kg",
           "doseMaxima": "0,1 mL/kg",
           "viaFrequenciaTexto": "VO BID",
-          "nota": "Unidade corrigida para mL/kg conforme fabricante. Manutenção com metade da dose inicial.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "O regime anterior corresponde ao líquido, não aos comprimidos nem a outros polivitamínicos. A marca possui etapas inicial e manutenção. Trata-se de produto nutricional; não extrapolar para medicamentos de composição distinta.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Cálculo bloqueado até revisão específica.",
+      "fontes_complementares": [
+        "https://vetnil.com.br/produto/hemolitan-r-gold/"
+      ]
     },
     {
       "principio_ativo": "Polivitamínico / Suporte Hematopoiético",
@@ -11333,19 +11386,22 @@
       "especie": "gato",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Bula oficial Senvelgo 15 mg/ml, velagliflozina, Boehringer Ingelheim, gatos",
+      "fonte": "Senvelgo, EMA, comunicação oficial de farmacovigilância europeia",
       "opcoes": [
         {
           "contexto": "Redução da hiperglicemia no diabetes mellitus felino não insulinodependente",
           "doseMinima": "1 mg/kg",
           "doseMaxima": "1 mg/kg",
           "viaFrequenciaTexto": "VO, SID",
-          "nota": "Monitorar cetoacidose diabética, inclusive euglicêmica, no início do tratamento.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Há risco de cetoacidose diabética, inclusive euglicêmica e fatal. Depende de seleção, avaliação e monitoramento veterinário; não calcular por peso isolado. Registro brasileiro não confirmado.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": "Não iniciar em gato com cetoacidose, anorexia, desidratação ou letargia. Reavaliar se houver sinais de cetoacidose."
+      "alerta": "Cálculo bloqueado até revisão específica.",
+      "fontes_complementares": [
+        "https://www.ema.europa.eu/en/documents/dhpc/direct-healthcare-professional-communication-dhpc-senvelgo-velagliflozin-15-mg-ml-oral-solution-cats-known-risk-diabetic-ketoacidosis-dka-cats-diabetes-mellitus-associated-use-product_en.pdf"
+      ]
     },
     {
       "principio_ativo": "Pregabalina Solução Oral Felina",
@@ -12053,19 +12109,23 @@
       "especie": "cão",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Revisão de literatura com dose canina de atorvastatina 0,5 a 1 mg/kg uma vez ao dia, conferida em 2026-12-24",
+      "fonte": "Registro anterior de revisão de literatura; estudos primários não sustentam a validação do regime indicado",
       "opcoes": [
         {
           "contexto": "Hiperlipidemia",
-          "doseMinima": "0,5 mg/kg",
-          "doseMaxima": "1 mg/kg",
-          "viaFrequenciaTexto": "VO, SID",
-          "nota": "Dose de literatura, 0,5 a 1 mg/kg VO SID em cães. Sem bula veterinária específica localizada.",
-          "simulavel": true,
-          "tipo": "dose"
+          "doseMinima": "Não calcular",
+          "doseMaxima": "Não calcular",
+          "viaFrequenciaTexto": "Esquema em revisão",
+          "nota": "Os estudos localizados investigaram outros regimes e populações, incluindo cães saudáveis e cardiopatas. Não confirmam o regime para hiperlipidemia apresentado no registro. Sem bula veterinária brasileira.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Cálculo bloqueado até revisão específica.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/31044427/",
+        "https://pubmed.ncbi.nlm.nih.gov/23758137/"
+      ]
     },
     {
       "principio_ativo": "Carvedilol",
@@ -12700,76 +12760,76 @@
     {
       "principio_ativo": "Sulfato de Magnésio",
       "especie": "cão",
-      "pagina_impressa": 369,
-      "pagina_pdf": 364,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 369 (PDF p. 364)",
+      "pagina_impressa": 370,
+      "pagina_pdf": 365,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 370 (PDF p. 365)",
       "opcoes": [
         {
-          "contexto": "Hipomagnesemia, dose inicial em 24horas",
-          "doseMinima": "0,75 mEq/kg",
-          "doseMaxima": "1 mEq/kg",
-          "viaFrequenciaTexto": "IV em infusão em soro durante 24horas",
-          "nota": "Dose total do período, não é bolus nem dose por aplicação.",
-          "simulavel": false,
-          "tipo": "protocolo"
-        },
-        {
-          "contexto": "Hipomagnesemia, continuação diária",
-          "doseMinima": "0,3 mEq/kg/dia",
-          "doseMaxima": "0,5 mEq/kg/dia",
-          "viaFrequenciaTexto": "IV, dose diária de continuação",
-          "nota": "Dose diária de continuação após a dose inicial, não calcular como aplicação isolada.",
-          "simulavel": false,
-          "tipo": "protocolo"
-        },
-        {
-          "contexto": "Catártico",
+          "contexto": "Catártico, esquema oral histórico",
           "doseMinima": "5 g/animal",
           "doseMaxima": "25 g/animal",
-          "viaFrequenciaTexto": "VO",
-          "nota": "Dose por animal, não calcular por peso.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "VO; intervalo não informado",
+          "nota": "Dose fixa por animal, não por kg.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Hipomagnesemia, reposição inicial de 24 horas",
+          "doseMinima": "0,75 mEq/kg",
+          "doseMaxima": "1 mEq/kg",
+          "viaFrequenciaTexto": "IV ao longo de 24 h",
+          "nota": "Quantidade total do período, não taxa por hora nem bolus.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Hipomagnesemia, reposição subsequente",
+          "doseMinima": "0,3 mEq/kg/dia",
+          "doseMaxima": "0,5 mEq/kg/dia",
+          "viaFrequenciaTexto": "IV, fase subsequente diária",
+          "nota": "Manter unidade original e não converter equivalência de massa da edição, que é inconsistente.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
-      "alerta": "A ficha registrava 0,3 a 0,5 mEq/kg em infusão contínua. No Bretas, esse valor é a continuação diária na hipomagnesemia."
+      "alerta": "Cabeçalho p.369 (PDF364). A equivalência em mg impressa difere entre trechos, não resolver por inferência."
     },
     {
       "principio_ativo": "Sulfato de Magnésio",
       "especie": "gato",
-      "pagina_impressa": 369,
+      "pagina_impressa": 370,
       "pagina_pdf": 365,
-      "fonte": "Bretas 5ª ed., p. 369",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 370 (PDF p. 365)",
       "opcoes": [
         {
-          "contexto": "Catártico",
+          "contexto": "Catártico, esquema oral histórico",
           "doseMinima": "2 g/animal",
           "doseMaxima": "5 g/animal",
-          "viaFrequenciaTexto": "VO",
-          "nota": "Dose por animal, sem simulação por peso.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "VO; intervalo não informado",
+          "nota": "Dose fixa por animal, não por kg.",
+          "tipo": "protocolo",
+          "simulavel": false
         },
         {
-          "contexto": "Hipomagnesemia, reposição em 24 h",
+          "contexto": "Hipomagnesemia, reposição inicial de 24 horas",
           "doseMinima": "0,75 mEq/kg",
           "doseMaxima": "1 mEq/kg",
-          "viaFrequenciaTexto": "IV em infusão ao longo de 24h",
-          "nota": "Dose total do período de 24h, parseável por peso. Não é bolus.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "IV ao longo de 24 h",
+          "nota": "Quantidade total do período, não taxa por hora nem bolus.",
+          "tipo": "protocolo",
+          "simulavel": false
         },
         {
-          "contexto": "Hipomagnesemia, continuação diária",
+          "contexto": "Hipomagnesemia, reposição subsequente",
           "doseMinima": "0,3 mEq/kg/dia",
           "doseMaxima": "0,5 mEq/kg/dia",
-          "viaFrequenciaTexto": "IV, dose diária de continuação",
-          "nota": "Dose diária parseável por peso, continuação após a reposição inicial.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "IV, fase subsequente diária",
+          "nota": "Manter unidade original e não converter equivalência de massa da edição, que é inconsistente.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
-      "alerta": ""
+      "alerta": "Cabeçalho p.369 (PDF364). A equivalência em mg impressa difere entre trechos, não resolver por inferência."
     },
     {
       "principio_ativo": "Apomorfina",
@@ -12916,19 +12976,20 @@
       "especie": "gato",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Revisão em Ciência Rural sobre doença renal crônica em cães e gatos, dose de calcitriol de 1,5 a 3,5 ng/kg ao dia, https://www.scielo.br/j/cr/a/Dkfy3S6BLhTwDNyk8STrd5k/?lang=pt e estudo em gatos com 2,5 ng/kg VO SID, https://pubmed.ncbi.nlm.nih.gov/17186842/",
+      "fonte": "Registro anterior de revisão de literatura sobre DRC, sem bula veterinária brasileira confirmada",
       "opcoes": [
         {
           "contexto": "Hiperparatireoidismo secundário renal",
-          "doseMinima": "2,5 ng/kg",
-          "doseMaxima": "3,5 ng/kg",
-          "viaFrequenciaTexto": "VO SID",
-          "nota": "Faixa em ng/kg para hiperparatireoidismo secundário renal conferida em revisão e estudo em gatos, com monitoramento de cálcio, fósforo e PTH. Não confundir com a dose maior do Bretas para hipocalcemia e adjuvante de insuficiência renal.",
-          "simulavel": true,
-          "tipo": "dose"
+          "doseMinima": "Não calcular",
+          "doseMaxima": "Não calcular",
+          "viaFrequenciaTexto": "Esquema em revisão",
+          "nota": "O regime não foi validado com fonte primária específica. O tratamento requer avaliação de cálcio e fósforo e indicação individualizada. Não converter entre unidades de massa ou produtos.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Unidade em ng/kg, mil vezes menor que mcg/kg. Monitorar cálcio, fósforo e PTH."
+      "alerta": "Cálculo bloqueado até revisão específica.",
+      "fontes_complementares": []
     },
     {
       "principio_ativo": "Carbimazol",
@@ -13010,38 +13071,45 @@
       "especie": "gato",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Bula do ProZinc, Boehringer Ingelheim, DailyMed, conferida em 2026-12-24",
+      "fonte": "ProZinc, fabricante Boehringer Ingelheim, informação profissional dos EUA",
       "opcoes": [
         {
-          "contexto": "Diabetes mellitus, dose inicial",
+          "contexto": "Diabetes mellitus, esquema inicial do produto ProZinc",
           "doseMinima": "0,2 UI/kg",
           "doseMaxima": "0,7 UI/kg",
           "viaFrequenciaTexto": "SC BID, com ou após a refeição",
-          "nota": "Dose inicial da bula do ProZinc para diabetes mellitus em gatos. Usar somente seringa U-40. Ajustar por glicemia.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "A linha é de início de tratamento com produto específico e ajuste por monitoramento. Não aplicar a outras insulinas nem converter UI para mL sem concentração e dispositivo exatos. Registro brasileiro não confirmado.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": "Usar somente seringa U-40."
+      "alerta": "Cálculo bloqueado até revisão específica.",
+      "fontes_complementares": [
+        "https://animalhealth.boehringer-ingelheim.com/pets/feline/products/therapeutics/prozinc-for-felines"
+      ]
     },
     {
       "principio_ativo": "Insulina PZI",
       "especie": "cão",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Bula do ProZinc, Boehringer Ingelheim, cães 0,5 a 1 UI/kg SC uma vez ao dia, seringa U-40",
+      "fonte": "ProZinc, fabricante Boehringer Ingelheim, informação profissional dos EUA",
       "opcoes": [
         {
-          "contexto": "Diabetes mellitus",
+          "contexto": "Diabetes mellitus, esquema inicial do produto ProZinc",
           "doseMinima": "0,5 UI/kg",
           "doseMaxima": "1 UI/kg",
           "viaFrequenciaTexto": "SC, SID",
-          "nota": "Bula do ProZinc em cães: iniciar com 0,5 UI/kg SID e ajustar por curva glicêmica. Usar seringa U-40.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "A linha é de início de tratamento com produto específico e ajuste por monitoramento. Não aplicar a outras insulinas nem converter UI para mL sem concentração e dispositivo exatos. Registro brasileiro não confirmado.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Cálculo bloqueado até revisão específica.",
+      "fontes_complementares": [
+        "https://animalhealth.boehringer-ingelheim.com/pets/canine/products/therapeutics/prozinc-for-canines",
+        "https://www.fda.gov/animal-veterinary/cvm-updates/fda-announces-second-approved-insulin-use-dogs-diabetes"
+      ]
     },
     {
       "principio_ativo": "Metimazol Tópico Auricular",
@@ -13872,13 +13940,13 @@
       "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 91 (PDF p. 87)",
       "opcoes": [
         {
-          "contexto": "Neoplasias sensíveis, incluindo osteossarcoma adjuvante",
+          "contexto": "Quimioterapia para carcinomas e sarcomas",
           "doseMinima": "250 mg/m²",
           "doseMaxima": "300 mg/m²",
-          "viaFrequenciaTexto": "IV a cada 3 semanas, IV 15 a 30 min",
-          "nota": "Faixa do Bretas para CAN. Dose por superfície corporal, sem simulação por peso.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "IV, a cada 3 semanas",
+          "nota": "Área corporal, não peso.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
       "alerta": ""
@@ -13891,16 +13959,16 @@
       "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 91 (PDF p. 87)",
       "opcoes": [
         {
-          "contexto": "Carcinoma",
+          "contexto": "Quimioterapia para carcinomas e sarcomas",
           "doseMinima": "240 mg/m²",
           "doseMaxima": "260 mg/m²",
           "viaFrequenciaTexto": "IV, a cada 3 semanas",
-          "nota": "Dose por m² do Bretas FEL, faixa anterior de 200 a 240 mg/m² corrigida, não simular por peso.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "nota": "Área corporal, não peso.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
-      "alerta": "Faixa anterior, 200 a 240 mg/m², difere do Bretas, 240 a 260 mg/m² em gato. Dose por superfície corporal, não simular por peso."
+      "alerta": ""
     },
     {
       "principio_ativo": "Cisplatina",
@@ -13910,25 +13978,19 @@
       "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 117 (PDF p. 113)",
       "opcoes": [
         {
-          "contexto": "Osteossarcoma, mesotelioma",
+          "contexto": "Quimioterapia antineoplásica",
           "doseMinima": "30 mg/m²",
           "doseMaxima": "70 mg/m²",
-          "viaFrequenciaTexto": "IV a cada 3 a 5 semanas, aplicados em 20 minutos",
-          "nota": "Dose principal da entrada. Conferência registrada: OK: Bretas 5ª ed. p. 117. Dose ajustada conforme Bretas 5ª ed. p. 117, dose anterior 60 a 70 mg/m² da fonte anterior, mantida em doses_alternativas para seleção.",
-          "simulavel": false,
-          "tipo": "protocolo"
-        },
-        {
-          "contexto": "Osteossarcoma, mesotelioma",
-          "doseMinima": "60 mg/m²",
-          "doseMaxima": "70 mg/m²",
-          "viaFrequenciaTexto": "IV a cada 3 semanas, 4 a 6 ciclos",
-          "nota": "Dose por superfície corporal em protocolo oncológico, sem simulação.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "IV em 20 min, a cada 3 a 5 semanas",
+          "nota": "Área corporal; protocolo exige avaliação oncológica.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
-      "alerta": ""
+      "alerta": "A fonte contraindica uso em felinos; não criar ficha de dose felina.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/3506619/"
+      ]
     },
     {
       "principio_ativo": "Citarabina",
@@ -13938,44 +14000,44 @@
       "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 118 (PDF p. 114)",
       "opcoes": [
         {
-          "contexto": "Antineoplásico e imunossupressor, protocolo oncológico",
+          "contexto": "Tratamento antineoplásico ou imunossupressor, finalidade não individualizada",
           "doseMinima": "100 mg/m²",
           "doseMaxima": "100 mg/m²",
-          "viaFrequenciaTexto": "IV/SC, SID, 2 a 4 dias",
-          "nota": "Dose por m², protocolo oncológico. Finalidade específica de GME e linfoma do sistema nervoso central não consta do verbete. Sem calculadora por peso.",
-          "simulavel": false,
-          "tipo": "protocolo"
-        },
-        {
-          "contexto": "Antineoplásico e imunossupressor, protocolo oncológico",
-          "doseMinima": "50 mg/m²",
-          "doseMaxima": "50 mg/m²",
-          "viaFrequenciaTexto": "SC BID (2x/dia), 2 dias seguidos, repetir conforme protocolo",
-          "nota": "Dose por m², protocolo oncológico. Sem calculadora por peso.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "IV / SC, a cada 24 h, durante 2 a 4 dias",
+          "nota": "A referência não distingue a finalidade entre as duas indicações; área corporal.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
-      "alerta": ""
+      "alerta": "A base atual tem somente cão; não acrescentar ficha felina sem revisão própria, embora a linha inclua ambas as espécies."
     },
     {
       "principio_ativo": "Doxorrubicina",
       "especie": "cão",
       "pagina_impressa": 168,
       "pagina_pdf": 164,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 168 (PDF p. 164)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 168 (PDF p. 164)",
       "opcoes": [
         {
-          "contexto": "Protocolos oncológicos, CHOP, hemangiossarcoma e osteossarcoma",
+          "contexto": "Quimioterapia para carcinomas e sarcomas",
           "doseMinima": "30 mg/m²",
           "doseMaxima": "30 mg/m²",
-          "viaFrequenciaTexto": "IV a cada 2 a 3 semanas",
-          "nota": "Dose por superfície corporal em protocolo oncológico, com teto cumulativo no Bretas. Não simular por peso.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "IV, a cada 2 a 3 semanas",
+          "nota": "Dose por superfície corporal.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Limite cumulativo informado",
+          "doseMinima": "180 mg/m²",
+          "doseMaxima": "240 mg/m²",
+          "viaFrequenciaTexto": "Total acumulado ao longo do protocolo",
+          "nota": "Não é dose por sessão; validar limite individual com oncologia.",
+          "tipo": "limite",
+          "simulavel": false
         }
       ],
-      "alerta": ""
+      "alerta": "Cabeçalho p. 167 (PDF 163); não converter limite cumulativo em dose nem usar números de outras espécies. Limite histórico, não alvo terapêutico; a fonte registra risco de toxicidade cardíaca e, em gatos, renal."
     },
     {
       "principio_ativo": "Doxorrubicina",
@@ -13985,25 +14047,25 @@
       "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 168 (PDF p. 164)",
       "opcoes": [
         {
-          "contexto": "Antineoplásico para carcinomas e sarcomas, dose por superfície corporal",
+          "contexto": "Quimioterapia para carcinomas e sarcomas",
           "doseMinima": "20 mg/m²",
           "doseMaxima": "25 mg/m²",
-          "viaFrequenciaTexto": "IV a cada 3 a 5 semanas",
-          "nota": "Unidade por superfície corporal, não mg/kg. Protocolo oncológico.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "IV, a cada 3 a 5 semanas",
+          "nota": "Dose por superfície corporal.",
+          "tipo": "protocolo",
+          "simulavel": false
         },
         {
-          "contexto": "Limite cumulativo",
+          "contexto": "Limite cumulativo informado",
           "doseMinima": "180 mg/m²",
           "doseMaxima": "240 mg/m²",
-          "viaFrequenciaTexto": "Limite cumulativo total",
-          "nota": "Não ultrapassar a dose cumulativa informada na ficha e no Bretas. Dose por superfície corporal, não simular por peso.",
-          "simulavel": false,
-          "tipo": "limite"
+          "viaFrequenciaTexto": "Total acumulado ao longo do protocolo",
+          "nota": "Não é dose por sessão; validar limite individual com oncologia.",
+          "tipo": "limite",
+          "simulavel": false
         }
       ],
-      "alerta": ""
+      "alerta": "Cabeçalho p. 167 (PDF 163); não converter limite cumulativo em dose nem usar números de outras espécies. Limite histórico, não alvo terapêutico; a fonte registra risco de toxicidade cardíaca e, em gatos, renal."
     },
     {
       "principio_ativo": "L-Asparaginase",
@@ -14084,19 +14146,22 @@
       "especie": "cão",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Bula Masivet masitinibe, resumo europeu do medicamento, mastocitoma canino não ressecável grau 2 ou 3 com mutação de c-kit, 12,5 mg/kg VO SID com alimento",
+      "fonte": "Masivet, EMA, avaliação oficial europeia",
       "opcoes": [
         {
           "contexto": "Mastocitoma não ressecável grau 2 ou 3 com mutação de c-kit confirmada",
           "doseMinima": "12,5 mg/kg",
           "doseMaxima": "12,5 mg/kg",
           "viaFrequenciaTexto": "VO SID com alimento",
-          "nota": "Dose recomendada da bula do Masivet, com faixa alvo de 11 a 14 mg/kg conforme a tabela de comprimidos inteiros.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "A indicação específica depende da confirmação de mutação c-kit e avaliação oncológica. Sem bula brasileira localizada; protocolo em revisão, não calcular por peso isolado.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Cálculo bloqueado até revisão específica.",
+      "fontes_complementares": [
+        "https://www.ema.europa.eu/en/medicines/veterinary/EPAR/masivet"
+      ]
     },
     {
       "principio_ativo": "Mitoxantrona",
@@ -14191,53 +14256,53 @@
       "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 406 (PDF p. 401)",
       "opcoes": [
         {
-          "contexto": "Neoplasias linfóides e hematopoiéticas, protocolo CHOP",
+          "contexto": "Quimioterapia, alternativa por massa corporal",
           "doseMinima": "0,025 mg/kg",
           "doseMaxima": "0,05 mg/kg",
-          "viaFrequenciaTexto": "IV a cada 7 a 14 dias",
-          "nota": "Protocolo quimioterápico combinado, não calcular isolado.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "IV, a cada 7 a 14 dias",
+          "nota": "A fonte não indica como escolher a base da dose.",
+          "tipo": "protocolo",
+          "simulavel": false
         },
         {
-          "contexto": "Neoplasias linfóides e hematopoiéticas, dose por superfície corporal",
+          "contexto": "Quimioterapia, alternativa por área corporal",
           "doseMinima": "0,5 mg/m²",
           "doseMaxima": "0,75 mg/m²",
-          "viaFrequenciaTexto": "IV a cada 7 a 14 dias",
-          "nota": "Unidade por superfície corporal, não mg/kg. Protocolo oncológico.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "IV, a cada 7 a 14 dias",
+          "nota": "Não transformar mg/m² em mg/kg.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
-      "alerta": ""
+      "alerta": "A referência descreve indicações oncológicas gerais sem associar cada unidade a uma indicação específica."
     },
     {
       "principio_ativo": "Vincristina",
       "especie": "gato",
       "pagina_impressa": 406,
-      "pagina_pdf": 402,
-      "fonte": "Bretas 5ª ed., p. 406",
+      "pagina_pdf": 401,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 406 (PDF p. 401)",
       "opcoes": [
         {
-          "contexto": "Tumor venéreo transmissível e adjuvante em neoplasias linfóides e hematopoiéticas, por peso",
+          "contexto": "Quimioterapia, alternativa por massa corporal",
           "doseMinima": "0,025 mg/kg",
           "doseMaxima": "0,05 mg/kg",
-          "viaFrequenciaTexto": "IV a cada 7 a 14 dias",
-          "nota": "Protocolo oncológico, sem simulação livre por peso.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "IV, a cada 7 a 14 dias",
+          "nota": "A fonte não indica como escolher a base da dose.",
+          "tipo": "protocolo",
+          "simulavel": false
         },
         {
-          "contexto": "Tumor venéreo transmissível e adjuvante em neoplasias linfóides e hematopoiéticas, por superfície corporal",
+          "contexto": "Quimioterapia, alternativa por área corporal",
           "doseMinima": "0,5 mg/m²",
           "doseMaxima": "0,75 mg/m²",
-          "viaFrequenciaTexto": "IV a cada 7 a 14 dias",
-          "nota": "Dose por m² em protocolo oncológico.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "IV, a cada 7 a 14 dias",
+          "nota": "Não transformar mg/m² em mg/kg.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
-      "alerta": "Protocolo CHOP da entrada não é nomeado no verbete."
+      "alerta": "A referência descreve indicações oncológicas gerais sem associar cada unidade a uma indicação específica."
     },
     {
       "principio_ativo": "Carbonato de Cálcio",
@@ -15277,19 +15342,22 @@
       "especie": "cão",
       "pagina_impressa": 0,
       "pagina_pdf": 0,
-      "fonte": "Bula oficial cefpodoxime proxetil para cães, infecções de pele, feridas e abscessos, https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b584b6f3-54ce-499f-a9de-a04ffed3ade3&version=1",
+      "fonte": "Ceftrat, União Química, bula brasileira, licença declarada SP 000292-5.000020",
       "opcoes": [
         {
-          "contexto": "Infecções de pele, feridas e abscessos por cepas sensíveis em cães",
+          "contexto": "Infecções por bactérias sensíveis, conforme bula de Ceftrat",
           "doseMinima": "5 mg/kg",
           "doseMaxima": "10 mg/kg",
-          "viaFrequenciaTexto": "VO SID por 5 a 7 dias",
-          "nota": "Bula oficial para cães, infecções de pele, feridas e abscessos por cepas sensíveis.",
+          "viaFrequenciaTexto": "VO a cada 24 horas; duração individualizada",
+          "nota": "A bula brasileira confirma a faixa e o intervalo, mas não estabelece a duração de 5 a 7 dias do registro anterior. Indicação e duração dependem do produto, agentes susceptíveis e situação clínica. Não confundir cefpodoxima base com massa de proxetil. Vigência MAPA pendente.",
           "simulavel": true,
           "tipo": "dose"
         }
       ],
-      "alerta": "Bula oficial cefpodoxime proxetil para cães: infecções de pele, feridas e abscessos, 5 a 10 mg/kg VO uma vez ao dia. Indicação genérica da entrada foi restringida."
+      "alerta": "Uso clínico bloqueado.",
+      "fontes_complementares": [
+        "https://agener.com.br/wp-content/uploads/2023/01/4028415-BU-CEFTRAT-COM.pdf"
+      ]
     },
     {
       "principio_ativo": "Febantel + Pirantel + Praziquantel + Ivermectina",
@@ -15834,19 +15902,32 @@
       "especie": "cão",
       "pagina_impressa": 33,
       "pagina_pdf": 29,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 33",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 33 (PDF p. 29)",
       "opcoes": [
         {
-          "contexto": "Hipoalbuminemia, pressão oncótica e perfusão tecidual",
-          "doseMinima": "2 ml/kg",
-          "doseMaxima": "2 ml/kg",
-          "viaFrequenciaTexto": "IV solução 25% em duas horas, seguida de infusão",
-          "nota": "Dose empírica do Bretas com meta de albumina sérica de 2 a 2,5 g/dl, seguida de infusão por horas. Protocolo, não calcular isolado.",
+          "contexto": "Hipoalbuminemia, etapa inicial de protocolo histórico",
+          "doseMinima": "2 mL/kg",
+          "doseMaxima": "2 mL/kg",
+          "viaFrequenciaTexto": "IV durante 2 h",
+          "nota": "Solução a 25% na fonte; não confundir com apresentação comercial de 20%.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Hipoalbuminemia, etapa subsequente",
+          "doseMinima": "0,1 mL/kg/h",
+          "doseMaxima": "0,2 mL/kg/h",
+          "viaFrequenciaTexto": "Infusão IV durante as 10 h seguintes",
+          "nota": "Taxa por hora, vinculada à etapa inicial.",
+          "tipo": "protocolo",
           "simulavel": false,
-          "tipo": "protocolo"
+          "viaRevisada": "infusao_iv"
         }
       ],
-      "alerta": ""
+      "alerta": "Albumina humana pode causar hipersensibilidade e anafilaxia; não usar como meta ou protocolo automático.",
+      "fontes_complementares": [
+        "https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for-dogs-and-cats/section-5-fluid-therapy-in-ill-patients/"
+      ]
     },
     {
       "principio_ativo": "Albumina Humana",
@@ -15856,25 +15937,29 @@
       "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 33 (PDF p. 29)",
       "opcoes": [
         {
-          "contexto": "Hipoalbuminemia, infusão contínua",
-          "doseMinima": "2 ml/kg/h",
-          "doseMaxima": "2 ml/kg/h",
-          "viaFrequenciaTexto": "IV em infusão contínua, solução 5%, durante 5 a 10 horas",
-          "nota": "Taxa de infusão, não é dose individual por aplicação.",
+          "contexto": "Hipoalbuminemia, esquema histórico de infusão",
+          "doseMinima": "2 mL/kg/h",
+          "doseMaxima": "2 mL/kg/h",
+          "viaFrequenciaTexto": "Infusão IV por 5 a 10 h",
+          "nota": "Solução a 5% na fonte, taxa horária.",
+          "tipo": "protocolo",
           "simulavel": false,
-          "tipo": "protocolo"
+          "viaRevisada": "infusao_iv"
         },
         {
-          "contexto": "Limite diário da infusão",
-          "doseMinima": "10 ml/kg/dia",
-          "doseMaxima": "20 ml/kg/dia",
-          "viaFrequenciaTexto": "Limite máximo diário",
-          "nota": "Não tratar como dose por aplicação.",
-          "simulavel": false,
-          "tipo": "limite"
+          "contexto": "Limite diário do esquema",
+          "doseMinima": "10 mL/kg/dia",
+          "doseMaxima": "20 mL/kg/dia",
+          "viaFrequenciaTexto": "Máximo total diário",
+          "nota": "Limite, não dose nem taxa individual.",
+          "tipo": "limite",
+          "simulavel": false
         }
       ],
-      "alerta": ""
+      "alerta": "Risco de reação alérgica ou anafilaxia; não usar como protocolo automático.",
+      "fontes_complementares": [
+        "https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for-dogs-and-cats/section-5-fluid-therapy-in-ill-patients/"
+      ]
     },
     {
       "principio_ativo": "Álcool Etílico",
@@ -16040,37 +16125,38 @@
       "especie": "cão",
       "pagina_impressa": 38,
       "pagina_pdf": 34,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 38",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 38 (PDF p. 34)",
       "opcoes": [
         {
-          "contexto": "Pré-anestesia opioide",
+          "contexto": "Pré-anestesia em associação antes de propofol",
           "doseMinima": "0,005 mg/kg",
           "doseMaxima": "0,005 mg/kg",
-          "viaFrequenciaTexto": "IV, dose única, 30 minutos antes do propofol",
-          "nota": "Bretas associa atropina 0,3 a 0,6 mg/animal IV neste esquema.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "IV, 30 min antes de propofol",
+          "nota": "Protocolo associado a atropina, cuja dose não pertence à alfentanila.",
+          "tipo": "protocolo",
+          "simulavel": false
         },
         {
-          "contexto": "Complemento analgésico repetido",
+          "contexto": "Complemento analgésico intermitente",
           "doseMinima": "0,002 mg/kg",
           "doseMaxima": "0,005 mg/kg",
-          "viaFrequenciaTexto": "IV, a cada 20 minutos",
-          "nota": "Repetições tituladas em anestesia, não calcular isolado.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "IV, a cada 20 min",
+          "nota": "",
+          "tipo": "protocolo",
+          "simulavel": false
         },
         {
-          "contexto": "Infusão analgésica contínua",
+          "contexto": "Analgesia por infusão contínua",
           "doseMinima": "0,0005 mg/kg/min",
           "doseMaxima": "0,001 mg/kg/min",
-          "viaFrequenciaTexto": "IV em infusão contínua",
-          "nota": "Taxa de infusão em anestesia, protocolo.",
+          "viaFrequenciaTexto": "IV contínua",
+          "nota": "Taxa por minuto; não é bolus.",
+          "tipo": "protocolo",
           "simulavel": false,
-          "tipo": "protocolo"
+          "viaRevisada": "infusao_iv"
         }
       ],
-      "alerta": ""
+      "alerta": "Cabeçalho p. 37 (PDF 33); excluir números da atropina."
     },
     {
       "principio_ativo": "Alfentanila",
@@ -16080,25 +16166,26 @@
       "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 38 (PDF p. 34)",
       "opcoes": [
         {
-          "contexto": "Complemento analgésico, dose inicial seguida de infusão",
+          "contexto": "Complemento analgésico, etapa inicial",
           "doseMinima": "0,001 mg/kg",
           "doseMaxima": "0,001 mg/kg",
-          "viaFrequenciaTexto": "IV, seguido de infusão contínua",
-          "nota": "Protocolo com infusão na sequência, não calcular isolado.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "IV, seguida de infusão",
+          "nota": "Etapa de protocolo, não repetição independente.",
+          "tipo": "protocolo",
+          "simulavel": false
         },
         {
-          "contexto": "Complemento analgésico, infusão contínua",
+          "contexto": "Complemento analgésico, infusão subsequente",
           "doseMinima": "0,0008 mg/kg/min",
           "doseMaxima": "0,0008 mg/kg/min",
-          "viaFrequenciaTexto": "IV em infusão contínua",
-          "nota": "Taxa de infusão, não é dose individual por aplicação.",
+          "viaFrequenciaTexto": "IV contínua",
+          "nota": "Taxa por minuto vinculada à etapa inicial.",
+          "tipo": "protocolo",
           "simulavel": false,
-          "tipo": "protocolo"
+          "viaRevisada": "infusao_iv"
         }
       ],
-      "alerta": ""
+      "alerta": "Cabeçalho p. 37 (PDF 33)."
     },
     {
       "principio_ativo": "Alteplase",
@@ -18114,58 +18201,69 @@
     {
       "principio_ativo": "Citrato de Sufentanila",
       "especie": "cão",
-      "pagina_impressa": 360,
-      "pagina_pdf": 0,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 360",
+      "pagina_impressa": 361,
+      "pagina_pdf": 356,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 361 (PDF p. 356)",
       "opcoes": [
         {
-          "contexto": "Pré-anestesia e analgesia opioide em bolus",
+          "contexto": "Pré-anestesia",
           "doseMinima": "3 mcg/kg",
           "doseMaxima": "3 mcg/kg",
-          "viaFrequenciaTexto": "IV dose única",
-          "nota": "Bolus IV do Bretas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "IV",
+          "nota": "Microgramas, não mg.",
+          "tipo": "protocolo",
+          "simulavel": false
         },
         {
-          "contexto": "Infusão contínua após bolus menor",
+          "contexto": "Protocolo de infusão, etapa inicial",
           "doseMinima": "0,7 mcg/kg",
           "doseMaxima": "1 mcg/kg",
-          "viaFrequenciaTexto": "IV em bolus, seguido de infusão contínua",
-          "nota": "Protocolo: bolus de 0,7 a 1 mcg/kg IV seguido de infusão de 1 a 2 mcg/kg por hora, conforme Bretas. Sem calculadora livre.",
+          "viaFrequenciaTexto": "IV, seguida de infusão",
+          "nota": "Não interpretar como esquema repetitivo.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Protocolo de infusão, etapa subsequente",
+          "doseMinima": "1 mcg/kg/h",
+          "doseMaxima": "2 mcg/kg/h",
+          "viaFrequenciaTexto": "Infusão contínua IV",
+          "nota": "Taxa horária.",
+          "tipo": "protocolo",
           "simulavel": false,
-          "tipo": "protocolo"
+          "viaRevisada": "infusao_iv"
         }
       ],
-      "alerta": ""
+      "alerta": "Cabeçalho p. 360 (PDF 355); não validar a apresentação pela impressão histórica."
     },
     {
       "principio_ativo": "Citrato de Sufentanila",
       "especie": "gato",
-      "pagina_impressa": 360,
-      "pagina_pdf": 355,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 360 (PDF p. 355)",
+      "pagina_impressa": 361,
+      "pagina_pdf": 356,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 361 (PDF p. 356)",
       "opcoes": [
         {
-          "contexto": "Pré-anestésico e analgésico opioide, dose inicial",
+          "contexto": "Protocolo de infusão, etapa inicial",
           "doseMinima": "0,1 mcg/kg",
           "doseMaxima": "0,5 mcg/kg",
-          "viaFrequenciaTexto": "IV dose única, seguido de infusão contínua",
-          "nota": "Infusão na sequência conforme o Bretas, conferir o esquema completo.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "IV, seguida de infusão",
+          "nota": "Microgramas, não mg.",
+          "tipo": "protocolo",
+          "simulavel": false
         },
         {
-          "contexto": "Analgésico opioide, infusão contínua",
+          "contexto": "Protocolo de infusão, etapa subsequente",
           "doseMinima": "0,5 mcg/kg/h",
           "doseMaxima": "1 mcg/kg/h",
-          "viaFrequenciaTexto": "IV em infusão contínua",
-          "nota": "Taxa de infusão, não é dose individual por aplicação.",
+          "viaFrequenciaTexto": "Infusão contínua IV",
+          "nota": "Taxa horária.",
+          "tipo": "protocolo",
           "simulavel": false,
-          "tipo": "protocolo"
+          "viaRevisada": "infusao_iv"
         }
       ],
-      "alerta": ""
+      "alerta": "Cabeçalho p. 360 (PDF 355)."
     },
     {
       "principio_ativo": "Claritromicina",
@@ -19529,20 +19627,20 @@
       "principio_ativo": "Dicloridrato de Etambutol",
       "especie": "gato",
       "pagina_impressa": 184,
-      "pagina_pdf": 0,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 184",
+      "pagina_pdf": 180,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 184 (PDF p. 180)",
       "opcoes": [
         {
           "contexto": "Infecções por Mycobacterium",
           "doseMinima": "10 mg/kg",
           "doseMaxima": "20 mg/kg",
           "viaFrequenciaTexto": "VO SID ou BID",
-          "nota": "Faixa VO do Bretas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "A fonte indica associação com outros fármacos e tratamento prolongado para micobacterioses. A linha de etambutol não constitui um protocolo completo.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Cálculo bloqueado; depende de protocolo especializado."
     },
     {
       "principio_ativo": "Dietilestilbestrol",
@@ -20817,20 +20915,20 @@
       "principio_ativo": "Fluvoxamina",
       "especie": "cão",
       "pagina_impressa": 209,
-      "pagina_pdf": 0,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 209",
+      "pagina_pdf": 205,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 209 (PDF p. 205)",
       "opcoes": [
         {
           "contexto": "Alterações comportamentais",
           "doseMinima": "0,5 mg/kg",
           "doseMaxima": "2 mg/kg",
-          "viaFrequenciaTexto": "VO SID ou BID ou TID",
-          "nota": "Faixa do Bretas.",
+          "viaFrequenciaTexto": "VO, a cada 8 a 24 horas",
+          "nota": "O intervalo em horas está descrito como faixa contínua. Mantida apenas a simulação aritmética anterior, sem inferir escolha de intervalo ou autorização clínica.",
           "simulavel": true,
           "tipo": "dose"
         }
       ],
-      "alerta": ""
+      "alerta": "Uso clínico bloqueado."
     },
     {
       "principio_ativo": "Fluvoxamina",
@@ -23788,21 +23886,21 @@
     {
       "principio_ativo": "Metoprolol",
       "especie": "cão",
-      "pagina_impressa": 282,
-      "pagina_pdf": 0,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 282",
+      "pagina_impressa": 283,
+      "pagina_pdf": 279,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, pp. 282-283 (PDF pp. 278-279)",
       "opcoes": [
         {
-          "contexto": "Arritmias e hipertensão, betabloqueador",
+          "contexto": "Controle cardiovascular, início e titulação",
           "doseMinima": "0,2 mg/kg",
           "doseMaxima": "1 mg/kg",
-          "viaFrequenciaTexto": "VO BID ou TID",
-          "nota": "Faixa do Bretas, iniciar com 0,2 mg/kg e dobrar a dose a cada duas semanas se não ocorrerem efeitos adversos. Leitura do OCR da faixa conferida com a dose alternativa registrada.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "VO, a cada 8 a 12 horas; titulação condicionada",
+          "nota": "A página diferencia início e escalonamento a cada duas semanas condicionado à ausência de efeitos adversos; a faixa não é dose inicial livremente selecionável.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Titulação individualizada; cálculo bloqueado."
     },
     {
       "principio_ativo": "Metoprolol",
@@ -26635,15 +26733,15 @@
       "principio_ativo": "Tinidazol",
       "especie": "cão",
       "pagina_impressa": 387,
-      "pagina_pdf": 0,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 387",
+      "pagina_pdf": 382,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 387 (PDF p. 382)",
       "opcoes": [
         {
           "contexto": "Protozoários sensíveis",
           "doseMinima": "44 mg/kg",
           "doseMaxima": "44 mg/kg",
           "viaFrequenciaTexto": "VO SID, durante 6 dias",
-          "nota": "Dose para protozoários sensíveis conforme Bretas.",
+          "nota": "A fonte distingue duração e frequência conforme o alvo. Valores anteriores conferidos visualmente, sem ampliar indicações ou liberar uso clínico.",
           "simulavel": true,
           "tipo": "dose"
         },
@@ -26652,12 +26750,12 @@
           "doseMinima": "15 mg/kg",
           "doseMaxima": "25 mg/kg",
           "viaFrequenciaTexto": "VO BID, durante 7 dias",
-          "nota": "Dose para anaeróbicos conforme Bretas. A entrada trazia 44 mg/kg SID como protocolo, valor da opção de protozoários.",
+          "nota": "A fonte distingue duração e frequência conforme o alvo. Valores anteriores conferidos visualmente, sem ampliar indicações ou liberar uso clínico.",
           "simulavel": true,
           "tipo": "dose"
         }
       ],
-      "alerta": ""
+      "alerta": "Uso clínico bloqueado."
     },
     {
       "principio_ativo": "Tinidazol",
@@ -26775,40 +26873,40 @@
     {
       "principio_ativo": "Tiopental Sódico",
       "especie": "cão",
-      "pagina_impressa": 388,
+      "pagina_impressa": 389,
       "pagina_pdf": 384,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 388 (PDF p. 384)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 388 e 389 (PDF p. 383 e 384)",
       "opcoes": [
         {
-          "contexto": "Indução anestésica, anestesia geral e eutanásia",
-          "doseMinima": "15 mg/kg",
-          "doseMaxima": "25 mg/kg",
-          "viaFrequenciaTexto": "IV dose única",
-          "nota": "Administrar IV até o efeito desejado, solução a 2,5% no Bretas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "contexto": "Anestesia, administração titulada até efeito (referência histórica, finalidade específica não individualizada)",
+          "doseMinima": "Não calcular",
+          "doseMaxima": "Não calcular",
+          "viaFrequenciaTexto": "IV, titulada até efeito; não dose única fixa",
+          "nota": "Revisão especializada obrigatória. A indicação geral do verbete não é um protocolo específico.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
-      "alerta": ""
+      "alerta": "A linha posológica não distingue indução, manutenção ou eutanásia. Não disponibilizar conversão de uma faixa histórica em dose única por finalidade. Eutanásia não é opção da calculadora terapêutica."
     },
     {
       "principio_ativo": "Tiopental Sódico",
       "especie": "gato",
-      "pagina_impressa": 388,
+      "pagina_impressa": 389,
       "pagina_pdf": 384,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 388 (PDF p. 384)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 388 e 389 (PDF p. 383 e 384)",
       "opcoes": [
         {
-          "contexto": "Indução anestésica, anestesia geral e eutanásia",
-          "doseMinima": "15 mg/kg",
-          "doseMaxima": "25 mg/kg",
-          "viaFrequenciaTexto": "IV, dose única",
-          "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "contexto": "Anestesia, administração titulada até efeito (referência histórica, finalidade específica não individualizada)",
+          "doseMinima": "Não calcular",
+          "doseMaxima": "Não calcular",
+          "viaFrequenciaTexto": "IV, titulada até efeito; não dose única fixa",
+          "nota": "Revisão especializada obrigatória. A indicação geral do verbete não é um protocolo específico.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
-      "alerta": ""
+      "alerta": "A linha posológica não distingue indução, manutenção ou eutanásia. Não disponibilizar conversão de uma faixa histórica em dose única por finalidade. Eutanásia não é opção da calculadora terapêutica."
     },
     {
       "principio_ativo": "Tiopronina",
@@ -27125,39 +27223,39 @@
       "principio_ativo": "Vasopressina",
       "especie": "cão",
       "pagina_impressa": 403,
-      "pagina_pdf": 399,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 403 (PDF p. 399)",
+      "pagina_pdf": 398,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 403 (PDF p. 398)",
       "opcoes": [
         {
-          "contexto": "Agente diagnóstico e tratamento do diabetes insipidus",
+          "contexto": "Uso antidiurético/diagnóstico descrito, finalidade da faixa não discriminada",
           "doseMinima": "0,2 UI/kg",
           "doseMaxima": "0,8 UI/kg",
-          "viaFrequenciaTexto": "IV dose única",
-          "nota": "Conferir via e esquema específicos antes do uso.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "IV; intervalo e forma de administração não explicitados",
+          "nota": "UI, não mg. Não inferir indicação de reanimação, bolus ou infusão.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
-      "alerta": "Conferir via e esquema específicos antes do uso."
+      "alerta": "Referência antiga com indicação e regime não individualizados; permanecer não simulável."
     },
     {
       "principio_ativo": "Vasopressina",
       "especie": "gato",
       "pagina_impressa": 403,
-      "pagina_pdf": 399,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 403 (PDF p. 399)",
+      "pagina_pdf": 398,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 403 (PDF p. 398)",
       "opcoes": [
         {
-          "contexto": "Agente diagnóstico e tratamento do diabetes insipidus",
+          "contexto": "Uso antidiurético/diagnóstico descrito, finalidade da faixa não discriminada",
           "doseMinima": "0,2 UI/kg",
           "doseMaxima": "0,8 UI/kg",
-          "viaFrequenciaTexto": "IV, dose única",
-          "nota": "Bretas FEL, inclui componente diagnóstico, confirmar finalidade antes do uso.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "IV; intervalo e forma de administração não explicitados",
+          "nota": "UI, não mg. Não inferir indicação de reanimação, bolus ou infusão.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
-      "alerta": ""
+      "alerta": "Referência antiga com indicação e regime não individualizados; permanecer não simulável."
     },
     {
       "principio_ativo": "Vecurônio",
@@ -27279,13 +27377,13 @@
       "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 407 (PDF p. 402)",
       "opcoes": [
         {
-          "contexto": "Antineoplásico inibidor mitótico",
+          "contexto": "Quimioterapia antineoplásica",
           "doseMinima": "15 mg/m²",
           "doseMaxima": "15 mg/m²",
-          "viaFrequenciaTexto": "IV a cada 1-2 semanas",
-          "nota": "",
-          "simulavel": false,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "IV lento (6 a 10 min), a cada 1 a 2 semanas",
+          "nota": "Área corporal; a fonte indica solução 1 a 3 mg/mL, não dose.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
       "alerta": ""
@@ -27294,17 +27392,26 @@
       "principio_ativo": "Vinorelbina",
       "especie": "gato",
       "pagina_impressa": 407,
-      "pagina_pdf": 403,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 407 (PDF p. 403)",
+      "pagina_pdf": 402,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 407 (PDF p. 402)",
       "opcoes": [
         {
-          "contexto": "Antineoplásico inibidor mitótico",
+          "contexto": "Quimioterapia antineoplásica, fase inicial",
           "doseMinima": "11,5 mg/m²",
           "doseMaxima": "11,5 mg/m²",
-          "viaFrequenciaTexto": "IV, a cada 7 dias nas quatro primeiras, depois a cada 14 dias",
-          "nota": "Conferido no Bretas, p. 407. Sem simulação por peso.",
-          "simulavel": false,
-          "tipo": "protocolo"
+          "viaFrequenciaTexto": "IV lento (5 min), quatro aplicações semanais",
+          "nota": "Área corporal; solução de 1,5 mg/mL na fonte.",
+          "tipo": "protocolo",
+          "simulavel": false
+        },
+        {
+          "contexto": "Quimioterapia antineoplásica, fase subsequente",
+          "doseMinima": "11,5 mg/m²",
+          "doseMaxima": "11,5 mg/m²",
+          "viaFrequenciaTexto": "IV lento (5 min), a cada duas semanas após quatro semanais",
+          "nota": "Mesmo valor, fase subsequente do protocolo.",
+          "tipo": "protocolo",
+          "simulavel": false
         }
       ],
       "alerta": ""
@@ -27679,12 +27786,15 @@
           "doseMinima": "5 mg/kg",
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "VO - SID",
-          "nota": "Dose do MSD Veterinary Manual para cães. Não incluir gato, segurança felina não relatada e sem aprovação FDA para gatos.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Dose do MSD Veterinary Manual para cães. Não incluir gato, segurança felina não relatada e sem aprovação FDA para gatos. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Somente cão. Gato excluído, segurança não relatada nas fontes consultadas."
+      "alerta": "Somente cão. Gato excluído, segurança não relatada nas fontes consultadas. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: FOI de Dicural NADA 141-096 documenta faixa oral diária para infecções cutâneas/tecidos moles e cistite canina; duração depende da finalidade. Não é uma bula MAPA, nem indicação genérica para qualquer infecção.",
+      "fontes_complementares": [
+        "https://animaldrugsatfda.fda.gov/adafda/app/search/public/document/downloadFoi/2557#page=1"
+      ]
     },
     {
       "principio_ativo": "Ibafloxacino",
@@ -27698,12 +27808,16 @@
           "doseMinima": "15 mg/kg",
           "doseMaxima": "15 mg/kg",
           "viaFrequenciaTexto": "VO - SID",
-          "nota": "Comprimidos indicados para cães e gel oral 3% para cães e gatos no resumo europeu, gel 7,5% para cães.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Comprimidos indicados para cães e gel oral 3% para cães e gatos no resumo europeu, gel 7,5% para cães. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: EMA informa retirada da autorização europeia do Ibaflin a pedido do titular. A documentação histórica distingue gel oral canino/felino e comprimido canino. Documento original da Comissão não abriu. Não validar dose atual ou vigência brasileira.",
+      "fontes_complementares": [
+        "https://www.ema.europa.eu/en/medicines/veterinary/EPAR/ibaflin",
+        "https://www.ema.europa.eu/en/documents/all-authorised-presentations/ibaflin-epar-all-authorised-presentations_en.pdf"
+      ]
     },
     {
       "principio_ativo": "Ibafloxacino",
@@ -27717,12 +27831,16 @@
           "doseMinima": "15 mg/kg",
           "doseMaxima": "15 mg/kg",
           "viaFrequenciaTexto": "VO - SID",
-          "nota": "Comprimidos indicados para cães e gel oral 3% para cães e gatos no resumo europeu, gel 7,5% para cães.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Comprimidos indicados para cães e gel oral 3% para cães e gatos no resumo europeu, gel 7,5% para cães. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: EMA informa retirada da autorização europeia; apresentações históricas identificam gel felino, não comprimido canino. Documento posológico original não abriu; não extrapolar forma, dose ou vigência.",
+      "fontes_complementares": [
+        "https://www.ema.europa.eu/en/medicines/veterinary/EPAR/ibaflin",
+        "https://www.ema.europa.eu/en/documents/all-authorised-presentations/ibaflin-epar-all-authorised-presentations_en.pdf"
+      ]
     },
     {
       "principio_ativo": "Cefdinir",
@@ -27736,12 +27854,15 @@
           "doseMinima": "10 mg/kg",
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "VO - BID",
-          "nota": "Dose relatada como usada em animais na compilação que cita Papich, sem dose estabelecida em bula.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Dose relatada como usada em animais na compilação que cita Papich, sem dose estabelecida em bula. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Dose veterinária não estabelecida em bula, uso relatado em literatura de referência, revisar antes de qualquer uso."
+      "alerta": "Dose veterinária não estabelecida em bula, uso relatado em literatura de referência, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo farmacocinético experimental canino não demonstra o regime terapêutico da ficha nem eficácia em infecção canina; a bula humana não é evidência veterinária.",
+      "fontes_complementares": [
+        "https://www.jstage.jst.go.jp/article/chemotherapy1953/37/Supplement2/37_Supplement2_165/_article/-char/en"
+      ]
     },
     {
       "principio_ativo": "Cefdinir",
@@ -27755,12 +27876,15 @@
           "doseMinima": "10 mg/kg",
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "VO - BID",
-          "nota": "Dose relatada como usada em animais na compilação que cita Papich, sem dose estabelecida em bula.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Dose relatada como usada em animais na compilação que cita Papich, sem dose estabelecida em bula. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência felina limitada, fonte secundária fraca, revisar antes de qualquer uso."
+      "alerta": "Evidência felina limitada, fonte secundária fraca, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: A referência original é de cães; estudo experimental canino não permite transferir dose a gatos. Não localizada evidência primária felina para o regime.",
+      "fontes_complementares": [
+        "https://www.jstage.jst.go.jp/article/chemotherapy1953/37/Supplement2/37_Supplement2_165/_article/-char/en"
+      ]
     },
     {
       "principio_ativo": "Cefixima",
@@ -27774,21 +27898,25 @@
           "doseMinima": "10 mg/kg",
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "VO - BID",
-          "nota": "Dose geral relatada na compilação veterinária.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Dose geral relatada na compilação veterinária. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
           "contexto": "Infecção do trato urinário",
           "doseMinima": "5 mg/kg",
           "doseMaxima": "5 mg/kg",
           "viaFrequenciaTexto": "VO - BID a SID",
-          "nota": "Dose menor relatada para infecção urinária, confirmar cultura.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Dose menor relatada para infecção urinária, confirmar cultura. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Fonte de dose é compilação secundária, confirmar em referência primária na revisão."
+      "alerta": "Fonte de dose é compilação secundária, confirmar em referência primária na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudos caninos de farmacocinética, incluindo administrações oral e IV, não estabelecem os dois regimes terapêuticos da ficha. Não converter doses experimentais em tratamento de infecção ou ITU.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/7661460/",
+        "https://pubmed.ncbi.nlm.nih.gov/24271520/"
+      ]
     },
     {
       "principio_ativo": "Cefixima",
@@ -27802,21 +27930,24 @@
           "doseMinima": "10 mg/kg",
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "VO - BID",
-          "nota": "Dose geral relatada na compilação veterinária.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Dose geral relatada na compilação veterinária. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
           "contexto": "Infecção do trato urinário",
           "doseMinima": "5 mg/kg",
           "doseMaxima": "5 mg/kg",
           "viaFrequenciaTexto": "VO - BID a SID",
-          "nota": "Dose menor relatada para infecção urinária, confirmar cultura.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Dose menor relatada para infecção urinária, confirmar cultura. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Fonte de dose é compilação secundária, confirmar em referência primária na revisão."
+      "alerta": "Fonte de dose é compilação secundária, confirmar em referência primária na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudos localizados são caninos, sem confirmação primária felina dos regimes gerais e urinários. Não extrapolar.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/7661460/"
+      ]
     },
     {
       "principio_ativo": "Cefotetam",
@@ -27830,12 +27961,15 @@
           "doseMinima": "30 mg/kg",
           "doseMaxima": "30 mg/kg",
           "viaFrequenciaTexto": "IV ou SC - q8h",
-          "nota": "Cadeia NMTT associada a hipoprotrombinemia, monitorar coagulação em uso prolongado.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Cadeia NMTT associada a hipoprotrombinemia, monitorar coagulação em uso prolongado. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Fonte de dose é compilação secundária, confirmar em referência primária na revisão."
+      "alerta": "Fonte de dose é compilação secundária, confirmar em referência primária na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Ensaio de quatro cães e isolados de E. coli distingue intervalo IV de intervalo SC. A ficha atribui o intervalo IV a ambas as vias; não condiz com a fonte. Evidência farmacocinética, não ensaio clínico.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/8239139/"
+      ]
     },
     {
       "principio_ativo": "Cefotetam",
@@ -27849,12 +27983,15 @@
           "doseMinima": "30 mg/kg",
           "doseMaxima": "30 mg/kg",
           "viaFrequenciaTexto": "IV ou SC - q8h",
-          "nota": "Cadeia NMTT associada a hipoprotrombinemia, monitorar coagulação em uso prolongado.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Cadeia NMTT associada a hipoprotrombinemia, monitorar coagulação em uso prolongado. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Fonte de dose é compilação secundária, confirmar em referência primária na revisão."
+      "alerta": "Fonte de dose é compilação secundária, confirmar em referência primária na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: O estudo de cefotetan IV/SC é em cães. Não foi confirmada posologia felina para as vias e frequência legadas.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/8239139/"
+      ]
     },
     {
       "principio_ativo": "Cefoperazona",
@@ -27868,12 +28005,15 @@
           "doseMinima": "30 mg/kg",
           "doseMaxima": "30 mg/kg",
           "viaFrequenciaTexto": "IV ou IM - q6 a 8h",
-          "nota": "Evidência empírica de tabela secundária, excreção biliar importante, monitorar coagulação.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Evidência empírica de tabela secundária, excreção biliar importante, monitorar coagulação. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência de dose fraca e empírica, revisar em referência primária antes de qualquer uso."
+      "alerta": "Evidência de dose fraca e empírica, revisar em referência primária antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo farmacocinético canino por dose única IV e IM usou dose diferente da ficha, sem demonstrar a frequência legada. Informação de humanos não a confirma.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/12902182/"
+      ]
     },
     {
       "principio_ativo": "Cefoperazona",
@@ -27887,12 +28027,15 @@
           "doseMinima": "30 mg/kg",
           "doseMaxima": "30 mg/kg",
           "viaFrequenciaTexto": "IV ou IM - q6 a 8h",
-          "nota": "Evidência empírica de tabela secundária, excreção biliar importante, monitorar coagulação.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Evidência empírica de tabela secundária, excreção biliar importante, monitorar coagulação. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência de dose fraca e empírica, revisar em referência primária antes de qualquer uso."
+      "alerta": "Evidência de dose fraca e empírica, revisar em referência primária antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo localizado em cães, não gatos; tabela secundária sem confirmação de posologia felina.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/12902182/"
+      ]
     },
     {
       "principio_ativo": "Roxitromicina",
@@ -27906,12 +28049,15 @@
           "doseMinima": "2,5 mg/kg",
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "VO - BID",
-          "nota": "Faixa reivindicada em patente, dose preferida relatada de 5 mg/kg, sempre em combinação com pentoxifilina no estudo.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Faixa reivindicada em patente, dose preferida relatada de 5 mg/kg, sempre em combinação com pentoxifilina no estudo. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência limitada a patente e fonte secundária, não é dose antibacteriana estabelecida, revisar antes de qualquer uso."
+      "alerta": "Evidência limitada a patente e fonte secundária, não é dose antibacteriana estabelecida, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Patente descreve associação com pentoxifilina para dermatite atópica em condições específicas. Patente não é ensaio clínico validado nem autorização de monoterapia.",
+      "fontes_complementares": [
+        "https://patents.google.com/patent/US20180369263A1/en"
+      ]
     },
     {
       "principio_ativo": "Roxitromicina",
@@ -27925,12 +28071,15 @@
           "doseMinima": "10 mg/kg",
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "SC - dose única",
-          "nota": "Dose única subcutânea relatada em patente, faixa reivindicada de 5 a 15 mg/kg.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Dose única subcutânea relatada em patente, faixa reivindicada de 5 a 15 mg/kg. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência limitada a patente, dose felina não estabelecida, revisar antes de qualquer uso."
+      "alerta": "Evidência limitada a patente, dose felina não estabelecida, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Patente descreve curva farmacocinética em cinco gatos com formulação injetável específica. Não comprova eficácia geral nem autoriza preparação ou dose clínica.",
+      "fontes_complementares": [
+        "https://patents.google.com/patent/US20090005326A1/en"
+      ]
     },
     {
       "principio_ativo": "Tilosina",
@@ -27944,21 +28093,26 @@
           "doseMinima": "6 mg/kg",
           "doseMaxima": "20 mg/kg",
           "viaFrequenciaTexto": "VO - q8 a 24h",
-          "nota": "Faixa do MSD Veterinary Manual, uso extralabel em cães e gatos.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Faixa do MSD Veterinary Manual, uso extralabel em cães e gatos. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
           "contexto": "Diarreia responsiva a tilosina",
           "doseMinima": "25 mg/kg",
           "doseMaxima": "25 mg/kg",
           "viaFrequenciaTexto": "VO - SID",
-          "nota": "Regime de estudo em cães por 7 dias, confirmar diagnóstico e resposta.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Regime de estudo em cães por 7 dias, confirmar diagnóstico e resposta. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Não confundir com doses de animais de produção."
+      "alerta": "Não confundir com doses de animais de produção. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Bretas descreve regime canino/felino diferente do intervalo genérico legado. Ensaio duplo-cego confirma regime oral estudado para diarreia recorrente responsiva à tilosina, não infecção bacteriana genérica. Consenso ACVIM 2026 limita antimicrobianos a casos que não responderam a dieta; resistência e recaída precisam ser consideradas.",
+      "fontes_complementares": [
+        "https://link.springer.com/article/10.1186/1751-0147-53-26",
+        "https://academic.oup.com/jvim/article/40/1/aalaf017/8429723",
+        "Bretas, 5ª ed., pp. 385-386, PDF 380-381, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Tilosina",
@@ -27972,12 +28126,16 @@
           "doseMinima": "6 mg/kg",
           "doseMaxima": "20 mg/kg",
           "viaFrequenciaTexto": "VO - q8 a 24h",
-          "nota": "Faixa do MSD Veterinary Manual, uso extralabel em cães e gatos.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Faixa do MSD Veterinary Manual, uso extralabel em cães e gatos. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Não confundir com doses de animais de produção."
+      "alerta": "Não confundir com doses de animais de produção. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Bretas apresenta regime oral/IM canino e felino distinto da faixa e frequência oral legadas. Ensaio de diarreia responsiva é canino, não valida a ficha felina.",
+      "fontes_complementares": [
+        "https://link.springer.com/article/10.1186/1751-0147-53-26",
+        "Bretas, 5ª ed., pp. 385-386, PDF 380-381, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Florfenicol",
@@ -27991,12 +28149,18 @@
           "doseMinima": "20 mg/kg",
           "doseMaxima": "20 mg/kg",
           "viaFrequenciaTexto": "VO ou IM - q6h",
-          "nota": "Monitorar hemograma em uso prolongado pelo risco de mielossupressão.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Monitorar hemograma em uso prolongado pelo risco de mielossupressão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Apresentação confirmada é bovina, uso em cão é extralabel."
+      "alerta": "Apresentação confirmada é bovina, uso em cão é extralabel. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo de excreção urinária administrou dose oral única a cães saudáveis para explorar potencial em ITU. Bretas descreve intervalo diferente do legado; Nuflor Brasil tem indicações bovina/suína, não canina.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/38420879/",
+        "https://pubmed.ncbi.nlm.nih.gov/17570454/",
+        "https://www.msd-saude-animal.com.br/produto/nuflor-solucao-injetavel/",
+        "Bretas, 5ª ed., pp. 201-202, PDF 197-198, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Florfenicol",
@@ -28010,12 +28174,17 @@
           "doseMinima": "22 mg/kg",
           "doseMaxima": "22 mg/kg",
           "viaFrequenciaTexto": "IM ou VO - BID",
-          "nota": "Há divergência entre compilações quanto ao intervalo, BID ou q8h, resolver na revisão.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Há divergência entre compilações quanto ao intervalo, BID ou q8h, resolver na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Apresentação confirmada é bovina, uso em gato é extralabel e o intervalo diverge entre compilações."
+      "alerta": "Apresentação confirmada é bovina, uso em gato é extralabel e o intervalo diverge entre compilações. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Bretas distingue regime felino, com intervalo e duração diferentes do legado. Estudo de excreção urinária é canino. Nuflor Brasil é produto de produção bovina/suína, não felino.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/38420879/",
+        "https://www.msd-saude-animal.com.br/produto/nuflor-solucao-injetavel/",
+        "Bretas, 5ª ed., pp. 201-202, PDF 197-198, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Nitrofurantoína",
@@ -28029,12 +28198,18 @@
           "doseMinima": "4,4 mg/kg",
           "doseMaxima": "5 mg/kg",
           "viaFrequenciaTexto": "VO - q8h",
-          "nota": "Concentração apenas urinária, nunca usar para pielonefrite ou infecção sistêmica.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Concentração apenas urinária, nunca usar para pielonefrite ou infecção sistêmica. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Uso restrito ao trato urinário inferior, confirmar cultura."
+      "alerta": "Uso restrito ao trato urinário inferior, confirmar cultura. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Diretriz ISCAID 2019 confirma via/intervalo e faixa para cistite bacteriana esporádica selecionada por cultura, sobretudo multirresistência; não para pielonefrite. Bretas aponta proibição brasileira dos nitrofuranos; a IN MAPA 9/2003 trata de uso veterinário e produtos suscetíveis de emprego na alimentação. Não presumir exceção para pequenos animais ou autorizar o uso sem revisão regulatória.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/30971357/",
+        "https://www.amrvetcollective.com/assets/guidelines/ISCAID_Urinary_2019.pdf#page=6",
+        "https://www.gov.br/agricultura/pt-br/assuntos/insumos-agropecuarios/insumos-pecuarios/produtos-veterinarios/legislacao-1/instrucoes-normativas/instrucao-normativa-mapa-no-9-de-27-06-2003.pdf",
+        "Bretas, 5ª ed., pp. 300-301, PDF 296-297, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Nitrofurantoína",
@@ -28048,12 +28223,18 @@
           "doseMinima": "4,4 mg/kg",
           "doseMaxima": "5 mg/kg",
           "viaFrequenciaTexto": "VO - q8h",
-          "nota": "Concentração apenas urinária, nunca usar para pielonefrite ou infecção sistêmica.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Concentração apenas urinária, nunca usar para pielonefrite ou infecção sistêmica. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Uso restrito ao trato urinário inferior, confirmar cultura."
+      "alerta": "Uso restrito ao trato urinário inferior, confirmar cultura. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Diretriz ISCAID 2019 confirma via/intervalo e faixa para cistite bacteriana esporádica selecionada por cultura, sobretudo multirresistência; não para pielonefrite. Bretas aponta proibição brasileira dos nitrofuranos; a IN MAPA 9/2003 trata de uso veterinário e produtos suscetíveis de emprego na alimentação. Não presumir exceção para pequenos animais ou autorizar o uso sem revisão regulatória.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/30971357/",
+        "https://www.amrvetcollective.com/assets/guidelines/ISCAID_Urinary_2019.pdf#page=6",
+        "https://www.gov.br/agricultura/pt-br/assuntos/insumos-agropecuarios/insumos-pecuarios/produtos-veterinarios/legislacao-1/instrucoes-normativas/instrucao-normativa-mapa-no-9-de-27-06-2003.pdf",
+        "Bretas, 5ª ed., pp. 300-301, PDF 296-297, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Polimixina B",
@@ -28067,9 +28248,9 @@
           "doseMinima": "15.000 UI/kg",
           "doseMaxima": "25.000 UI/kg",
           "viaFrequenciaTexto": "IV - BID",
-          "nota": "Infusão intravenosa, diluição relatada de 500.000 UI em 300 a 500 mL de glicose 5%, monitorar função renal e sinais neurológicos.",
-          "simulavel": true,
-          "tipo": "dose",
+          "nota": "Infusão intravenosa, diluição relatada de 500.000 UI em 300 a 500 mL de glicose 5%, monitorar função renal e sinais neurológicos. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente",
           "viaRevisada": "infusao_iv"
         },
         {
@@ -28077,13 +28258,17 @@
           "doseMinima": "1 mg/kg",
           "doseMaxima": "1 mg/kg",
           "viaFrequenciaTexto": "IV - dose única",
-          "nota": "Infusão intravenosa diluída em 10 mL de salina na fonte compilada, 1 mg de base equivale a 10.000 UI, estudo felino infundiu em 30 minutos.",
-          "simulavel": true,
-          "tipo": "dose",
+          "nota": "Infusão intravenosa diluída em 10 mL de salina na fonte compilada, 1 mg de base equivale a 10.000 UI, estudo felino infundiu em 30 minutos. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente",
           "viaRevisada": "infusao_iv"
         }
       ],
-      "alerta": "Nefrotoxicidade e neurotoxicidade relevantes, uso hospitalar com monitoração renal."
+      "alerta": "Nefrotoxicidade e neurotoxicidade relevantes, uso hospitalar com monitoração renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Bretas distingue a via IM da nebulização e alerta neuro/nefrotoxicidade, não corrobora via IV antimicrobiana da ficha. Estudo antiendotoxina felino não se transfere ao cão.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/20156699/",
+        "Bretas, 5ª ed., pp. 330-331, PDF 327-328, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Polimixina B",
@@ -28097,9 +28282,9 @@
           "doseMinima": "15.000 UI/kg",
           "doseMaxima": "25.000 UI/kg",
           "viaFrequenciaTexto": "IV - BID",
-          "nota": "Infusão intravenosa, diluição relatada de 500.000 UI em 300 a 500 mL de glicose 5%, monitorar função renal e sinais neurológicos.",
-          "simulavel": true,
-          "tipo": "dose",
+          "nota": "Infusão intravenosa, diluição relatada de 500.000 UI em 300 a 500 mL de glicose 5%, monitorar função renal e sinais neurológicos. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente",
           "viaRevisada": "infusao_iv"
         },
         {
@@ -28107,13 +28292,18 @@
           "doseMinima": "1 mg/kg",
           "doseMaxima": "1 mg/kg",
           "viaFrequenciaTexto": "IV - dose única",
-          "nota": "Infusão intravenosa diluída em 10 mL de salina na fonte compilada, 1 mg de base equivale a 10.000 UI, estudo felino infundiu em 30 minutos.",
-          "simulavel": true,
-          "tipo": "dose",
+          "nota": "Infusão intravenosa diluída em 10 mL de salina na fonte compilada, 1 mg de base equivale a 10.000 UI, estudo felino infundiu em 30 minutos. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente",
           "viaRevisada": "infusao_iv"
         }
       ],
-      "alerta": "Nefrotoxicidade e neurotoxicidade relevantes, uso hospitalar com monitoração renal."
+      "alerta": "Nefrotoxicidade e neurotoxicidade relevantes, uso hospitalar com monitoração renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Bretas descreve IM/nebulização, com risco grave parenteral. Estudo felino de 2010 é modelo experimental controlado de endotoxemia e infusão durante período definido, não eficácia clínica em sepse natural nem tratamento antimicrobiano genérico.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/20156699/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC11135593/",
+        "Bretas, 5ª ed., pp. 330-331, PDF 327-328, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Colistina",
@@ -28127,12 +28317,15 @@
           "doseMinima": "12.500 UI/kg",
           "doseMaxima": "12.500 UI/kg",
           "viaFrequenciaTexto": "IM - BID",
-          "nota": "Não confundir sulfato de colistina oral, pouco absorvido, com colistimetato parenteral, conferir a unidade da apresentação.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Não confundir sulfato de colistina oral, pouco absorvido, com colistimetato parenteral, conferir a unidade da apresentação. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Conferir sal e unidade antes de qualquer cálculo, risco renal e neurológico."
+      "alerta": "Conferir sal e unidade antes de qualquer cálculo, risco renal e neurológico. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo de 2005 em cães com choque endotóxico confirma a exposição estudada em associação com ampicilina e fluidos. Não é demonstração de monoterapia genérica, bula MAPA ou protocolo atual de sepse.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/15720516/"
+      ]
     },
     {
       "principio_ativo": "Colistina",
@@ -28146,12 +28339,15 @@
           "doseMinima": "12.500 UI/kg",
           "doseMaxima": "12.500 UI/kg",
           "viaFrequenciaTexto": "VO - BID",
-          "nota": "Dose derivada de produto combinado oral com amoxicilina, sulfato oral tem absorção sistêmica mínima.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Dose derivada de produto combinado oral com amoxicilina, sulfato oral tem absorção sistêmica mínima. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência felina fraca, apenas produto combinado comercial, revisar antes de qualquer uso."
+      "alerta": "Evidência felina fraca, apenas produto combinado comercial, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: A fonte original felina é página comercial de uma associação; estudo de choque é canino e de via diferente. Nenhuma evidência primária felina do esquema oral foi confirmada.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/15720516/"
+      ]
     },
     {
       "principio_ativo": "Tigeciclina",
@@ -28165,9 +28361,9 @@
           "doseMinima": "2 mg/kg",
           "doseMaxima": "2 mg/kg",
           "viaFrequenciaTexto": "IV - BID",
-          "nota": "Infusão intravenosa em 100 mL de NaCl 0,9% em 30 minutos, apenas no primeiro dia do caso relatado.",
-          "simulavel": true,
-          "tipo": "dose",
+          "nota": "Infusão intravenosa em 100 mL de NaCl 0,9% em 30 minutos, apenas no primeiro dia do caso relatado. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente",
           "viaRevisada": "infusao_iv"
         },
         {
@@ -28175,13 +28371,16 @@
           "doseMinima": "1 mg/kg",
           "doseMaxima": "1 mg/kg",
           "viaFrequenciaTexto": "IV - BID",
-          "nota": "Infusão intravenosa em 30 minutos por 6 dias no caso relatado, após a dose de ataque.",
-          "simulavel": true,
-          "tipo": "dose",
+          "nota": "Infusão intravenosa em 30 minutos por 6 dias no caso relatado, após a dose de ataque. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente",
           "viaRevisada": "infusao_iv"
         }
       ],
-      "alerta": "Caso único, dose adaptada de pediatria humana, reservar para infecção sem alternativa e com cultura. Cão excluído, sem dose clínica localizada."
+      "alerta": "Caso único, dose adaptada de pediatria humana, reservar para infecção sem alternativa e com cultura. Cão excluído, sem dose clínica localizada. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Relato de um caso de piotórax por Acinetobacter multirresistente, após falhas e antibiograma. Confirma o contexto excepcional, não posologia universal nem segurança de repetição. A bula humana não é autorização veterinária.",
+      "fontes_complementares": [
+        "https://journal.ipb.ac.id/arshivetlett/article/view/29998"
+      ]
     },
     {
       "principio_ativo": "Rifaximina",
@@ -28195,21 +28394,25 @@
           "doseMinima": "2,5 mg/kg",
           "doseMaxima": "5 mg/kg",
           "viaFrequenciaTexto": "VO - BID a SID",
-          "nota": "Pequeno número de cães e gatos no MSD, dose ótima não determinada.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Pequeno número de cães e gatos no MSD, dose ótima não determinada. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
           "contexto": "Enteropatia crônica",
           "doseMinima": "25 mg/kg",
           "doseMaxima": "25 mg/kg",
           "viaFrequenciaTexto": "VO - BID",
-          "nota": "Regime de estudo em cães por 21 dias, confirmar diagnóstico.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Regime de estudo em cães por 21 dias, confirmar diagnóstico. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Dose ótima não determinada segundo o MSD, evidência em pequeno número de animais."
+      "alerta": "Dose ótima não determinada segundo o MSD, evidência em pequeno número de animais. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Ensaio randomizado e consenso ACVIM 2026 respaldam regime estudado de enteropatia crônica em pacientes selecionados após falha dietética, não o intervalo da encefalopatia hepática. Não tratar como primeira linha ou uso rotineiro.",
+      "fontes_complementares": [
+        "https://link.springer.com/article/10.1186/s12917-016-0851-0",
+        "https://academic.oup.com/jvim/article/40/1/aalaf017/8429723"
+      ]
     },
     {
       "principio_ativo": "Rifaximina",
@@ -28223,12 +28426,15 @@
           "doseMinima": "2,5 mg/kg",
           "doseMaxima": "5 mg/kg",
           "viaFrequenciaTexto": "VO - BID a SID",
-          "nota": "Pequeno número de cães e gatos no MSD, dose ótima não determinada.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Pequeno número de cães e gatos no MSD, dose ótima não determinada. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Dose ótima não determinada segundo o MSD, evidência em pequeno número de animais."
+      "alerta": "Dose ótima não determinada segundo o MSD, evidência em pequeno número de animais. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Ensaio encontrado é canino e trata enteropatia, não encefalopatia felina. Não confirmada fonte primária para o esquema legado.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/27716258/"
+      ]
     },
     {
       "principio_ativo": "Secnidazol",
@@ -28242,12 +28448,15 @@
           "doseMinima": "30 mg/kg",
           "doseMaxima": "30 mg/kg",
           "viaFrequenciaTexto": "VO - dose única",
-          "nota": "Dose única estudada na espécie, controlar ambiente e reinfecção.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Dose única estudada na espécie, controlar ambiente e reinfecção. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo retrospectivo em abrigo confirma esquema único apenas nos cães desmamados acima de dez semanas e adultos; filhotes mais novos receberam regime distinto. A ficha não separa idade. Não liberar cálculo generalizado.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/31499401/"
+      ]
     },
     {
       "principio_ativo": "Secnidazol",
@@ -28261,12 +28470,16 @@
           "doseMinima": "30 mg/kg",
           "doseMaxima": "30 mg/kg",
           "viaFrequenciaTexto": "VO - dose única",
-          "nota": "Dose única estudada na espécie, controlar ambiente e reinfecção.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Dose única estudada na espécie, controlar ambiente e reinfecção. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo de 2011 em gatos naturalmente infectados confirma o regime oral único estudado; um animal apresentou alteração enzimática hepática. Não é bula MAPA, nem prova de aplicabilidade geral sem revisão.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/21763779/",
+        "https://www.sciencedirect.com/science/article/abs/pii/S138357691100095X"
+      ]
     },
     {
       "principio_ativo": "Ornidazol",
@@ -28280,12 +28493,15 @@
           "doseMinima": "5 mg/kg",
           "doseMaxima": "5 mg/kg",
           "viaFrequenciaTexto": "SC ou IM - SID",
-          "nota": "Curso relatado de 3 a 5 dias, vigiar sinais neurológicos de nitroimidazol.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Curso relatado de 3 a 5 dias, vigiar sinais neurológicos de nitroimidazol. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Referência original é loja estrangeira de injetável; não foi localizada fonte primária canina do regime SC/IM. Não usar informação comercial como posologia.",
+      "fontes_complementares": [
+        "https://www.merckvetmanual.com/pharmacology/antibacterial-agents/nitroimidazoles-use-in-animals"
+      ]
     },
     {
       "principio_ativo": "Ornidazol",
@@ -28299,12 +28515,15 @@
           "doseMinima": "30 mg/kg",
           "doseMaxima": "30 mg/kg",
           "viaFrequenciaTexto": "VO - SID",
-          "nota": "Vigiar neurotoxicidade de nitroimidazol, dose felina sem confirmação primária.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Vigiar neurotoxicidade de nitroimidazol, dose felina sem confirmação primária. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência felina fraca, fonte secundária única, revisar antes de qualquer uso."
+      "alerta": "Evidência felina fraca, fonte secundária única, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Referência original é agregador automatizado e loja estrangeira; não foi localizada fonte primária felina que sustente o regime oral.",
+      "fontes_complementares": [
+        "https://www.merckvetmanual.com/pharmacology/antibacterial-agents/nitroimidazoles-use-in-animals"
+      ]
     },
     {
       "principio_ativo": "Neomicina Oral",
@@ -28318,21 +28537,25 @@
           "doseMinima": "10 mg/kg",
           "doseMaxima": "20 mg/kg",
           "viaFrequenciaTexto": "VO - q6 a 12h",
-          "nota": "Curso relatado de até 14 dias, evitar se houver ulceração ou sangramento intestinal.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Curso relatado de até 14 dias, evitar se houver ulceração ou sangramento intestinal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
           "contexto": "Encefalopatia hepática",
           "doseMinima": "20 mg/kg",
           "doseMaxima": "20 mg/kg",
           "viaFrequenciaTexto": "VO - q8h",
-          "nota": "MSD recomenda não usar neomicina para encefalopatia hepática, registrar como opção histórica a revisar.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "MSD recomenda não usar neomicina para encefalopatia hepática, registrar como opção histórica a revisar. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "MSD recomenda não usar neomicina para encefalopatia hepática, priorizar alternativas na revisão."
+      "alerta": "MSD recomenda não usar neomicina para encefalopatia hepática, priorizar alternativas na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Bretas apresenta um único regime oral para cão/gato, não a faixa e frequências do legado. O contexto hiperamonemia na mesma página é explicitamente equino, não deve ser transferido ao cão.",
+      "fontes_complementares": [
+        "https://www.msdvetmanual.com/digestive-system/hepatic-diseases-of-small-animals/hepatic-encephalopathy-in-small-animals",
+        "Bretas, 5ª ed., p. 297, PDF 293, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Neomicina Oral",
@@ -28346,21 +28569,25 @@
           "doseMinima": "10 mg/kg",
           "doseMaxima": "20 mg/kg",
           "viaFrequenciaTexto": "VO - q6 a 12h",
-          "nota": "Curso relatado de até 14 dias, evitar se houver ulceração ou sangramento intestinal.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Curso relatado de até 14 dias, evitar se houver ulceração ou sangramento intestinal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
           "contexto": "Encefalopatia hepática",
           "doseMinima": "20 mg/kg",
           "doseMaxima": "22 mg/kg",
           "viaFrequenciaTexto": "VO - q8 a 12h",
-          "nota": "MSD recomenda não usar neomicina para encefalopatia hepática, registrar como opção histórica a revisar.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "MSD recomenda não usar neomicina para encefalopatia hepática, registrar como opção histórica a revisar. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "MSD recomenda não usar neomicina para encefalopatia hepática, priorizar alternativas na revisão."
+      "alerta": "MSD recomenda não usar neomicina para encefalopatia hepática, priorizar alternativas na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Bretas apresenta um único regime oral para gato/cão; não confirma faixa e frequências legadas. A finalidade hiperamonemia está na linha equina, não na felina.",
+      "fontes_complementares": [
+        "https://www.msdvetmanual.com/digestive-system/hepatic-diseases-of-small-animals/hepatic-encephalopathy-in-small-animals",
+        "Bretas, 5ª ed., p. 297, PDF 293, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Netilmicina",
@@ -28374,12 +28601,15 @@
           "doseMinima": "9 mg/kg",
           "doseMaxima": "14 mg/kg",
           "viaFrequenciaTexto": "SC - SID",
-          "nota": "Limitar duração, hidratar e monitorar função renal e audição, terceira linha apenas com cultura.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Limitar duração, hidratar e monitorar função renal e audição, terceira linha apenas com cultura. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Diretriz de pele de 2013 abordou aminoglicosídeos sistêmicos apenas em contexto selecionado por cultura; não foi possível conferir na íntegra a tabela de netilmicina e a faixa SC. Não estender à infecção grave genérica.",
+      "fontes_complementares": [
+        "https://doi.org/10.1136/vr.101070"
+      ]
     },
     {
       "principio_ativo": "Netilmicina",
@@ -28393,12 +28623,15 @@
           "doseMinima": "9 mg/kg",
           "doseMaxima": "14 mg/kg",
           "viaFrequenciaTexto": "SC - SID",
-          "nota": "Limitar duração, hidratar e monitorar função renal e audição, terceira linha apenas com cultura.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Limitar duração, hidratar e monitorar função renal e audição, terceira linha apenas com cultura. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Diretriz no contexto de pioderma, aplicação felina a confirmar na revisão, monitorar função renal."
+      "alerta": "Diretriz no contexto de pioderma, aplicação felina a confirmar na revisão, monitorar função renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: A diretriz de infecção cutânea não demonstra a faixa SC felina na documentação disponível. Não transferir regime canino.",
+      "fontes_complementares": [
+        "https://doi.org/10.1136/vr.101070"
+      ]
     },
     {
       "principio_ativo": "Tobramicina Sistêmica",
@@ -28412,12 +28645,16 @@
           "doseMinima": "9 mg/kg",
           "doseMaxima": "14 mg/kg",
           "viaFrequenciaTexto": "SC, IM ou IV - SID",
-          "nota": "Monitoramento renal e, quando disponível, terapêutico, hidratar e limitar duração.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Monitoramento renal e, quando disponível, terapêutico, hidratar e limitar duração. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Distinto dos colírios de tobramicina já existentes na base."
+      "alerta": "Distinto dos colírios de tobramicina já existentes na base. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudos primários de distribuição e farmacocinética caninos usaram doses únicas diferentes da ficha; não estabelecem regime diário nas três vias. Aminoglicosídeos exigem cautela renal.",
+      "fontes_complementares": [
+        "https://bjvm.trakia-uni.bg/Vol7No1.htm",
+        "https://pubmed.ncbi.nlm.nih.gov/7431657/"
+      ]
     },
     {
       "principio_ativo": "Tobramicina Sistêmica",
@@ -28431,12 +28668,15 @@
           "doseMinima": "5 mg/kg",
           "doseMaxima": "8 mg/kg",
           "viaFrequenciaTexto": "SC, IM ou IV - SID",
-          "nota": "Monitoramento renal e, quando disponível, terapêutico, hidratar e limitar duração.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Monitoramento renal e, quando disponível, terapêutico, hidratar e limitar duração. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Distinto dos colírios de tobramicina já existentes na base."
+      "alerta": "Distinto dos colírios de tobramicina já existentes na base. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo farmacocinético felino localizado, mas não foi confirmado que sustente a faixa diária e todas as vias da ficha. Não extrapolar de dados de outras espécies.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/3395005/"
+      ]
     },
     {
       "principio_ativo": "Isavuconazol",
@@ -28450,9 +28690,9 @@
           "doseMinima": "5 mg/kg",
           "doseMaxima": "5 mg/kg",
           "viaFrequenciaTexto": "IV - SID",
-          "nota": "Infusão intravenosa de solução 40 mg/mL diluída em NaCl 0,9% até 0,8 mg/mL, em 1 hora, com filtro em linha de 0,2 micrômetros.",
-          "simulavel": true,
-          "tipo": "dose",
+          "nota": "Infusão intravenosa de solução 40 mg/mL diluída em NaCl 0,9% até 0,8 mg/mL, em 1 hora, com filtro em linha de 0,2 micrômetros. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente",
           "viaRevisada": "infusao_iv"
         },
         {
@@ -28460,12 +28700,16 @@
           "doseMinima": "100 mg/gato",
           "doseMaxima": "100 mg/gato",
           "viaFrequenciaTexto": "VO - SID",
-          "nota": "Dose fixa por gato relatada na revisão, não calcular por kg.",
+          "nota": "Dose fixa por gato relatada na revisão, não calcular por kg. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
           "simulavel": false,
-          "tipo": "protocolo"
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência felina em revisão, monitorar fígado e interações."
+      "alerta": "Evidência felina em revisão, monitorar fígado e interações. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo primário em oito gatos saudáveis administrou dose única IV ou oral, modelando intervalos posteriores; não demonstrou eficácia clínica, segurança de uso prolongado nem confirma ambos os regimes SID.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/35616184/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC9308414/"
+      ]
     },
     {
       "principio_ativo": "Isavuconazol",
@@ -28479,21 +28723,25 @@
           "doseMinima": "3,4 mg/kg",
           "doseMaxima": "3,4 mg/kg",
           "viaFrequenciaTexto": "VO - SID",
-          "nota": "Dose inicial do caso relatado, sem regime terapêutico canino estabelecido.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Dose inicial do caso relatado, sem regime terapêutico canino estabelecido. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
           "contexto": "Prototecose disseminada, fase posterior do caso",
           "doseMinima": "6,8 mg/kg",
           "doseMaxima": "6,8 mg/kg",
           "viaFrequenciaTexto": "VO - SID",
-          "nota": "Dose posterior do caso relatado, farmacocinética de dose única em cães sadios não estabelece regime.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Dose posterior do caso relatado, farmacocinética de dose única em cães sadios não estabelece regime. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência canina limitada a caso e farmacocinética, revisar antes de qualquer uso."
+      "alerta": "Evidência canina limitada a caso e farmacocinética, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Relato de prototecose disseminada confirma exposição inicial e aumento individual baseado em sensibilidade; dose posterior foi extrapolada da medicina humana. Caso único, uso extrabula e associação com anfotericina B, sem generalizar.",
+      "fontes_complementares": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC12381570/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC12257257/"
+      ]
     },
     {
       "principio_ativo": "Flucitosina",
@@ -28507,12 +28755,15 @@
           "doseMinima": "25 mg/kg",
           "doseMaxima": "50 mg/kg",
           "viaFrequenciaTexto": "VO - q6 a 8h",
-          "nota": "Nunca monoterapia pelo risco rápido de resistência, monitorar hemograma, fígado e função renal.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Nunca monoterapia pelo risco rápido de resistência, monitorar hemograma, fígado e função renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Mielossupressão e hepatotoxicidade, ajustar em insuficiência renal."
+      "alerta": "Mielossupressão e hepatotoxicidade, ajustar em insuficiência renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Série de casos relata resposta inicial com recaídas e aumento de resistência; não confirma faixa e frequência da ficha para criptococose/candidíase.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/8264712/"
+      ]
     },
     {
       "principio_ativo": "Flucitosina",
@@ -28526,12 +28777,15 @@
           "doseMinima": "30 mg/kg",
           "doseMaxima": "40 mg/kg",
           "viaFrequenciaTexto": "VO - q6 a 8h",
-          "nota": "Nunca monoterapia pelo risco rápido de resistência, monitorar hemograma, fígado e função renal.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Nunca monoterapia pelo risco rápido de resistência, monitorar hemograma, fígado e função renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Mielossupressão e hepatotoxicidade, ajustar em insuficiência renal."
+      "alerta": "Mielossupressão e hepatotoxicidade, ajustar em insuficiência renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Caso de granuloma nasal por Cryptococcus documenta associação com itraconazol, não faixa e frequência genéricas nem candidíase.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/23943404/"
+      ]
     },
     {
       "principio_ativo": "Valaciclovir",
@@ -28545,12 +28799,16 @@
           "doseMinima": "10 mg/kg",
           "doseMaxima": "15 mg/kg",
           "viaFrequenciaTexto": "VO - q8h",
-          "nota": "Dose de compilação secundária fraca, hidratar e monitorar função renal.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Dose de compilação secundária fraca, hidratar e monitorar função renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência canina fraca. Gato excluído e contraindicado, toxicidade hepática, renal e medular segundo o MSD."
+      "alerta": "Evidência canina fraca. Gato excluído e contraindicado, toxicidade hepática, renal e medular segundo o MSD. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Não encontrada evidência primária de regime terapêutico canino para herpesvirose. EMA aponta evidência limitada em animais de companhia, com resultados decepcionantes. Estudo primário felino documenta toxicidade grave; não estender a gatos.",
+      "fontes_complementares": [
+        "https://www.ema.europa.eu/system/files/documents/regulatory-procedural-guideline/ema_advice_on_designation_of_antimicrobials_reserved_for_human_use_-_report_-_rev_en.pdf#page=296",
+        "https://pubmed.ncbi.nlm.nih.gov/9328668/"
+      ]
     },
     {
       "principio_ativo": "Ganciclovir Gel Oftálmico 0,15%",
@@ -28867,12 +29125,15 @@
           "doseMinima": "5,5 mg/kg",
           "doseMaxima": "5,5 mg/kg",
           "viaFrequenciaTexto": "VO - dose única",
-          "nota": "mg/kg em dose única.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "mg/kg em dose única. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: CFR 2025 §520.816 distingue dose canina de felina e as espécies de cestódeos; a aproximação em kg é compatível com equivalência da unidade original. Não confundir com formulação brasileira, não localizada bula MAPA correspondente.",
+      "fontes_complementares": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-816.html"
+      ]
     },
     {
       "principio_ativo": "Epsiprantel",
@@ -28886,12 +29147,15 @@
           "doseMinima": "2,75 mg/kg",
           "doseMaxima": "2,75 mg/kg",
           "viaFrequenciaTexto": "VO - dose única",
-          "nota": "mg/kg em dose única.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "mg/kg em dose única. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: CFR 2025 §520.816 distingue dose felina de canina e cestódeos específicos; aproximação em kg compatível com unidade original. Regra estrangeira não comprova registro, apresentação nem disponibilidade no Brasil.",
+      "fontes_complementares": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-816.html"
+      ]
     },
     {
       "principio_ativo": "Oxibendazol",
@@ -29104,12 +29368,16 @@
           "doseMinima": "6,6 mg/kg",
           "doseMaxima": "6,6 mg/kg",
           "viaFrequenciaTexto": "VO - SID",
-          "nota": "mg/kg uma vez ao dia durante a estação de mosquitos.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "mg/kg uma vez ao dia durante a estação de mosquitos. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: A referência legada §520.623 é associação com oxibendazol; §520.622a oficial confirma monofármaco citrato e prevenção canina em regra estrangeira. Não extrapolar sal/base ou disponibilidade brasileira.",
+      "fontes_complementares": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-622a.html",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-623.html"
+      ]
     },
     {
       "principio_ativo": "Estibogluconato de Sódio",
@@ -29123,12 +29391,15 @@
           "doseMinima": "30 mg/kg",
           "doseMaxima": "50 mg/kg",
           "viaFrequenciaTexto": "IV ou SC - SID por 3 a 4 semanas",
-          "nota": "mg/kg a cada 24 horas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "mg/kg a cada 24 horas. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "Antimonial pentavalente, exige monitoramento clínico e laboratorial conforme avaliação do responsável."
+      "alerta": "Antimonial pentavalente, exige monitoramento clínico e laboratorial conforme avaliação do responsável. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Não localizada fonte primária que sustente esquema canino de leishmaniose cutânea da ficha. Portaria Interministerial 1426/2008 proíbe tratamento da leishmaniose visceral canina com produto humano ou não registrado MAPA. Não confundir cutânea e visceral, nem presumir indicação autorizada.",
+      "fontes_complementares": [
+        "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/l/leishmaniose-visceral/legislacao/portaria-interministerial-no-1426-de-11-de-julho-de-2008/view"
+      ]
     },
     {
       "principio_ativo": "Sulfadimetoxina",
@@ -29142,21 +29413,25 @@
           "doseMinima": "55 mg/kg",
           "doseMaxima": "55 mg/kg",
           "viaFrequenciaTexto": "VO - dose inicial",
-          "nota": "mg/kg no primeiro dia.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "mg/kg no primeiro dia. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
           "contexto": "Manutenção antibacteriana",
           "doseMinima": "27,5 mg/kg",
           "doseMaxima": "27,5 mg/kg",
           "viaFrequenciaTexto": "VO - SID",
-          "nota": "mg/kg a cada 24 horas após a dose inicial.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "mg/kg a cada 24 horas após a dose inicial. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Rotulagem oficial Albon dos EUA confirma fases inicial e manutenção para bactérias sensíveis, com distinção de enterite associada à coccidiose somente canina. Trissulfin SID brasileiro é associação com ormetoprim, não substituto do monofármaco.",
+      "fontes_complementares": [
+        "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=24094a36-0c38-4af1-b9ab-b4b12f342e33",
+        "https://www.ourofinopet.com/produtos/medicamentos/trissulfin-sid/93/#page=2"
+      ]
     },
     {
       "principio_ativo": "Sulfadimetoxina",
@@ -29170,21 +29445,25 @@
           "doseMinima": "55 mg/kg",
           "doseMaxima": "55 mg/kg",
           "viaFrequenciaTexto": "VO - dose inicial",
-          "nota": "mg/kg no primeiro dia.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "mg/kg no primeiro dia. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
           "contexto": "Manutenção antibacteriana",
           "doseMinima": "27,5 mg/kg",
           "doseMaxima": "27,5 mg/kg",
           "viaFrequenciaTexto": "VO - SID",
-          "nota": "mg/kg a cada 24 horas após a dose inicial.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "mg/kg a cada 24 horas após a dose inicial. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Rotulagem oficial Albon dos EUA confirma fases inicial e manutenção para bactérias sensíveis, com distinção de enterite associada à coccidiose somente canina. Trissulfin SID brasileiro é associação com ormetoprim, não substituto do monofármaco.",
+      "fontes_complementares": [
+        "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=24094a36-0c38-4af1-b9ab-b4b12f342e33",
+        "https://www.ourofinopet.com/produtos/medicamentos/trissulfin-sid/93/#page=2"
+      ]
     },
     {
       "principio_ativo": "Imidacloprida + Piriproxifeno",
@@ -29236,21 +29515,26 @@
           "doseMinima": "10 mg/kg",
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "VO - SID por 3 dias",
-          "nota": "mg/kg uma vez ao dia por 3 dias consecutivos.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "mg/kg uma vez ao dia por 3 dias consecutivos. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
           "contexto": "Nematódeos, abaixo de 6 meses",
           "doseMinima": "15 mg/kg",
           "doseMaxima": "15 mg/kg",
           "viaFrequenciaTexto": "VO - SID por 3 dias",
-          "nota": "mg/kg uma vez ao dia por 3 dias consecutivos.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "mg/kg uma vez ao dia por 3 dias consecutivos. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: CFR 2025 §520.903d e FOI Rintal confirmam regimes conforme idade e nematódeos específicos, com diferença entre cães e gatos. Drontal brasileiro é associação com pirantel ou também praziquantel para cães, não equivale ao febantel isolado.",
+      "fontes_complementares": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-903d.html",
+        "https://animaldrugsatfda.fda.gov/adafda/app/search/public/document/downloadFoi/526#page=1",
+        "https://vet.elanco.com/br/produtos/drontal"
+      ]
     },
     {
       "principio_ativo": "Febantel",
@@ -29264,21 +29548,26 @@
           "doseMinima": "10 mg/kg",
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "VO - SID por 3 dias",
-          "nota": "mg/kg uma vez ao dia por 3 dias consecutivos.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "mg/kg uma vez ao dia por 3 dias consecutivos. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
           "contexto": "Nematódeos, abaixo de 6 meses",
           "doseMinima": "15 mg/kg",
           "doseMaxima": "15 mg/kg",
           "viaFrequenciaTexto": "VO - SID por 3 dias",
-          "nota": "mg/kg uma vez ao dia por 3 dias consecutivos.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "mg/kg uma vez ao dia por 3 dias consecutivos. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: CFR 2025 §520.903d e FOI Rintal confirmam regimes conforme idade e nematódeos específicos, com diferença entre cães e gatos. Drontal brasileiro é associação com pirantel ou também praziquantel para cães, não equivale ao febantel isolado.",
+      "fontes_complementares": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-903d.html",
+        "https://animaldrugsatfda.fda.gov/adafda/app/search/public/document/downloadFoi/526#page=1",
+        "https://vet.elanco.com/br/produtos/drontal"
+      ]
     },
     {
       "principio_ativo": "Pirantel + Praziquantel",

@@ -378,6 +378,251 @@
       "marcas_historicas_substituidas": [
         "Otomax"
       ]
+    },
+    {
+      "principio_ativo": "Sarolaner",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Simparic",
+      "apresentacao": "comprimidos mastigáveis 5, 10, 20, 40, 80 e 120 mg; embalagens de 1, 3 ou 6 unidades",
+      "fonte_url": "https://www2.zoetis.com.br/content/pt/pages/Especies/Caes-e-Gatos/Veterinario/Antiparasitarios/Simparic/_assets/Simparic_bula_2023_50091702-1.pdf",
+      "registro_declarado": "SIPEAGRO 000072-8.000033, 23/02/2016",
+      "nota": "Produto canino; comprimidos inteiros por faixa de peso. Não vincular a gatos nem à associação Simparic Trio.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Simparic"
+      ]
+    },
+    {
+      "principio_ativo": "Bedinvetmab",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Librela 5 mg",
+      "apresentacao": "solução SC 5 mg/mL; caixas com 1, 2 ou 6 frascos de 1 mL",
+      "fonte_url": "https://www2.zoetis.com.br/content/pt/pages/Especies/Caes-e-Gatos/Veterinario/Dor-e-inflamacao/Librela/_assets/Librela_bula_2023_40034165.pdf",
+      "registro_declarado": "SP 000072-8.000021, 03/02/2021",
+      "nota": "Anticorpo caninizado. Não confundir com produto felino nem calcular sem tabela específica.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Librela"
+      ]
+    },
+    {
+      "principio_ativo": "Bedinvetmab",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Librela 10 mg",
+      "apresentacao": "solução SC 10 mg/mL; caixas com 1, 2 ou 6 frascos de 1 mL",
+      "fonte_url": "https://www2.zoetis.com.br/content/pt/pages/Especies/Caes-e-Gatos/Veterinario/Dor-e-inflamacao/Librela/_assets/Librela_bula_2023_40034165.pdf",
+      "registro_declarado": "SP 000072-8.000020, 03/02/2021",
+      "nota": "Anticorpo caninizado. Não confundir com produto felino nem calcular sem tabela específica.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Librela"
+      ]
+    },
+    {
+      "principio_ativo": "Bedinvetmab",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Librela 15 mg",
+      "apresentacao": "solução SC 15 mg/mL; caixas com 1, 2 ou 6 frascos de 1 mL",
+      "fonte_url": "https://www2.zoetis.com.br/content/pt/pages/Especies/Caes-e-Gatos/Veterinario/Dor-e-inflamacao/Librela/_assets/Librela_bula_2023_40034165.pdf",
+      "registro_declarado": "SP 000072-8.000019, 03/02/2021",
+      "nota": "Anticorpo caninizado. Não confundir com produto felino nem calcular sem tabela específica.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Librela"
+      ]
+    },
+    {
+      "principio_ativo": "Bedinvetmab",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Librela 20 mg",
+      "apresentacao": "solução SC 20 mg/mL; caixas com 1, 2 ou 6 frascos de 1 mL",
+      "fonte_url": "https://www2.zoetis.com.br/content/pt/pages/Especies/Caes-e-Gatos/Veterinario/Dor-e-inflamacao/Librela/_assets/Librela_bula_2023_40034165.pdf",
+      "registro_declarado": "SP 000072-8.000022, 26/04/2021",
+      "nota": "Anticorpo caninizado. Não confundir com produto felino nem calcular sem tabela específica.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Librela"
+      ]
+    },
+    {
+      "principio_ativo": "Bedinvetmab",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Librela 30 mg",
+      "apresentacao": "solução SC 30 mg/mL; caixas com 1, 2 ou 6 frascos de 1 mL",
+      "fonte_url": "https://www2.zoetis.com.br/content/pt/pages/Especies/Caes-e-Gatos/Veterinario/Dor-e-inflamacao/Librela/_assets/Librela_bula_2023_40034165.pdf",
+      "registro_declarado": "SP 000072-8.000024, 03/02/2021",
+      "nota": "Anticorpo caninizado. Não confundir com produto felino nem calcular sem tabela específica.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Librela"
+      ]
+    },
+    {
+      "principio_ativo": "Ilunocitinibe",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Zenrelia",
+      "apresentacao": "comprimidos 4,8 mg, 6,4 mg, 8,5 mg e 15 mg; caixas de 10, 30 ou 90 comprimidos",
+      "fonte_url": "https://assets.elanco.com/0cec44ed-3eaa-0009-2029-666567e7e4de/9fe37acd-a530-462d-8bb7-5dd1bb17d6bf/Bula%20Zenrelia_BR.pdf",
+      "registro_declarado": "SP-000626-2.000040, 03/06/2024",
+      "nota": "Bula brasileira, somente cães. Tabela por peso e apresentação.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Zenrelia"
+      ]
+    },
+    {
+      "principio_ativo": "Cefpodoxima",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Ceftrat",
+      "apresentacao": "comprimidos bissulcados de cefpodoxima 100 e 200 mg (base); cartucho 12 unidades ou display 60",
+      "fonte_url": "https://agener.com.br/wp-content/uploads/2023/01/4028415-BU-CEFTRAT-COM.pdf",
+      "registro_declarado": "SP 000292-5.000020, 02/12/2019",
+      "nota": "Cefpodoxima base, não cefalexina. A massa de proxetil é diferente.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Ceftrat"
+      ]
+    },
+    {
+      "principio_ativo": "Sulfadiazina + Trimetoprim",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Ibatrim Oral",
+      "apresentacao": "formulação oral: sulfadiazina 200 mg/mL e trimetoprim 40 mg/mL; frascos de 20 e 50 mL",
+      "fonte_url": "https://www.ibasa.com.br/ibatrim-antibacteriano-ibasa-caes-gatos-50ml?page=2&sort=name",
+      "registro_declarado": null,
+      "nota": "Composição específica do produto oral. Não equivale às formulações injetáveis.",
+      "status": "catalogo_oficial_fabricante_registro_nao_verificado",
+      "marcas_historicas_substituidas": []
+    },
+    {
+      "principio_ativo": "Polivitamínico / Suporte Hematopoiético",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Hemolitan Gold líquido",
+      "apresentacao": "suplemento líquido; frascos conta-gotas 30 e 60 mL",
+      "fonte_url": "https://vetnil.com.br/produto/hemolitan-r-gold/",
+      "registro_declarado": null,
+      "nota": "Níveis de garantia por kg de produto; não converter para mg/mL sem densidade comprovada.",
+      "status": "catalogo_oficial_fabricante_registro_nao_verificado",
+      "marcas_historicas_substituidas": [
+        "Hemolitan Gold"
+      ]
+    },
+    {
+      "principio_ativo": "Polivitamínico / Suporte Hematopoiético",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Hemolitan Gold comprimidos",
+      "apresentacao": "suplemento em comprimidos; frasco de 30 unidades",
+      "fonte_url": "https://vetnil.com.br/produto/hemolitan-r-gold/",
+      "registro_declarado": null,
+      "nota": "Níveis de garantia específicos por comprimido, diferentes do líquido.",
+      "status": "catalogo_oficial_fabricante_registro_nao_verificado",
+      "marcas_historicas_substituidas": [
+        "Hemolitan Gold"
+      ]
+    },
+    {
+      "principio_ativo": "Polivitamínico / Suporte Hematopoiético",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Hemolitan Pet",
+      "apresentacao": "suplemento líquido; frascos conta-gotas de 30 e 60 mL",
+      "fonte_url": "https://vetnil.com.br/produto/hemolitan-r-pet/",
+      "registro_declarado": null,
+      "nota": "Produto distinto do Hemolitan para produção e da linha Gold; não reutilizar concentrações.",
+      "status": "catalogo_oficial_fabricante_registro_nao_verificado",
+      "marcas_historicas_substituidas": []
+    },
+    {
+      "principio_ativo": "Cefalexina",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Cefex",
+      "apresentacao": "comprimidos 500 mg e 1 g; suspensão oral 50 mg/mL, frasco 60 mL no catálogo",
+      "fonte_url": "https://www.cepav.com.br/wp/2018/03/CEFEX-.pdf",
+      "registro_declarado": "7.666 (500 mg), 7.647 (1 g), 7.661 (suspensão)",
+      "nota": "Documentação separa os registros por formulação. Catálogo atual e bula histórica podem listar embalagens distintas.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Cefex"
+      ],
+      "fonte_complementar_url": "https://www.cepav.com.br/produtos/cefex"
+    },
+    {
+      "principio_ativo": "Enalapril",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Enalaprev",
+      "apresentacao": "comprimidos 5 e 20 mg de maleato de enalapril; caixa de 20 unidades no catálogo",
+      "fonte_url": "https://www.cepav.com.br/wp/2018/03/ENALAPREV.pdf",
+      "registro_declarado": "7.901, 14/08/2001",
+      "nota": "Bula canina apenas.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Enalaprev"
+      ],
+      "fonte_complementar_url": "https://www.cepav.com.br/produtos/enalaprev"
+    },
+    {
+      "principio_ativo": "Enalapril",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Petpril 5 mg",
+      "apresentacao": "comprimidos de maleato de enalapril 5 mg; embalagem de 30",
+      "fonte_url": "https://www.uniaoquimica.com.br/wp-content/uploads/2020/01/4036882-Petpril-5mg.pdf",
+      "registro_declarado": "SP 000292-5.000071, 17/02/2003",
+      "nota": "Bula explícita para cães e gatos acima de 5 kg; não vincular ao felino abaixo desse peso. Cabeçalho do catálogo atual apenas canino.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Petpril"
+      ]
+    },
+    {
+      "principio_ativo": "Enalapril",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Petpril 10 mg",
+      "apresentacao": "comprimidos de maleato de enalapril 10 mg; embalagem de 30",
+      "fonte_url": "https://agener.com.br/wp-content/uploads/2020/01/4008314-BU-PETPRIL-10MG.pdf",
+      "registro_declarado": "8.466, 17/02/2003",
+      "nota": "Bula explícita para cães e gatos acima de 5 kg; não vincular ao felino abaixo desse peso. Cabeçalho do catálogo atual apenas canino.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Petpril"
+      ]
     }
   ],
   "exclusoes_conflitos": [
@@ -683,6 +928,154 @@
       "marcas_historicas_excluidas": [
         "Torbugesic",
         "Turbogesic"
+      ]
+    },
+    {
+      "principio_ativo": "Sarolaner",
+      "marca": "Simparic (ficha felina)",
+      "especies_bula": [
+        "cão"
+      ],
+      "especies_afetadas": [
+        "gato"
+      ],
+      "fonte_url": "https://www2.zoetis.com.br/content/pt/pages/Especies/Caes-e-Gatos/Veterinario/Antiparasitarios/Simparic/_assets/Simparic_bula_2023_50091702-1.pdf",
+      "registro_declarado": null,
+      "status": "excluir_da_ficha_canina_felina",
+      "nota": "Bula expressa exclusão de gatos. Grafia Simparica não comprova apresentação felina.",
+      "marcas_historicas_excluidas": [
+        "Simparic",
+        "Simparica"
+      ]
+    },
+    {
+      "principio_ativo": "Bedinvetmab",
+      "marca": "Librela (ficha felina)",
+      "especies_bula": [
+        "cão"
+      ],
+      "especies_afetadas": [
+        "gato"
+      ],
+      "fonte_url": "https://www2.zoetis.com.br/content/pt/pages/Especies/Caes-e-Gatos/Veterinario/Dor-e-inflamacao/Librela/_assets/Librela_bula_2023_40034165.pdf",
+      "registro_declarado": null,
+      "status": "excluir_da_ficha_canina_felina",
+      "nota": "A bula descreve indicação somente canina. Não vincular bedinvetmab a gatos.",
+      "marcas_historicas_excluidas": [
+        "Librela"
+      ]
+    },
+    {
+      "principio_ativo": "Ilunocitinibe",
+      "marca": "Zenrelia (ficha felina)",
+      "especies_bula": [
+        "cão"
+      ],
+      "especies_afetadas": [
+        "gato"
+      ],
+      "fonte_url": "https://assets.elanco.com/0cec44ed-3eaa-0009-2029-666567e7e4de/9fe37acd-a530-462d-8bb7-5dd1bb17d6bf/Bula%20Zenrelia_BR.pdf",
+      "registro_declarado": null,
+      "status": "excluir_da_ficha_canina_felina",
+      "nota": "A bula brasileira é exclusivamente canina.",
+      "marcas_historicas_excluidas": [
+        "Zenrelia"
+      ]
+    },
+    {
+      "principio_ativo": "Sulfadiazina + Trimetoprim",
+      "marca": "Sulfatrim",
+      "especies_bula": [
+        "bovino",
+        "ovino",
+        "caprino",
+        "suíno"
+      ],
+      "especies_afetadas": [
+        "cão",
+        "gato"
+      ],
+      "fonte_url": "https://vilavet.ind.br/produto/sulfatrim/",
+      "registro_declarado": null,
+      "status": "excluir_da_ficha_canina_felina",
+      "nota": "Catálogo declara apenas espécies de produção. Não vincular a cães e gatos.",
+      "marcas_historicas_excluidas": [
+        "Sulfatrim"
+      ]
+    },
+    {
+      "principio_ativo": "Sulfadiazina + Trimetoprim",
+      "marca": "Sulfatrox",
+      "especies_bula": [
+        "bovino",
+        "equino"
+      ],
+      "especies_afetadas": [
+        "cão",
+        "gato"
+      ],
+      "fonte_url": "https://www.syntec.com.br/produtos/sulfatrox",
+      "registro_declarado": null,
+      "status": "excluir_da_ficha_canina_felina",
+      "nota": "Catálogo declara bovinos e equinos. Composição quantitativa e licença não verificadas na fonte atual.",
+      "marcas_historicas_excluidas": [
+        "Sulfatrox"
+      ]
+    },
+    {
+      "principio_ativo": "Polivitamínico / Suporte Hematopoiético",
+      "marca": "Hemolitan",
+      "especies_bula": [
+        "equino",
+        "muar",
+        "asinino",
+        "suíno"
+      ],
+      "especies_afetadas": [
+        "cão",
+        "gato"
+      ],
+      "fonte_url": "https://vetnil.com.br/produto/hemolitan-r/",
+      "registro_declarado": null,
+      "status": "excluir_da_ficha_canina_felina",
+      "nota": "Hemolitan simples, destinado às espécies de produção e equídeos; não confundir com Hemolitan Pet.",
+      "marcas_historicas_excluidas": [
+        "Hemolitan"
+      ]
+    },
+    {
+      "principio_ativo": "Enalapril",
+      "marca": "Enalaprev (ficha felina)",
+      "especies_bula": [
+        "cão"
+      ],
+      "especies_afetadas": [
+        "gato"
+      ],
+      "fonte_url": "https://www.cepav.com.br/wp/2018/03/ENALAPREV.pdf",
+      "registro_declarado": null,
+      "status": "excluir_da_ficha_canina_felina",
+      "nota": "Bula do produto canina; não extrapolar ao gato.",
+      "marcas_historicas_excluidas": [
+        "Enalaprev"
+      ]
+    },
+    {
+      "principio_ativo": "Vitamina K1 (Fitomenadiona)",
+      "marca": "Monovin K",
+      "especies_bula": [
+        "bovino"
+      ],
+      "especies_afetadas": [
+        "cão",
+        "gato"
+      ],
+      "fonte_url": "https://www.bravet.com.br/monovin-k",
+      "registro_declarado": "RJ 000335-2.00018, 16/10/1973",
+      "status": "composicao_divergente_nao_vincular",
+      "nota": "Contém menadiona K3, e não fitomenadiona K1. Não converter a concentração nem a espécie.",
+      "marcas_historicas_excluidas": [
+        "Monovin K"
       ]
     }
   ]

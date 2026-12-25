@@ -47,6 +47,8 @@ jobs:
           node scripts/test-drive-journal.mjs
           node scripts/test-drive-serial-queue.mjs
           node scripts/test-drive-state-cas.mjs
+      - name: Require admin formulary regression before deployment
+        run: npm run test:bulario
       - name: Stamp immutable release identifier
         run: |
           printf '{"build":"%s"}\n' "$GITHUB_SHA" > public/oricse-build.json

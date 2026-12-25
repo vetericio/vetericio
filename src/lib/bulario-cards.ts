@@ -278,7 +278,7 @@ export function referenciasCard(registro: MedicamentoCard): ReferenciaCard[] {
   const historico = contextoHistorico(registro.principio_ativo, registro.especie);
   if (historico) adicionar(historico.fonte, "Contexto anterior, revisão visual pendente");
   if (revisao) {
-    adicionar(revisao.fonte, "Contextos conferidos na página impressa");
+    adicionar(revisao.fonte, /Bretas/i.test(revisao.fonte) ? "Referência do guia" : "Revisão documental da fonte");
     for (const fonte of revisao.fontes_complementares ?? []) adicionar(fonte, "Revisão de segurança");
   }
   adicionar(registro.fonte_url, "Ficha");
@@ -605,28 +605,29 @@ export function indiceDosePadrao(
  * Alternativa histórica sem finalidade conferida não conta como
  * objetivo, porque a finalidade dela ainda não foi conferida.
  */
+export function contextoDeDoseAtivo(opcao: OpcaoContextualizada): boolean {
+  return opcao.tipo !== "pendente"
+    && opcao.contexto !== "Finalidade ainda não conferida"
+    && opcao.contexto !== "Limite histórico, não é dose";
+}
+
 export function selecaoPorObjetivo(
   registro: Pick<MedicamentoCard, "dose_minima" | "dose_maxima" | "fonte_dose_principal">,
   opcoes: OpcaoContextualizada[],
 ): { objetivos: string[]; mostrarSeletor: boolean; indicePadrao: number } {
-  const objetivos = [
-    ...new Set(
-      opcoes
-        .map((opcao) => opcao.contexto)
-        .filter((contexto) => contexto !== "Finalidade ainda não conferida"),
-    ),
-  ];
-  const padrao = indiceDosePadrao(registro, opcoes);
+  const ativos = opcoes.map((opcao, indice) => ({ opcao, indice }))
+    .filter(({ opcao }) => contextoDeDoseAtivo(opcao));
+  const objetivos = [...new Set(ativos.map(({ opcao }) => opcao.contexto))];
+  if (!ativos.length) return { objetivos, mostrarSeletor: false, indicePadrao: -1 };
+  const padrao = indiceDosePadrao(registro, ativos.map(({ opcao }) => opcao));
   const simulavel = (opcao: OpcaoContextualizada) => opcao.tipo === "dose" && opcao.simulavel;
-  let indicePadrao = padrao;
-  if (!opcoes[indicePadrao] || !simulavel(opcoes[indicePadrao])) {
-    const primeiraSimulavelBretas = opcoes.findIndex((opcao) => opcao.bretas && simulavel(opcao));
-    const primeiraSimulavel = opcoes.findIndex(simulavel);
-    if (primeiraSimulavelBretas >= 0) indicePadrao = primeiraSimulavelBretas;
-    else if (primeiraSimulavel >= 0) indicePadrao = primeiraSimulavel;
-    else if (!opcoes[indicePadrao]) indicePadrao = 0;
+  let escolhida = ativos[padrao] ?? ativos[0];
+  if (!simulavel(escolhida.opcao)) {
+    escolhida = ativos.find(({ opcao }) => opcao.bretas && simulavel(opcao))
+      ?? ativos.find(({ opcao }) => simulavel(opcao))
+      ?? escolhida;
   }
-  return { objetivos, mostrarSeletor: objetivos.length > 1, indicePadrao };
+  return { objetivos, mostrarSeletor: objetivos.length > 1, indicePadrao: escolhida.indice };
 }
 
 /** Calculadora de dose ao lado da posologia, pedido do Fabrício em 24/12/2026. */

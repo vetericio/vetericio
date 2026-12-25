@@ -1,9 +1,11 @@
 import { ChevronDown, Search } from "lucide-react";
 import { evidenciasApresentacoes } from "@/lib/bulario-apresentacoes-oficiais";
 import { useEffect, useMemo, useState } from "react";
+import { cardRotina, cardDocumental, catalogoRotina } from "@/lib/bulario-rotina";
 import {
   apresentacoesPorMarca,
   calculadoraDose,
+  contextoDeDoseAtivo,
   especieDoCard,
   filtrarCards,
   haDivergenciaDose,
@@ -119,6 +121,7 @@ function SeletorDose({
       <p className="text-xs font-extrabold tracking-wide">ESCOLHA A DOSE</p>
       <div className="mt-1 grid gap-1" role="radiogroup" aria-label={`Escolha a dose de ${registro.principio_ativo}`}>
         {opcoes.map((opcao, indice) => {
+          if (!contextoDeDoseAtivo(opcao)) return null;
           const ativa = indice === selecionada;
           // Preserve unidades inteiras, inclusive taxas e unidades por animal.
           const faixa = opcao.doseMinima === opcao.doseMaxima
@@ -155,12 +158,49 @@ function SeletorDose({
 }
 
 export function BularioCard({ registro }: { registro: MedicamentoCard }) {
+  const especial=cardRotina(registro);
+  if(especial){
+    const felino=registro.especie==="gato";
+    const documental=cardDocumental(especial);
+    return (
+      <article aria-label={`Card de ${registro.principio_ativo}, ${felino?"felino":"canino"}`} className="min-w-0 rounded-xl border bg-white p-3 shadow-sm" style={{borderColor:"#e5dccb"}}>
+        <header className="flex flex-wrap items-center gap-2 border-b border-[#e5dccb] pb-1.5">
+          <h3 className="text-lg font-extrabold break-words">{especial.nome}</h3>
+          <span className="rounded-full px-2 py-0.5 text-xs font-bold" style={{background:felino?VINHO_SUAVE:VINHO,color:OFF_WHITE}}>{felino?"🐱 FELINO":"🐶 CANINO"}</span>
+          {documental && <p className="text-xs text-muted-foreground">{especial.composicao}</p>}
+        </header>
+        <section className="mt-2"><Titulo texto="PARA QUE SERVE" cor={VINHO}/><p className="mt-1 text-sm leading-snug">{especial.finalidade}</p></section>
+        {documental ? <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <section><Titulo texto="APRESENTAÇÕES" cor={OCRE} corTexto={VINHO}/><Lista itens={especial.apresentacoes}/>{especial.registro && <p className="mt-1 text-xs">{especial.registro}</p>}</section>
+          <section aria-label="Posologia documental" className="rounded-lg p-2" style={{background:BEGE,color:VINHO}}>
+            <b className="text-xs">ADMINISTRAÇÃO E DOSES DOCUMENTADAS</b><Lista itens={especial.protocolos}/>
+            <p className="mt-1 text-xs font-bold">Cálculo bloqueado. Referência documental, não prescrição.</p>
+          </section>
+          <section className="rounded-lg bg-red-50 p-2 text-xs"><b>CONTRAINDICAÇÕES E PRECAUÇÕES</b><Lista itens={especial.contraindicacoes}/></section>
+          <section className="rounded-lg bg-amber-50 p-2 text-xs"><b>INTERAÇÕES</b><Lista itens={especial.interacoes}/></section>
+          <p className="sm:col-span-2 text-xs font-semibold text-amber-900">{especial.ressalva}</p>
+        </div> : <p className="mt-2 rounded bg-amber-50 p-1.5 text-xs font-semibold text-amber-900">Finalidade em revisão clínica. Ficha informativa, sem dose ou calculadora.</p>}
+        <footer className="mt-2 border-t border-[#e5dccb] pt-1.5 text-xs text-muted-foreground">
+          <details aria-label="Fontes registradas" className="group">
+            <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1.5 font-bold [&::-webkit-details-marker]:hidden"><ChevronDown aria-hidden="true" className="size-4 shrink-0 transition-transform group-open:rotate-180"/>Fontes ({especial.fontes.length})</summary>
+            <ul className="space-y-1 break-words" style={{overflowWrap:"anywhere"}}>{especial.fontes.map(fonte=><li key={fonte}>{fonte.startsWith("https://")?<a href={fonte} target="_blank" rel="noopener noreferrer" className="underline">{fonte}</a>:fonte}</li>)}</ul>
+            <p className="mt-1">Uso clínico bloqueado até revisão do médico-veterinário responsável.</p>
+          </details>
+        </footer>
+      </article>
+    );
+  }
+  return <BularioCardCompleto registro={registro}/>;
+}
+
+function BularioCardCompleto({ registro }: { registro: MedicamentoCard }) {
   const felino = especieDoCard(registro) === "felino";
   const selo = seloDose(registro);
   const { opcoes, alerta } = opcoesDoseContextualizadas(registro);
   const selecao = selecaoPorObjetivo(registro, opcoes);
   const [selecionada, setSelecionada] = useState<number>(selecao.indicePadrao);
-  const opcao = opcoes[selecionada] ?? opcoes[selecao.indicePadrao];
+  const candidata = opcoes[selecionada];
+  const opcao = candidata && contextoDeDoseAtivo(candidata) ? candidata : opcoes[selecao.indicePadrao];
   // Só comparar referências quando existe a mesma finalidade e contexto conferidos.
   // Opções históricas sem finalidade não provam divergência clínica.
   const grupos = new Map<string, OpcaoContextualizada[]>();
@@ -250,18 +290,31 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
               ) : null}
               {opcao.tipo === "limite" ? <p className="mt-1 text-sm font-extrabold">LIMITE, NÃO É DOSE</p> : null}
               {opcao.tipo === "protocolo" ? <p className="mt-1 text-sm font-extrabold">PROTOCOLO</p> : null}
-              {(divergencia || !opcao.bretas) && <p className="mt-0.5 text-xs font-semibold break-words">Fonte: {opcao.fonte}</p>}
-            </> : null}
-            {registro.posologia_bula ? (
-              <p className="mt-1 text-xs font-semibold break-words">Bula: {registro.posologia_bula}</p>
-            ) : null}
+              {opcao.nota && <p className="mt-1 text-xs font-semibold break-words">{opcao.nota}</p>}
+              {divergencia && <p className="mt-0.5 text-xs font-semibold break-words">Fonte: {opcao.fonte}</p>}
+            </> : <p className="mt-1 text-sm font-bold">Finalidade em revisão. Nenhuma dose disponível para este contexto.</p>}
           </div>
           {opcao && podeSimular ? <Calculadora key={`${selecionada}:${registro.especie}`} registro={registro} opcao={opcao} /> :
             <div className="min-w-0 rounded-lg bg-white/70 p-2 text-left">
               <p className="text-xs font-extrabold">CALCULADORA</p>
-              <p className="mt-1 text-xs font-semibold">{opcao?.tipo === "limite" ? "Cálculo bloqueado: limite, não é dose." : opcao?.tipo === "protocolo" ? "Cálculo bloqueado: protocolo." : opcao?.tipo === "pendente" ? "Cálculo bloqueado: finalidade pendente de conferência." : "Cálculo bloqueado nesta dose."}</p>
+              <p className="mt-1 text-xs font-semibold">{opcao?.tipo === "limite" ? "Cálculo bloqueado: limite, não é dose." : opcao?.tipo === "protocolo" ? "Cálculo bloqueado: protocolo." : !opcao ? "Cálculo bloqueado: finalidade pendente de conferência." : "Cálculo bloqueado nesta dose."}</p>
             </div>}
-          {alerta && <p className="col-span-full rounded-md bg-amber-50 p-2 text-xs font-semibold text-amber-900">{alerta}</p>}
+          {alerta && <p className="col-span-full rounded-md bg-amber-50 p-2 text-xs font-semibold text-amber-900">{opcao ? alerta : "Dados históricos preservados para auditoria. Consulte as fontes registradas para conferência."}</p>}
+          {!selecao.mostrarSeletor && opcoes.some((o, i) => i !== selecionada && contextoDeDoseAtivo(o)) ? (
+            <section aria-label="Outras informações posológicas" className="col-span-full rounded-md bg-white/60 p-2 text-xs">
+              <p className="font-extrabold">OUTRAS INFORMAÇÕES POSOLÓGICAS</p>
+              <ul className="mt-1 space-y-1">
+                {opcoes.map((o, i) => i === selecionada || !contextoDeDoseAtivo(o) ? null : (
+                  <li key={i} className="rounded border border-[#e5dccb] p-1.5 break-words">
+                    <b>{o.contexto}</b>: {o.doseMinima === o.doseMaxima ? o.doseMinima : `${o.doseMinima} a ${o.doseMaxima}`}. {o.viaFrequenciaTexto}.
+                    {o.tipo === "limite" ? " LIMITE, NÃO É DOSE." : o.tipo === "protocolo" ? " PROTOCOLO, CÁLCULO BLOQUEADO." : " Outra opção não selecionada."}
+                    {o.nota && <span className="block">{o.nota}</span>}
+                    {divergencia && <span className="block">Fonte: {o.fonte}</span>}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           {selecao.mostrarSeletor ? <SeletorDose registro={registro} opcoes={opcoes} selecionada={selecionada}
             aoSelecionar={setSelecionada} exibirFontes={divergencia} /> : null}
         </section>
@@ -329,7 +382,7 @@ export function BularioCards() {
   useEffect(() => {
     let ativo = true;
     import("@/lib/bulario-medicamentos.json").then((modulo) => {
-      if (ativo) setRegistros(modulo.default as MedicamentoCard[]);
+      if (ativo) setRegistros(catalogoRotina(modulo.default as MedicamentoCard[]));
     });
     return () => {
       ativo = false;
