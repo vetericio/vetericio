@@ -37,7 +37,7 @@ const nphFelina = opcoesDoseContextualizadas(buscar("Insulina NPH", "gato")).opc
 assert.ok(nphFelina.every(o => o.tipo === "pendente" && !o.simulavel));
 const visualKeys = new Set(dados.registros.map((r: { principio_ativo: string; especie: string }) => r.principio_ativo + ":" + r.especie));
 const historico = JSON.parse(readFileSync("docs/banco-medicamentos/contextos-bretas.json", "utf8"));
-assert.equal(historico.registros.length, 1213);
+assert.equal(historico.registros.length, 1593);
 assert.ok(visualKeys.size >= 35);
 for (const r of base) {
   if (!visualKeys.has(r.principio_ativo + ":" + r.especie)) {

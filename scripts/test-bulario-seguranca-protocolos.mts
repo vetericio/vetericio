@@ -9,8 +9,8 @@ const overlay=JSON.parse(readFileSync("docs/banco-medicamentos/contextos-bretas-
 const names=new Set(["Vasopressina","Sulfato de Magnésio","Noradrenalina","Dobutamina","Alfentanila","Citrato de Sufentanila","Tiopental Sódico","Lidocaína 2%","Albumina Humana","Insulina Suína Lenta"]);
 const affected=overlay.registros.filter((r:any)=>names.has(r.principio_ativo)||r.principio_ativo==="Acepromazina"||(r.principio_ativo==="Sarolaner"&&r.especie==="cão")||(r.principio_ativo==="Ondansetrona"&&r.especie==="gato"));
 assert.equal(affected.length,24);
-assert.equal(overlay.registros.length,1213);
-assert.equal(base.length,1213);
+assert.equal(overlay.registros.length,1593);
+assert.equal(base.length,1593);
 for(const r of affected){
  const registro=base.find(z=>z.principio_ativo===r.principio_ativo&&z.especie===r.especie)!;
  assert.ok(registro);
@@ -30,7 +30,7 @@ for(const r of affected){
 }
 const html=readFileSync("docs/banco-medicamentos/cards.html","utf8");
 const rows=JSON.parse(html.match(/<script id="dados" type="application\/json">([\s\S]*?)<\/script>/)![1]);
-assert.equal(rows.length,1213);
+assert.equal(rows.length,1593);
 for(const r of rows.filter((r:any[])=>names.has(r[0])||r[0]==="Acepromazina"||(r[0]==="Sarolaner"&&r[1]==="cão")||(r[0]==="Ondansetrona"&&r[1]==="gato")))assert.ok(r[2].every((o:any[])=>!o[1].includes("SIMULÁVEL")));
 console.log("OK: 24 fichas com protocolos de anestesia, vasopressores e eletrólitos bloqueados.");
 
@@ -366,3 +366,23 @@ for (const [nome, especie, simulacao] of revisadas) {
  }
 }
 console.log("OK: 62 fichas reconciliadas, uso clínico bloqueado e HTML sincronizado.");
+
+// Lote concorrente #498: preservar a referência original, impedir opções sem fonte individual.
+const historico498=JSON.parse(readFileSync("docs/banco-medicamentos/contextos-bretas.json","utf8"));
+const pendentes498=overlay.registros.filter((r:any)=>r.alerta?.includes("Referência anterior preservada, sem URL primária individual conferida nesta revisão."));
+assert.equal(pendentes498.length,49);
+let flagsPendentes=0;
+for(const r of pendentes498){
+ const registro=base.find(z=>z.principio_ativo===r.principio_ativo&&z.especie===r.especie)!;
+ const original=historico498.registros.find((z:any)=>z.principio_ativo===r.principio_ativo&&z.especie===r.especie);
+ assert.ok(registro && original);
+ assert.equal(r.fonte,original.fonte);
+ flagsPendentes+=original.opcoes.filter((o:any)=>o.simulavel).length;
+ assert.ok(r.opcoes.every((o:any)=>o.tipo==="pendente"&&!o.simulavel));
+ const html=renderToStaticMarkup(createElement(BularioCard,{registro}));
+ assert.ok(html.includes("Finalidade em revisão")&&!html.includes("Peso do animal (kg)"));
+ const staticRow=rows.find((z:any[])=>z[0]===r.principio_ativo&&z[1]===r.especie);
+ assert.ok(staticRow && staticRow[2].length===0);
+}
+assert.equal(flagsPendentes,63);
+console.log("OK: 49 fichas novas sem fonte individual ficam pendentes; 63 opções bloqueadas, histórico preservado.");

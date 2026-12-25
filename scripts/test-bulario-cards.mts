@@ -27,11 +27,11 @@ const docs = JSON.parse(
   readFileSync("docs/banco-medicamentos/medicamentos.json", "utf8"),
 ) as MedicamentoCard[];
 
-assert.equal(registros.length, 1213);
+assert.equal(registros.length, 1593);
 assert.deepEqual(registros, docs);
-assert.equal(filtrarCards(registros, "", "canino").length, 649);
-assert.equal(filtrarCards(registros, "", "felino").length, 564);
-assert.equal(filtrarCards(registros, "", "todos").length, 1213);
+assert.equal(filtrarCards(registros, "", "canino").length, 875);
+assert.equal(filtrarCards(registros, "", "felino").length, 718);
+assert.equal(filtrarCards(registros, "", "todos").length, 1593);
 assert.ok(filtrarCards(registros, "meloxicam", "felino").length >= 1);
 assert.ok(filtrarCards(registros, "Flamavet", "todos").length >= 1);
 // Ordem alfabética por princípio ativo, sem acento, em todos os filtros.
@@ -41,7 +41,7 @@ for (const especie of ["canino", "felino", "todos"] as const) {
   );
   assert.deepEqual(nomes, [...nomes].sort((a, b) => a.localeCompare(b)));
 }
-assert.equal(filtrarCards(registros, "", "todos")[0].principio_ativo, "Acebutolol");
+assert.equal(filtrarCards(registros, "", "todos")[0].principio_ativo, "Acarbose");
 assert.equal(
   filtrarCards(registros, "", "todos").at(-1)?.principio_ativo,
   "Zonisamida",
@@ -375,7 +375,7 @@ for (const r of registros) {
 assert.ok(semObjetivo > 0);
 assert.ok(autoComCalculadora > 0 && comSeletor > 0);
 console.log({ autoSelecionados, comSeletor, autoComCalculadora, semObjetivo });
-assert.equal(autoSelecionados + comSeletor + semObjetivo, 1213);
+assert.equal(autoSelecionados + comSeletor + semObjetivo, 1593);
 // Objetivo único: sem seletor, calculadora liberada, sem aviso de seleção.
 const dipirona = porNome("Dipirona (Metamizol)", "cão");
 const dipironaHtml = renderToStaticMarkup(createElement(BularioCard, { registro: dipirona }));
@@ -407,5 +407,5 @@ assert.ok(!cardHtml.includes("Selecione uma finalidade"));
 
 
 console.log(
-  `OK: 1213 cards, 649 caninos e 564 felinos, seletor, busca, formato VO - BID / SC - TID, seleção de dose com Bretas em ${comAlternativas.length} registros, uso clínico bloqueado, objetivo único auto selecionado em ${autoSelecionados} seletor em ${comSeletor} e finalidade em revisão em ${semObjetivo}.`,
+  `OK: 1593 cards, 875 caninos e 718 felinos, seletor, busca, formato VO - BID / SC - TID, seleção de dose com Bretas em ${comAlternativas.length} registros, uso clínico bloqueado, objetivo único auto selecionado em ${autoSelecionados} seletor em ${comSeletor} e finalidade em revisão em ${semObjetivo}.`,
 );

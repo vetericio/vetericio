@@ -11,7 +11,7 @@ const names = new Set(["Insulina Suína Lenta","Alfentanila","Carboplatina","Cis
 const lote = overlay.registros.filter((r:any)=>names.has(r.principio_ativo));
 assert.equal(lote.length,18);
 assert.equal(lote.reduce((n:number,r:any)=>n+r.opcoes.length,0),32);
-assert.equal(base.length,1213);
+assert.equal(base.length,1593);
 assert.equal(new Set(overlay.registros.map((r:any)=>r.principio_ativo+":"+r.especie)).size,overlay.registros.length);
 const card = (name:string,species:string)=>base.find(r=>r.principio_ativo===name&&r.especie===species)!;
 for(const r of lote) {
@@ -43,7 +43,7 @@ assert.ok(!base.some(r=>r.principio_ativo==="Cisplatina"&&r.especie==="gato"));
 assert.ok(referenciasCard(card("Cisplatina","cão")).some(f=>f.texto==="https://pubmed.ncbi.nlm.nih.gov/3506619/"));
 const html=readFileSync("docs/banco-medicamentos/cards.html","utf8");
 const rows=JSON.parse(html.match(/<script id="dados" type="application\/json">([\s\S]*?)<\/script>/)![1]);
-assert.equal(rows.length,1213);
+assert.equal(rows.length,1593);
 assert.equal(rows.filter((r:any[])=>r[3]).length,overlay.registros.length);
 assert.ok(!html.includes("Peso do animal (kg)"));
 console.log("OK: 18 fichas, 32 contextos, taxas e limites separados, fontes recolhidas e cálculo bloqueado.");
