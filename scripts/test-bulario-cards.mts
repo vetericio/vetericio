@@ -453,3 +453,49 @@ assert.equal(buscaApresentacao(trissulfinGato,"Trissulfin 400mg").encontrados.le
 assert.equal(buscaApresentacao(trissulfinGato,"Trissulfin 1600mg").encontrados.length,0);
 assert.ok(!filtrarCards(produtosBusca,"Trissulfin 1600mg","felino").some(r=>buscaApresentacao(r,"Trissulfin 1600mg").encontrados.length));
 console.log("OK: nome comercial e apresentação na mesma referência, decimal e unidade exatos, duplicidades e exclusões preservadas.");
+
+// Lote documental: preservar os teores por espécie, marcas e fontes.
+for (const [nome,esp,marca,teor] of [
+ ["Doxiciclina","gato","Doxifin","50 mg"],
+ ["Doxiciclina","cão","Doxifin","200 mg"],
+ ["Doxiciclina","gato","Doxitec","100 mg"],
+ ["Doxiciclina","cão","Doxitec","200 mg"],
+ ["Doxiciclina","gato","Doxitrat","80 mg"],
+ ["Omeprazol","gato","Gaviz V","10 mg"],
+ ["Prednisolona","cão","Prediderm","20 mg"],
+ ["Mirtazapina","gato","Mirtz","2 mg"],
+ ["Insulina Suína Lenta","cão","Caninsulin","40 UI/mL"],
+] as const) {
+  const card=porNome(nome,esp);
+  assert.ok(buscaApresentacao(card,marca+" "+teor).encontrados.length>0,marca);
+}
+for (const busca of ["Doxifin 100 mg","Doxifin 200 mg","Doxitec 200 mg","Doxitrat 50 mg"]) {
+  const res=buscaApresentacao(porNome("Doxiciclina","gato"),busca);
+  assert.equal(res.encontrados.length,0,busca);
+  assert.equal(res.marcaSemApresentacao,true,busca);
+}
+assert.ok(!filtrarCards(registros,"Prediderm","felino").some(r=>r.principio_ativo==="Prednisolona"));
+assert.ok(!filtrarCards(registros,"Mirtz","canino").some(r=>r.principio_ativo==="Mirtazapina"));
+assert.ok(evidenciasApresentacoes("Insulina Suína Lenta","cão").marcasOcultas.has("vetpen"));
+assert.ok(evidenciasApresentacoes("Insulina Suína Lenta","cão").oficiais.some(x=>x.apresentacao.includes("VetPen é dispositivo")));
+console.log("OK: lote de 15 apresentações, cinco alertas de identidade e espécie, sem alterar doses.");
+
+// Protocolo dentro da calculadora, pedido do Fabrício em 25/12/2026.
+const acarbose = porNome("Acarbose", "cão");
+const acarboseHtml = renderToStaticMarkup(createElement(BularioCard, { registro: acarbose }));
+assert.ok(acarboseHtml.includes("CALCULADORA"));
+assert.ok(acarboseHtml.includes("PROTOCOLO"));
+assert.ok(acarboseHtml.includes("Dose fixa por cão, não é mg/kg."));
+assert.ok(acarboseHtml.includes("titular conforme resposta e tolerância gastrointestinal."));
+assert.ok(acarboseHtml.includes("ESCOLHA A DOSE"));
+assert.ok(!acarboseHtml.includes("Cálculo bloqueado: protocolo"));
+let cardsProtocolo = 0;
+let opcoesProtocolo = 0;
+for (const r of registros) {
+  const { opcoes } = opcoesDoseContextualizadas(r);
+  const protocolos = opcoes.filter((o) => o.tipo === "protocolo" && contextoDeDoseAtivo(o));
+  if (protocolos.length) cardsProtocolo += 1;
+  opcoesProtocolo += protocolos.length;
+}
+console.log({ cardsProtocolo, opcoesProtocolo });
+assert.ok(cardsProtocolo > 0 && opcoesProtocolo >= cardsProtocolo);
