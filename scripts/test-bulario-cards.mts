@@ -418,3 +418,23 @@ assert.ok(!cardHtml.includes("Selecione uma finalidade"));
 console.log(
   `OK: 1593 cards, 875 caninos e 718 felinos, seletor, busca, formato VO - BID / SC - TID, seleção de dose com Bretas em ${comAlternativas.length} registros, uso clínico bloqueado, objetivo único auto selecionado em ${autoSelecionados} seletor em ${comSeletor} e finalidade em revisão em ${semObjetivo}.`,
 );
+
+// Protocolo dentro da calculadora, pedido do Fabrício em 25/12/2026.
+const acarbose = porNome("Acarbose", "cão");
+const acarboseHtml = renderToStaticMarkup(createElement(BularioCard, { registro: acarbose }));
+assert.ok(acarboseHtml.includes("CALCULADORA"));
+assert.ok(acarboseHtml.includes("PROTOCOLO"));
+assert.ok(acarboseHtml.includes("Dose fixa por cão, não é mg/kg."));
+assert.ok(acarboseHtml.includes("titular conforme resposta e tolerância gastrointestinal."));
+assert.ok(acarboseHtml.includes("ESCOLHA A DOSE"));
+assert.ok(!acarboseHtml.includes("Cálculo bloqueado: protocolo"));
+let cardsProtocolo = 0;
+let opcoesProtocolo = 0;
+for (const r of registros) {
+  const { opcoes } = opcoesDoseContextualizadas(r);
+  const protocolos = opcoes.filter((o) => o.tipo === "protocolo" && contextoDeDoseAtivo(o));
+  if (protocolos.length) cardsProtocolo += 1;
+  opcoesProtocolo += protocolos.length;
+}
+console.log({ cardsProtocolo, opcoesProtocolo });
+assert.ok(cardsProtocolo > 0 && opcoesProtocolo >= cardsProtocolo);
