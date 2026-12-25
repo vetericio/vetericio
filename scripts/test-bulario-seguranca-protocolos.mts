@@ -386,3 +386,27 @@ for(const r of pendentes498){
 }
 assert.equal(flagsPendentes,63);
 console.log("OK: 49 fichas novas sem fonte individual ficam pendentes; 63 opções bloqueadas, histórico preservado.");
+
+// Auditoria documental por ficha: fontes positivas, conflitantes e de segurança
+// são rastreáveis, sem transformar evidência limitada em calculadora clínica.
+const audit498=JSON.parse(readFileSync("docs/banco-medicamentos/auditoria-fontes-lote-498.json","utf8"));
+assert.equal(audit498.registros.length,49);
+assert.equal(new Set(audit498.registros.map((r:any)=>r.principio_ativo+":"+r.especie)).size,49);
+assert.equal(Object.values(audit498.classificacoes).reduce((a:number,b:any)=>a+b,0),49);
+for(const a of audit498.registros){
+ const registro=base.find(z=>z.principio_ativo===a.principio_ativo&&z.especie===a.especie)!;
+ const r=pendentes498.find((z:any)=>z.principio_ativo===a.principio_ativo&&z.especie===a.especie);
+ const staticRow=rows.find((z:any[])=>z[0]===a.principio_ativo&&z[1]===a.especie);
+ assert.ok(registro && r && staticRow);
+ assert.ok(a.resultado && a.fontes.length>0);
+ assert.equal(a.uso_clinico,"bloqueado");
+ assert.equal(a.calculadora,"bloqueada");
+ assert.ok(r.opcoes.every((o:any)=>o.tipo==="pendente"&&!o.simulavel));
+ for(const url of a.fontes){
+  assert.match(url,/^https:\/\//);
+  assert.ok(referenciasCard(registro).some(f=>f.texto===url),url);
+  assert.ok(staticRow[7].includes(url),url);
+ }
+ if(a.bretas)assert.ok(referenciasCard(registro).some(f=>f.texto===a.bretas));
+}
+console.log("OK: auditoria individual das 49 fichas, fontes registradas nos cards e HTML, cálculo e uso clínico bloqueados.");

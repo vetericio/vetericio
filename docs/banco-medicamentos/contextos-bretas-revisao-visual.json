@@ -27791,7 +27791,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Somente cão. Gato excluído, segurança não relatada nas fontes consultadas. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Somente cão. Gato excluído, segurança não relatada nas fontes consultadas. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: FOI de Dicural NADA 141-096 documenta faixa oral diária para infecções cutâneas/tecidos moles e cistite canina; duração depende da finalidade. Não é uma bula MAPA, nem indicação genérica para qualquer infecção.",
+      "fontes_complementares": [
+        "https://animaldrugsatfda.fda.gov/adafda/app/search/public/document/downloadFoi/2557#page=1"
+      ]
     },
     {
       "principio_ativo": "Ibafloxacino",
@@ -27810,7 +27813,11 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: EMA informa retirada da autorização europeia do Ibaflin a pedido do titular. A documentação histórica distingue gel oral canino/felino e comprimido canino. Documento original da Comissão não abriu. Não validar dose atual ou vigência brasileira.",
+      "fontes_complementares": [
+        "https://www.ema.europa.eu/en/medicines/veterinary/EPAR/ibaflin",
+        "https://www.ema.europa.eu/en/documents/all-authorised-presentations/ibaflin-epar-all-authorised-presentations_en.pdf"
+      ]
     },
     {
       "principio_ativo": "Ibafloxacino",
@@ -27829,7 +27836,11 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: EMA informa retirada da autorização europeia; apresentações históricas identificam gel felino, não comprimido canino. Documento posológico original não abriu; não extrapolar forma, dose ou vigência.",
+      "fontes_complementares": [
+        "https://www.ema.europa.eu/en/medicines/veterinary/EPAR/ibaflin",
+        "https://www.ema.europa.eu/en/documents/all-authorised-presentations/ibaflin-epar-all-authorised-presentations_en.pdf"
+      ]
     },
     {
       "principio_ativo": "Cefdinir",
@@ -27848,7 +27859,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Dose veterinária não estabelecida em bula, uso relatado em literatura de referência, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Dose veterinária não estabelecida em bula, uso relatado em literatura de referência, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo farmacocinético experimental canino não demonstra o regime terapêutico da ficha nem eficácia em infecção canina; a bula humana não é evidência veterinária.",
+      "fontes_complementares": [
+        "https://www.jstage.jst.go.jp/article/chemotherapy1953/37/Supplement2/37_Supplement2_165/_article/-char/en"
+      ]
     },
     {
       "principio_ativo": "Cefdinir",
@@ -27867,7 +27881,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência felina limitada, fonte secundária fraca, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Evidência felina limitada, fonte secundária fraca, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: A referência original é de cães; estudo experimental canino não permite transferir dose a gatos. Não localizada evidência primária felina para o regime.",
+      "fontes_complementares": [
+        "https://www.jstage.jst.go.jp/article/chemotherapy1953/37/Supplement2/37_Supplement2_165/_article/-char/en"
+      ]
     },
     {
       "principio_ativo": "Cefixima",
@@ -27895,7 +27912,11 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Fonte de dose é compilação secundária, confirmar em referência primária na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Fonte de dose é compilação secundária, confirmar em referência primária na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudos caninos de farmacocinética, incluindo administrações oral e IV, não estabelecem os dois regimes terapêuticos da ficha. Não converter doses experimentais em tratamento de infecção ou ITU.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/7661460/",
+        "https://pubmed.ncbi.nlm.nih.gov/24271520/"
+      ]
     },
     {
       "principio_ativo": "Cefixima",
@@ -27923,7 +27944,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Fonte de dose é compilação secundária, confirmar em referência primária na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Fonte de dose é compilação secundária, confirmar em referência primária na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudos localizados são caninos, sem confirmação primária felina dos regimes gerais e urinários. Não extrapolar.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/7661460/"
+      ]
     },
     {
       "principio_ativo": "Cefotetam",
@@ -27942,7 +27966,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Fonte de dose é compilação secundária, confirmar em referência primária na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Fonte de dose é compilação secundária, confirmar em referência primária na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Ensaio de quatro cães e isolados de E. coli distingue intervalo IV de intervalo SC. A ficha atribui o intervalo IV a ambas as vias; não condiz com a fonte. Evidência farmacocinética, não ensaio clínico.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/8239139/"
+      ]
     },
     {
       "principio_ativo": "Cefotetam",
@@ -27961,7 +27988,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Fonte de dose é compilação secundária, confirmar em referência primária na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Fonte de dose é compilação secundária, confirmar em referência primária na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: O estudo de cefotetan IV/SC é em cães. Não foi confirmada posologia felina para as vias e frequência legadas.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/8239139/"
+      ]
     },
     {
       "principio_ativo": "Cefoperazona",
@@ -27980,7 +28010,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência de dose fraca e empírica, revisar em referência primária antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Evidência de dose fraca e empírica, revisar em referência primária antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo farmacocinético canino por dose única IV e IM usou dose diferente da ficha, sem demonstrar a frequência legada. Informação de humanos não a confirma.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/12902182/"
+      ]
     },
     {
       "principio_ativo": "Cefoperazona",
@@ -27999,7 +28032,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência de dose fraca e empírica, revisar em referência primária antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Evidência de dose fraca e empírica, revisar em referência primária antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo localizado em cães, não gatos; tabela secundária sem confirmação de posologia felina.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/12902182/"
+      ]
     },
     {
       "principio_ativo": "Roxitromicina",
@@ -28018,7 +28054,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência limitada a patente e fonte secundária, não é dose antibacteriana estabelecida, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Evidência limitada a patente e fonte secundária, não é dose antibacteriana estabelecida, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Patente descreve associação com pentoxifilina para dermatite atópica em condições específicas. Patente não é ensaio clínico validado nem autorização de monoterapia.",
+      "fontes_complementares": [
+        "https://patents.google.com/patent/US20180369263A1/en"
+      ]
     },
     {
       "principio_ativo": "Roxitromicina",
@@ -28037,7 +28076,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência limitada a patente, dose felina não estabelecida, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Evidência limitada a patente, dose felina não estabelecida, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Patente descreve curva farmacocinética em cinco gatos com formulação injetável específica. Não comprova eficácia geral nem autoriza preparação ou dose clínica.",
+      "fontes_complementares": [
+        "https://patents.google.com/patent/US20090005326A1/en"
+      ]
     },
     {
       "principio_ativo": "Tilosina",
@@ -28065,7 +28107,12 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Não confundir com doses de animais de produção. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Não confundir com doses de animais de produção. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Bretas descreve regime canino/felino diferente do intervalo genérico legado. Ensaio duplo-cego confirma regime oral estudado para diarreia recorrente responsiva à tilosina, não infecção bacteriana genérica. Consenso ACVIM 2026 limita antimicrobianos a casos que não responderam a dieta; resistência e recaída precisam ser consideradas.",
+      "fontes_complementares": [
+        "https://link.springer.com/article/10.1186/1751-0147-53-26",
+        "https://academic.oup.com/jvim/article/40/1/aalaf017/8429723",
+        "Bretas, 5ª ed., pp. 385-386, PDF 380-381, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Tilosina",
@@ -28084,7 +28131,11 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Não confundir com doses de animais de produção. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Não confundir com doses de animais de produção. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Bretas apresenta regime oral/IM canino e felino distinto da faixa e frequência oral legadas. Ensaio de diarreia responsiva é canino, não valida a ficha felina.",
+      "fontes_complementares": [
+        "https://link.springer.com/article/10.1186/1751-0147-53-26",
+        "Bretas, 5ª ed., pp. 385-386, PDF 380-381, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Florfenicol",
@@ -28103,7 +28154,13 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Apresentação confirmada é bovina, uso em cão é extralabel. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Apresentação confirmada é bovina, uso em cão é extralabel. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo de excreção urinária administrou dose oral única a cães saudáveis para explorar potencial em ITU. Bretas descreve intervalo diferente do legado; Nuflor Brasil tem indicações bovina/suína, não canina.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/38420879/",
+        "https://pubmed.ncbi.nlm.nih.gov/17570454/",
+        "https://www.msd-saude-animal.com.br/produto/nuflor-solucao-injetavel/",
+        "Bretas, 5ª ed., pp. 201-202, PDF 197-198, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Florfenicol",
@@ -28122,7 +28179,12 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Apresentação confirmada é bovina, uso em gato é extralabel e o intervalo diverge entre compilações. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Apresentação confirmada é bovina, uso em gato é extralabel e o intervalo diverge entre compilações. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Bretas distingue regime felino, com intervalo e duração diferentes do legado. Estudo de excreção urinária é canino. Nuflor Brasil é produto de produção bovina/suína, não felino.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/38420879/",
+        "https://www.msd-saude-animal.com.br/produto/nuflor-solucao-injetavel/",
+        "Bretas, 5ª ed., pp. 201-202, PDF 197-198, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Nitrofurantoína",
@@ -28141,7 +28203,13 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Uso restrito ao trato urinário inferior, confirmar cultura. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Uso restrito ao trato urinário inferior, confirmar cultura. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Diretriz ISCAID 2019 confirma via/intervalo e faixa para cistite bacteriana esporádica selecionada por cultura, sobretudo multirresistência; não para pielonefrite. Bretas aponta proibição brasileira dos nitrofuranos; a IN MAPA 9/2003 trata de uso veterinário e produtos suscetíveis de emprego na alimentação. Não presumir exceção para pequenos animais ou autorizar o uso sem revisão regulatória.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/30971357/",
+        "https://www.amrvetcollective.com/assets/guidelines/ISCAID_Urinary_2019.pdf#page=6",
+        "https://www.gov.br/agricultura/pt-br/assuntos/insumos-agropecuarios/insumos-pecuarios/produtos-veterinarios/legislacao-1/instrucoes-normativas/instrucao-normativa-mapa-no-9-de-27-06-2003.pdf",
+        "Bretas, 5ª ed., pp. 300-301, PDF 296-297, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Nitrofurantoína",
@@ -28160,7 +28228,13 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Uso restrito ao trato urinário inferior, confirmar cultura. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Uso restrito ao trato urinário inferior, confirmar cultura. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Diretriz ISCAID 2019 confirma via/intervalo e faixa para cistite bacteriana esporádica selecionada por cultura, sobretudo multirresistência; não para pielonefrite. Bretas aponta proibição brasileira dos nitrofuranos; a IN MAPA 9/2003 trata de uso veterinário e produtos suscetíveis de emprego na alimentação. Não presumir exceção para pequenos animais ou autorizar o uso sem revisão regulatória.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/30971357/",
+        "https://www.amrvetcollective.com/assets/guidelines/ISCAID_Urinary_2019.pdf#page=6",
+        "https://www.gov.br/agricultura/pt-br/assuntos/insumos-agropecuarios/insumos-pecuarios/produtos-veterinarios/legislacao-1/instrucoes-normativas/instrucao-normativa-mapa-no-9-de-27-06-2003.pdf",
+        "Bretas, 5ª ed., pp. 300-301, PDF 296-297, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Polimixina B",
@@ -28190,7 +28264,11 @@
           "viaRevisada": "infusao_iv"
         }
       ],
-      "alerta": "Nefrotoxicidade e neurotoxicidade relevantes, uso hospitalar com monitoração renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Nefrotoxicidade e neurotoxicidade relevantes, uso hospitalar com monitoração renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Bretas distingue a via IM da nebulização e alerta neuro/nefrotoxicidade, não corrobora via IV antimicrobiana da ficha. Estudo antiendotoxina felino não se transfere ao cão.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/20156699/",
+        "Bretas, 5ª ed., pp. 330-331, PDF 327-328, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Polimixina B",
@@ -28220,7 +28298,12 @@
           "viaRevisada": "infusao_iv"
         }
       ],
-      "alerta": "Nefrotoxicidade e neurotoxicidade relevantes, uso hospitalar com monitoração renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Nefrotoxicidade e neurotoxicidade relevantes, uso hospitalar com monitoração renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Bretas descreve IM/nebulização, com risco grave parenteral. Estudo felino de 2010 é modelo experimental controlado de endotoxemia e infusão durante período definido, não eficácia clínica em sepse natural nem tratamento antimicrobiano genérico.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/20156699/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC11135593/",
+        "Bretas, 5ª ed., pp. 330-331, PDF 327-328, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Colistina",
@@ -28239,7 +28322,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Conferir sal e unidade antes de qualquer cálculo, risco renal e neurológico. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Conferir sal e unidade antes de qualquer cálculo, risco renal e neurológico. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo de 2005 em cães com choque endotóxico confirma a exposição estudada em associação com ampicilina e fluidos. Não é demonstração de monoterapia genérica, bula MAPA ou protocolo atual de sepse.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/15720516/"
+      ]
     },
     {
       "principio_ativo": "Colistina",
@@ -28258,7 +28344,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência felina fraca, apenas produto combinado comercial, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Evidência felina fraca, apenas produto combinado comercial, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: A fonte original felina é página comercial de uma associação; estudo de choque é canino e de via diferente. Nenhuma evidência primária felina do esquema oral foi confirmada.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/15720516/"
+      ]
     },
     {
       "principio_ativo": "Tigeciclina",
@@ -28288,7 +28377,10 @@
           "viaRevisada": "infusao_iv"
         }
       ],
-      "alerta": "Caso único, dose adaptada de pediatria humana, reservar para infecção sem alternativa e com cultura. Cão excluído, sem dose clínica localizada. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Caso único, dose adaptada de pediatria humana, reservar para infecção sem alternativa e com cultura. Cão excluído, sem dose clínica localizada. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Relato de um caso de piotórax por Acinetobacter multirresistente, após falhas e antibiograma. Confirma o contexto excepcional, não posologia universal nem segurança de repetição. A bula humana não é autorização veterinária.",
+      "fontes_complementares": [
+        "https://journal.ipb.ac.id/arshivetlett/article/view/29998"
+      ]
     },
     {
       "principio_ativo": "Rifaximina",
@@ -28316,7 +28408,11 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Dose ótima não determinada segundo o MSD, evidência em pequeno número de animais. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Dose ótima não determinada segundo o MSD, evidência em pequeno número de animais. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Ensaio randomizado e consenso ACVIM 2026 respaldam regime estudado de enteropatia crônica em pacientes selecionados após falha dietética, não o intervalo da encefalopatia hepática. Não tratar como primeira linha ou uso rotineiro.",
+      "fontes_complementares": [
+        "https://link.springer.com/article/10.1186/s12917-016-0851-0",
+        "https://academic.oup.com/jvim/article/40/1/aalaf017/8429723"
+      ]
     },
     {
       "principio_ativo": "Rifaximina",
@@ -28335,7 +28431,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Dose ótima não determinada segundo o MSD, evidência em pequeno número de animais. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Dose ótima não determinada segundo o MSD, evidência em pequeno número de animais. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Ensaio encontrado é canino e trata enteropatia, não encefalopatia felina. Não confirmada fonte primária para o esquema legado.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/27716258/"
+      ]
     },
     {
       "principio_ativo": "Secnidazol",
@@ -28354,7 +28453,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo retrospectivo em abrigo confirma esquema único apenas nos cães desmamados acima de dez semanas e adultos; filhotes mais novos receberam regime distinto. A ficha não separa idade. Não liberar cálculo generalizado.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/31499401/"
+      ]
     },
     {
       "principio_ativo": "Secnidazol",
@@ -28373,7 +28475,11 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo de 2011 em gatos naturalmente infectados confirma o regime oral único estudado; um animal apresentou alteração enzimática hepática. Não é bula MAPA, nem prova de aplicabilidade geral sem revisão.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/21763779/",
+        "https://www.sciencedirect.com/science/article/abs/pii/S138357691100095X"
+      ]
     },
     {
       "principio_ativo": "Ornidazol",
@@ -28392,7 +28498,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Referência original é loja estrangeira de injetável; não foi localizada fonte primária canina do regime SC/IM. Não usar informação comercial como posologia.",
+      "fontes_complementares": [
+        "https://www.merckvetmanual.com/pharmacology/antibacterial-agents/nitroimidazoles-use-in-animals"
+      ]
     },
     {
       "principio_ativo": "Ornidazol",
@@ -28411,7 +28520,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência felina fraca, fonte secundária única, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Evidência felina fraca, fonte secundária única, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Referência original é agregador automatizado e loja estrangeira; não foi localizada fonte primária felina que sustente o regime oral.",
+      "fontes_complementares": [
+        "https://www.merckvetmanual.com/pharmacology/antibacterial-agents/nitroimidazoles-use-in-animals"
+      ]
     },
     {
       "principio_ativo": "Neomicina Oral",
@@ -28439,7 +28551,11 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "MSD recomenda não usar neomicina para encefalopatia hepática, priorizar alternativas na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "MSD recomenda não usar neomicina para encefalopatia hepática, priorizar alternativas na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Bretas apresenta um único regime oral para cão/gato, não a faixa e frequências do legado. O contexto hiperamonemia na mesma página é explicitamente equino, não deve ser transferido ao cão.",
+      "fontes_complementares": [
+        "https://www.msdvetmanual.com/digestive-system/hepatic-diseases-of-small-animals/hepatic-encephalopathy-in-small-animals",
+        "Bretas, 5ª ed., p. 297, PDF 293, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Neomicina Oral",
@@ -28467,7 +28583,11 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "MSD recomenda não usar neomicina para encefalopatia hepática, priorizar alternativas na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "MSD recomenda não usar neomicina para encefalopatia hepática, priorizar alternativas na revisão. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Bretas apresenta um único regime oral para gato/cão; não confirma faixa e frequências legadas. A finalidade hiperamonemia está na linha equina, não na felina.",
+      "fontes_complementares": [
+        "https://www.msdvetmanual.com/digestive-system/hepatic-diseases-of-small-animals/hepatic-encephalopathy-in-small-animals",
+        "Bretas, 5ª ed., p. 297, PDF 293, inspeção visual"
+      ]
     },
     {
       "principio_ativo": "Netilmicina",
@@ -28486,7 +28606,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Diretriz de pele de 2013 abordou aminoglicosídeos sistêmicos apenas em contexto selecionado por cultura; não foi possível conferir na íntegra a tabela de netilmicina e a faixa SC. Não estender à infecção grave genérica.",
+      "fontes_complementares": [
+        "https://doi.org/10.1136/vr.101070"
+      ]
     },
     {
       "principio_ativo": "Netilmicina",
@@ -28505,7 +28628,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Diretriz no contexto de pioderma, aplicação felina a confirmar na revisão, monitorar função renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Diretriz no contexto de pioderma, aplicação felina a confirmar na revisão, monitorar função renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: A diretriz de infecção cutânea não demonstra a faixa SC felina na documentação disponível. Não transferir regime canino.",
+      "fontes_complementares": [
+        "https://doi.org/10.1136/vr.101070"
+      ]
     },
     {
       "principio_ativo": "Tobramicina Sistêmica",
@@ -28524,7 +28650,11 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Distinto dos colírios de tobramicina já existentes na base. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Distinto dos colírios de tobramicina já existentes na base. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudos primários de distribuição e farmacocinética caninos usaram doses únicas diferentes da ficha; não estabelecem regime diário nas três vias. Aminoglicosídeos exigem cautela renal.",
+      "fontes_complementares": [
+        "https://bjvm.trakia-uni.bg/Vol7No1.htm",
+        "https://pubmed.ncbi.nlm.nih.gov/7431657/"
+      ]
     },
     {
       "principio_ativo": "Tobramicina Sistêmica",
@@ -28543,7 +28673,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Distinto dos colírios de tobramicina já existentes na base. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Distinto dos colírios de tobramicina já existentes na base. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo farmacocinético felino localizado, mas não foi confirmado que sustente a faixa diária e todas as vias da ficha. Não extrapolar de dados de outras espécies.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/3395005/"
+      ]
     },
     {
       "principio_ativo": "Isavuconazol",
@@ -28572,7 +28705,11 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência felina em revisão, monitorar fígado e interações. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Evidência felina em revisão, monitorar fígado e interações. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Estudo primário em oito gatos saudáveis administrou dose única IV ou oral, modelando intervalos posteriores; não demonstrou eficácia clínica, segurança de uso prolongado nem confirma ambos os regimes SID.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/35616184/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC9308414/"
+      ]
     },
     {
       "principio_ativo": "Isavuconazol",
@@ -28600,7 +28737,11 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência canina limitada a caso e farmacocinética, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Evidência canina limitada a caso e farmacocinética, revisar antes de qualquer uso. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Relato de prototecose disseminada confirma exposição inicial e aumento individual baseado em sensibilidade; dose posterior foi extrapolada da medicina humana. Caso único, uso extrabula e associação com anfotericina B, sem generalizar.",
+      "fontes_complementares": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC12381570/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC12257257/"
+      ]
     },
     {
       "principio_ativo": "Flucitosina",
@@ -28619,7 +28760,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Mielossupressão e hepatotoxicidade, ajustar em insuficiência renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Mielossupressão e hepatotoxicidade, ajustar em insuficiência renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Série de casos relata resposta inicial com recaídas e aumento de resistência; não confirma faixa e frequência da ficha para criptococose/candidíase.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/8264712/"
+      ]
     },
     {
       "principio_ativo": "Flucitosina",
@@ -28638,7 +28782,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Mielossupressão e hepatotoxicidade, ajustar em insuficiência renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Mielossupressão e hepatotoxicidade, ajustar em insuficiência renal. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Caso de granuloma nasal por Cryptococcus documenta associação com itraconazol, não faixa e frequência genéricas nem candidíase.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/23943404/"
+      ]
     },
     {
       "principio_ativo": "Valaciclovir",
@@ -28657,7 +28804,11 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Evidência canina fraca. Gato excluído e contraindicado, toxicidade hepática, renal e medular segundo o MSD. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Evidência canina fraca. Gato excluído e contraindicado, toxicidade hepática, renal e medular segundo o MSD. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Não encontrada evidência primária de regime terapêutico canino para herpesvirose. EMA aponta evidência limitada em animais de companhia, com resultados decepcionantes. Estudo primário felino documenta toxicidade grave; não estender a gatos.",
+      "fontes_complementares": [
+        "https://www.ema.europa.eu/system/files/documents/regulatory-procedural-guideline/ema_advice_on_designation_of_antimicrobials_reserved_for_human_use_-_report_-_rev_en.pdf#page=296",
+        "https://pubmed.ncbi.nlm.nih.gov/9328668/"
+      ]
     },
     {
       "principio_ativo": "Ganciclovir Gel Oftálmico 0,15%",
@@ -28979,7 +29130,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: CFR 2025 §520.816 distingue dose canina de felina e as espécies de cestódeos; a aproximação em kg é compatível com equivalência da unidade original. Não confundir com formulação brasileira, não localizada bula MAPA correspondente.",
+      "fontes_complementares": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-816.html"
+      ]
     },
     {
       "principio_ativo": "Epsiprantel",
@@ -28998,7 +29152,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: CFR 2025 §520.816 distingue dose felina de canina e cestódeos específicos; aproximação em kg compatível com unidade original. Regra estrangeira não comprova registro, apresentação nem disponibilidade no Brasil.",
+      "fontes_complementares": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-816.html"
+      ]
     },
     {
       "principio_ativo": "Oxibendazol",
@@ -29216,7 +29373,11 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: A referência legada §520.623 é associação com oxibendazol; §520.622a oficial confirma monofármaco citrato e prevenção canina em regra estrangeira. Não extrapolar sal/base ou disponibilidade brasileira.",
+      "fontes_complementares": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-622a.html",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-623.html"
+      ]
     },
     {
       "principio_ativo": "Estibogluconato de Sódio",
@@ -29235,7 +29396,10 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Antimonial pentavalente, exige monitoramento clínico e laboratorial conforme avaliação do responsável. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Antimonial pentavalente, exige monitoramento clínico e laboratorial conforme avaliação do responsável. Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Não localizada fonte primária que sustente esquema canino de leishmaniose cutânea da ficha. Portaria Interministerial 1426/2008 proíbe tratamento da leishmaniose visceral canina com produto humano ou não registrado MAPA. Não confundir cutânea e visceral, nem presumir indicação autorizada.",
+      "fontes_complementares": [
+        "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/l/leishmaniose-visceral/legislacao/portaria-interministerial-no-1426-de-11-de-julho-de-2008/view"
+      ]
     },
     {
       "principio_ativo": "Sulfadimetoxina",
@@ -29263,7 +29427,11 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Rotulagem oficial Albon dos EUA confirma fases inicial e manutenção para bactérias sensíveis, com distinção de enterite associada à coccidiose somente canina. Trissulfin SID brasileiro é associação com ormetoprim, não substituto do monofármaco.",
+      "fontes_complementares": [
+        "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=24094a36-0c38-4af1-b9ab-b4b12f342e33",
+        "https://www.ourofinopet.com/produtos/medicamentos/trissulfin-sid/93/#page=2"
+      ]
     },
     {
       "principio_ativo": "Sulfadimetoxina",
@@ -29291,7 +29459,11 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: Rotulagem oficial Albon dos EUA confirma fases inicial e manutenção para bactérias sensíveis, com distinção de enterite associada à coccidiose somente canina. Trissulfin SID brasileiro é associação com ormetoprim, não substituto do monofármaco.",
+      "fontes_complementares": [
+        "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=24094a36-0c38-4af1-b9ab-b4b12f342e33",
+        "https://www.ourofinopet.com/produtos/medicamentos/trissulfin-sid/93/#page=2"
+      ]
     },
     {
       "principio_ativo": "Imidacloprida + Piriproxifeno",
@@ -29357,7 +29529,12 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: CFR 2025 §520.903d e FOI Rintal confirmam regimes conforme idade e nematódeos específicos, com diferença entre cães e gatos. Drontal brasileiro é associação com pirantel ou também praziquantel para cães, não equivale ao febantel isolado.",
+      "fontes_complementares": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-903d.html",
+        "https://animaldrugsatfda.fda.gov/adafda/app/search/public/document/downloadFoi/526#page=1",
+        "https://vet.elanco.com/br/produtos/drontal"
+      ]
     },
     {
       "principio_ativo": "Febantel",
@@ -29385,7 +29562,12 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado."
+      "alerta": "Referência anterior preservada, sem URL primária individual conferida nesta revisão. Finalidade e posologia aguardam conferência documental; cálculo bloqueado. Auditoria documental de 25/12: CFR 2025 §520.903d e FOI Rintal confirmam regimes conforme idade e nematódeos específicos, com diferença entre cães e gatos. Drontal brasileiro é associação com pirantel ou também praziquantel para cães, não equivale ao febantel isolado.",
+      "fontes_complementares": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-903d.html",
+        "https://animaldrugsatfda.fda.gov/adafda/app/search/public/document/downloadFoi/526#page=1",
+        "https://vet.elanco.com/br/produtos/drontal"
+      ]
     },
     {
       "principio_ativo": "Pirantel + Praziquantel",
