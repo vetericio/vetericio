@@ -1,0 +1,326 @@
+# Contraindicações e interações, pendências
+
+Fonte primeira: Bretas, Guia Terapêutico Veterinário, 5ª edição, com página no card. Complemento já registrado no card mantido onde o livro não trouxe. Uso clínico bloqueado.
+
+Registros: 1593. Contraindicações com Bretas: 1102. Interações com Bretas: 1009. Sem contraindicação registrada: 183. Sem interação registrada: 263.
+
+- Maropitant (cão): contra bretas+complemento, inter vazio. interações sem seção no verbete Bretas e complemento atual genérico removido
+- Maropitant (gato): contra bretas, inter vazio. interações sem seção no verbete Bretas e complemento atual genérico removido
+- Acepromazina (cão): contra vazio, inter vazio. sem verbete de acepromazina localizado no OCR do Bretas; campos atuais vazios
+- Acepromazina (gato): contra vazio, inter vazio. sem verbete de acepromazina localizado no OCR do Bretas; campos atuais vazios
+- Maropitant Injetável (cão): contra bretas+complemento, inter vazio. interações sem seção no verbete Bretas e complemento atual genérico removido
+- Maropitant Injetável (gato): contra bretas, inter vazio. interações sem seção no verbete Bretas e complemento atual genérico removido
+- Espiramicina + Metronidazol (cão): contra bretas, inter vazio. interações sem seção no verbete Bretas da espiramicina e campo atual vazio
+- Espiramicina + Metronidazol (gato): contra bretas, inter vazio. interações sem seção no verbete Bretas da espiramicina e campo atual vazio
+- Nistatina (cão): contra vazio, inter vazio. verbete Bretas sem seção de contraindicações ou interações; campos atuais vazios
+- Nistatina (gato): contra vazio, inter vazio. verbete Bretas sem seção de contraindicações ou interações; campos atuais vazios
+- Sarolaner (cão): contra vazio, inter vazio. sem verbete de sarolaner localizado no OCR do Bretas
+- Sarolaner (gato): contra complemento, inter complemento. sem verbete de sarolaner localizado no OCR do Bretas
+- Febendazol (cão): contra bretas, inter vazio. interações sem seção no verbete Bretas do fembendazol e campo atual vazio
+- Febendazol (gato): contra bretas, inter vazio. interações sem seção no verbete Bretas do fembendazol e campo atual vazio
+- Toltrazuril (cão): contra vazio, inter bretas. contraindicações sem seção no verbete Bretas e campo atual vazio
+- Toltrazuril (gato): contra vazio, inter bretas. contraindicações sem seção no verbete Bretas e campo atual vazio
+- Selamectina (cão): contra complemento, inter bretas. contraindicações do verbete Bretas não localizadas no OCR, trecho inicial do verbete ausente; mantido complemento atual
+- Selamectina (gato): contra complemento, inter bretas. contraindicações do verbete Bretas não localizadas no OCR, trecho inicial do verbete ausente; mantido complemento atual
+- Metoclopramida (cão): contra bretas, inter bretas. primeiro item das interações ilegível no OCR do Bretas, omitido
+- Metoclopramida (gato): contra bretas, inter bretas. primeiro item das interações ilegível no OCR do Bretas, omitido
+- Pantoprazol (cão): contra vazio, inter bretas. contraindicações sem seção no verbete Bretas e campo atual vazio
+- Pantoprazol (gato): contra vazio, inter bretas. contraindicações sem seção no verbete Bretas e campo atual vazio
+- Simeticona (cão): contra vazio, inter vazio. verbete Bretas sem seção de contraindicações ou interações; campos atuais vazios
+- Simeticona (gato): contra vazio, inter vazio. verbete Bretas sem seção de contraindicações ou interações; campos atuais vazios
+- Bromexina (cão): contra bretas, inter vazio. 
+- Bromexina (gato): contra bretas, inter vazio. 
+- Salbutamol (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Salbutamol (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Xilazina 2% (cão): contra vazio, inter complemento. 
+- SAMe (S-Adenosilmetionina) (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- SAMe (S-Adenosilmetionina) (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Easotic / Otomax (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Easotic / Otomax (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Dorzolamida Colírio 2% (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Dorzolamida Colírio 2% (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Dorzolamida 2% + Timolol 0,5% Colírio (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Dorzolamida 2% + Timolol 0,5% Colírio (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Latanoprosta Colírio 0,005% (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Latanoprosta Colírio 0,005% (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Tacrolimus Oftálmico 0,03% (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Tacrolimus Oftálmico 0,03% (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Hialuronato de Sódio Colírio (cão): contra bretas, inter vazio. 
+- Hialuronato de Sódio Colírio (gato): contra bretas, inter vazio. 
+- Bedinvetmab (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Bedinvetmab (gato): contra complemento, inter vazio. 
+- Frunevetmab (gato): contra bretas+complemento, inter vazio. 
+- Ropivacaína 0,75% (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Ropivacaína 0,75% (gato): contra complemento, inter vazio. 
+- Meropenem (cão): contra vazio, inter bretas. 
+- Capromorelina (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Capromorelina (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Insulina Glargina (cão): contra vazio, inter bretas. 
+- Insulina NPH (cão): contra vazio, inter bretas. 
+- Insulina NPH (gato): contra vazio, inter bretas. 
+- Cisaprida (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Cisaprida (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Praziquantel (cão): contra bretas, inter vazio. 
+- Praziquantel (gato): contra bretas, inter vazio. 
+- Nitenpiram (cão): contra bretas, inter vazio. 
+- Nitenpiram (gato): contra bretas, inter vazio. 
+- Fipronil (cão): contra bretas, inter vazio. 
+- Fipronil (gato): contra bretas, inter vazio. 
+- Sarolaner + Moxidectina + Pirantel (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Sarolaner + Moxidectina + Pirantel (gato): contra complemento, inter vazio. 
+- Emodepsida + Praziquantel (gato): contra complemento, inter vazio. 
+- Esafoxolaner + Eprinomectina + Praziquantel (gato): contra complemento, inter vazio. 
+- Lufenuron (cão): contra bretas, inter vazio. 
+- Ilunocitinibe (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Ilunocitinibe (gato): contra complemento, inter vazio. 
+- Clorexidina 2% + Miconazol 2% (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Clorexidina 2% + Miconazol 2% (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Clorexidina Dermatológica (cão): contra bretas, inter vazio. 
+- Clorexidina Dermatológica (gato): contra bretas, inter vazio. 
+- Gentamicina + Miconazol + Betametasona Tópico (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Gentamicina + Miconazol + Betametasona Tópico (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Gentamicina + Sulfanilamida + Ureia + Vitamina A (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Gentamicina + Sulfanilamida + Ureia + Vitamina A (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Aurivet / Surolan / Posatex (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Aurivet / Surolan / Posatex (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Florfenicol + Terbinafina + Betametasona (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Florfenicol + Terbinafina + Betametasona (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Ceruminolítico / Solução de Limpeza Auricular (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Ceruminolítico / Solução de Limpeza Auricular (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Peróxido de Benzoíla 2,5% (cão): contra bretas, inter vazio. 
+- Peróxido de Benzoíla 2,5% (gato): contra bretas, inter vazio. 
+- Tobramicina + Dexametasona Colírio (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Tobramicina + Dexametasona Colírio (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Neomicina + Polimixina B + Dexametasona Colírio (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Neomicina + Polimixina B + Dexametasona Colírio (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Flurbiprofeno Colírio 0,03% (cão): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Flurbiprofeno Colírio 0,03% (gato): contra vazio, inter vazio. Sem verbete localizado no Bretas (OCR) e sem complemento já registrado no card
+- Carboximetilcelulose / Lubrificante Ocular (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Carboximetilcelulose / Lubrificante Ocular (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Retinol + Aminoácidos + Cloranfenicol Pomada Oftálmica (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Retinol + Aminoácidos + Cloranfenicol Pomada Oftálmica (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Auritop (Ciprofloxacino + Cetoconazol + Fluocinolona + Lidocaína) (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Auritop (Ciprofloxacino + Cetoconazol + Fluocinolona + Lidocaína) (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Otolin (Sulfametazina Sódica + Procaína) (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Otolin (Sulfametazina Sódica + Procaína) (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Oto-Sana (Gentamicina + Cetoconazol + Betametasona) (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Oto-Sana (Gentamicina + Cetoconazol + Betametasona) (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Enrofloxacino + Sulfadiazina de Prata (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Enrofloxacino + Sulfadiazina de Prata (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Tiabendazol + Neomicina + Dexametasona (cão): contra vazio, inter vazio. contraindicações vazias: verbete do Bretas sem seção de contraindicações e precauções e sem complemento já registrado no card; interações vazias: verbete do Bretas sem seção de interações e incompatibilidades e sem complemento já registrado no card
+- Tiabendazol + Neomicina + Dexametasona (gato): contra vazio, inter vazio. contraindicações vazias: verbete do Bretas sem seção de contraindicações e precauções e sem complemento já registrado no card; interações vazias: verbete do Bretas sem seção de interações e incompatibilidades e sem complemento já registrado no card
+- Esqualano Ceruminolítico Oleoso (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Esqualano Ceruminolítico Oleoso (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- TrizEDTA + Clorexidina Otológica (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- TrizEDTA + Clorexidina Otológica (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Clorexidina + Miconazol + Ácido Bórico Otológico (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Clorexidina + Miconazol + Ácido Bórico Otológico (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Dexclorfeniramina (cão): contra bretas, inter vazio. interações vazias: verbete do Bretas sem seção de interações e incompatibilidades e sem complemento já registrado no card
+- Dexclorfeniramina (gato): contra bretas+complemento, inter vazio. interações vazias: verbete do Bretas sem seção de interações e incompatibilidades e sem complemento já registrado no card
+- Fenilpropanolamina (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Fenilpropanolamina (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Carbonato de Cálcio + Quitosana (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Carbonato de Cálcio + Quitosana (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Probiótico + Prebiótico Veterinário (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Probiótico + Prebiótico Veterinário (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Condroitina + Glucosamina / GAGs (cão): contra vazio, inter bretas. contraindicações vazias: verbete do Bretas sem seção de contraindicações e precauções e sem complemento já registrado no card
+- Condroitina + Glucosamina / GAGs (gato): contra vazio, inter bretas. contraindicações vazias: verbete do Bretas sem seção de contraindicações e precauções e sem complemento já registrado no card
+- Feromônio Sintético (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Feromônio Sintético (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Cloreto de Sódio 0,9% (cão): contra bretas, inter vazio. interações vazias: verbete do Bretas sem seção de interações e incompatibilidades e sem complemento já registrado no card
+- Cloreto de Sódio 0,9% (gato): contra bretas, inter vazio. interações vazias: verbete do Bretas sem seção de interações e incompatibilidades e sem complemento já registrado no card
+- Polivitamínico / Suporte Hematopoiético (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Polivitamínico / Suporte Hematopoiético (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Selamectina + Sarolaner (gato): contra complemento, inter vazio. interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Imidacloprida + Flumetrina Coleira (cão): contra bretas, inter vazio. interações vazias: verbete do Bretas sem seção de interações e incompatibilidades e sem complemento já registrado no card
+- Imidacloprida + Flumetrina Coleira (gato): contra bretas, inter vazio. interações vazias: verbete do Bretas sem seção de interações e incompatibilidades e sem complemento já registrado no card
+- Velagliflozina (gato): contra complemento, inter vazio. interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Renaltec (Porus One) (gato): contra complemento, inter vazio. interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Promun Dog Pó (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Promun Dog Tabs (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Promun Cat Pó (gato): contra complemento, inter vazio. interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Promun Defense Boost Cat (gato): contra complemento, inter vazio. interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Promun Defense Boost Dog (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Pelo & Derme 750 DHA + EPA (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Pelo & Derme 750 DHA + EPA (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Pelo & Derme 1500 DHA + EPA (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Pelo & Derme 1500 DHA + EPA (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Pelo & Derme Gold (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Pelo & Derme Gold (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Mupirocina tópica (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Mupirocina tópica (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Acebutolol (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Mexiletina (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Sacubitril/Valsartana (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Sulfato de Cobre tópico (cão): contra vazio, inter vazio. contraindicações vazias: verbete do Bretas sem seção de contraindicações e precauções e sem complemento já registrado no card; interações vazias: verbete do Bretas sem seção de interações e incompatibilidades e sem complemento já registrado no card
+- Felbamato (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Coenzima Q10 (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Coenzima Q10 (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Enzimas Pancreáticas (cão): contra vazio, inter bretas. contraindicações vazias: verbete do Bretas sem seção de contraindicações e precauções e sem complemento já registrado no card
+- Probióticos Enterococcus (cão): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Probióticos Enterococcus (gato): contra vazio, inter vazio. contraindicações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card; interações vazias: sem verbete no Bretas para o princípio ou associação e sem complemento já registrado no card
+- Vitamina D3 (cão): contra bretas, inter vazio. interações vazias: verbete do Bretas sem seção de interações e incompatibilidades e sem complemento já registrado no card
+- Vitamina D3 (gato): contra bretas, inter vazio. interações vazias: verbete do Bretas sem seção de interações e incompatibilidades e sem complemento já registrado no card
+- Vitamina E (cão): contra vazio, inter bretas. contraindicações vazias: verbete do Bretas sem seção de contraindicações e precauções e sem complemento já registrado no card
+- Vitamina E (gato): contra vazio, inter bretas. contraindicações vazias: verbete do Bretas sem seção de contraindicações e precauções e sem complemento já registrado no card
+- Procarbazina (cão): contra vazio, inter vazio. sem verbete próprio no Bretas e campos do card vazios
+- Acetilmetionina (cão): contra bretas, inter vazio. interações vazias: verbete do Bretas sem a seção e card sem registro
+- Acetilmetionina (gato): contra bretas, inter vazio. interações vazias: verbete do Bretas sem a seção e card sem registro
+- Ácido Aminocapróico (cão): contra bretas, inter vazio. interações vazias: verbete do Bretas sem a seção e card sem registro
+- Alteplase (gato): contra bretas, inter vazio. interações vazias: verbete do Bretas sem a seção e card sem registro
+- Aprepitanto (cão): contra bretas, inter vazio. interações vazias: verbete do Bretas sem a seção e card sem registro
+- Aprepitanto (gato): contra bretas, inter vazio. interações vazias: verbete do Bretas sem a seção e card sem registro
+- Atovaquona (cão): contra vazio, inter bretas. contraindicações vazias: verbete do Bretas sem a seção e card sem registro
+- Atovaquona (gato): contra vazio, inter bretas. contraindicações vazias: verbete do Bretas sem a seção e card sem registro
+- Aztreonam (cão): contra bretas, inter vazio. interações vazias: verbete do Bretas sem a seção e card sem registro
+- Benzidamina (cão): contra bretas, inter vazio. interações vazias: verbete do Bretas sem a seção e card sem registro
+- Benzoato de Denatônio (cão): contra vazio, inter vazio. sem verbete próprio no Bretas e campos do card vazios
+- Benzoato de Denatônio (gato): contra vazio, inter vazio. sem verbete próprio no Bretas e campos do card vazios
+- Buclizina (cão): contra bretas, inter vazio. interações vazias: verbete do Bretas sem a seção e card sem registro
+- Caolim + Pectina (cão): contra vazio, inter bretas. contraindicações vazias: verbete do Bretas sem a seção e card sem registro
+- Caolim + Pectina (gato): contra vazio, inter bretas. contraindicações vazias: verbete do Bretas sem a seção e card sem registro
+- Cinarizina (cão): contra bretas, inter vazio. interações vazias: verbete do Bretas sem a seção e card sem registro
+- Citrato de Cafeína (cão): contra bretas, inter vazio. interações vazias: verbete do Bretas sem a seção e card sem registro
+- Citrato de Cafeína (gato): contra bretas, inter vazio. interações vazias: verbete do Bretas sem a seção e card sem registro
+- Cloridrato de Dicicloverina (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Clorobutanol (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Complexo B (cão): contra vazio, inter bretas. contraindicações: sem seção no verbete do Bretas e campo atual sem informação
+- Complexo B (gato): contra vazio, inter bretas. contraindicações: sem seção no verbete do Bretas e campo atual sem informação
+- Cosintropina (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Cosintropina (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Dextrometorfano (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Dextrometorfano (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Diclazurila (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Diclazurila (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Dimercaprol (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Dioctilssulfosuccinato de Sódio (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Dioctilssulfosuccinato de Sódio (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Disofenol (cão): contra vazio, inter vazio. contraindicações: sem seção no verbete do Bretas e campo atual sem informação; interações: sem seção no verbete do Bretas e campo atual sem informação
+- Espectinomicina (cão): contra vazio, inter bretas. contraindicações: sem seção no verbete do Bretas e campo atual sem informação
+- Espectinomicina (gato): contra vazio, inter bretas. contraindicações: sem seção no verbete do Bretas e campo atual sem informação
+- Fanciclovir (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Fenazopiridina (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Flutamida (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Ftalilsulfatiazol (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Ftalilsulfatiazol (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Glicose (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Glicose (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Gonadorrelina (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Gonadorrelina (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Gonadotropina Coriônica Equina (eCG) (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Haloperidol (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Hidrato de Cloral (cão): contra bretas, inter vazio. interações: verbete do Bretas sem seção, candidato extraído era da hidroclorotiazida e foi descartado, campo atual sem informação
+- Hidrato de Cloral (gato): contra bretas, inter vazio. interações: verbete do Bretas sem seção, candidato extraído era da hidroclorotiazida e foi descartado, campo atual sem informação
+- Idarrubicina (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Insulina Asparte (cão): contra vazio, inter bretas. contraindicações: sem seção no verbete do Bretas e campo atual sem informação
+- Insulina Asparte (gato): contra vazio, inter bretas. contraindicações: sem seção no verbete do Bretas e campo atual sem informação
+- Insulina Detemir (cão): contra vazio, inter bretas. contraindicações: sem seção no verbete do Bretas e campo atual sem informação
+- Insulina Detemir (gato): contra vazio, inter bretas. contraindicações: sem seção no verbete do Bretas e campo atual sem informação
+- Insulina Lispro (cão): contra vazio, inter bretas. contraindicações: sem seção no verbete do Bretas e campo atual sem informação
+- Insulina Lispro (gato): contra vazio, inter bretas. contraindicações: sem seção no verbete do Bretas e campo atual sem informação
+- Isoxsuprina (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual sem informação
+- Levedo de Cerveja (cão): contra vazio, inter vazio. contraindicações: sem seção no verbete do Bretas e campo atual sem informação; interações: sem seção no verbete do Bretas e campo atual sem informação
+- Levedo de Cerveja (gato): contra vazio, inter vazio. contraindicações: sem seção no verbete do Bretas e campo atual sem informação; interações: sem seção no verbete do Bretas e campo atual sem informação
+- Lisina (gato): contra vazio, inter bretas. contraindicações: sem seção no verbete do Bretas e campo atual sem informação
+- Mebendazol (cão): contra vazio, inter vazio. contraindicações: sem seção no verbete do Bretas e campo atual vazio; interações: sem seção no verbete do Bretas e campo atual vazio
+- Mebendazol (gato): contra vazio, inter vazio. contraindicações: sem seção no verbete do Bretas e campo atual vazio; interações: sem seção no verbete do Bretas e campo atual vazio
+- Milrinona (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Niclosamida (cão): contra vazio, inter vazio. contraindicações: sem seção no verbete do Bretas e campo atual vazio; interações: sem seção no verbete do Bretas e campo atual vazio
+- Niclosamida (gato): contra vazio, inter vazio. contraindicações: sem seção no verbete do Bretas e campo atual vazio; interações: sem seção no verbete do Bretas e campo atual vazio
+- Nitazoxanida (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Nitazoxanida (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Óleo de Fígado de Bacalhau (cão): contra vazio, inter vazio. contraindicações: sem seção no verbete do Bretas e campo atual vazio; interações: sem seção no verbete do Bretas e campo atual vazio
+- Óleo de Fígado de Bacalhau (gato): contra vazio, inter vazio. contraindicações: sem seção no verbete do Bretas e campo atual vazio; interações: sem seção no verbete do Bretas e campo atual vazio
+- Óleo de Oliva (cão): contra vazio, inter vazio. contraindicações: sem seção no verbete do Bretas e campo atual vazio; interações: sem seção no verbete do Bretas e campo atual vazio
+- Óleo de Oliva (gato): contra vazio, inter vazio. contraindicações: sem seção no verbete do Bretas e campo atual vazio; interações: sem seção no verbete do Bretas e campo atual vazio
+- Óleo de Rícino (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Óleo de Rícino (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Óleo Mineral (cão): contra vazio, inter vazio. contraindicações: sem seção no verbete do Bretas e campo atual vazio; interações: sem seção no verbete do Bretas e campo atual vazio
+- Óleo Mineral (gato): contra vazio, inter vazio. contraindicações: sem seção no verbete do Bretas e campo atual vazio; interações: sem seção no verbete do Bretas e campo atual vazio
+- Osaterona (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Peróxido de Hidrogênio (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Peróxido de Hidrogênio (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Piriprol (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Ponazurila (cão): contra vazio, inter vazio. contraindicações: sem seção no verbete do Bretas e campo atual vazio; interações: sem seção no verbete do Bretas e campo atual vazio
+- Ponazurila (gato): contra vazio, inter vazio. contraindicações: sem seção no verbete do Bretas e campo atual vazio; interações: sem seção no verbete do Bretas e campo atual vazio
+- Progesterona (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Progesterona (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Proligestona (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Proligestona (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Propiltiouracila (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Propiltiouracila (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Ribavirina (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Romifidina (cão): contra bretas, inter vazio. interações: continuação do verbete na p. 350 ausente no OCR e trecho candidato era de outro verbete; campo atual vazio; contraindicações: texto truncado na virada da p. 349 para a p. 350, ausente no OCR
+- Romifidina (gato): contra bretas, inter vazio. interações: continuação do verbete na p. 350 ausente no OCR e trecho candidato era de outro verbete; campo atual vazio; contraindicações: texto truncado na virada da p. 349 para a p. 350, ausente no OCR
+- Solução Glicofisiológica (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Solução Glicofisiológica (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Succimer (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Succimer (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Sulfato de Bário (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Sulfato de Bário (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Taurina (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Taurina (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Tiossulfato de Sódio (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Tiossulfato de Sódio (gato): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Trientina (cão): contra bretas, inter vazio. interações: sem seção no verbete do Bretas e campo atual vazio
+- Vitamina B1 (Tiamina) (cão): contra vazio, inter bretas. contraindicações: sem seção no verbete do Bretas e campo atual vazio
+- Vitamina B1 (Tiamina) (gato): contra vazio, inter bretas. contraindicações vazias: verbete Bretas sem seção de contraindicações e card sem registro
+- Vitamina B2 (Riboflavina) (cão): contra vazio, inter vazio. contraindicações vazias: verbete Bretas sem seção de contraindicações e card sem registro; interações vazias: verbete Bretas sem seção de interações e card sem registro
+- Vitamina B2 (Riboflavina) (gato): contra vazio, inter vazio. contraindicações vazias: verbete Bretas sem seção de contraindicações e card sem registro; interações vazias: verbete Bretas sem seção de interações e card sem registro
+- Vitamina B6 (Piridoxina) (cão): contra vazio, inter bretas. contraindicações vazias: verbete Bretas sem seção de contraindicações e card sem registro
+- Vitamina B6 (Piridoxina) (gato): contra vazio, inter bretas. contraindicações vazias: verbete Bretas sem seção de contraindicações e card sem registro
+- Lidocaína + Prilocaína Creme (cão): contra complemento, inter complemento. Bretas traz lidocaína cloridrato isolada, sem a associação tópica com prilocaína, não aplicado
+- Lidocaína + Prilocaína Creme (gato): contra complemento, inter complemento. Bretas traz lidocaína cloridrato isolada, sem a associação tópica com prilocaína, não aplicado
+- Bupivacaína Lipossomal (cão): contra complemento, inter complemento. Bretas traz bupivacaína cloridrato, formulação diferente da lipossomal, não aplicado
+- Sirolimo (gato): contra complemento, inter vazio. interações sem verbete no Bretas e card sem informação registrada
+- Sirolimo (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Propafenona (cão): contra bretas+complemento, inter complemento. verbete Bretas sem seção de interações, mantido complemento do card
+- Pegaspargase (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Pegaspargase (gato): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Temozolomida (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Etoposídeo (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Capecitabina (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Fludarabina (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Azacitidina (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Azacitidina (gato): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Mitomicina (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Paclitaxel (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Paclitaxel (gato): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Docetaxel (cão): contra vazio, inter complemento. contraindicações sem verbete no Bretas e card sem informação registrada
+- Docetaxel (gato): contra vazio, inter complemento. contraindicações sem verbete no Bretas e card sem informação registrada
+- Oxaliplatina (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Imatinibe (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Imatinibe (gato): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Sorafenibe (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Lapatinibe (cão): contra complemento, inter vazio. interações sem verbete no Bretas e card sem informação registrada
+- Vemurafenibe (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Verdinexor (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Mecloretamina (cão): contra complemento, inter vazio. interações sem verbete no Bretas e card sem informação registrada
+- Mecloretamina (gato): contra complemento, inter vazio. interações sem verbete no Bretas e card sem informação registrada
+- Carmustina (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Romiplostim (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Eltrombopague (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Bendamustina (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Venetoclax (gato): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Bortezomibe (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Bortezomibe (gato): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Carfilzomibe (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Ixazomibe (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Talidomida (cão): contra complemento, inter vazio. interações sem verbete no Bretas e card sem informação registrada
+- Dasatinibe (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Tigilanol Tiglato (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Gilvetmabe (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Trametinibe (cão): contra vazio, inter vazio. sem verbete no Bretas e card sem informação registrada
+- Ringer Acetato (cão): contra complemento, inter complemento. Bretas traz soluções de Ringer e Ringer lactato, sem Ringer acetato, não aplicado
+- Ringer Acetato (gato): contra complemento, inter complemento. Bretas traz soluções de Ringer e Ringer lactato, sem Ringer acetato, não aplicado
+- Cloreto de Sódio 0,45% (cão): contra complemento, inter complemento. candidato Bretas é cloreto de sódio 7,5%, concentração diferente, não aplicado
+- Cloreto de Sódio 0,45% (gato): contra complemento, inter complemento. candidato Bretas é cloreto de sódio 7,5%, concentração diferente, não aplicado
+- Cloreto de Sódio 3% (cão): contra complemento, inter complemento. candidato Bretas é cloreto de sódio 7,5%, concentração diferente, não aplicado
+- Cloreto de Sódio 3% (gato): contra complemento, inter complemento. candidato Bretas é cloreto de sódio 7,5%, concentração diferente, não aplicado
+- Cloreto de Sódio 7,5% (cão): contra bretas+complemento, inter complemento. verbete Bretas sem seção de interações, mantido complemento do card
+- Dextrano 70 (cão): contra complemento, inter complemento. Bretas traz ferro dextrano, princípio diferente, não aplicado
+- Dextrano 70 (gato): contra complemento, inter complemento. Bretas traz ferro dextrano, princípio diferente, não aplicado
+- Albumina Canina (cão): contra complemento, inter complemento. Bretas traz albumina humana, não canina, não aplicado
+- Protamina (cão): contra complemento, inter complemento. verbete Bretas 5ª ed. p. 343 sem seções de contraindicações e interações, mantido complemento do card
+- Protamina (gato): contra complemento, inter complemento. verbete Bretas 5ª ed. p. 343 sem seções de contraindicações e interações, mantido complemento do card
+- Azul de Toluidina (cão): contra complemento, inter complemento. Bretas traz azul de metileno, princípio diferente, não aplicado
