@@ -460,3 +460,10 @@ assert.match(spotHTML,/elanco-para-gatos/);
 assert.match(spotHTML,/9\.230\/2006/);
 assert.doesNotMatch(spotHTML,/Peso do animal \(kg\)|Catálogo informa idade mínima de oito semanas e peso mínimo de 0,5 kg/);
 console.log("OK: bulas Puppy e SpotOn registradas, divergência de peso explícita e cálculo bloqueado.");
+
+assert.deepEqual(
+ JSON.parse(html.match(/<script id="prioridades" type="application\/json">([\s\S]*?)<\/script>/)![1]),
+ JSON.parse(readFileSync("docs/banco-medicamentos/prioridades-rotina-20261225.json","utf8")),
+ "A referência estática deve preservar integralmente as prioridades e divergências atuais."
+);
+console.log("OK: prioridades sincronizadas com a referência estática.");
