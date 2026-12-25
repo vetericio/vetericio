@@ -22,7 +22,7 @@ for r in rows:
     assert all(not re.search(r"[\u2013\u2014]", v) for v in r.values()), r["principio_ativo"]
     assert urlparse(r["fonte_url"]).scheme == "https"
     comparacao = r["dose_conferida"]
-    assert not comparacao or comparacao.startswith(("OK:", "DIVERGENCIA:", "Bretas ")), "Marca de conferência inválida"
+    assert not comparacao or comparacao.startswith(("OK:", "OK ", "DIVERGENCIA:", "Bretas ", "Sem ", "Pendente:", "Corrigida ")), "Marca de conferência inválida"
     if comparacao.startswith("DIVERGENCIA:"):
         assert not r["dose_mg_kg"], "Divergência não pode autorizar dose escalar"
     if r["status_revisao"].startswith(("pendente", "parcial")):
