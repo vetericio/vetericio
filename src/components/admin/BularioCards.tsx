@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { cardRotina, cardDocumental, catalogoRotina } from "@/lib/bulario-rotina";
 import {
   apresentacoesPorMarca,
+  buscaApresentacao,
   calculadoraDose,
   contextoDeDoseAtivo,
   especieDoCard,
@@ -157,7 +158,24 @@ function SeletorDose({
   );
 }
 
-export function BularioCard({ registro }: { registro: MedicamentoCard }) {
+function ResultadoApresentacao({registro, termo}: {registro: MedicamentoCard; termo: string}) {
+  const {encontrados, marcaSemApresentacao} = buscaApresentacao(registro, termo);
+  if (encontrados.length) return (
+    <div className="mt-2 rounded-lg border border-emerald-200 bg-emerald-50 p-2 text-xs break-words" aria-label="Apresentação localizada na referência">
+      <b>APRESENTAÇÃO LOCALIZADA NA REFERÊNCIA</b>
+      <Lista itens={encontrados}/>
+      <p className="mt-1">Confira a embalagem e a espécie. Não confirma disponibilidade ou uso clínico.</p>
+    </div>
+  );
+  if (marcaSemApresentacao) return (
+    <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs font-semibold text-amber-900" aria-label="Apresentação não localizada">
+      Nome encontrado. Apresentação pesquisada não localizada na referência; confira as apresentações abaixo.
+    </p>
+  );
+  return null;
+}
+
+export function BularioCard({ registro, termo = "" }: { registro: MedicamentoCard; termo?: string }) {
   const especial=cardRotina(registro);
   if(especial){
     const felino=registro.especie==="gato";
@@ -169,6 +187,7 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
           <span className="rounded-full px-2 py-0.5 text-xs font-bold" style={{background:felino?VINHO_SUAVE:VINHO,color:OFF_WHITE}}>{felino?"🐱 FELINO":"🐶 CANINO"}</span>
           {documental && <p className="text-xs text-muted-foreground">{especial.composicao}</p>}
         </header>
+        <ResultadoApresentacao registro={registro} termo={termo}/>
         <section className="mt-2"><Titulo texto="PARA QUE SERVE" cor={VINHO}/><p className="mt-1 text-sm leading-snug">{especial.finalidade}</p></section>
         {documental ? <div className="mt-2 grid gap-2 sm:grid-cols-2">
           <section><Titulo texto="APRESENTAÇÕES" cor={OCRE} corTexto={VINHO}/><Lista itens={especial.apresentacoes}/>{especial.registro && <p className="mt-1 text-xs">{especial.registro}</p>}</section>
@@ -190,10 +209,10 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
       </article>
     );
   }
-  return <BularioCardCompleto registro={registro}/>;
+  return <BularioCardCompleto registro={registro} termo={termo}/>;
 }
 
-function BularioCardCompleto({ registro }: { registro: MedicamentoCard }) {
+function BularioCardCompleto({ registro, termo }: { registro: MedicamentoCard; termo: string }) {
   const felino = especieDoCard(registro) === "felino";
   const selo = seloDose(registro);
   const { opcoes, alerta } = opcoesDoseContextualizadas(registro);
@@ -230,6 +249,7 @@ function BularioCardCompleto({ registro }: { registro: MedicamentoCard }) {
         </span>
         <p className="min-w-0 break-words text-xs text-muted-foreground">{registro.classe_terapeutica}</p>
       </header>
+      <ResultadoApresentacao registro={registro} termo={termo}/>
 
       <div className="mt-2 grid min-w-0 gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)_minmax(0,1fr)]">
         <div className="min-w-0 space-y-2">
@@ -442,7 +462,7 @@ export function BularioCards() {
       </div>
 
       <label className="block text-sm font-semibold">
-        Buscar por princípio ou marca
+        Buscar por princípio, marca ou apresentação
         <span className="mt-1 flex items-center gap-2 rounded-xl border bg-white px-3 focus-within:border-primary">
           <Search size={20} className="shrink-0 text-muted-foreground" />
           <input
@@ -451,7 +471,7 @@ export function BularioCards() {
               setTermo(e.target.value);
               setLimite(PAGINA);
             }}
-            placeholder="Ex.: meloxicam, Maxicam, dipirona"
+            placeholder="Ex.: meloxicam, Maxicam 0,2%"
             className="min-h-10 w-full min-w-0 text-sm outline-none"
           />
         </span>
@@ -473,6 +493,7 @@ export function BularioCards() {
             <BularioCard
               key={`${registro.principio_ativo}:${registro.especie}`}
               registro={registro}
+              termo={termo}
             />
           ))}
         </div>
