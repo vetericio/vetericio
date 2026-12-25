@@ -1,3 +1,4 @@
+import { cardRotina, cardDocumental, catalogoRotina } from "../src/lib/bulario-rotina";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
@@ -347,12 +348,20 @@ for (const r of registros) {
   } else {
     assert.equal(selecao.indicePadrao, -1);
     const markup = renderToStaticMarkup(createElement(BularioCard, { registro: r }));
+    const especial=cardRotina(r);
+    if(especial){
+      assert.ok(markup.includes("PARA QUE SERVE"));
+      assert.ok(!markup.includes('aria-label="Posologia e calculadora"') && !markup.includes("Peso do animal (kg)"));
+      if(cardDocumental(especial)) assert.ok(markup.includes("Cálculo bloqueado"));
+      else assert.ok(!markup.includes("ADMINISTRAÇÃO E DOSES DOCUMENTADAS") && !markup.includes("Dose mínima:") && !markup.includes("Dose máxima:"));
+    } else {
     const secao = markup.split('aria-label="Posologia e calculadora"')[1].split('CONTRAINDICAÇÕES')[0];
     assert.ok(secao.includes("Finalidade em revisão"), r.principio_ativo);
     if (alerta) assert.ok(!secao.includes(alerta), r.principio_ativo + ": alerta histórico bruto");
     assert.doesNotMatch(secao, /\d[\d,.]*\s*(?:mg|mcg|µg|mL|UI|g)\s*\//i, r.principio_ativo);
     for (const texto of ["Dose mínima:", "Dose máxima:", "Peso do animal (kg)", "ESCOLHA A DOSE", "Bula:"]) {
       assert.ok(!secao.includes(texto), r.principio_ativo + ": " + texto);
+    }
     }
   }
   if (selecao.mostrarSeletor) {
@@ -398,7 +407,7 @@ assert.ok(cardHtml.includes("SELECIONADA"));
 for (const r of registros) {
   const { opcoes } = opcoesDoseContextualizadas(r);
   const selecao = selecaoPorObjetivo(r, opcoes);
-  if (!selecao.mostrarSeletor || !opcoes.some(o => !contextoDeDoseAtivo(o))) continue;
+  if (cardRotina(r) || !selecao.mostrarSeletor || !opcoes.some(o => !contextoDeDoseAtivo(o))) continue;
   const markup = renderToStaticMarkup(createElement(BularioCard, { registro: r }));
   assert.equal((markup.match(/role="radio"/g) ?? []).length, opcoes.filter(contextoDeDoseAtivo).length, r.principio_ativo);
   assert.ok(!markup.includes("PENDENTE, CÁLCULO BLOQUEADO"), r.principio_ativo);

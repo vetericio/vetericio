@@ -1,3 +1,4 @@
+import { cardRotina, cardDocumental, catalogoRotina } from "../src/lib/bulario-rotina";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createElement } from "react";
@@ -371,16 +372,21 @@ console.log("OK: 62 fichas reconciliadas, uso clínico bloqueado e HTML sincroni
 const historico498=JSON.parse(readFileSync("docs/banco-medicamentos/contextos-bretas.json","utf8"));
 const pendentes498=overlay.registros.filter((r:any)=>r.alerta?.includes("Referência anterior preservada, sem URL primária individual conferida nesta revisão."));
 assert.equal(pendentes498.length,49);
+const snapshot498=JSON.parse(readFileSync("docs/banco-medicamentos/auditoria-fontes-lote-498.json","utf8"));
+assert.equal(snapshot498.sha_base_auditoria,"46971bded5cedb115adafe934ff701e71715ec93");
 let flagsPendentes=0;
 for(const r of pendentes498){
  const registro=base.find(z=>z.principio_ativo===r.principio_ativo&&z.especie===r.especie)!;
  const original=historico498.registros.find((z:any)=>z.principio_ativo===r.principio_ativo&&z.especie===r.especie);
  assert.ok(registro && original);
- assert.equal(r.fonte,original.fonte);
- flagsPendentes+=original.opcoes.filter((o:any)=>o.simulavel).length;
+ const previo=snapshot498.registros.find((z:any)=>z.principio_ativo===r.principio_ativo&&z.especie===r.especie);
+ assert.ok(previo);
+ assert.equal(r.fonte,previo.fonte_original_lote_498);
+ flagsPendentes+=previo.simulaveis_originais_lote_498;
+ assert.ok(referenciasCard(registro).some(f=>f.texto===original.fonte));
  assert.ok(r.opcoes.every((o:any)=>o.tipo==="pendente"&&!o.simulavel));
  const html=renderToStaticMarkup(createElement(BularioCard,{registro}));
- assert.ok(html.includes("Finalidade em revisão")&&!html.includes("Peso do animal (kg)"));
+ assert.ok(html.includes("PARA QUE SERVE")&&!html.includes("Peso do animal (kg)"));
  const staticRow=rows.find((z:any[])=>z[0]===r.principio_ativo&&z[1]===r.especie);
  assert.ok(staticRow && staticRow[2].length===0);
 }
@@ -410,3 +416,30 @@ for(const a of audit498.registros){
  if(a.bretas)assert.ok(referenciasCard(registro).some(f=>f.texto===a.bretas));
 }
 console.log("OK: auditoria individual das 49 fichas, fontes registradas nos cards e HTML, cálculo e uso clínico bloqueados.");
+
+// Preferência de 25/12: demais fichas somente finalidade; marcas não herdam dose de componentes.
+const catalogo=catalogoRotina(base);
+assert.equal(catalogo.length,1599);
+let informativos=0,documentais=0;
+for(const a of audit498.registros){
+ const r=base.find(z=>z.principio_ativo===a.principio_ativo&&z.especie===a.especie)!;
+ const especial=cardRotina(r)!;
+ const html=renderToStaticMarkup(createElement(BularioCard,{registro:r}));
+ assert.ok(html.includes("PARA QUE SERVE")&&!html.includes("Peso do animal (kg)")&&!html.includes("ESCOLHA A DOSE"));
+ if(cardDocumental(especial)){documentais++;assert.equal(r.principio_ativo,"Secnidazol");assert.ok(html.includes("ADMINISTRAÇÃO E DOSES DOCUMENTADAS"));}
+ else{informativos++;assert.doesNotMatch(html,/Dose mínima:|Dose máxima:|ADMINISTRAÇÃO E DOSES DOCUMENTADAS|aria-label="Posologia e calculadora"/);assert.ok(!html.includes("APRESENTAÇÃO"));}
+}
+assert.equal(informativos,47);assert.equal(documentais,2);
+for(const nome of ["Drontal Plus + Sabor","Drontal Puppy","Drontal Gatos comprimidos","Drontal Gatos SpotOn","Trissulfin SID"]){
+ const produtos=catalogo.filter(x=>x.principio_ativo===nome);
+ assert.equal(produtos.length,nome==="Trissulfin SID"?2:1);
+ for(const r of produtos){
+  const item=cardRotina(r)!;
+  assert.ok(cardDocumental(item)&&item.fontes.length&&item.calculadora==="bloqueada");
+  const html=renderToStaticMarkup(createElement(BularioCard,{registro:r}));
+  assert.ok(html.includes("ADMINISTRAÇÃO E DOSES DOCUMENTADAS")&&!html.includes("Peso do animal (kg)"));
+  if(nome==="Trissulfin SID"&&r.especie==="gato")assert.ok(!html.includes("Isosporose canina:"));
+ }
+}
+assert.ok(catalogo.filter(r=>r.principio_ativo==="Pamoato de Pirantel").every(r=>!r.nomes_comerciais.includes("Drontal")));
+console.log("OK: 47 fichas informativas, secnidazol por espécie, seis referências de produto e histórico preservado.");

@@ -1,0 +1,702 @@
+{
+  "data": "2026-12-25",
+  "informativos": [
+    {
+      "nome": "Difloxacino",
+      "especie": "cão",
+      "finalidade": "Antibacteriano quinolônico. Histórico de uso canino contra infecções cutâneas e urinárias por bactérias sensíveis.",
+      "fontes": [
+        "https://animaldrugsatfda.fda.gov/adafda/app/search/public/document/downloadFoi/2557#page=1"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Ibafloxacino",
+      "especie": "cão",
+      "finalidade": "Antibacteriano quinolônico. Formulações históricas europeias para infecções bacterianas; autorização europeia retirada.",
+      "fontes": [
+        "https://www.ema.europa.eu/en/medicines/veterinary/EPAR/ibaflin",
+        "https://www.ema.europa.eu/en/documents/all-authorised-presentations/ibaflin-epar-all-authorised-presentations_en.pdf"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Ibafloxacino",
+      "especie": "gato",
+      "finalidade": "Antibacteriano quinolônico. Formulações históricas europeias para infecções bacterianas; autorização europeia retirada.",
+      "fontes": [
+        "https://www.ema.europa.eu/en/medicines/veterinary/EPAR/ibaflin",
+        "https://www.ema.europa.eu/en/documents/all-authorised-presentations/ibaflin-epar-all-authorised-presentations_en.pdf"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Cefdinir",
+      "especie": "cão",
+      "finalidade": "Antibacteriano cefalosporínico; uso veterinário e eficácia clínica da ficha não estabelecidos.",
+      "fontes": [
+        "https://www.jstage.jst.go.jp/article/chemotherapy1953/37/Supplement2/37_Supplement2_165/_article/-char/en"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Cefdinir",
+      "especie": "gato",
+      "finalidade": "Antibacteriano cefalosporínico; uso veterinário e eficácia clínica da ficha não estabelecidos.",
+      "fontes": [
+        "https://www.jstage.jst.go.jp/article/chemotherapy1953/37/Supplement2/37_Supplement2_165/_article/-char/en"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Cefixima",
+      "especie": "cão",
+      "finalidade": "Antibacteriano cefalosporínico; pesquisado para infecções bacterianas, sem confirmação clínica do regime para esta espécie.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/7661460/",
+        "https://pubmed.ncbi.nlm.nih.gov/24271520/"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Cefixima",
+      "especie": "gato",
+      "finalidade": "Antibacteriano cefalosporínico; pesquisado para infecções bacterianas, sem confirmação clínica do regime para esta espécie.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/7661460/"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Cefotetam",
+      "especie": "cão",
+      "finalidade": "Antibacteriano do grupo das cefamicinas; evidência farmacocinética, sem posologia clínica validada.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/8239139/"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Cefotetam",
+      "especie": "gato",
+      "finalidade": "Antibacteriano do grupo das cefamicinas; evidência farmacocinética, sem posologia clínica validada.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/8239139/"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Cefoperazona",
+      "especie": "cão",
+      "finalidade": "Antibacteriano cefalosporínico; pesquisado para infecções bacterianas, evidência insuficiente para a espécie.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/12902182/"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Cefoperazona",
+      "especie": "gato",
+      "finalidade": "Antibacteriano cefalosporínico; pesquisado para infecções bacterianas, evidência insuficiente para a espécie.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/12902182/"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Roxitromicina",
+      "especie": "cão",
+      "finalidade": "Antibacteriano macrolídeo. Pesquisado em infecções bacterianas e, em cães, como associação em dermatite; patente não equivale a indicação clínica.",
+      "fontes": [
+        "https://patents.google.com/patent/US20180369263A1/en"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Roxitromicina",
+      "especie": "gato",
+      "finalidade": "Antibacteriano macrolídeo. Pesquisado em infecções bacterianas e, em cães, como associação em dermatite; patente não equivale a indicação clínica.",
+      "fontes": [
+        "https://patents.google.com/patent/US20090005326A1/en"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Tilosina",
+      "especie": "cão",
+      "finalidade": "Antibacteriano macrolídeo. Na espécie canina, estudado para diarreia recorrente responsiva à tilosina; não indicado automaticamente para diarreia.",
+      "fontes": [
+        "https://link.springer.com/article/10.1186/1751-0147-53-26",
+        "https://academic.oup.com/jvim/article/40/1/aalaf017/8429723",
+        "Bretas, 5ª ed., pp. 385-386, PDF 380-381, inspeção visual"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Tilosina",
+      "especie": "gato",
+      "finalidade": "Antibacteriano macrolídeo. Evidência canina de diarreia não estabelece tratamento em gatos.",
+      "fontes": [
+        "https://link.springer.com/article/10.1186/1751-0147-53-26",
+        "Bretas, 5ª ed., pp. 385-386, PDF 380-381, inspeção visual"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Florfenicol",
+      "especie": "cão",
+      "finalidade": "Antibacteriano anfenicol. Estudado em cães e gatos; produtos brasileiros sistêmicos consultados são de produção animal. A associação otológica canina é distinta.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/38420879/",
+        "https://pubmed.ncbi.nlm.nih.gov/17570454/",
+        "https://www.msd-saude-animal.com.br/produto/nuflor-solucao-injetavel/",
+        "Bretas, 5ª ed., pp. 201-202, PDF 197-198, inspeção visual"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Florfenicol",
+      "especie": "gato",
+      "finalidade": "Antibacteriano anfenicol. Evidência felina limitada; os produtos sistêmicos brasileiros consultados são de produção animal.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/38420879/",
+        "https://www.msd-saude-animal.com.br/produto/nuflor-solucao-injetavel/",
+        "Bretas, 5ª ed., pp. 201-202, PDF 197-198, inspeção visual"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Nitrofurantoína",
+      "especie": "cão",
+      "finalidade": "Antibacteriano urinário. Há alerta regulatório brasileiro para nitrofuranos; não utilizar esta ficha como recomendação veterinária.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/30971357/",
+        "https://www.amrvetcollective.com/assets/guidelines/ISCAID_Urinary_2019.pdf#page=6",
+        "https://www.gov.br/agricultura/pt-br/assuntos/insumos-agropecuarios/insumos-pecuarios/produtos-veterinarios/legislacao-1/instrucoes-normativas/instrucao-normativa-mapa-no-9-de-27-06-2003.pdf",
+        "Bretas, 5ª ed., pp. 300-301, PDF 296-297, inspeção visual"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Nitrofurantoína",
+      "especie": "gato",
+      "finalidade": "Antibacteriano urinário. Há alerta regulatório brasileiro para nitrofuranos; não utilizar esta ficha como recomendação veterinária.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/30971357/",
+        "https://www.amrvetcollective.com/assets/guidelines/ISCAID_Urinary_2019.pdf#page=6",
+        "https://www.gov.br/agricultura/pt-br/assuntos/insumos-agropecuarios/insumos-pecuarios/produtos-veterinarios/legislacao-1/instrucoes-normativas/instrucao-normativa-mapa-no-9-de-27-06-2003.pdf",
+        "Bretas, 5ª ed., pp. 300-301, PDF 296-297, inspeção visual"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Polimixina B",
+      "especie": "cão",
+      "finalidade": "Antibacteriano contra Gram-negativos e molécula estudada para endotoxemia. Uso sistêmico associado a risco renal e neurológico importante.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/20156699/",
+        "Bretas, 5ª ed., pp. 330-331, PDF 327-328, inspeção visual"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Polimixina B",
+      "especie": "gato",
+      "finalidade": "Antibacteriano contra Gram-negativos e molécula estudada para endotoxemia. Uso sistêmico associado a risco renal e neurológico importante.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/20156699/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC11135593/",
+        "Bretas, 5ª ed., pp. 330-331, PDF 327-328, inspeção visual"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Colistina",
+      "especie": "cão",
+      "finalidade": "Antibacteriano polimixínico para Gram-negativos; pesquisado em endotoxemia canina. Evidência limitada e risco renal.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/15720516/"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Colistina",
+      "especie": "gato",
+      "finalidade": "Antibacteriano polimixínico para Gram-negativos; pesquisado em endotoxemia canina. Evidência limitada e risco renal.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/15720516/"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Tigeciclina",
+      "especie": "gato",
+      "finalidade": "Antibacteriano glicilciclina. Há relato felino de piotórax multirresistente, não indicação de uso rotineiro.",
+      "fontes": [
+        "https://journal.ipb.ac.id/arshivetlett/article/view/29998"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Rifaximina",
+      "especie": "cão",
+      "finalidade": "Antibacteriano intestinal. Estudo canino em enteropatia crônica selecionada; não extrapolar para encefalopatia felina.",
+      "fontes": [
+        "https://link.springer.com/article/10.1186/s12917-016-0851-0",
+        "https://academic.oup.com/jvim/article/40/1/aalaf017/8429723"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Rifaximina",
+      "especie": "gato",
+      "finalidade": "Antibacteriano intestinal. Não foi localizada fonte primária para a finalidade de encefalopatia felina.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/27716258/"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Ornidazol",
+      "especie": "cão",
+      "finalidade": "Antiprotozoário e antibacteriano nitroimidazólico. Não foi confirmada indicação veterinária específica desta ficha.",
+      "fontes": [
+        "https://www.merckvetmanual.com/pharmacology/antibacterial-agents/nitroimidazoles-use-in-animals"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Ornidazol",
+      "especie": "gato",
+      "finalidade": "Antiprotozoário e antibacteriano nitroimidazólico. Não foi confirmada indicação veterinária específica desta ficha.",
+      "fontes": [
+        "https://www.merckvetmanual.com/pharmacology/antibacterial-agents/nitroimidazoles-use-in-animals"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Neomicina Oral",
+      "especie": "cão",
+      "finalidade": "Antibacteriano aminoglicosídeo. Uso oral pesquisado para bactérias sensíveis; não extrapolar o contexto equino de hiperamonemia.",
+      "fontes": [
+        "https://www.msdvetmanual.com/digestive-system/hepatic-diseases-of-small-animals/hepatic-encephalopathy-in-small-animals",
+        "Bretas, 5ª ed., p. 297, PDF 293, inspeção visual"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Neomicina Oral",
+      "especie": "gato",
+      "finalidade": "Antibacteriano aminoglicosídeo. Uso oral pesquisado para bactérias sensíveis; não extrapolar o contexto equino de hiperamonemia.",
+      "fontes": [
+        "https://www.msdvetmanual.com/digestive-system/hepatic-diseases-of-small-animals/hepatic-encephalopathy-in-small-animals",
+        "Bretas, 5ª ed., p. 297, PDF 293, inspeção visual"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Netilmicina",
+      "especie": "cão",
+      "finalidade": "Antibacteriano aminoglicosídeo pesquisado em infecções sensíveis; evidência insuficiente para o regime sistêmico desta ficha.",
+      "fontes": [
+        "https://doi.org/10.1136/vr.101070"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Netilmicina",
+      "especie": "gato",
+      "finalidade": "Antibacteriano aminoglicosídeo pesquisado em infecções sensíveis; evidência insuficiente para o regime sistêmico desta ficha.",
+      "fontes": [
+        "https://doi.org/10.1136/vr.101070"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Tobramicina Sistêmica",
+      "especie": "cão",
+      "finalidade": "Antibacteriano aminoglicosídeo; estudos farmacocinéticos e risco renal. Formulações oftálmicas ou inalatórias são diferentes.",
+      "fontes": [
+        "https://bjvm.trakia-uni.bg/Vol7No1.htm",
+        "https://pubmed.ncbi.nlm.nih.gov/7431657/"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Tobramicina Sistêmica",
+      "especie": "gato",
+      "finalidade": "Antibacteriano aminoglicosídeo; estudos farmacocinéticos e risco renal. Formulações oftálmicas ou inalatórias são diferentes.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/3395005/"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Isavuconazol",
+      "especie": "gato",
+      "finalidade": "Antifúngico triazólico. Estudos farmacocinéticos e relatos excepcionais, não demonstração de regime generalizável.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/35616184/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC9308414/"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Isavuconazol",
+      "especie": "cão",
+      "finalidade": "Antifúngico triazólico. Estudos farmacocinéticos e relatos excepcionais, não demonstração de regime generalizável.",
+      "fontes": [
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC12381570/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC12257257/"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Flucitosina",
+      "especie": "cão",
+      "finalidade": "Antifúngico pesquisado em criptococose, inclusive em associação; evidência insuficiente para posologia geral.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/8264712/"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Flucitosina",
+      "especie": "gato",
+      "finalidade": "Antifúngico pesquisado em criptococose, inclusive em associação; evidência insuficiente para posologia geral.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/23943404/"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Valaciclovir",
+      "especie": "cão",
+      "finalidade": "Antiviral contra herpesvírus. Evidência canina insuficiente e toxicidade grave documentada em gatos.",
+      "fontes": [
+        "https://www.ema.europa.eu/system/files/documents/regulatory-procedural-guideline/ema_advice_on_designation_of_antimicrobials_reserved_for_human_use_-_report_-_rev_en.pdf#page=296",
+        "https://pubmed.ncbi.nlm.nih.gov/9328668/"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Epsiprantel",
+      "especie": "cão",
+      "finalidade": "Anti-helmíntico contra cestódeos; referência oficial estrangeira, não comprovação de registro brasileiro.",
+      "fontes": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-816.html"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Epsiprantel",
+      "especie": "gato",
+      "finalidade": "Anti-helmíntico contra cestódeos; referência oficial estrangeira, não comprovação de registro brasileiro.",
+      "fontes": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-816.html"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Dietilcarbamazina",
+      "especie": "cão",
+      "finalidade": "Antiparasitário histórico para prevenção de dirofilariose canina; registro e disponibilidade brasileira não conferidos.",
+      "fontes": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-622a.html",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-623.html"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Estibogluconato de Sódio",
+      "especie": "cão",
+      "finalidade": "Antiprotozoário antimonial pesquisado para leishmaniose. Restrições ao tratamento da leishmaniose visceral canina no Brasil; não é recomendação.",
+      "fontes": [
+        "https://www.gov.br/saude/pt-br/assuntos/saude-de-a-a-z/l/leishmaniose-visceral/legislacao/portaria-interministerial-no-1426-de-11-de-julho-de-2008/view"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Sulfadimetoxina",
+      "especie": "cão",
+      "finalidade": "Antibacteriano sulfonamídico. A ficha isolada permanece apenas informativa. Consulte a ficha distinta Trissulfin SID para a associação com ormetoprim.",
+      "fontes": [
+        "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=24094a36-0c38-4af1-b9ab-b4b12f342e33",
+        "https://www.ourofinopet.com/produtos/medicamentos/trissulfin-sid/93/#page=2"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Sulfadimetoxina",
+      "especie": "gato",
+      "finalidade": "Antibacteriano sulfonamídico. A ficha isolada permanece apenas informativa. Consulte a ficha distinta Trissulfin SID para a associação com ormetoprim.",
+      "fontes": [
+        "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=24094a36-0c38-4af1-b9ab-b4b12f342e33",
+        "https://www.ourofinopet.com/produtos/medicamentos/trissulfin-sid/93/#page=2"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Febantel",
+      "especie": "cão",
+      "finalidade": "Anti-helmíntico contra nematódeos. A ficha isolada é apenas informativa. Consulte Drontal para as apresentações associadas.",
+      "fontes": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-903d.html",
+        "https://animaldrugsatfda.fda.gov/adafda/app/search/public/document/downloadFoi/526#page=1",
+        "https://vet.elanco.com/br/produtos/drontal"
+      ],
+      "modo": "informativo"
+    },
+    {
+      "nome": "Febantel",
+      "especie": "gato",
+      "finalidade": "Anti-helmíntico contra nematódeos. A ficha isolada é apenas informativa. Consulte Drontal para as apresentações associadas.",
+      "fontes": [
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol6/xhtml/CFR-2025-title21-vol6-sec520-903d.html",
+        "https://animaldrugsatfda.fda.gov/adafda/app/search/public/document/downloadFoi/526#page=1",
+        "https://vet.elanco.com/br/produtos/drontal"
+      ],
+      "modo": "informativo"
+    }
+  ],
+  "produtos": [
+    {
+      "nome": "Drontal Plus + Sabor",
+      "especie": "cão",
+      "composicao": "Praziquantel + pamoato de pirantel + febantel",
+      "finalidade": "Vermes intestinais redondos e achatados; giardíase em cães.",
+      "apresentacoes": [
+        "Comprimido para cães de 10 kg; caixa de 2 unidades.",
+        "Comprimido para cães de 35 kg; caixa de 2 unidades.",
+        "Teor individual dos ativos: bula brasileira integral ainda não conferida."
+      ],
+      "protocolos": [
+        "Verminoses: administração oral única conforme a tabela do fabricante por apresentação.",
+        "Giardíase: esquema específico diário por três dias, conforme a mesma tabela e orientação veterinária."
+      ],
+      "ressalva": "A tabela visual do fabricante é vinculada no rodapé; não interpolar faixas nem confundir massa total do comprimido com teor dos ativos. Não usar apresentação canina em gatos.",
+      "fontes": [
+        "https://meupet.elanco.com/br/nossos-produtos/drontal/drontal-caes-plus",
+        "https://vet.elanco.com/br/produtos/drontal",
+        "https://assets.elanco.com/8e0bf1c2-1ae4-001f-9257-f2be3c683fb1/763275d7-889e-4428-a9b0-0f80b74d8b13/Tabela_Drontal-01.png",
+        "https://assets.elanco.com/8e0bf1c2-1ae4-001f-9257-f2be3c683fb1/e6df5953-b477-4a0e-aa7e-d8a3750f9ffe/Tabela_Drontal-02.png"
+      ],
+      "contraindicacoes": [
+        "A página de produto informa idade mínima de três semanas; a FAQ diverge. Confirmar a bula integral antes de utilizar em filhotes."
+      ],
+      "interacoes": [
+        "Interações específicas aguardam bula brasileira integral."
+      ],
+      "registro": null,
+      "existente": false,
+      "modo": "documental",
+      "calculadora": "bloqueada"
+    },
+    {
+      "nome": "Drontal Puppy",
+      "especie": "cão",
+      "composicao": "Pamoato de pirantel + febantel",
+      "finalidade": "Vermes intestinais redondos e giardíase em filhotes caninos.",
+      "apresentacoes": [
+        "Suspensão oral, frasco de 20 mL com seringa.",
+        "Teor dos ativos não confirmado em bula brasileira integral."
+      ],
+      "protocolos": [
+        "Verminoses: catálogo do fabricante registra administração oral única de 1 mL/kg.",
+        "Giardíase: consultar o regime próprio da bula, não inferir frequência da vermifugação."
+      ],
+      "ressalva": "Regime de produto informado pelo fabricante, não dose isolada de febantel ou pirantel. Não usar em gatos. Bula integral e licença específicas pendentes.",
+      "fontes": [
+        "https://meupet.elanco.com/br/nossos-produtos/drontal/drontal-caes-puppy",
+        "https://vet.elanco.com/br/produtos/drontal"
+      ],
+      "contraindicacoes": [
+        "Catálogo informa filhotes a partir de 15 dias."
+      ],
+      "interacoes": [
+        "Interações específicas aguardam bula brasileira integral."
+      ],
+      "registro": null,
+      "existente": false,
+      "modo": "documental",
+      "calculadora": "bloqueada"
+    },
+    {
+      "nome": "Drontal Gatos comprimidos",
+      "especie": "gato",
+      "composicao": "Praziquantel + pamoato de pirantel",
+      "finalidade": "Vermes intestinais redondos e achatados em gatos.",
+      "apresentacoes": [
+        "Apresentação para 4 kg, caixa de 4 comprimidos.",
+        "Massa total informada na embalagem: 339 mg por comprimido; teor de cada ativo não confirmado."
+      ],
+      "protocolos": [
+        "Verminoses: administração oral única. A embalagem informa um comprimido para 4 kg, consultar a tabela integral para outras faixas."
+      ],
+      "ressalva": "Não calcular por massa total do comprimido, não aplicar a dose de Drontal Plus ou Puppy em gatos. Outras apresentações dependem de bula brasileira.",
+      "fontes": [
+        "https://meupet.elanco.com/br/nossos-produtos/drontal/drontal-gatos-comprimidos",
+        "https://vet.elanco.com/br/produtos/drontal",
+        "https://assets.elanco.com/8e0bf1c2-1ae4-001f-9257-f2be3c683fb1/3ffe0939-b775-42e8-99a0-acc474ad0709/BR_PET_Drontal_Gatos_Comprimidos_420_420%20%282%29.png"
+      ],
+      "contraindicacoes": [
+        "Catálogo informa peso mínimo de 1 kg; idade mínima diverge entre páginas, confirmar bula."
+      ],
+      "interacoes": [
+        "Interações específicas aguardam bula brasileira integral."
+      ],
+      "registro": null,
+      "existente": false,
+      "modo": "documental",
+      "calculadora": "bloqueada"
+    },
+    {
+      "nome": "Drontal Gatos SpotOn",
+      "especie": "gato",
+      "composicao": "Praziquantel + emodepsida",
+      "finalidade": "Vermes intestinais redondos e achatados em gatos.",
+      "apresentacoes": [
+        "Solução tópica em pipeta, apresentação de 1,12 mL no catálogo.",
+        "Outros volumes e teores individuais dependem de bula brasileira."
+      ],
+      "protocolos": [
+        "Aplicação tópica prevista no catálogo; dose por faixa de peso não conferida na bula integral."
+      ],
+      "ressalva": "Não fracionar pipetas nem inferir concentração. Não confundir com Drontal comprimidos.",
+      "fontes": [
+        "https://meupet.elanco.com/br/nossos-produtos/drontal/drontal-gatos-spoton",
+        "https://vet.elanco.com/br/produtos/drontal"
+      ],
+      "contraindicacoes": [
+        "Catálogo informa idade mínima de oito semanas e peso mínimo de 0,5 kg."
+      ],
+      "interacoes": [
+        "Interações específicas aguardam bula brasileira integral."
+      ],
+      "registro": null,
+      "existente": false,
+      "modo": "documental",
+      "calculadora": "bloqueada"
+    },
+    {
+      "nome": "Trissulfin SID",
+      "especie": "cão",
+      "composicao": "Sulfadimetoxina + ormetoprim",
+      "finalidade": "Infecções bacterianas sensíveis respiratórias, urinárias, entéricas, prostáticas, otológicas e cutâneas; isosporose exclusivamente canina.",
+      "apresentacoes": [
+        "400 mg de massa total: 115 mg de sulfadimetoxina + 23 mg de ormetoprim.",
+        "1600 mg de massa total: 460 mg de sulfadimetoxina + 92 mg de ormetoprim."
+      ],
+      "protocolos": [
+        "Infecções bacterianas: VO a cada 24 h; ataque no primeiro dia e manutenção subsequente. Apresentação 400 mg: tabela de 2 comprimidos/5 kg no ataque e 1/5 kg na manutenção. Apresentação 1600 mg: 2 comprimidos/20 kg no ataque e 1/20 kg na manutenção.",
+        "Isosporose canina: VO a cada 24 h; tabela da bula 400 mg: 1 comprimido/2 kg; 1600 mg: 1 comprimido/8 kg."
+      ],
+      "ressalva": "As quantidades 400/1600 mg são massa total do comprimido, não soma dos ativos. Regimes e duração dependem da finalidade e bula. Não usar regra do monofármaco Albon ou Primor.",
+      "fontes": [
+        "https://www.ourofinopet.com/produtos/medicamentos/trissulfin-sid/93/#page=1",
+        "https://www.ourofinopet.com/produtos/medicamentos/trissulfin-sid/93/#page=2",
+        "https://www.ourofinopet.com/produtos/medicamentos/trissulfin-sid/93/#page=3",
+        "https://www.ourofinopet.com/produtos/medicamentos/trissulfin-sid/93/#page=4"
+      ],
+      "contraindicacoes": [
+        "Hipersensibilidade aos componentes, alterações hematológicas, tireoidianas ou doença renal/hepática grave. Cautela em Pinscher e Dobermann. Gestação/lactação sem estudo."
+      ],
+      "interacoes": [
+        "Antiácidos podem reduzir absorção; anestésicos derivados do PABA e ácido fólico podem antagonizar ação; interações com varfarina, metenamina, dapsona, etodolaco, metotrexato, pirimetamina e ciclosporina."
+      ],
+      "registro": "SP 000005-1.000014 de 11/12/2014, declarado na bula, vigência pendente.",
+      "existente": false,
+      "modo": "documental",
+      "calculadora": "bloqueada"
+    },
+    {
+      "nome": "Trissulfin SID",
+      "especie": "gato",
+      "composicao": "Sulfadimetoxina + ormetoprim",
+      "finalidade": "Infecções bacterianas sensíveis: enterocolite, bronquite, pneumonia e pielonefrite. Não há indicação felina de isosporose na bula consultada.",
+      "apresentacoes": [
+        "400 mg de massa total: 115 mg de sulfadimetoxina + 23 mg de ormetoprim. A apresentação maior é destinada a cães de grande porte na tabela."
+      ],
+      "protocolos": [
+        "Infecções bacterianas: VO a cada 24 h; apresentação 400 mg, tabela de 2 comprimidos/5 kg no ataque e 1 comprimido/5 kg na manutenção."
+      ],
+      "ressalva": "A massa total do comprimido não equivale à soma dos ativos. Regime/duração dependem da indicação e da bula. Não extrapolar esquema de isosporose canina.",
+      "fontes": [
+        "https://www.ourofinopet.com/produtos/medicamentos/trissulfin-sid/93/#page=1",
+        "https://www.ourofinopet.com/produtos/medicamentos/trissulfin-sid/93/#page=2",
+        "https://www.ourofinopet.com/produtos/medicamentos/trissulfin-sid/93/#page=3",
+        "https://www.ourofinopet.com/produtos/medicamentos/trissulfin-sid/93/#page=4"
+      ],
+      "contraindicacoes": [
+        "Hipersensibilidade, alterações hematológicas, tireoidianas ou doença renal/hepática grave. Gestação/lactação sem estudo."
+      ],
+      "interacoes": [
+        "Interações com antiácidos, derivados do PABA, ácido fólico, varfarina, metenamina, dapsona, etodolaco, metotrexato, pirimetamina e ciclosporina."
+      ],
+      "registro": "SP 000005-1.000014 de 11/12/2014, declarado na bula, vigência pendente.",
+      "existente": false,
+      "modo": "documental",
+      "calculadora": "bloqueada"
+    },
+    {
+      "nome": "Secnidazol",
+      "especie": "cão",
+      "composicao": "Secnidazol",
+      "finalidade": "Giardíase canina; evidência de estudo retrospectivo em abrigo, uso fora da bula humana.",
+      "apresentacoes": [
+        "Comprimido humano revestido de 1 g.",
+        "Suspensão oral humana de 30 mg/mL (documento de fornecimento público de 2026)."
+      ],
+      "protocolos": [
+        "Estudo de abrigo: cães desmamados acima de dez semanas e adultos receberam dose oral única de 30 mg/kg.",
+        "Filhotes abaixo de dez semanas receberam o mesmo valor em duas administrações separadas por duas semanas, no estudo."
+      ],
+      "ressalva": "Referência de pesquisa específica, não bula veterinária MAPA. Não generalizar para qualquer paciente, não habilitar calculadora clínica nem fracionamento automático do comprimido.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/31499401/",
+        "https://www.ems.com.br/medicamentos/secnaxidol/",
+        "https://prefeitura.sp.gov.br/documents/d/saude/ata21826-pdf#page=1"
+      ],
+      "contraindicacoes": [
+        "Contraindicações veterinárias completas não estabelecidas nas fontes consultadas."
+      ],
+      "interacoes": [
+        "Interações veterinárias completas não estabelecidas nas fontes consultadas."
+      ],
+      "registro": null,
+      "existente": true,
+      "modo": "documental",
+      "calculadora": "bloqueada"
+    },
+    {
+      "nome": "Secnidazol",
+      "especie": "gato",
+      "composicao": "Secnidazol",
+      "finalidade": "Giardíase em gatos naturalmente infectados, estudada fora da bula humana.",
+      "apresentacoes": [
+        "Comprimido humano revestido de 1 g.",
+        "Suspensão oral humana de 30 mg/mL (documento de fornecimento público de 2026)."
+      ],
+      "protocolos": [
+        "Estudo de 2011: administração oral única estudada de 30 mg/kg em gatos naturalmente infectados."
+      ],
+      "ressalva": "Estudo pequeno; um gato apresentou alteração de enzimas hepáticas. Não é indicação de bula veterinária MAPA; não habilitar cálculo clínico ou fracionamento automático.",
+      "fontes": [
+        "https://pubmed.ncbi.nlm.nih.gov/21763779/",
+        "https://www.sciencedirect.com/science/article/abs/pii/S138357691100095X",
+        "https://www.ems.com.br/medicamentos/secnaxidol/",
+        "https://prefeitura.sp.gov.br/documents/d/saude/ata21826-pdf#page=1"
+      ],
+      "contraindicacoes": [
+        "Contraindicações veterinárias completas não estabelecidas nas fontes consultadas."
+      ],
+      "interacoes": [
+        "Interações veterinárias completas não estabelecidas nas fontes consultadas."
+      ],
+      "registro": null,
+      "existente": true,
+      "modo": "documental",
+      "calculadora": "bloqueada"
+    }
+  ]
+}

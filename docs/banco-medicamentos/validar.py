@@ -22,7 +22,11 @@ for r in rows:
     assert all(not re.search(r"[\u2013\u2014]", v) for v in r.values()), r["principio_ativo"]
     assert urlparse(r["fonte_url"]).scheme == "https"
     comparacao = r["dose_conferida"]
-    assert not comparacao or comparacao.startswith(("OK:", "DIVERGENCIA:", "Bretas ")), "Marca de conferência inválida"
+    # Notas documentais do lote #499 não equivalem à aprovação de uma dose.
+    pendencia_documental = comparacao.startswith(("OK alternativa:", "Sem dose felina.", "Sem dose felina conferida.", "Pendente:", "Sem fonte na entrada", "Corrigida unidade para ", "Corrigida dose perigosa da entrada.", "OK dose do estudo felino mantida,"))
+    assert not comparacao or comparacao.startswith(("OK:", "DIVERGENCIA:", "Bretas ")) or pendencia_documental, "Marca de conferência inválida"
+    if pendencia_documental:
+        assert r["status_revisao"] == "pendente_fonte_oficial" and not r["dose_mg_kg"] and r["uso_clinico"] == "bloqueado", "Nota documental não pode autorizar dose"
     if comparacao.startswith("DIVERGENCIA:"):
         assert not r["dose_mg_kg"], "Divergência não pode autorizar dose escalar"
     if r["status_revisao"].startswith(("pendente", "parcial")):

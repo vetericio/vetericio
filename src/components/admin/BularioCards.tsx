@@ -1,6 +1,7 @@
 import { ChevronDown, Search } from "lucide-react";
 import { evidenciasApresentacoes } from "@/lib/bulario-apresentacoes-oficiais";
 import { useEffect, useMemo, useState } from "react";
+import { cardRotina, cardDocumental, catalogoRotina } from "@/lib/bulario-rotina";
 import {
   apresentacoesPorMarca,
   calculadoraDose,
@@ -157,6 +158,42 @@ function SeletorDose({
 }
 
 export function BularioCard({ registro }: { registro: MedicamentoCard }) {
+  const especial=cardRotina(registro);
+  if(especial){
+    const felino=registro.especie==="gato";
+    const documental=cardDocumental(especial);
+    return (
+      <article aria-label={`Card de ${registro.principio_ativo}, ${felino?"felino":"canino"}`} className="min-w-0 rounded-xl border bg-white p-3 shadow-sm" style={{borderColor:"#e5dccb"}}>
+        <header className="flex flex-wrap items-center gap-2 border-b border-[#e5dccb] pb-1.5">
+          <h3 className="text-lg font-extrabold break-words">{especial.nome}</h3>
+          <span className="rounded-full px-2 py-0.5 text-xs font-bold" style={{background:felino?VINHO_SUAVE:VINHO,color:OFF_WHITE}}>{felino?"🐱 FELINO":"🐶 CANINO"}</span>
+          {documental && <p className="text-xs text-muted-foreground">{especial.composicao}</p>}
+        </header>
+        <section className="mt-2"><Titulo texto="PARA QUE SERVE" cor={VINHO}/><p className="mt-1 text-sm leading-snug">{especial.finalidade}</p></section>
+        {documental ? <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          <section><Titulo texto="APRESENTAÇÕES" cor={OCRE} corTexto={VINHO}/><Lista itens={especial.apresentacoes}/>{especial.registro && <p className="mt-1 text-xs">{especial.registro}</p>}</section>
+          <section aria-label="Posologia documental" className="rounded-lg p-2" style={{background:BEGE,color:VINHO}}>
+            <b className="text-xs">ADMINISTRAÇÃO E DOSES DOCUMENTADAS</b><Lista itens={especial.protocolos}/>
+            <p className="mt-1 text-xs font-bold">Cálculo bloqueado. Referência documental, não prescrição.</p>
+          </section>
+          <section className="rounded-lg bg-red-50 p-2 text-xs"><b>CONTRAINDICAÇÕES E PRECAUÇÕES</b><Lista itens={especial.contraindicacoes}/></section>
+          <section className="rounded-lg bg-amber-50 p-2 text-xs"><b>INTERAÇÕES</b><Lista itens={especial.interacoes}/></section>
+          <p className="sm:col-span-2 text-xs font-semibold text-amber-900">{especial.ressalva}</p>
+        </div> : <p className="mt-2 rounded bg-amber-50 p-1.5 text-xs font-semibold text-amber-900">Finalidade em revisão clínica. Ficha informativa, sem dose ou calculadora.</p>}
+        <footer className="mt-2 border-t border-[#e5dccb] pt-1.5 text-xs text-muted-foreground">
+          <details aria-label="Fontes registradas" className="group">
+            <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1.5 font-bold [&::-webkit-details-marker]:hidden"><ChevronDown aria-hidden="true" className="size-4 shrink-0 transition-transform group-open:rotate-180"/>Fontes ({especial.fontes.length})</summary>
+            <ul className="space-y-1 break-words" style={{overflowWrap:"anywhere"}}>{especial.fontes.map(fonte=><li key={fonte}>{fonte.startsWith("https://")?<a href={fonte} target="_blank" rel="noopener noreferrer" className="underline">{fonte}</a>:fonte}</li>)}</ul>
+            <p className="mt-1">Uso clínico bloqueado até revisão do médico-veterinário responsável.</p>
+          </details>
+        </footer>
+      </article>
+    );
+  }
+  return <BularioCardCompleto registro={registro}/>;
+}
+
+function BularioCardCompleto({ registro }: { registro: MedicamentoCard }) {
   const felino = especieDoCard(registro) === "felino";
   const selo = seloDose(registro);
   const { opcoes, alerta } = opcoesDoseContextualizadas(registro);
@@ -345,7 +382,7 @@ export function BularioCards() {
   useEffect(() => {
     let ativo = true;
     import("@/lib/bulario-medicamentos.json").then((modulo) => {
-      if (ativo) setRegistros(modulo.default as MedicamentoCard[]);
+      if (ativo) setRegistros(catalogoRotina(modulo.default as MedicamentoCard[]));
     });
     return () => {
       ativo = false;

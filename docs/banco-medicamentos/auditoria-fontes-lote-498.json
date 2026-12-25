@@ -20,7 +20,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "MSD Veterinary Manual, tabela de quinolonas",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Ibafloxacino",
@@ -33,7 +35,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "EMA e Comissão Europeia, resumo das características do Ibaflin",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Ibafloxacino",
@@ -46,7 +50,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "EMA e Comissão Europeia, resumo das características do Ibaflin",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Cefdinir",
@@ -58,7 +64,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Compilação citando Papich, Handbook of Veterinary Drugs",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Cefdinir",
@@ -70,7 +78,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Compilação citando Papich, Handbook of Veterinary Drugs",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Cefixima",
@@ -83,7 +93,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "VetSheet, compilação de doses veterinárias",
+      "simulaveis_originais_lote_498": 2
     },
     {
       "principio_ativo": "Cefixima",
@@ -95,7 +107,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "VetSheet, compilação de doses veterinárias",
+      "simulaveis_originais_lote_498": 2
     },
     {
       "principio_ativo": "Cefotetam",
@@ -107,7 +121,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "VetSheet, compilação citando Papich",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Cefotetam",
@@ -119,7 +135,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "VetSheet, compilação citando Papich",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Cefoperazona",
@@ -131,7 +149,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Tabela veterinária de doses, fonte secundária",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Cefoperazona",
@@ -143,7 +163,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Tabela veterinária de doses, fonte secundária",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Roxitromicina",
@@ -155,7 +177,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Patente US 11,045,486, dermatite atópica em cães",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Roxitromicina",
@@ -167,7 +191,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Patente US 20090005326, roxitromicina em gatos",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Tilosina",
@@ -180,7 +206,9 @@
       ],
       "bretas": "Bretas, 5ª ed., pp. 385-386, PDF 380-381, inspeção visual",
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "MSD Veterinary Manual, tabela de macrolídeos",
+      "simulaveis_originais_lote_498": 2
     },
     {
       "principio_ativo": "Tilosina",
@@ -192,7 +220,9 @@
       ],
       "bretas": "Bretas, 5ª ed., pp. 385-386, PDF 380-381, inspeção visual",
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "MSD Veterinary Manual, tabela de macrolídeos",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Florfenicol",
@@ -206,7 +236,9 @@
       ],
       "bretas": "Bretas, 5ª ed., pp. 201-202, PDF 197-198, inspeção visual",
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "PubMed, estudo de dose oral única em cães com infecção urinária, 2024",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Florfenicol",
@@ -219,7 +251,9 @@
       ],
       "bretas": "Bretas, 5ª ed., pp. 201-202, PDF 197-198, inspeção visual",
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Compilação veterinária de dose felina, apresentação DailyMed e FDA",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Nitrofurantoína",
@@ -233,7 +267,9 @@
       ],
       "bretas": "Bretas, 5ª ed., pp. 300-301, PDF 296-297, inspeção visual",
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Diretriz ISCAID de infecção do trato urinário",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Nitrofurantoína",
@@ -247,7 +283,9 @@
       ],
       "bretas": "Bretas, 5ª ed., pp. 300-301, PDF 296-297, inspeção visual",
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Diretriz ISCAID de infecção do trato urinário",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Polimixina B",
@@ -259,7 +297,9 @@
       ],
       "bretas": "Bretas, 5ª ed., pp. 330-331, PDF 327-328, inspeção visual",
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Compilação veterinária Vetscraft, polimixina B",
+      "simulaveis_originais_lote_498": 2
     },
     {
       "principio_ativo": "Polimixina B",
@@ -272,7 +312,9 @@
       ],
       "bretas": "Bretas, 5ª ed., pp. 330-331, PDF 327-328, inspeção visual",
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Compilação veterinária Vetscraft, polimixina B",
+      "simulaveis_originais_lote_498": 2
     },
     {
       "principio_ativo": "Colistina",
@@ -284,7 +326,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "PubMed, efeito antiendotoxina da colistina em cães",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Colistina",
@@ -296,7 +340,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Página comercial de suspensão oral amoxicilina e colistina",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Tigeciclina",
@@ -308,7 +354,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Relato de caso felino, piotórax por Acinetobacter baumannii multirresistente",
+      "simulaveis_originais_lote_498": 2
     },
     {
       "principio_ativo": "Rifaximina",
@@ -321,7 +369,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "MSD Veterinary Manual, encefalopatia hepática em pequenos animais",
+      "simulaveis_originais_lote_498": 2
     },
     {
       "principio_ativo": "Rifaximina",
@@ -333,7 +383,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "MSD Veterinary Manual, encefalopatia hepática em pequenos animais",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Secnidazol",
@@ -345,7 +397,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Estudo em cães de abrigo com giardíase",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Secnidazol",
@@ -358,7 +412,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "PubMed, estudo em gatos com giardíase",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Ornidazol",
@@ -370,7 +426,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Produto veterinário, ornidazol solução injetável 50 mg/mL",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Ornidazol",
@@ -382,7 +440,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "PetCare.AI, compilação secundária",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Neomicina Oral",
@@ -394,7 +454,9 @@
       ],
       "bretas": "Bretas, 5ª ed., p. 297, PDF 293, inspeção visual",
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Compilação veterinária Vetscraft, neomicina",
+      "simulaveis_originais_lote_498": 2
     },
     {
       "principio_ativo": "Neomicina Oral",
@@ -406,7 +468,9 @@
       ],
       "bretas": "Bretas, 5ª ed., p. 297, PDF 293, inspeção visual",
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Compilação veterinária Vetscraft, neomicina",
+      "simulaveis_originais_lote_498": 2
     },
     {
       "principio_ativo": "Netilmicina",
@@ -418,7 +482,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Diretriz de antibióticos para pioderma, Veterinary Record 2013, PMC",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Netilmicina",
@@ -430,7 +496,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Diretriz de antibióticos para pioderma, Veterinary Record 2013, PMC",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Tobramicina Sistêmica",
@@ -443,7 +511,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Artigo veterinário citando Plumb, 9ª edição, prevenção de lesão renal por aminoglicosídeos",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Tobramicina Sistêmica",
@@ -455,7 +525,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Artigo veterinário citando Plumb, 9ª edição, prevenção de lesão renal por aminoglicosídeos",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Isavuconazol",
@@ -468,7 +540,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Revisão JFMS 2024, antifúngicos em gatos, PMC",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Isavuconazol",
@@ -481,7 +555,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "Relato de caso canino, prototecose disseminada, PMC",
+      "simulaveis_originais_lote_498": 2
     },
     {
       "principio_ativo": "Flucitosina",
@@ -493,7 +569,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "MSD Veterinary Manual, fluoropirimidinas em animais",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Flucitosina",
@@ -505,7 +583,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "MSD Veterinary Manual, fluoropirimidinas em animais",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Valaciclovir",
@@ -518,7 +598,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "MSD Veterinary Manual, tabela de antivirais, apresentações e contraindicação felina",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Epsiprantel",
@@ -530,7 +612,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "FDA 21 CFR",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Epsiprantel",
@@ -542,7 +626,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "FDA 21 CFR",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Dietilcarbamazina",
@@ -555,7 +641,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "FDA 21 CFR",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Estibogluconato de Sódio",
@@ -567,7 +655,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "MSD Veterinary Manual",
+      "simulaveis_originais_lote_498": 1
     },
     {
       "principio_ativo": "Sulfadimetoxina",
@@ -580,7 +670,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "FDA DailyMed",
+      "simulaveis_originais_lote_498": 2
     },
     {
       "principio_ativo": "Sulfadimetoxina",
@@ -593,7 +685,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "FDA DailyMed",
+      "simulaveis_originais_lote_498": 2
     },
     {
       "principio_ativo": "Febantel",
@@ -607,7 +701,9 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "FDA 21 CFR",
+      "simulaveis_originais_lote_498": 2
     },
     {
       "principio_ativo": "Febantel",
@@ -621,7 +717,10 @@
       ],
       "bretas": null,
       "uso_clinico": "bloqueado",
-      "calculadora": "bloqueada"
+      "calculadora": "bloqueada",
+      "fonte_original_lote_498": "FDA 21 CFR",
+      "simulaveis_originais_lote_498": 2
     }
-  ]
+  ],
+  "sha_base_auditoria": "46971bded5cedb115adafe934ff701e71715ec93"
 }
