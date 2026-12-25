@@ -467,3 +467,24 @@ assert.deepEqual(
  "A referência estática deve preservar integralmente as prioridades e divergências atuais."
 );
 console.log("OK: prioridades sincronizadas com a referência estática.");
+
+// Lote 9: indicação, fase e formulação, sem doses novas ou cálculos clínicos.
+const lote9=JSON.parse(readFileSync("docs/banco-medicamentos/revisao-contextual-lote-9.json","utf8"));
+assert.equal(lote9.registros.length,16);
+assert.equal(lote9.registros.reduce((s:number,r:any)=>s+r.flags_bloqueadas,0),28);
+for(const item of lote9.registros){
+ const c=base.find(r=>r.principio_ativo===item.principio_ativo&&r.especie===item.especie)!;
+ const r=overlay.registros.find((r:any)=>r.principio_ativo===item.principio_ativo&&r.especie===item.especie);
+ assert.ok(c&&r);
+ assert.equal(c.uso_clinico,"bloqueado");
+ assert.ok(r.opcoes.every((o:any)=>!o.simulavel));
+ assert.ok(opcoesDoseContextualizadas(c).opcoes.every(o=>!o.simulavel));
+ for(const url of item.fontes_publicas)assert.ok(referenciasCard(c).some(f=>f.texto===url),url);
+ const row=rows.find((x:any[])=>x[0]===item.principio_ativo&&x[1]===item.especie);
+ assert.ok(row);
+ assert.ok(row[2].every((o:any[])=>!o[1].includes("SIMULÁVEL")));
+ assert.ok(!renderToStaticMarkup(createElement(BularioCard,{registro:c})).includes("Peso do animal (kg)"));
+ if(item.principio_ativo==="Hidrocortisona")assert.ok(r.opcoes.every((o:any)=>!o.viaFrequenciaTexto.includes("dose única")));
+ if(item.principio_ativo==="Mitotano")assert.ok(r.opcoes.some((o:any)=>o.contexto==="Antineoplásico"&&o.tipo==="pendente"));
+}
+console.log("OK: lote 9, 16 fichas e 28 opções bloqueadas; fonte por alteração.");
