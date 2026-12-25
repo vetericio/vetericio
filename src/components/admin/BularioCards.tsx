@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   apresentacoesPorMarca,
   calculadoraDose,
+  contextoDeDoseAtivo,
   especieDoCard,
   filtrarCards,
   haDivergenciaDose,
@@ -119,6 +120,7 @@ function SeletorDose({
       <p className="text-xs font-extrabold tracking-wide">ESCOLHA A DOSE</p>
       <div className="mt-1 grid gap-1" role="radiogroup" aria-label={`Escolha a dose de ${registro.principio_ativo}`}>
         {opcoes.map((opcao, indice) => {
+          if (!contextoDeDoseAtivo(opcao)) return null;
           const ativa = indice === selecionada;
           // Preserve unidades inteiras, inclusive taxas e unidades por animal.
           const faixa = opcao.doseMinima === opcao.doseMaxima
@@ -160,7 +162,8 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
   const { opcoes, alerta } = opcoesDoseContextualizadas(registro);
   const selecao = selecaoPorObjetivo(registro, opcoes);
   const [selecionada, setSelecionada] = useState<number>(selecao.indicePadrao);
-  const opcao = opcoes[selecionada] ?? opcoes[selecao.indicePadrao];
+  const candidata = opcoes[selecionada];
+  const opcao = candidata && contextoDeDoseAtivo(candidata) ? candidata : opcoes[selecao.indicePadrao];
   // Só comparar referências quando existe a mesma finalidade e contexto conferidos.
   // Opções históricas sem finalidade não provam divergência clínica.
   const grupos = new Map<string, OpcaoContextualizada[]>();
@@ -252,22 +255,19 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
               {opcao.tipo === "protocolo" ? <p className="mt-1 text-sm font-extrabold">PROTOCOLO</p> : null}
               {opcao.nota && <p className="mt-1 text-xs font-semibold break-words">{opcao.nota}</p>}
               {divergencia && <p className="mt-0.5 text-xs font-semibold break-words">Fonte: {opcao.fonte}</p>}
-            </> : null}
-            {registro.posologia_bula ? (
-              <p className="mt-1 text-xs font-semibold break-words">Bula: {registro.posologia_bula}</p>
-            ) : null}
+            </> : <p className="mt-1 text-sm font-bold">Finalidade em revisão. Nenhuma dose disponível para este contexto.</p>}
           </div>
           {opcao && podeSimular ? <Calculadora key={`${selecionada}:${registro.especie}`} registro={registro} opcao={opcao} /> :
             <div className="min-w-0 rounded-lg bg-white/70 p-2 text-left">
               <p className="text-xs font-extrabold">CALCULADORA</p>
-              <p className="mt-1 text-xs font-semibold">{opcao?.tipo === "limite" ? "Cálculo bloqueado: limite, não é dose." : opcao?.tipo === "protocolo" ? "Cálculo bloqueado: protocolo." : opcao?.tipo === "pendente" ? "Cálculo bloqueado: finalidade pendente de conferência." : "Cálculo bloqueado nesta dose."}</p>
+              <p className="mt-1 text-xs font-semibold">{opcao?.tipo === "limite" ? "Cálculo bloqueado: limite, não é dose." : opcao?.tipo === "protocolo" ? "Cálculo bloqueado: protocolo." : !opcao ? "Cálculo bloqueado: finalidade pendente de conferência." : "Cálculo bloqueado nesta dose."}</p>
             </div>}
-          {alerta && <p className="col-span-full rounded-md bg-amber-50 p-2 text-xs font-semibold text-amber-900">{alerta}</p>}
-          {!selecao.mostrarSeletor && opcoes.some((o, i) => i !== selecionada && o.tipo !== "pendente") ? (
+          {alerta && <p className="col-span-full rounded-md bg-amber-50 p-2 text-xs font-semibold text-amber-900">{opcao ? alerta : "Dados históricos preservados para auditoria. Consulte as fontes registradas para conferência."}</p>}
+          {!selecao.mostrarSeletor && opcoes.some((o, i) => i !== selecionada && contextoDeDoseAtivo(o)) ? (
             <section aria-label="Outras informações posológicas" className="col-span-full rounded-md bg-white/60 p-2 text-xs">
               <p className="font-extrabold">OUTRAS INFORMAÇÕES POSOLÓGICAS</p>
               <ul className="mt-1 space-y-1">
-                {opcoes.map((o, i) => i === selecionada || o.tipo === "pendente" ? null : (
+                {opcoes.map((o, i) => i === selecionada || !contextoDeDoseAtivo(o) ? null : (
                   <li key={i} className="rounded border border-[#e5dccb] p-1.5 break-words">
                     <b>{o.contexto}</b>: {o.doseMinima === o.doseMaxima ? o.doseMinima : `${o.doseMinima} a ${o.doseMaxima}`}. {o.viaFrequenciaTexto}.
                     {o.tipo === "limite" ? " LIMITE, NÃO É DOSE." : o.tipo === "protocolo" ? " PROTOCOLO, CÁLCULO BLOQUEADO." : " Outra opção não selecionada."}
