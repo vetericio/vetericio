@@ -1,5 +1,5 @@
 {
-  "data": "2026-12-24",
+  "data": "2026-12-25",
   "base": {
     "total": 657,
     "pendente": 346,
@@ -623,6 +623,268 @@
       "marcas_historicas_substituidas": [
         "Petpril"
       ]
+    },
+    {
+      "principio_ativo": "Doxiciclina",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Doxifin Tabs 50 mg",
+      "apresentacao": "comprimido palatável de doxiciclina base 50 mg",
+      "fonte_url": "https://www.ourofinopet.com/produtos/medicamentos/doxifin-tabs/16/#page=1",
+      "registro_declarado": "SP 000005-1.000021, 22/12/2014",
+      "nota": "Tabela da bula diferencia espécies e faixas; verificar peso e embalagem. As formas de 100 e 200 mg estão documentadas para cães.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Doxifin"
+      ],
+      "fonte_complementar_url": "https://www.ourofinopet.com/produtos/medicamentos/doxifin-tabs/16/#page=3",
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Doxiciclina",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Doxifin Tabs 100 mg",
+      "apresentacao": "comprimido palatável de doxiciclina base 100 mg",
+      "fonte_url": "https://www.ourofinopet.com/produtos/medicamentos/doxifin-tabs/16/#page=1",
+      "registro_declarado": "SP 000005-1.000021, 22/12/2014",
+      "nota": "Tabela da bula diferencia espécies e faixas; verificar peso e embalagem. As formas de 100 e 200 mg estão documentadas para cães.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Doxifin"
+      ],
+      "fonte_complementar_url": "https://www.ourofinopet.com/produtos/medicamentos/doxifin-tabs/16/#page=3",
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Doxiciclina",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Doxifin Tabs 200 mg",
+      "apresentacao": "comprimido palatável de doxiciclina base 200 mg",
+      "fonte_url": "https://www.ourofinopet.com/produtos/medicamentos/doxifin-tabs/16/#page=1",
+      "registro_declarado": "SP 000005-1.000021, 22/12/2014",
+      "nota": "Tabela da bula diferencia espécies e faixas; verificar peso e embalagem. As formas de 100 e 200 mg estão documentadas para cães.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Doxifin"
+      ],
+      "fonte_complementar_url": "https://www.ourofinopet.com/produtos/medicamentos/doxifin-tabs/16/#page=3",
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Doxiciclina",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Doxitec 50 mg",
+      "apresentacao": "comprimido palatável de doxiciclina base 50 mg; cartucho de 16 comprimidos",
+      "fonte_url": "https://syntec.com.br/storage/produtos/bulas/bula-site-doxitec-v5pdf-630368764.pdf",
+      "registro_declarado": "9.089/2005, 15/05/2005",
+      "nota": "Bula distingue massa de hiclato e teor da base. A seção felina não confirma o teor de 200 mg.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Doxitec"
+      ],
+      "fonte_complementar_url": "https://syntec.com.br/produtos/doxitec-doxiciclina-syntec",
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Doxiciclina",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Doxitec 100 mg",
+      "apresentacao": "comprimido palatável de doxiciclina base 100 mg; cartucho de 16 comprimidos",
+      "fonte_url": "https://syntec.com.br/storage/produtos/bulas/bula-site-doxitec-v5pdf-630368764.pdf",
+      "registro_declarado": "9.089/2005, 15/05/2005",
+      "nota": "Bula distingue massa de hiclato e teor da base. A seção felina não confirma o teor de 200 mg.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Doxitec"
+      ],
+      "fonte_complementar_url": "https://syntec.com.br/produtos/doxitec-doxiciclina-syntec",
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Doxiciclina",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Doxitec 200 mg",
+      "apresentacao": "comprimido palatável de doxiciclina base 200 mg; cartucho de 16 comprimidos",
+      "fonte_url": "https://syntec.com.br/storage/produtos/bulas/bula-site-doxitec-v5pdf-630368764.pdf",
+      "registro_declarado": "9.089/2005, 15/05/2005",
+      "nota": "Bula distingue massa de hiclato e teor da base. A seção felina não confirma o teor de 200 mg.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Doxitec"
+      ],
+      "fonte_complementar_url": "https://syntec.com.br/produtos/doxitec-doxiciclina-syntec",
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Doxiciclina",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Doxitrat 80 mg",
+      "apresentacao": "comprimido de doxiciclina base 80 mg; cartucho de 12 ou 24 comprimidos",
+      "fonte_url": "https://agener.com.br/wp-content/uploads/2021/01/BU-DOXITRAT-80MG-E-200MG.pdf#page=1",
+      "registro_declarado": "7.372, 04/07/2000",
+      "nota": "Teor referente à base, não à massa do sal. Confirmação de espécie não equivale a adequação da força para cada animal.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Doxitrat"
+      ],
+      "fonte_complementar_url": "https://agener.com.br/produtos/pequenos-animais/antimicrobianos-pt/doxitrat/",
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Doxiciclina",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Doxitrat 200 mg",
+      "apresentacao": "comprimido de doxiciclina base 200 mg; cartucho de 24 comprimidos",
+      "fonte_url": "https://agener.com.br/wp-content/uploads/2021/01/BU-DOXITRAT-80MG-E-200MG.pdf#page=2",
+      "registro_declarado": "8.366, 21/10/2002",
+      "nota": "Teor referente à base, não à massa do sal. Confirmação de espécie não equivale a adequação da força para cada animal.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Doxitrat"
+      ],
+      "fonte_complementar_url": "https://agener.com.br/produtos/pequenos-animais/antimicrobianos-pt/doxitrat/",
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Omeprazol",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Gaviz V 5 mg",
+      "apresentacao": "comprimido de omeprazol 5 mg; display com cinco tiras de 10 comprimidos",
+      "fonte_url": "https://agener.com.br/wp-content/uploads/2020/01/4034938-Gaviz-V.pdf",
+      "registro_declarado": "SP 000292-5.000079, 16/05/2003",
+      "nota": "Não transferir a forma ao Gaviz sem V ou à via injetável. Divergência de duração entre fontes permanece fora deste lote.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Gaviz V"
+      ],
+      "fonte_complementar_url": "https://agener.com.br/produtos/pequenos-animais/gastro/gaviz-v/",
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Omeprazol",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Gaviz V 10 mg",
+      "apresentacao": "comprimido de omeprazol 10 mg; display com cinco tiras de 10 comprimidos",
+      "fonte_url": "https://agener.com.br/wp-content/uploads/2020/01/4034938-Gaviz-V.pdf",
+      "registro_declarado": "SP 000292-5.000079, 16/05/2003",
+      "nota": "Não transferir a forma ao Gaviz sem V ou à via injetável. Divergência de duração entre fontes permanece fora deste lote.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Gaviz V"
+      ],
+      "fonte_complementar_url": "https://agener.com.br/produtos/pequenos-animais/gastro/gaviz-v/",
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Omeprazol",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Gaviz V 20 mg",
+      "apresentacao": "comprimido de omeprazol 20 mg; display com cinco tiras de 10 comprimidos",
+      "fonte_url": "https://agener.com.br/wp-content/uploads/2020/01/4034938-Gaviz-V.pdf",
+      "registro_declarado": "SP 000292-5.000079, 16/05/2003",
+      "nota": "Não transferir a forma ao Gaviz sem V ou à via injetável. Divergência de duração entre fontes permanece fora deste lote.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Gaviz V"
+      ],
+      "fonte_complementar_url": "https://agener.com.br/produtos/pequenos-animais/gastro/gaviz-v/",
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Prednisolona",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Prediderm 5 mg",
+      "apresentacao": "comprimido de prednisolona 5 mg; cartucho de 10 ou display de 15 blísteres de 10",
+      "fonte_url": "https://www.ourofinopet.com/produtos/anti-inflamatorios-e-analgesicos/prediderm/51/#page=1",
+      "registro_declarado": "9.577, 18/08/2010",
+      "nota": "Bula canina. Massa total do comprimido não representa o teor do princípio ativo.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Prediderm"
+      ],
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Prednisolona",
+      "especies_bula": [
+        "cão"
+      ],
+      "marca": "Prediderm 20 mg",
+      "apresentacao": "comprimido de prednisolona 20 mg; cartucho de 10 ou display de 15 blísteres de 10",
+      "fonte_url": "https://www.ourofinopet.com/produtos/anti-inflamatorios-e-analgesicos/prediderm/52/#page=1",
+      "registro_declarado": "9.578, 20/08/2010",
+      "nota": "Bula canina. Massa total do comprimido não representa o teor do princípio ativo.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Prediderm"
+      ],
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Mirtazapina",
+      "especies_bula": [
+        "gato"
+      ],
+      "marca": "Mirtz 2 mg",
+      "apresentacao": "comprimido palatável de mirtazapina 2 mg; blíster de 12 comprimidos",
+      "fonte_url": "https://agener.com.br/wp-content/uploads/2024/04/4026406-Mirtz.pdf#page=1",
+      "registro_declarado": "SP 000292-5.00027, 05/11/2020",
+      "nota": "Produto exclusivamente felino para estímulo de apetite. Não confundir massa total com teor nem extrapolar para cães.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Mirtz"
+      ],
+      "fonte_complementar_url": "https://agener.com.br/produtos/pequenos-animais/especialidades-pt/mirtz/",
+      "data_consulta": "2026-12-25"
+    },
+    {
+      "principio_ativo": "Insulina Suína Lenta",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "marca": "Caninsulin 40 UI/mL",
+      "apresentacao": "suspensão injetável de insulina suína 40 UI/mL; frascos de 2,5 mL (caixa de 10) ou 10 mL (caixa de 1); refis de 2,7 mL para VetPen (caixa de 10). VetPen é dispositivo vendido separadamente.",
+      "fonte_url": "https://www.msd-saude-animal.com.br/downloads/bula-caninsulin-40ml/#page=1",
+      "registro_declarado": "SP 000036-1.000031, 24/09/2001",
+      "nota": "Insulina em UI e dispositivo próprio, sem conversão para mg/kg; apresentação não define adequação clínica.",
+      "status": "bula_oficial_fabricante_registro_declarado_vigencia_nao_verificada",
+      "marcas_historicas_substituidas": [
+        "Caninsulin",
+        "VetPen"
+      ],
+      "data_consulta": "2026-12-25"
     }
   ],
   "exclusoes_conflitos": [
@@ -1077,6 +1339,92 @@
       "marcas_historicas_excluidas": [
         "Monovin K"
       ]
+    },
+    {
+      "principio_ativo": "Doxiciclina",
+      "marca": "Doxifin Tabs 100 e 200 mg",
+      "especies_bula": [
+        "cão"
+      ],
+      "especies_afetadas": [
+        "gato"
+      ],
+      "fonte_url": "https://www.ourofinopet.com/produtos/medicamentos/doxifin-tabs/16/#page=1",
+      "registro_declarado": "SP 000005-1.000021",
+      "status": "especie_apresentacao_nao_confirmada",
+      "nota": "Tabela da bula remete a cães; para gatos, consta a apresentação de 50 mg. Não aplicar os outros teores por analogia.",
+      "marcas_historicas_excluidas": [],
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Doxiciclina",
+      "marca": "Doxitec 200 mg",
+      "especies_bula": [
+        "cão"
+      ],
+      "especies_afetadas": [
+        "gato"
+      ],
+      "fonte_url": "https://syntec.com.br/storage/produtos/bulas/bula-site-doxitec-v5pdf-630368764.pdf",
+      "registro_declarado": "9.089/2005",
+      "status": "especie_apresentacao_nao_confirmada",
+      "nota": "Apresentação de 200 mg não consta na seção felina da bula consultada. Não herdar o teor do cão.",
+      "marcas_historicas_excluidas": [],
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Doxiciclina",
+      "marca": "Doxitrat 50 mg",
+      "especies_bula": [
+        "cão",
+        "gato"
+      ],
+      "especies_afetadas": [
+        "cão",
+        "gato"
+      ],
+      "fonte_url": "https://agener.com.br/produtos/pequenos-animais/antimicrobianos-pt/doxitrat/",
+      "registro_declarado": null,
+      "status": "especie_apresentacao_nao_confirmada",
+      "nota": "Catálogo lista 50 mg e 24 comprimidos; bula específica e licença ainda não localizadas. Forma não incluída nas apresentações de bula verificadas.",
+      "marcas_historicas_excluidas": [],
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Prednisolona",
+      "marca": "Prediderm",
+      "especies_bula": [
+        "cão"
+      ],
+      "especies_afetadas": [
+        "gato"
+      ],
+      "fonte_url": "https://www.ourofinopet.com/produtos/anti-inflamatorios-e-analgesicos/prediderm/51/#page=1",
+      "registro_declarado": "9.577 e 9.578",
+      "status": "especie_apresentacao_nao_confirmada",
+      "nota": "Bulas dos dois teores consultados são caninas. Não vincular esta marca a gatos.",
+      "marcas_historicas_excluidas": [
+        "Prediderm"
+      ],
+      "data_consulta": "2026-12-24"
+    },
+    {
+      "principio_ativo": "Mirtazapina",
+      "marca": "Mirtz",
+      "especies_bula": [
+        "gato"
+      ],
+      "especies_afetadas": [
+        "cão"
+      ],
+      "fonte_url": "https://agener.com.br/wp-content/uploads/2024/04/4026406-Mirtz.pdf#page=1",
+      "registro_declarado": "SP 000292-5.00027",
+      "status": "especie_apresentacao_nao_confirmada",
+      "nota": "Bula declara apenas gatos. Não vincular Mirtz à espécie canina.",
+      "marcas_historicas_excluidas": [
+        "Mirtz"
+      ],
+      "data_consulta": "2026-12-25"
     }
   ]
 }

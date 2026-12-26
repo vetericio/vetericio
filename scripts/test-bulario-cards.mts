@@ -8,6 +8,7 @@ import { BularioCard } from "../src/components/admin/BularioCards";
 import { evidenciasApresentacoes } from "../src/lib/bulario-apresentacoes-oficiais";
 import {
   apresentacoesPorMarca,
+  buscaApresentacao,
   calculadoraDose,
   contextoDeDoseAtivo,
   filtrarCards,
@@ -308,7 +309,7 @@ assert.ok(html.includes("Cards de medicamentos"));
 assert.ok(html.includes("Fichas detalhadas"));
 assert.ok(html.includes("Uso clínico bloqueado"));
 assert.ok(html.includes("CANINO") && html.includes("FELINO") && html.includes("TODOS"));
-assert.ok(html.includes("Buscar por princípio ou marca"));
+assert.ok(html.includes("Buscar por princípio, marca ou apresentação"));
 // A lista usa import dinâmico no cliente. O SSR do painel inicialmente está carregando.
 assert.ok(html.includes("Carregando cards"));
 const cardHtml = renderToStaticMarkup(createElement(BularioCard, { registro: meloxicamCanino }));
@@ -418,6 +419,66 @@ assert.ok(!cardHtml.includes("Selecione uma finalidade"));
 console.log(
   `OK: 1593 cards, 875 caninos e 718 felinos, seletor, busca, formato VO - BID / SC - TID, seleção de dose com Bretas em ${comAlternativas.length} registros, uso clínico bloqueado, objetivo único auto selecionado em ${autoSelecionados} seletor em ${comSeletor} e finalidade em revisão em ${semObjetivo}.`,
 );
+
+// Busca da embalagem: a concentração deve ocorrer na mesma linha documental.
+const melox = registros.filter(r=>r.principio_ativo==="Meloxicam");
+assert.equal(melox.length,2);
+for (const r of melox) {
+ for (const busca of ["Maxicam 0,2%","Maxicam 0.2%","Maxicam 0,2 %","Maxicam 2 mg/mL","Maxicam 2mg/ml","Maxicam 2 mg / mL"]) {
+   const resultado=buscaApresentacao(r,busca);
+   assert.equal(resultado.encontrados.length,1,busca);
+   assert.match(resultado.encontrados[0],/Maxicam 0,2%: solução injetável 2 mg\/mL/);
+   assert.equal(resultado.marcaSemApresentacao,false);
+   assert.ok(filtrarCards(registros,busca,"todos").includes(r));
+ }
+ for (const busca of ["Maxicam 0,2% 0,5 mg","Maxicam 20 mg/mL","Maxicam 2 mg","Maxicam 2%"]) {
+   const resultado=buscaApresentacao(r,busca);
+   assert.equal(resultado.encontrados.length,0,busca);
+   assert.equal(resultado.marcaSemApresentacao,true);
+ }
+ const comp=buscaApresentacao(r,"Maxicam 0.5mg");
+ assert.equal(comp.encontrados.length,1);
+ assert.match(comp.encontrados[0],/comprimido 0,5 mg/);
+ const htmlCerto=renderToStaticMarkup(createElement(BularioCard,{registro:r,termo:"Maxicam 2 mg/mL"}));
+ assert.match(htmlCerto,/APRESENTAÇÃO LOCALIZADA NA REFERÊNCIA/);
+ const htmlConflito=renderToStaticMarkup(createElement(BularioCard,{registro:r,termo:"Maxicam 0,2% 0,5 mg"}));
+ assert.match(htmlConflito,/Apresentação pesquisada não localizada/);
+ assert.doesNotMatch(htmlConflito,/APRESENTAÇÃO LOCALIZADA NA REFERÊNCIA/);
+}
+assert.ok(!filtrarCards(registros,"Marovet 10 mg/mL","felino").some(r=>r.principio_ativo==="Maropitant Injetável"));
+assert.ok(!filtrarCards(registros,"Maxicam Plus 2mg","todos").some(r=>r.principio_ativo==="Meloxicam"));
+const produtosBusca=catalogoRotina(registros);
+const trissulfinGato=produtosBusca.find(r=>r.principio_ativo==="Trissulfin SID"&&r.especie==="gato")!;
+assert.equal(buscaApresentacao(trissulfinGato,"Trissulfin 400mg").encontrados.length,1);
+assert.equal(buscaApresentacao(trissulfinGato,"Trissulfin 1600mg").encontrados.length,0);
+assert.ok(!filtrarCards(produtosBusca,"Trissulfin 1600mg","felino").some(r=>buscaApresentacao(r,"Trissulfin 1600mg").encontrados.length));
+console.log("OK: nome comercial e apresentação na mesma referência, decimal e unidade exatos, duplicidades e exclusões preservadas.");
+
+// Lote documental: preservar os teores por espécie, marcas e fontes.
+for (const [nome,esp,marca,teor] of [
+ ["Doxiciclina","gato","Doxifin","50 mg"],
+ ["Doxiciclina","cão","Doxifin","200 mg"],
+ ["Doxiciclina","gato","Doxitec","100 mg"],
+ ["Doxiciclina","cão","Doxitec","200 mg"],
+ ["Doxiciclina","gato","Doxitrat","80 mg"],
+ ["Omeprazol","gato","Gaviz V","10 mg"],
+ ["Prednisolona","cão","Prediderm","20 mg"],
+ ["Mirtazapina","gato","Mirtz","2 mg"],
+ ["Insulina Suína Lenta","cão","Caninsulin","40 UI/mL"],
+] as const) {
+  const card=porNome(nome,esp);
+  assert.ok(buscaApresentacao(card,marca+" "+teor).encontrados.length>0,marca);
+}
+for (const busca of ["Doxifin 100 mg","Doxifin 200 mg","Doxitec 200 mg","Doxitrat 50 mg"]) {
+  const res=buscaApresentacao(porNome("Doxiciclina","gato"),busca);
+  assert.equal(res.encontrados.length,0,busca);
+  assert.equal(res.marcaSemApresentacao,true,busca);
+}
+assert.ok(!filtrarCards(registros,"Prediderm","felino").some(r=>r.principio_ativo==="Prednisolona"));
+assert.ok(!filtrarCards(registros,"Mirtz","canino").some(r=>r.principio_ativo==="Mirtazapina"));
+assert.ok(evidenciasApresentacoes("Insulina Suína Lenta","cão").marcasOcultas.has("vetpen"));
+assert.ok(evidenciasApresentacoes("Insulina Suína Lenta","cão").oficiais.some(x=>x.apresentacao.includes("VetPen é dispositivo")));
+console.log("OK: lote de 15 apresentações, cinco alertas de identidade e espécie, sem alterar doses.");
 
 // Protocolo dentro da calculadora, pedido do Fabrício em 25/12/2026.
 const acarbose = porNome("Acarbose", "cão");
