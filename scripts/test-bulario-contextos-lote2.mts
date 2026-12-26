@@ -46,3 +46,29 @@ for (const r of base) {
 }
 assert.ok(!opcoesDoseContextualizadas(gato).opcoes.some(o => /cisplatina/i.test(o.contexto)));
 console.log("OK: 20 fichas, 41 contextos, fontes, regimes distintos e todas as conversões bloqueadas.");
+
+// Alprazolam: limite absoluto diário exige frequência e total diário modelados.
+// Até essa revisão, não oferecer cálculo por peso nem conversão de apresentação.
+for (const especie of ["cão", "gato"]) {
+  const card = buscar("Alprazolam", especie);
+  assert.ok(card);
+  assert.equal(card.uso_clinico, "bloqueado");
+  const revisao = opcoesDoseContextualizadas(card);
+  assert.ok(revisao.opcoes.length > 0);
+  assert.ok(revisao.opcoes.every(o => !o.simulavel), "Alprazolam não pode oferecer cálculo");
+  const html = renderToStaticMarkup(createElement(BularioCard, { registro: card }));
+  assert.ok(!html.includes("Peso do animal (kg)"));
+  assert.match(html, /cálculo bloqueado/i);
+  if (especie === "cão") {
+    assert.match(revisao.alerta, /limite diário/i);
+    assert.ok(revisao.opcoes.some(o => /4 mg\/animal\/dia/.test(o.nota)));
+    assert.match(html, /limite diário/i);
+    assert.ok(referenciasCard(card).some(f => /Bretas.*p\. 39/.test(f.texto)));
+  }
+}
+console.log("OK: Alprazolam canino e felino sem cálculo; limite diário e fonte preservados.");
+const htmlEstatico = readFileSync("docs/banco-medicamentos/cards.html", "utf8");
+const linhasEstaticas = JSON.parse(htmlEstatico.match(/<script id="dados" type="application\/json">([\s\S]*?)<\/script>/)![1]);
+const alprazolamEstatico = linhasEstaticas.find((r: any[]) => r[0] === "Alprazolam" && r[1] === "cão");
+assert.ok(alprazolamEstatico[2].every((o: any[]) => o[1] === "CÁLCULO BLOQUEADO"));
+assert.match(alprazolamEstatico[6], /limite diário/);
