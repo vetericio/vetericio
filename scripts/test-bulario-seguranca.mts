@@ -64,3 +64,11 @@ assert.equal(cafeina.doseMaxima, "5 mg/animal");
 const beclo = opcoesDoseContextualizadas(buscar("Beclometasona inalada", "gato")).opcoes;
 assert.equal(beclo.length, 2);
 console.log("OK decisoes 25/12: 1602 registros, exclusoes, sem dose, alertas e Bretas como impresso.");
+
+// Romifidina: leitura do livro fisico por Fabricio em 25/12/2026,
+// verbete Bretas pp. 349 e 350 so traz equino 0,04 a 0,12 mg/kg.
+for (const esp of ["cão", "gato"] as const) {
+  const op = opcoesDoseContextualizadas(buscar("Romifidina", esp)).opcoes;
+  assert.ok(op.every((o) => !o.simulavel), "Romifidina " + esp + " nao pode simular sem dose para a especie");
+}
+console.log("OK romifidina: sem dose cao ou gato, calculadora bloqueada.");
