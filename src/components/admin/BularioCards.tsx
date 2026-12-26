@@ -131,6 +131,7 @@ function ProtocoloCalculadora({
     <div className="min-w-0 rounded-lg bg-white/70 p-2 text-left">
       <p className="text-xs font-extrabold tracking-wide">CALCULADORA</p>
       <p className="mt-1 text-sm font-extrabold">PROTOCOLO</p>
+      <p className="text-xs font-medium">Cálculo bloqueado. Referência documental, não prescrição.</p>
       {rotuloEmSoro(opcao, registro.principio_ativo) ? (
         <p className="mt-1 rounded bg-sky-100 px-1.5 py-1 text-xs font-extrabold text-sky-900">
           {rotuloEmSoro(opcao, registro.principio_ativo)}.

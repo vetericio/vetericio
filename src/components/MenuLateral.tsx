@@ -5,6 +5,7 @@ import { Link, useNavigate, useLocation } from "@tanstack/react-router";
 import {
   BarChart3,
   BedDouble,
+  BookOpen,
   CalendarCheck,
   ChevronDown,
   Clock3,
@@ -141,6 +142,13 @@ const areas: AreaMenu[] = [
       { to: "/pendencias", rotulo: "Pendências", permissao: "internacao.registrar" },
       { to: "/plantoes", rotulo: "Histórico de plantões", permissao: "internacao.plantoes" },
     ],
+  },
+  {
+    titulo: "Bulário",
+    icone: BookOpen,
+    emPreparacao: true,
+    descricaoPreparacao: "Consulta de medicamentos",
+    itens: [{ rotulo: "Bulário", emBreve: true }],
   },
   {
     titulo: "Hotelzinho",
@@ -310,9 +318,9 @@ const areas: AreaMenu[] = [
   },
 ];
 
-// As quatro áreas principais ficam visíveis. As demais mantêm todos os
+// As áreas principais ficam visíveis. As demais mantêm todos os
 // mesmos links e permissões, mas são agrupadas em "Mais opções".
-const ordemPrincipal = ["Recepção", "Busca Inteligente", "Clínica veterinária", "Banho e tosa", "Hotelzinho", "Venda Expressa", "Meu OricStúdio"];
+const ordemPrincipal = ["Recepção", "Busca Inteligente", "Clínica veterinária", "Bulário", "Banho e tosa", "Hotelzinho", "Venda Expressa", "Meu OricStúdio"];
 const titulosPrincipais = new Set(ordemPrincipal);
 const areasPrincipais = ordemPrincipal.map((titulo) => areas.find((area) => area.titulo === titulo)!)
   .filter(Boolean);
@@ -736,6 +744,18 @@ export function MenuLateral({
               const itens = itensVisiveis(area);
               if (itens.length === 0) return null;
               const Icone = area.icone;
+              if (area.titulo === "Bulário" && area.emPreparacao) return (
+                <div
+                  key={area.titulo}
+                  aria-disabled="true"
+                  aria-label="Bulário, Em breve"
+                  title="Bulário, Em breve"
+                  className="flex h-11 w-11 flex-col items-center justify-center gap-0.5 rounded-xl border border-dashed border-border text-muted-foreground"
+                >
+                  <Icone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="whitespace-nowrap text-[9px] font-bold">Em breve</span>
+                </div>
+              );
               const ativo = itens.some(
                 (item) => item.to === location.pathname && (item.to === "/relatorios" || item.to === "/oricstudio" || item.to === "/venda-expressa" || (!!item.permissao && pode(item.permissao))),
               );
