@@ -534,7 +534,7 @@ export function opcoesDoseContextualizadas(registro: MedicamentoCard): {
       ...revisao.opcoes.map((o): OpcaoContextualizada => ({
         ...o, fonte: revisao.fonte, bretas: true,
       })),
-      ...anterior.filter((o) => !o.bretas).map(pendente),
+      ...(revisao.somenteRevisao ? [] : anterior.filter((o) => !o.bretas).map(pendente)),
     ],
     alerta: revisao.alerta,
   };
