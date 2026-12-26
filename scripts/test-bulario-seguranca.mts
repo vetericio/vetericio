@@ -43,3 +43,24 @@ if (resultado.tipo === "resultado") {
   assert.ok(resultado.linhas.some((l) => l.includes("Não exceder 4 mg por animal por dia")));
 }
 console.log("OK seguranca: metronidazol gato 50 mg bloqueado, alprazolam cao com teto diario.");
+
+// Decisões de Fabrício em 25/12/2026.
+assert.equal(registros.length, 1602);
+assert.ok(!registros.some((r) => r.principio_ativo === "Levotiroxina Sódica" && r.especie === "gato"));
+assert.ok(!registros.some((r) => r.principio_ativo === "Ilunocitinibe" && r.especie === "gato"));
+for (const nome of ["Azaperona", "Nitrato de Sódio", "Tilmicosina"]) {
+  for (const esp of ["cão", "gato"]) {
+    const op = opcoesDoseContextualizadas(buscar(nome, esp)).opcoes;
+    assert.ok(op.every((o) => !o.simulavel), nome + " " + esp + " não pode simular sem dose");
+  }
+}
+for (const [nome, esp] of [["Latanoprosta Colírio 0,005%", "gato"], ["Amitraz", "gato"], ["Vacina Leishmaniose", "cão"], ["Furazolidona", "cão"], ["Furazolidona", "gato"]] as const) {
+  const op = opcoesDoseContextualizadas(buscar(nome, esp)).opcoes;
+  assert.ok(op.every((o) => !o.simulavel), nome + " " + esp + " bloqueado");
+}
+const cafeina = opcoesDoseContextualizadas(buscar("Citrato de Cafeína", "gato")).opcoes[0];
+assert.equal(cafeina.doseMinima, "6,5 mg/animal");
+assert.equal(cafeina.doseMaxima, "5 mg/animal");
+const beclo = opcoesDoseContextualizadas(buscar("Beclometasona inalada", "gato")).opcoes;
+assert.equal(beclo.length, 2);
+console.log("OK decisoes 25/12: 1602 registros, exclusoes, sem dose, alertas e Bretas como impresso.");
