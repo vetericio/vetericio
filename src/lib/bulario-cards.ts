@@ -491,6 +491,7 @@ export type OpcaoContextualizada = OpcaoDose & {
   nota: string;
   tipo: "dose" | "limite" | "protocolo" | "pendente";
   simulavel: boolean;
+  limiteDiario?: string;
   viaRevisada?: "infusao_iv";
 };
 
@@ -725,6 +726,7 @@ export type ResultadoCalculadora =
 export function calculadoraDose(
   registro: Pick<MedicamentoCard, "dose_minima" | "dose_maxima"> & {
     viaFrequenciaTexto?: string;
+    limiteDiario?: string;
   },
   pesoTexto: string,
 ): ResultadoCalculadora {
@@ -818,18 +820,48 @@ export function calculadoraDose(
         ? { unica: "Dose diária", minima: "Dose diária mínima", maxima: "Dose diária máxima" }
         : { unica: "Dose", minima: "Dose mínima", maxima: "Dose máxima" };
   const linhas: string[] = avisoTempo ? [avisoTempo] : [];
+  // Dose unica nunca passa do teto diario da fonte, quando ele existe.
+  const tetoDiario = registro.limiteDiario ? lerDose(registro.limiteDiario) : null;
+  const comTeto = (valor: number) =>
+    tetoDiario && /\/animal\/dia$/.test(tetoDiario.unidade)
+      ? Math.min(valor, tetoDiario.valor)
+      : valor;
   if (minima) {
     linhas.push(
-      `${mesmaDose ? rotulo.unica : rotulo.minima}: ${formatarNumero(minima.valor * peso)} ${unidadeResultado(minima.unidade)}`,
+      `${mesmaDose ? rotulo.unica : rotulo.minima}: ${formatarNumero(comTeto(minima.valor * peso))} ${unidadeResultado(minima.unidade)}`,
     );
   }
   if (maxima && !mesmaDose) {
     linhas.push(
-      `${rotulo.maxima}: ${formatarNumero(maxima.valor * peso)} ${unidadeResultado(maxima.unidade)}`,
+      `${rotulo.maxima}: ${formatarNumero(comTeto(maxima.valor * peso))} ${unidadeResultado(maxima.unidade)}`,
     );
   }
   if (linhas.length === (avisoTempo ? 1 : 0)) {
     return { tipo: "aviso", texto: "Calculadora não se aplica a essa unidade." };
+  }
+  // Teto diario da fonte, por exemplo alprazolam cao no Bretas p. 39:
+  // nao exceder 4 mg/animal/dia. O teto e da soma do dia, entao a
+  // calculadora mostra o teto por dose de cada intervalo da fonte e
+  // manda valer o menor valor entre dose calculada e teto.
+  const limite = registro.limiteDiario ? lerDose(registro.limiteDiario) : null;
+  if (limite && /\/animal\/dia$/.test(limite.unidade)) {
+    const base = unidadeResultado(limite.unidade).split("/")[0];
+    const faixa = (registro.viaFrequenciaTexto ?? "").match(
+      /a cada\s+(\d+(?:[.,]\d+)?)\s*a\s+(\d+(?:[.,]\d+)?)\s*h|q\s*(\d+(?:[.,]\d+)?)\s*-\s*(\d+(?:[.,]\d+)?)\s*h/i,
+    );
+    const intervalos = faixa
+      ? [faixa[1] ?? faixa[3], faixa[2] ?? faixa[4]].map((v) => Number(v.replace(",", ".")))
+      : [];
+    for (const intervalo of intervalos) {
+      if (intervalo > 0 && 24 % intervalo === 0) {
+        linhas.push(
+          `Teto por dose a cada ${formatarNumero(intervalo)}h: ${formatarNumero(limite.valor / (24 / intervalo))} ${base}`,
+        );
+      }
+    }
+    linhas.push(
+      `Não exceder ${formatarNumero(limite.valor)} ${base} por animal por dia, somando todas as doses. Vale o menor valor entre a dose calculada e o teto do intervalo escolhido.`,
+    );
   }
   return { tipo: "resultado", linhas };
 }

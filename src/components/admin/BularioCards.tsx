@@ -63,6 +63,7 @@ function Calculadora({
       dose_minima: opcao.doseMinima,
       dose_maxima: opcao.doseMaxima,
       viaFrequenciaTexto: opcao.viaFrequenciaTexto,
+      limiteDiario: opcao.limiteDiario,
     },
     peso,
   );
