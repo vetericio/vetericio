@@ -72,3 +72,16 @@ for (const esp of ["cão", "gato"] as const) {
   assert.ok(op.every((o) => !o.simulavel), "Romifidina " + esp + " nao pode simular sem dose para a especie");
 }
 console.log("OK romifidina: sem dose cao ou gato, calculadora bloqueada.");
+
+// Xilazina: prints VetSmart fornecidos por Fabricio em 25/12/2026.
+for (const esp of ["cão", "gato"] as const) {
+  const op = opcoesDoseContextualizadas(buscar("Xilazina 2%", esp)).opcoes;
+  const iv = op.find((o) => o.viaFrequenciaTexto.startsWith("IV"))!;
+  const im = op.find((o) => o.viaFrequenciaTexto.startsWith("IM"))!;
+  assert.equal(iv.doseMinima, "0,5 mg/kg"); assert.equal(iv.doseMaxima, "1 mg/kg"); assert.equal(iv.simulavel, true);
+  assert.equal(im.doseMinima, "1 mg/kg"); assert.equal(im.doseMaxima, "2 mg/kg"); assert.equal(im.simulavel, true);
+}
+const xilaGato = opcoesDoseContextualizadas(buscar("Xilazina 2%", "gato")).opcoes;
+const emetico = xilaGato.find((o) => o.contexto.includes("Emético"))!;
+assert.equal(emetico.simulavel, false); assert.equal(emetico.tipo, "protocolo");
+console.log("OK xilazina: IV e IM simulaveis, emetico felino sem via bloqueado.");
