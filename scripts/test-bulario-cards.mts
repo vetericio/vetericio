@@ -249,8 +249,8 @@ assert.ok(!evidenciasApresentacoes("Cefalexina", "gato").oficiais.some(x => x.ma
 assert.ok(evidenciasApresentacoes("Furosemida Oral", "cão").marcasOcultas.has("diurix"));
 assert.ok(evidenciasApresentacoes("Prednisolona", "gato").marcasOcultas.has("cort-trat"));
 assert.ok(evidenciasApresentacoes("Clotrimazol tópico", "cão").marcasOcultas.has("otomax"));
-assert.ok(evidenciasApresentacoes("Easotic / Otomax", "cão").oficiais.some(x => x.marca === "Otomax"));
-assert.ok(!evidenciasApresentacoes("Easotic / Otomax", "gato").oficiais.some(x => x.marca === "Otomax"));
+assert.ok(evidenciasApresentacoes("Sulfato de gentamicina + valerato de betametasona + clotrimazol (Otomax)", "cão").oficiais.some(x => x.marca === "Otomax"));
+assert.ok(!evidenciasApresentacoes("Sulfato de gentamicina + valerato de betametasona + clotrimazol (Otomax)", "gato").oficiais.some(x => x.marca === "Otomax"));
 const amoxi = registros.find((r) => r.principio_ativo === "Amoxicilina" && r.especie === "cão")!;
 const amoxiHtml = renderToStaticMarkup(createElement(BularioCard, { registro: amoxi }));
 assert.ok(!amoxiHtml.includes("<b>Agemoxi</b>"));
