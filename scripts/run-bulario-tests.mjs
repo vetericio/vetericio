@@ -8,6 +8,8 @@ const tests = [
   "test-bulario-infusao.mts",
   "test-bulario-contextos-lote3.mts",
   "test-bulario-seguranca-protocolos.mts",
+  "test-bulario-console08.mts",
+  "test-bulario-especies-card.mts",
 ];
 for (const test of tests) {
   console.log(`\n=== ${test} ===`);

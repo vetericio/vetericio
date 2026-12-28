@@ -1,5 +1,5 @@
 import dados from "../../docs/banco-medicamentos/prioridades-rotina-20261225.json";
-import type { MedicamentoCard } from "./bulario-cards";
+import { textoDeLista, type MedicamentoCard } from "./bulario-cards";
 
 export type CardInformativo = (typeof dados.informativos)[number];
 export type CardDocumental = (typeof dados.produtos)[number];
@@ -26,7 +26,8 @@ export function cardDocumental(item:CardRotina):item is CardDocumental {
 }
 /** Mantém os registros de origem da base atual; adiciona apenas fichas documentais de produto na interface. */
 export function catalogoRotina(originais:MedicamentoCard[]):MedicamentoCard[] {
-  const registros=originais.map(r=>{
+  const registros=originais.map(original=>{
+    const r={...original,nomes_comerciais:textoDeLista(original.nomes_comerciais),apresentacoes:textoDeLista(original.apresentacoes)};
     if (!/drontal/i.test(r.nomes_comerciais+";"+r.apresentacoes)) return r;
     // As apresentações Drontal são pesquisadas nas fichas próprias, não nos princípios isolados.
     const remover=(s:string)=>s.split(";").filter(v=>!/\bdrontal\b/i.test(v)).join(";");

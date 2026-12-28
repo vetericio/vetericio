@@ -1,6 +1,6 @@
 import { ChevronDown, Search } from "lucide-react";
 import { evidenciasApresentacoes } from "@/lib/bulario-apresentacoes-oficiais";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cardRotina, cardDocumental, catalogoRotina } from "@/lib/bulario-rotina";
 import {
   apresentacoesPorMarca,
@@ -16,7 +16,6 @@ import {
   seloDose,
   tituloCalculadora,
   topicos,
-  type EspecieCard,
   type MedicamentoCard,
   type OpcaoContextualizada,
 } from "@/lib/bulario-cards";
@@ -24,7 +23,6 @@ import {
 const VINHO = "#4A1826";
 const VINHO_SUAVE = "#7A344C";
 const OCRE = "#C59A5C";
-const BEGE = "#E8DCC8";
 const OFF_WHITE = "#FBF7F2";
 const PAGINA = 60;
 
@@ -39,13 +37,93 @@ function Titulo({ texto, cor, corTexto = OFF_WHITE }: { texto: string; cor: stri
   );
 }
 
-function Lista({ itens }: { itens: string[] }) {
+function Lista({ itens, colunas = false }: { itens: string[]; colunas?: boolean }) {
   return (
-    <ul className="mt-1 list-disc space-y-0.5 pl-4 text-sm leading-snug break-words">
+    <ul className={`mt-1 list-disc space-y-0.5 pl-4 text-sm leading-snug break-words ${colunas ? "md:columns-2 xl:columns-3 gap-x-6" : ""}`} style={{ overflowWrap: "anywhere" }}>
       {itens.map((item, indice) => (
-        <li key={indice}>{item}</li>
+        <li key={indice} className="break-inside-avoid mb-1">{item}</li>
       ))}
     </ul>
+  );
+}
+
+type EspecieVisivel = "canino" | "felino";
+type AlternanciaEspecie = {
+  opcoes: EspecieVisivel[];
+  aoSelecionar: (especie: EspecieVisivel) => void;
+};
+function rotuloEspecie(especie: EspecieVisivel) {
+  return especie === "felino" ? "🐱 FELINO" : "🐶 CANINO";
+}
+
+function CabecalhoConsole({ nome, classe, felino, alternancia }: { nome: string; classe?: string; felino: boolean; alternancia?: AlternanciaEspecie }) {
+  const atual = felino ? "felino" : "canino";
+  return (
+    <header data-bulario-console="08" className="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-t-xl px-4 py-4 text-white sm:px-6 sm:py-5"
+      style={{ background: "linear-gradient(105deg, #173d64 0%, #106e70 100%)" }}>
+      <div className="min-w-0 flex-1 basis-56">
+        <p className="text-xs font-bold uppercase tracking-widest text-[#d0eafa]">ORICSE / Bulário veterinário</p>
+        <h3 className="mt-1 min-w-0 text-[clamp(1.75rem,4vw,3.5rem)] font-black uppercase leading-tight tracking-tight" style={{ overflowWrap: "anywhere" }}>{nome}</h3>
+        {classe && <p className="mt-1 text-sm font-medium text-[#d0eafa]" style={{ overflowWrap: "anywhere" }}>{classe}</p>}
+      </div>
+      <div className="shrink-0 text-right">
+        {alternancia && alternancia.opcoes.length > 1 ? (
+          <div role="group" aria-label={`Espécie de ${nome}`} data-bulario-especie-card="true" className="flex flex-wrap justify-end gap-2">
+            {alternancia.opcoes.map(especie => (
+              <button key={especie} type="button" aria-pressed={atual === especie}
+                onClick={() => alternancia.aoSelecionar(especie)}
+                className="min-h-10 rounded-lg border px-3 py-2 text-sm font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:text-base"
+                style={atual === especie ? { background: "#e0f5fa", color: "#16485e", borderColor: "#e0f5fa" } : { background: "transparent", color: "#ffffff", borderColor: "#a8d3dd" }}>
+                {rotuloEspecie(especie)}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <span className="inline-flex items-center gap-1 rounded-lg bg-[#e0f5fa] px-3 py-2 text-base font-extrabold text-[#16485e] sm:text-xl">{rotuloEspecie(atual)}</span>
+        )}
+        <p className="mt-1 text-xs font-semibold text-[#d0eafa]">Consulta documental</p>
+      </div>
+    </header>
+  );
+}
+
+function ApresentacoesTexto({ registro }: { registro: MedicamentoCard }) {
+  const { oficiais, conflitos, marcasOcultas } = evidenciasApresentacoes(registro.principio_ativo, registro.especie);
+  const anteriores = apresentacoesPorMarca(registro.apresentacoes).filter(
+    (item) => !marcasOcultas.has(item.marca.trim().toLowerCase()),
+  );
+  const porMarca = new Map<string, typeof oficiais>();
+  for (const item of oficiais) porMarca.set(item.marca, [...(porMarca.get(item.marca) ?? []), item]);
+  return (
+    <section aria-label="APRESENTAÇÃO: apresentações e concentrações" data-bulario-apresentacoes="texto" className="min-w-0 rounded-lg border border-[#b6d4e0] bg-[#eaf4f8] p-3 sm:p-4">
+      <p className="font-extrabold tracking-wide text-[#16496c]">APRESENTAÇÕES E CONCENTRAÇÕES</p>
+      {oficiais.length > 0 && <div className="mt-2 grid min-w-0 gap-x-5 gap-y-3 xl:grid-cols-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 230px), 1fr))" }}>
+        {[...porMarca.entries()].map(([marca, itens]) => (
+          <div key={marca} className="min-w-0">
+            <b>{marca}</b>
+            <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-[#344b5c]" style={{ overflowWrap: "anywhere" }}>
+              {itens.map(item => <li key={item.fonte_url + item.apresentacao}>{item.apresentacao}
+                <span className="block text-xs font-medium text-emerald-800">Fonte do fabricante localizada. Vigência MAPA pendente.</span>
+              </li>)}
+            </ul>
+          </div>
+        ))}
+      </div>}
+      {anteriores.length > 0 && <p className="mt-3 text-xs font-semibold text-slate-600">Apresentações do registro anterior (em revisão)</p>}
+      <div className="mt-2 grid min-w-0 gap-x-5 gap-y-3" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 230px), 1fr))" }}>
+        {anteriores.map((apresentacao, indice) => (
+          <div key={indice} className="min-w-0" style={{ overflowWrap: "anywhere" }}>
+            <b>{apresentacao.marca}</b>
+            {apresentacao.itens.length > 0 && <ul className={`mt-1 list-disc space-y-1 pl-5 text-sm ${apresentacao.naoConfirmada ? "font-bold text-amber-800" : "text-[#344b5c]"}`}>
+              {apresentacao.itens.map((item, i) => <li key={i}>{item}</li>)}
+            </ul>}
+          </div>
+        ))}
+      </div>
+      {conflitos.length > 0 && <ul className="mt-3 space-y-1 text-xs text-amber-900">
+        {conflitos.map(item => <li key={item.marca + item.status} className="rounded bg-amber-50 p-1.5" style={{ overflowWrap: "anywhere" }}><b>Revisão: {item.marca}.</b> {item.nota}</li>)}
+      </ul>}
+    </section>
   );
 }
 
@@ -72,37 +150,52 @@ function Calculadora({
     dose_maxima: opcao.doseMaxima,
   });
   return (
-    <div className="min-w-0 rounded-lg bg-white/70 p-2 text-left">
-      <p className="text-xs font-extrabold tracking-wide">CALCULADORA</p>
-      <p className="text-xs font-medium">Simulação matemática, não prescrição.</p>
+    <div data-bulario-calculadora="console" className="min-w-0 rounded-xl border-2 border-[#4f95aa] bg-white p-3 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-1">
+        <p className="font-extrabold tracking-wide text-[#154767]">CALCULADORA DE DOSE</p>
+        <p className="text-xs font-medium text-slate-600">Simulação matemática, não prescrição.</p>
+      </div>
       {rotuloEmSoro(opcao, registro.principio_ativo) ? (
-        <p className="mt-1 rounded bg-sky-100 px-1.5 py-1 text-xs font-extrabold text-sky-900">
+        <p className="mt-2 rounded bg-sky-100 px-2 py-1 text-xs font-extrabold text-sky-900">
           {rotuloEmSoro(opcao, registro.principio_ativo)}.
         </p>
       ) : null}
-      <label className="mt-1 block text-xs font-bold">
-        Peso do animal (kg)
-        <input
-          value={peso}
-          onChange={(e) => setPeso(e.target.value)}
-          inputMode="decimal"
-          placeholder="Ex.: 4,5"
-          aria-label={`Peso do animal em kg para ${registro.principio_ativo}`}
-          className="mt-1 min-h-9 w-full rounded-md border bg-white px-2 text-sm font-bold outline-none focus-visible:ring-2 focus-visible:ring-offset-1"
-          style={{ borderColor: OCRE, color: VINHO }}
-        />
-      </label>
-      <p className="mt-1.5 text-xs font-extrabold">{titulo}</p>
-      {resultado.tipo === "resultado" ? (
-        <ul className="mt-0.5 list-disc space-y-0.5 pl-4 text-sm leading-snug">
-          {resultado.linhas.map((linha) => (
-            <li key={linha}>
-              <b>{linha}</b>
-            </li>
-          ))}
-        </ul>
+      {resultado.tipo === "aviso" ? (
+        <p role="status" className="mt-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900">{resultado.texto}</p>
       ) : (
-        <p className="mt-0.5 text-xs font-semibold">{resultado.texto}</p>
+        <div className="mt-3 grid min-w-0 grid-cols-1 items-stretch gap-3 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.15fr)_minmax(0,1.1fr)]">
+          <label className="flex min-w-0 flex-col font-bold text-[#154767]">
+            <span className="block text-xs uppercase tracking-wide">01 Peso do animal (kg)</span>
+            <span className="mt-2 flex min-w-0 flex-1 items-center gap-1 rounded-lg border-2 border-[#237d97] bg-[#f2fafd] px-3 py-2 focus-within:ring-2 focus-within:ring-[#237d97]">
+              <input
+                value={peso}
+                onChange={(e) => setPeso(e.target.value)}
+                inputMode="decimal"
+                placeholder="0,0"
+                aria-label={`Peso do animal em kg para ${registro.principio_ativo}`}
+                className="min-h-16 w-full min-w-0 bg-transparent text-4xl font-black text-[#153b57] outline-none placeholder:text-[#456b7f] sm:text-5xl"
+              />
+              <span className="shrink-0 text-lg text-[#1b5973]">kg</span>
+            </span>
+          </label>
+          <div className="flex min-w-0 flex-col">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#154767]">02 {titulo}</p>
+            <div role="status" aria-live="polite" aria-atomic="true" className="mt-2 min-h-20 flex-1 rounded-lg bg-[#226f8b] p-3 text-white" style={{ overflowWrap: "anywhere" }}>
+              {resultado.tipo === "resultado" ? (
+                <ul className="space-y-1">
+                  {resultado.linhas.map((linha) => <li key={linha} className="text-xl font-extrabold leading-tight sm:text-2xl">{linha}</li>)}
+                </ul>
+              ) : <><p className="text-3xl font-black">···</p><p className="mt-1 text-xs">{resultado.texto}</p></>}
+            </div>
+          </div>
+          <div className="flex min-w-0 flex-col">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#154767]">03 mL / comprimido</p>
+            <div className="mt-2 min-h-20 flex-1 rounded-lg border border-amber-200 bg-[#fff4d9] p-3 text-amber-950">
+              <p className="text-xl font-extrabold">Em revisão</p>
+              <p className="mt-1 text-xs leading-snug">Conversão não disponível neste card. Consulte fichas detalhadas quando houver apresentação e esquema documentados.</p>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
@@ -128,7 +221,7 @@ function ProtocoloCalculadora({
     ? opcao.doseMinima
     : `${opcao.doseMinima} a ${opcao.doseMaxima}`;
   return (
-    <div className="min-w-0 rounded-lg bg-white/70 p-2 text-left">
+    <div className="min-w-0 rounded-lg border border-[#4f95aa] bg-white p-3 text-left">
       <p className="text-xs font-extrabold tracking-wide">CALCULADORA</p>
       <p className="mt-1 text-sm font-extrabold">PROTOCOLO</p>
       <p className="mt-1 text-xs font-semibold">Cálculo bloqueado nesta dose. Protocolo de referência, confira a fonte.</p>
@@ -162,7 +255,21 @@ function SeletorDose({
   return (
     <div className="min-w-0 col-span-full">
       <p className="text-xs font-extrabold tracking-wide">ESCOLHA A DOSE</p>
-      <div className="mt-1 grid gap-1" role="radiogroup" aria-label={`Escolha a dose de ${registro.principio_ativo}`}>
+      <div className="mt-1 grid gap-1" role="radiogroup" aria-label={`Escolha a dose de ${registro.principio_ativo}`}
+        onKeyDown={(event) => {
+          const botoes = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button[role="radio"]'));
+          const atual = botoes.indexOf(event.target as HTMLButtonElement);
+          if (atual < 0 || !botoes.length) return;
+          let proximo = atual;
+          if (event.key === "ArrowRight" || event.key === "ArrowDown") proximo = (atual + 1) % botoes.length;
+          else if (event.key === "ArrowLeft" || event.key === "ArrowUp") proximo = (atual - 1 + botoes.length) % botoes.length;
+          else if (event.key === "Home") proximo = 0;
+          else if (event.key === "End") proximo = botoes.length - 1;
+          else return;
+          event.preventDefault();
+          botoes[proximo].focus();
+          botoes[proximo].click();
+        }}>
         {opcoes.map((opcao, indice) => {
           if (!contextoDeDoseAtivo(opcao)) return null;
           const ativa = indice === selecionada;
@@ -171,10 +278,11 @@ function SeletorDose({
             ? opcao.doseMinima : `${opcao.doseMinima} a ${opcao.doseMaxima}`;
           return (
             <button key={`${opcao.fonte}:${indice}`} type="button" role="radio" aria-checked={ativa}
+              tabIndex={ativa ? 0 : -1}
               onClick={() => aoSelecionar(indice)}
               className="min-w-0 rounded-md border px-2 py-1.5 text-left focus-visible:ring-2 focus-visible:ring-offset-1"
-              style={ativa ? { background: VINHO, borderColor: VINHO, color: OFF_WHITE }
-                : { background: "rgba(255,255,255,0.85)", borderColor: OCRE, color: VINHO }}>
+              style={ativa ? { background: "#226f8b", borderColor: "#226f8b", color: "#ffffff" }
+                : { background: "rgba(255,255,255,0.85)", borderColor: "#8bbac9", color: "#154767" }}>
               <span className="block break-words text-sm font-extrabold">{opcao.contexto}</span>
               <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <b className="text-sm">{faixa}</b>
@@ -200,22 +308,19 @@ function SeletorDose({
   );
 }
 
-export function BularioCard({ registro }: { registro: MedicamentoCard }) {
+export function BularioCard({ registro, alternancia }: { registro: MedicamentoCard; alternancia?: AlternanciaEspecie }) {
   const especial=cardRotina(registro);
   if(especial){
     const felino=registro.especie==="gato";
     const documental=cardDocumental(especial);
     return (
-      <article aria-label={`Card de ${registro.principio_ativo}, ${felino?"felino":"canino"}`} className="min-w-0 rounded-xl border bg-white p-3 shadow-sm" style={{borderColor:"#e5dccb"}}>
-        <header className="flex flex-wrap items-center gap-2 border-b border-[#e5dccb] pb-1.5">
-          <h3 className="text-lg font-extrabold break-words">{especial.nome}</h3>
-          <span className="rounded-full px-2 py-0.5 text-xs font-bold" style={{background:felino?VINHO_SUAVE:VINHO,color:OFF_WHITE}}>{felino?"🐱 FELINO":"🐶 CANINO"}</span>
-          {documental && <p className="text-xs text-muted-foreground">{especial.composicao}</p>}
-        </header>
+      <article aria-label={`Card de ${registro.principio_ativo}, ${felino?"felino":"canino"}`} className="min-w-0 overflow-hidden rounded-xl border border-[#b6cad6] bg-[#f6fbfc] shadow-sm">
+        <CabecalhoConsole nome={especial.nome} classe={documental ? especial.composicao : undefined} felino={felino} alternancia={alternancia} />
+        <div className="min-w-0 space-y-3 p-3 sm:p-4">
         <section className="mt-2"><Titulo texto="PARA QUE SERVE" cor={VINHO}/><p className="mt-1 text-sm leading-snug">{especial.finalidade}</p></section>
         {documental ? <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          <section><Titulo texto="APRESENTAÇÕES" cor={OCRE} corTexto={VINHO}/><Lista itens={especial.apresentacoes}/>{especial.registro && <p className="mt-1 text-xs">{especial.registro}</p>}</section>
-          <section aria-label="Posologia documental" className="rounded-lg p-2" style={{background:BEGE,color:VINHO}}>
+          <section data-bulario-apresentacoes="texto" className="col-span-full min-w-0 rounded-lg border border-[#b6d4e0] bg-[#eaf4f8] p-3"><p className="font-extrabold text-[#16496c]">APRESENTAÇÕES E CONCENTRAÇÕES</p><b>{especial.nome}</b><Lista itens={especial.apresentacoes}/>{especial.registro && <p className="mt-1 text-xs">{especial.registro}</p>}</section>
+          <section aria-label="Posologia documental" className="col-span-full rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-950">
             <b className="text-xs">ADMINISTRAÇÃO E DOSES DOCUMENTADAS</b><Lista itens={especial.protocolos}/>
             <p className="mt-1 text-xs font-bold">Cálculo bloqueado. Referência documental, não prescrição.</p>
           </section>
@@ -230,13 +335,14 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
             <p className="mt-1">Uso clínico bloqueado até revisão do médico-veterinário responsável.</p>
           </details>
         </footer>
+        </div>
       </article>
     );
   }
-  return <BularioCardCompleto registro={registro}/>;
+  return <BularioCardCompleto registro={registro} alternancia={alternancia}/>;
 }
 
-function BularioCardCompleto({ registro }: { registro: MedicamentoCard }) {
+function BularioCardCompleto({ registro, alternancia }: { registro: MedicamentoCard; alternancia?: AlternanciaEspecie }) {
   const felino = especieDoCard(registro) === "felino";
   const selo = seloDose(registro);
   const { opcoes, alerta } = opcoesDoseContextualizadas(registro);
@@ -256,68 +362,22 @@ function BularioCardCompleto({ registro }: { registro: MedicamentoCard }) {
   );
   const podeSimular = opcao?.tipo === "dose" && opcao.simulavel;
   const fontes = referenciasCard(registro);
-  const { oficiais, conflitos, marcasOcultas } = evidenciasApresentacoes(registro.principio_ativo, registro.especie);
-  const anteriores = apresentacoesPorMarca(registro.apresentacoes).filter(
-    (item) => !marcasOcultas.has(item.marca.trim().toLowerCase()),
-  );
   return (
     <article aria-label={`Card de ${registro.principio_ativo}, ${felino ? "felino" : "canino"}`}
-      className="min-w-0 rounded-xl border bg-white p-2.5 shadow-sm sm:p-3" style={{ borderColor: "#e5dccb" }}>
-      <header className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-[#e5dccb] pb-1.5">
-        <h3 className="min-w-0 break-words text-lg font-extrabold leading-tight">{registro.principio_ativo}</h3>
-        <span
-          className="shrink-0 rounded-full px-2 py-0.5 text-xs font-bold"
-          style={{ background: felino ? VINHO_SUAVE : VINHO, color: OFF_WHITE }}
-        >
-          {felino ? "🐱 FELINO" : "🐶 CANINO"}
-        </span>
-        <p className="min-w-0 break-words text-xs text-muted-foreground">{registro.classe_terapeutica}</p>
-      </header>
+      className="min-w-0 overflow-hidden rounded-xl border border-[#b6cad6] bg-[#f6fbfc] shadow-sm" style={{ overflowWrap: "anywhere" }}>
+      <CabecalhoConsole nome={registro.principio_ativo} classe={registro.classe_terapeutica} felino={felino} alternancia={alternancia} />
+      <div className="min-w-0 space-y-3 p-3 sm:p-4">
+        <section aria-label="Posologia e calculadora" className="grid min-w-0 gap-3 text-[#154767]">
+          {selecao.mostrarSeletor ? <SeletorDose registro={registro} opcoes={opcoes} selecionada={selecionada}
+            aoSelecionar={setSelecionada} exibirFontes={divergencia} /> : null}
+          {opcao && podeSimular ? <Calculadora key={`${registro.principio_ativo}:${registro.especie}:${selecionada}`} registro={registro} opcao={opcao} /> :
+            opcao?.tipo === "protocolo" ? <ProtocoloCalculadora registro={registro} opcao={opcao} /> :
+            <div className="min-w-0 rounded-lg border border-amber-200 bg-amber-50 p-3 text-left text-amber-950">
+              <p className="text-xs font-extrabold">CALCULADORA</p>
+              <p role="status" className="mt-1 text-sm font-semibold">{opcao?.tipo === "limite" ? "Cálculo bloqueado: limite, não é dose." : !opcao ? "Cálculo bloqueado: finalidade pendente de conferência." : "Cálculo bloqueado nesta dose."}</p>
+            </div>}
 
-      <div className="mt-2 grid min-w-0 gap-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.45fr)_minmax(0,1fr)]">
-        <div className="min-w-0 space-y-2">
-          <section>
-            <Titulo texto="INDICAÇÕES" cor={VINHO} />
-            <Lista itens={topicos(registro.indicacoes)} />
-          </section>
-          <section>
-            <Titulo texto="APRESENTAÇÃO" cor={OCRE} corTexto={VINHO} />
-            {oficiais.length > 0 && (
-              <ul className="mt-1 list-disc space-y-1 pl-4 text-sm leading-snug break-words">
-                {oficiais.map((item) => (
-                  <li key={item.marca + item.fonte_url + item.apresentacao}>
-                    <b>{item.marca}</b>{": "}{item.apresentacao}
-                    <span className="block text-xs font-medium text-emerald-800">Fonte do fabricante localizada. Vigência MAPA pendente.</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {anteriores.length > 0 && oficiais.length > 0 && (
-              <p className="mt-1 text-xs font-semibold text-muted-foreground">Outras apresentações do registro anterior</p>
-            )}
-            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-sm leading-snug break-words">
-              {anteriores.map((apresentacao, indice) => (
-                <li key={indice}>
-                  <b>{apresentacao.marca}</b>
-                  {apresentacao.itens.length > 0 ? (
-                    <span className={apresentacao.naoConfirmada ? "font-bold text-amber-700" : undefined}>
-                      {": "}{apresentacao.itens.join(", ")}
-                    </span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-            {conflitos.length > 0 && <ul className="mt-1 space-y-1 text-xs text-amber-900">
-              {conflitos.map((item) => <li key={item.marca + item.status} className="rounded bg-amber-50 p-1.5"><b>Revisão: {item.marca}.</b> {item.nota}</li>)}
-            </ul>}
-          </section>
-        </div>
-
-        <section aria-label="Posologia e calculadora"
-          className="grid min-w-0 content-start gap-1.5 rounded-lg p-2 sm:grid-cols-2"
-          style={{ background: BEGE, color: VINHO }}
-        >
-          <div className="min-w-0">
+          <div className="min-w-0 space-y-1">
             <p className="text-xs font-extrabold tracking-wide">POSOLOGIA</p>
             {opcao ? <>
               <p className="mt-1 text-sm font-bold">{opcao.contexto}</p>
@@ -336,12 +396,6 @@ function BularioCardCompleto({ registro }: { registro: MedicamentoCard }) {
               {divergencia && <p className="mt-0.5 text-xs font-semibold break-words">Fonte: {opcao.fonte}</p>}
             </> : <p className="mt-1 text-sm font-bold">Finalidade em revisão. Nenhuma dose disponível para este contexto.</p>}
           </div>
-          {opcao && podeSimular ? <Calculadora key={`${selecionada}:${registro.especie}`} registro={registro} opcao={opcao} /> :
-            opcao?.tipo === "protocolo" ? <ProtocoloCalculadora registro={registro} opcao={opcao} /> :
-            <div className="min-w-0 rounded-lg bg-white/70 p-2 text-left">
-              <p className="text-xs font-extrabold">CALCULADORA</p>
-              <p className="mt-1 text-xs font-semibold">{opcao?.tipo === "limite" ? "Cálculo bloqueado: limite, não é dose." : !opcao ? "Cálculo bloqueado: finalidade pendente de conferência." : "Cálculo bloqueado nesta dose."}</p>
-            </div>}
           {alerta && <p className="col-span-full rounded-md bg-amber-50 p-2 text-xs font-semibold text-amber-900">{opcao ? alerta : "Dados históricos preservados para auditoria. Consulte as fontes registradas para conferência."}</p>}
           {!selecao.mostrarSeletor && opcoes.some((o, i) => i !== selecionada && contextoDeDoseAtivo(o)) ? (
             <section aria-label="Outras informações posológicas" className="col-span-full rounded-md bg-white/60 p-2 text-xs">
@@ -358,26 +412,27 @@ function BularioCardCompleto({ registro }: { registro: MedicamentoCard }) {
               </ul>
             </section>
           ) : null}
-          {selecao.mostrarSeletor ? <SeletorDose registro={registro} opcoes={opcoes} selecionada={selecionada}
-            aoSelecionar={setSelecionada} exibirFontes={divergencia} /> : null}
-        </section>
 
-        <div className="min-w-0 space-y-1.5 md:col-span-2 xl:col-span-1">
-          <section className="rounded-lg p-2 text-xs" style={{ background: "#FDECEC", color: "#7A1020" }}>
+
+        </section>
+        <ApresentacoesTexto registro={registro} />
+        <section className="min-w-0">
+          <p className="text-xs font-extrabold tracking-wide">PARA QUE SERVE / INDICAÇÕES</p>
+          <Lista itens={topicos(registro.indicacoes)} />
+        </section>
+          <section className="min-w-0 rounded-lg bg-red-50 p-3 text-red-950">
             <b>⚠️ CONTRAINDICAÇÕES:</b>
-            <Lista itens={topicos(registro.contraindicacoes)} />
+            <Lista itens={topicos(registro.contraindicacoes)} colunas />
           </section>
-          <section className="rounded-lg p-2 text-xs" style={{ background: "#FFF4E0", color: "#7A4A00" }}>
+          <section className="min-w-0 border-t border-[#b6d4e0] pt-3 text-amber-950">
             <b>🔀 INTERAÇÕES:</b>
-            <Lista itens={topicos(registro.interacoes)} />
+            <Lista itens={topicos(registro.interacoes)} colunas />
           </section>
           {selo.tipo === "divergencia" ? (
             <p className="rounded-lg bg-amber-50 p-2 text-xs font-semibold text-amber-900">
               Comparação histórica de valores: finalidade ainda não reconciliada.
             </p>
           ) : null}
-        </div>
-      </div>
 
       <footer className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[#e5dccb] pt-1.5 text-xs text-muted-foreground">
         <details aria-label="Fontes registradas" className="group min-w-0 flex-1 basis-48" style={{ maxWidth: "100%", overflowWrap: "anywhere" }}>
@@ -400,7 +455,7 @@ function BularioCardCompleto({ registro }: { registro: MedicamentoCard }) {
           <p className="mt-1">Referências registradas não equivalem a validação clínica.</p>
         </details>
         <span
-          className="shrink-0 rounded-full px-2 py-0.5 font-bold"
+          className="min-w-0 rounded-full px-2 py-0.5 font-bold"
           style={
             selo.tipo === "ok"
               ? { background: "#E6F4EA", color: "#137333" }
@@ -412,14 +467,67 @@ function BularioCardCompleto({ registro }: { registro: MedicamentoCard }) {
           {selo.tipo === "ok" ? "Referência em revisão clínica" : selo.texto}
         </span>
       </footer>
+
+      </div>
     </article>
   );
+}
+
+export type GrupoBulario = {
+  principio: string;
+  registros: MedicamentoCard[];
+  correspondencias: MedicamentoCard[];
+};
+
+/** Conserva fichas por espécie. A busca por marca continua respeitando o filtro de cada ficha. */
+export function agruparCardsPorPrincipio(registros: MedicamentoCard[], termo: string): GrupoBulario[] {
+  const porPrincipio = new Map<string, MedicamentoCard[]>();
+  for (const registro of registros) {
+    const chave = registro.principio_ativo;
+    porPrincipio.set(chave, [...(porPrincipio.get(chave) ?? []), registro]);
+  }
+  const correspondencias = filtrarCards(registros, termo, "todos");
+  const grupos = new Map<string, GrupoBulario>();
+  for (const ficha of correspondencias) {
+    const chave = ficha.principio_ativo;
+    const grupo = grupos.get(chave) ?? { principio: chave, registros: porPrincipio.get(chave) ?? [ficha], correspondencias: [] };
+    grupo.correspondencias.push(ficha);
+    grupos.set(chave, grupo);
+  }
+  return [...grupos.values()];
+}
+
+export function CardPorEspecie({ grupo }: { grupo: GrupoBulario }) {
+  // O primeiro resultado da busca determina a espécie inicial, sem propagar marca ou dose.
+  const primeira = grupo.correspondencias[0] ?? grupo.registros[0];
+  const inicial = primeira ? especieDoCard(primeira) : "canino";
+  const [selecionada, setSelecionada] = useState<EspecieVisivel>(inicial);
+  const area = useRef<HTMLDivElement>(null);
+  const focoAposTroca = useRef(false);
+  useEffect(() => {
+    if (!focoAposTroca.current) return;
+    focoAposTroca.current = false;
+    area.current?.querySelector<HTMLButtonElement>('[data-bulario-especie-card] button[aria-pressed="true"]')?.focus();
+  }, [selecionada]);
+  const opcoes = (["canino", "felino"] as const).filter(especie => grupo.registros.some(r => especieDoCard(r) === especie));
+  const registro = grupo.registros.find(r => especieDoCard(r) === selecionada) ?? grupo.registros[0];
+  if (!registro) return null;
+  return <div ref={area} data-bulario-grupo={grupo.principio} className="min-w-0">
+    <BularioCard
+      key={`${registro.principio_ativo}:${registro.especie}`}
+      registro={registro}
+      alternancia={{ opcoes, aoSelecionar: (especie) => {
+        if (especie === selecionada) return;
+        focoAposTroca.current = true;
+        setSelecionada(especie);
+      } }}
+    />
+  </div>;
 }
 
 export function BularioCards() {
   const [registros, setRegistros] = useState<MedicamentoCard[] | null>(null);
   const [termo, setTermo] = useState("");
-  const [especie, setEspecie] = useState<EspecieCard>("todos");
   const [limite, setLimite] = useState(PAGINA);
 
   useEffect(() => {
@@ -432,25 +540,7 @@ export function BularioCards() {
     };
   }, []);
 
-  const contagens = useMemo(() => {
-    const todos = registros ?? [];
-    return {
-      canino: todos.filter((r) => especieDoCard(r) === "canino").length,
-      felino: todos.filter((r) => especieDoCard(r) === "felino").length,
-      todos: todos.length,
-    };
-  }, [registros]);
-
-  const filtrados = useMemo(
-    () => filtrarCards(registros ?? [], termo, especie),
-    [registros, termo, especie],
-  );
-
-  const botoes: { valor: EspecieCard; rotulo: string; total: number }[] = [
-    { valor: "canino", rotulo: "🐶 CANINO", total: contagens.canino },
-    { valor: "felino", rotulo: "🐱 FELINO", total: contagens.felino },
-    { valor: "todos", rotulo: "TODOS", total: contagens.todos },
-  ];
+  const grupos = useMemo(() => agruparCardsPorPrincipio(registros ?? [], termo), [registros, termo]);
 
   return (
     <section aria-label="Cards de medicamentos" className="space-y-2">
@@ -459,30 +549,7 @@ export function BularioCards() {
         não é prescrição.
       </p>
 
-      <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Selecionar espécie">
-        {botoes.map((botao) => (
-          <button
-            key={botao.valor}
-            type="button"
-            aria-pressed={especie === botao.valor}
-            onClick={() => {
-              setEspecie(botao.valor);
-              setLimite(PAGINA);
-            }}
-            className="min-h-10 rounded-lg border px-1.5 py-1.5 text-sm font-bold"
-            style={
-              especie === botao.valor
-                ? { background: VINHO, borderColor: VINHO, color: OFF_WHITE }
-                : { background: "#ffffff", borderColor: VINHO, color: VINHO }
-            }
-          >
-            {botao.rotulo}
-            <small className="mt-1 block text-xs font-bold opacity-85">
-              {botao.total} cards
-            </small>
-          </button>
-        ))}
-      </div>
+      <p className="text-xs font-medium text-slate-600">TODOS os princípios ativos. Escolha CANINO ou FELINO diretamente no card quando houver ficha para ambas as espécies.</p>
 
       <label className="block text-sm font-semibold">
         Buscar por princípio ou marca
@@ -503,32 +570,27 @@ export function BularioCards() {
       <p aria-live="polite" className="text-sm font-semibold text-slate-700">
         {registros === null
           ? "Carregando cards..."
-          : `${filtrados.length} ${filtrados.length === 1 ? "encontrado" : "encontrados"} · mostrando ${Math.min(limite, filtrados.length)}`}
+          : `${grupos.length} ${grupos.length === 1 ? "medicamento encontrado" : "medicamentos encontrados"} · mostrando ${Math.min(limite, grupos.length)}`}
       </p>
 
-      {registros !== null && filtrados.length === 0 ? (
+      {registros !== null && grupos.length === 0 ? (
         <p className="rounded-xl border bg-white p-4 text-sm text-muted-foreground">
-          Nenhum card encontrado. Experimente outro termo ou toque em TODOS.
+          Nenhum card encontrado. Experimente outro princípio ou nome comercial.
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-2">
-          {filtrados.slice(0, limite).map((registro) => (
-            <BularioCard
-              key={`${registro.principio_ativo}:${registro.especie}`}
-              registro={registro}
-            />
-          ))}
+          {grupos.slice(0, limite).map(grupo => <CardPorEspecie key={`${grupo.principio}:${termo}`} grupo={grupo} />)}
         </div>
       )}
 
-      {filtrados.length > limite ? (
+      {grupos.length > limite ? (
         <button
           type="button"
           onClick={() => setLimite((atual) => atual + PAGINA)}
           className="min-h-12 w-full rounded-2xl border-[3px] bg-white text-lg font-black"
           style={{ borderColor: VINHO, color: VINHO }}
         >
-          Mostrar mais cards ({filtrados.length - limite} restantes)
+          Mostrar mais cards ({grupos.length - limite} restantes)
         </button>
       ) : null}
     </section>
