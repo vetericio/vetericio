@@ -8179,11 +8179,11 @@
           "doseMaxima": "0,1 mg/kg",
           "viaFrequenciaTexto": "VO, a cada 6 a 12h",
           "nota": "Não exceder 4 mg/animal/dia.",
-          "simulavel": true,
+          "simulavel": false,
           "tipo": "dose"
         }
       ],
-      "alerta": ""
+      "alerta": "Cálculo bloqueado: a fonte estabelece limite diário absoluto. A calculadora ainda não controla frequência e total diário. Referência documental, não prescrição."
     },
     {
       "principio_ativo": "Alprazolam",
