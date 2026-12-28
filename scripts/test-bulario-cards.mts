@@ -283,7 +283,12 @@ const pred = opcoesDoseContextualizadas(porNome("Prednisolona", "gato")).opcoes;
 assert.ok(pred.some((o) => o.contexto === "Imunossupressão" && o.doseMinima === "3 mg/kg" && o.fonte.includes("p. 335")));
 const contextoDoc = JSON.parse(readFileSync("docs/banco-medicamentos/contextos-bretas-revisao-visual.json", "utf8"));
 for (const r of contextoDoc.registros) {
-  assert.ok(porNome(r.principio_ativo, r.especie), r.principio_ativo);
+  const registroAtual = registros.find((x) => x.principio_ativo === r.principio_ativo && x.especie === r.especie);
+  if (!registroAtual) {
+    // Overlay historico: card removido ou separado nao pode simular.
+    assert.ok(r.opcoes.every((o: { simulavel: boolean }) => !o.simulavel), r.principio_ativo + ": historico sem card simulavel");
+    continue;
+  }
   assert.ok(r.fonte, r.principio_ativo + ": referência ausente");
   const temSimulacao = r.opcoes.some((o: { simulavel: boolean }) => o.simulavel);
   if (temSimulacao && /Bretas/i.test(r.fonte)) {
