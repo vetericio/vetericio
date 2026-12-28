@@ -92,6 +92,9 @@ jobs:
       - name: Public veterinary calculator arithmetic regression
         run: node --import tsx --test tests/calculadoras-publicas.test.mjs tests/calculadoras-metricas.test.mjs
 
+      - name: Disabled upcoming module menu regression
+        run: node --test tests/menu-fiscal-em-breve.test.mjs tests/menu-bulario-em-breve.test.mjs
+
       - name: Admin formulary reference and calculation regression
         run: npm run test:bulario
       - name: Build
