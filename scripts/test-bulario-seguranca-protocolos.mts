@@ -467,3 +467,54 @@ assert.deepEqual(
  "A referência estática deve preservar integralmente as prioridades e divergências atuais."
 );
 console.log("OK: prioridades sincronizadas com a referência estática.");
+
+// Lote 9: indicação, fase e formulação, sem doses novas ou cálculos clínicos.
+const lote9=JSON.parse(readFileSync("docs/banco-medicamentos/revisao-contextual-lote-9.json","utf8"));
+assert.equal(lote9.registros.length,16);
+assert.equal(lote9.registros.reduce((s:number,r:any)=>s+r.flags_bloqueadas,0),28);
+for(const item of lote9.registros){
+ const c=base.find(r=>r.principio_ativo===item.principio_ativo&&r.especie===item.especie)!;
+ const r=overlay.registros.find((r:any)=>r.principio_ativo===item.principio_ativo&&r.especie===item.especie);
+ assert.ok(c&&r);
+ assert.equal(c.uso_clinico,"bloqueado");
+ assert.ok(r.opcoes.every((o:any)=>!o.simulavel));
+ assert.ok(opcoesDoseContextualizadas(c).opcoes.every(o=>!o.simulavel));
+ for(const url of item.fontes_publicas)assert.ok(referenciasCard(c).some(f=>f.texto===url),url);
+ const row=rows.find((x:any[])=>x[0]===item.principio_ativo&&x[1]===item.especie);
+ assert.ok(row);
+ assert.ok(row[2].every((o:any[])=>!o[1].includes("SIMULÁVEL")));
+ assert.ok(!renderToStaticMarkup(createElement(BularioCard,{registro:c})).includes("Peso do animal (kg)"));
+ if(item.principio_ativo==="Hidrocortisona")assert.ok(r.opcoes.every((o:any)=>!o.viaFrequenciaTexto.includes("dose única")));
+ if(item.principio_ativo==="Mitotano")assert.ok(r.opcoes.some((o:any)=>o.contexto==="Antineoplásico"&&o.tipo==="pendente"));
+}
+console.log("OK: lote 9, 16 fichas e 28 opções bloqueadas; fonte por alteração.");
+
+// Lote 8: bloqueios específicos, sem converter unidade nem presumir finalidade.
+const lote8=JSON.parse(readFileSync("docs/banco-medicamentos/revisao-contextual-lote-8.json","utf8"));
+assert.equal(lote8.registros.length,20);
+assert.equal(lote8.registros.reduce((s:number,r:any)=>s+r.flags_bloqueadas,0),26);
+for(const item of lote8.registros){
+ const c=base.find(x=>x.principio_ativo===item.principio_ativo&&x.especie===item.especie)!;
+ const r=overlay.registros.find((x:any)=>x.principio_ativo===item.principio_ativo&&x.especie===item.especie);
+ assert.ok(c&&r);
+ assert.equal(c.uso_clinico,"bloqueado");
+ for(const i of item.indices_bloqueados)assert.equal(r.opcoes[i].simulavel,false);
+ assert.ok(referenciasCard(c).some(f=>f.texto===r.fonte));
+ for(const url of item.fontes_publicas)assert.ok(referenciasCard(c).some(f=>f.texto===url));
+ const row=rows.find((x:any[])=>x[0]===item.principio_ativo&&x[1]===item.especie);
+ assert.ok(row);
+ assert.equal(row[2].filter((o:any[])=>o[1].includes("SIMULÁVEL")).length,r.opcoes.filter((o:any)=>o.simulavel&&o.tipo==="dose").length);
+ if(r.opcoes.every((o:any)=>!o.simulavel)){
+  const markup=renderToStaticMarkup(createElement(BularioCard,{registro:c}));
+  assert.ok(!markup.includes("Peso do animal (kg)"));
+ }
+}
+const metroGato=overlay.registros.find((r:any)=>r.principio_ativo==="Metronidazol"&&r.especie==="gato");
+assert.equal(metroGato.opcoes[1].tipo,"pendente");
+assert.equal(metroGato.opcoes[1].doseMinima,"Não calcular");
+assert.ok(!rows.find((r:any[])=>r[0]==="Metronidazol"&&r[1]==="gato")[2].some((o:any[])=>o[2]==="50 mg/kg"));
+const amiGato=overlay.registros.find((r:any)=>r.principio_ativo==="Amicacina"&&r.especie==="gato");
+assert.equal(amiGato.opcoes[1].tipo,"limite");
+assert.equal(amiGato.opcoes[1].doseMinima,amiGato.opcoes[1].doseMaxima);
+assert.equal(amiGato.opcoes[2].tipo,"pendente");
+console.log("OK: lote 8, 20 fichas e 26 flags específicas bloqueadas; unidade e espécie verificadas.");

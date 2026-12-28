@@ -11,7 +11,7 @@ assert.ok(html.includes("Não altera receitas nem prontuários"));
 assert.ok(html.includes("Cards de medicamentos"));
 assert.ok(html.includes("Fichas detalhadas"));
 assert.ok(html.includes("Uso clínico bloqueado"));
-assert.ok(html.includes("Buscar por princípio ou marca"));
+assert.ok(html.includes("Buscar por princípio, marca ou apresentação"));
 // Visão padrão em cards, aprovada em 23/12/2026. As fichas detalhadas
 // continuam no painel, atrás do botão Fichas detalhadas.
 assert.ok(!html.includes("Pesquisar no bulário"));

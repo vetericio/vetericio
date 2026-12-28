@@ -307,7 +307,7 @@
       "especie": "cão",
       "pagina_impressa": 284,
       "pagina_pdf": 280,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 284 (PDF p. 280)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 284 (PDF p. 280), conferência visual.",
       "opcoes": [
         {
           "contexto": "Giardíase",
@@ -328,14 +328,18 @@
           "tipo": "dose"
         }
       ],
-      "alerta": ""
+      "alerta": "Giardíase e infecções por anaeróbios são finalidades distintas. A alternativa diária do guia está impressa em mg, sem denominador de peso, e não pode ser convertida em mg/kg. A bula oral de Vetnidazol não valida esquemas parenterais. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": [
+        "https://capcvet.org/guidelines/giardia/",
+        "https://vetnil.com.br/produto/vetnidazol-comprimidos-2/"
+      ]
     },
     {
       "principio_ativo": "Metronidazol",
       "especie": "gato",
       "pagina_impressa": 284,
       "pagina_pdf": 280,
-      "fonte": "Bretas 5ª ed., p. 284",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 284 (PDF p. 280), conferência visual.",
       "opcoes": [
         {
           "contexto": "Giardíase",
@@ -347,13 +351,13 @@
           "tipo": "dose"
         },
         {
-          "contexto": "Giardíase",
-          "doseMinima": "50 mg/kg",
-          "doseMaxima": "50 mg/kg",
-          "viaFrequenciaTexto": "VO SID por cinco dias",
-          "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "contexto": "Giardíase, alternativa diária com unidade em revisão",
+          "doseMinima": "Não calcular",
+          "doseMaxima": "Não calcular",
+          "viaFrequenciaTexto": "VO; unidade e regime em revisão",
+          "nota": "A fonte imprime quantidade em mg, não mg/kg. O valor histórico convertido por peso foi retirado da seleção.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
           "contexto": "Infecções por anaeróbicos",
@@ -365,7 +369,11 @@
           "tipo": "dose"
         }
       ],
-      "alerta": ""
+      "alerta": "Giardíase e infecções por anaeróbios são finalidades distintas. A alternativa diária do guia está impressa em mg, sem denominador de peso, e não pode ser convertida em mg/kg. A bula oral de Vetnidazol não valida esquemas parenterais. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": [
+        "https://capcvet.org/guidelines/giardia/",
+        "https://vetnil.com.br/produto/vetnidazol-comprimidos-2/"
+      ]
     },
     {
       "principio_ativo": "Ondansetrona",
@@ -740,56 +748,64 @@
       "especie": "cão",
       "pagina_impressa": 172,
       "pagina_pdf": 168,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 172 (PDF p. 168)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 172-173 (PDF p. 168-169), conferência visual.",
       "opcoes": [
         {
           "contexto": "Infecções por microrganismos sensíveis",
           "doseMinima": "5 mg/kg",
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "IM / VO a cada 12 a 24h",
-          "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Reconciliar via, intervalo, espécie e produto. Não escolher extremos como opções equivalentes.",
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Infecções por microrganismos sensíveis, recomendação de alguns autores",
           "doseMinima": "20 mg/kg",
           "doseMaxima": "20 mg/kg",
           "viaFrequenciaTexto": "IM / VO a cada 24h",
-          "nota": "Dose citada no Bretas como recomendação de alguns autores, acima da faixa principal.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Reconciliar via, intervalo, espécie e produto. Não escolher extremos como opções equivalentes.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Faixa e intervalo do guia não selecionam automaticamente os extremos. Bula Enrotrat Tabs descreve administração diária e apresentação específica por espécie. Não transportar regime oral para injetável; há risco retiniano felino e a alternativa maior canina não tem fonte individual identificada. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": [
+        "https://www.ourofinopet.com/produtos/medicamentos/enrotrat-tabs/95/#page=1",
+        "https://www.ourofinopet.com/produtos/medicamentos/enrotrat-tabs/95/#page=2"
+      ]
     },
     {
       "principio_ativo": "Enrofloxacina",
       "especie": "gato",
       "pagina_impressa": 172,
       "pagina_pdf": 168,
-      "fonte": "Bretas 5ª ed., p. 172",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 172-173 (PDF p. 168-169), conferência visual.",
       "opcoes": [
         {
           "contexto": "Infecções bacterianas, predominantemente por Gram-negativos",
           "doseMinima": "2,5 mg/kg",
           "doseMaxima": "2,5 mg/kg",
           "viaFrequenciaTexto": "VO BID",
-          "nota": "Regime preferível no verbete.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Reconciliar via, intervalo, espécie e produto. Não escolher extremos como opções equivalentes.",
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Infecções bacterianas, predominantemente por Gram-negativos",
           "doseMinima": "5 mg/kg",
           "doseMaxima": "5 mg/kg",
           "viaFrequenciaTexto": "VO SID",
-          "nota": "Doses altas em felinos associadas a midríase, atrofia retiniana e cegueira no verbete.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Reconciliar via, intervalo, espécie e produto. Não escolher extremos como opções equivalentes.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": "Indicação específica de sítio não consta no verbete. Não inferir piodermite ou infecção urinária."
+      "alerta": "Faixa e intervalo do guia não selecionam automaticamente os extremos. Bula Enrotrat Tabs descreve administração diária e apresentação específica por espécie. Não transportar regime oral para injetável; há risco retiniano felino e a alternativa maior canina não tem fonte individual identificada. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": [
+        "https://www.ourofinopet.com/produtos/medicamentos/enrotrat-tabs/95/#page=1",
+        "https://www.ourofinopet.com/produtos/medicamentos/enrotrat-tabs/95/#page=2"
+      ]
     },
     {
       "principio_ativo": "Morfina",
@@ -1781,9 +1797,9 @@
     {
       "principio_ativo": "Clindamicina",
       "especie": "cão",
-      "pagina_impressa": 122,
-      "pagina_pdf": 118,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 122 (PDF p. 118)",
+      "pagina_impressa": 121,
+      "pagina_pdf": 117,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 121-122 (PDF p. 117-118), conferência visual.",
       "opcoes": [
         {
           "contexto": "Infecção por Gram-positivos e protozoários",
@@ -1799,19 +1815,22 @@
           "doseMinima": "25 mg/kg",
           "doseMaxima": "25 mg/kg",
           "viaFrequenciaTexto": "VO BID",
-          "nota": "Durante quatro semanas, segundo o OCR.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "O guia documenta duração de quatro semanas para toxoplasmose. Divergência de referência e adequação por espécie em revisão; sem cálculo.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Toxoplasmose e antibioticoterapia de infecções bacterianas não são equivalentes. A duração e a espécie são essenciais; há divergência entre a referência histórica felina e o protocolo ABCD. Confirmar apresentação e indicação. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": [
+        "https://www.abcdcatsvets.org/guideline-for-toxoplasma-gondii-infection/"
+      ]
     },
     {
       "principio_ativo": "Clindamicina",
       "especie": "gato",
-      "pagina_impressa": 122,
-      "pagina_pdf": 118,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 122 (PDF p. 118)",
+      "pagina_impressa": 121,
+      "pagina_pdf": 117,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 121-122 (PDF p. 117-118), conferência visual.",
       "opcoes": [
         {
           "contexto": "Infecções por bactérias e protozoários sensíveis",
@@ -1827,12 +1846,15 @@
           "doseMinima": "25 mg/kg",
           "doseMaxima": "25 mg/kg",
           "viaFrequenciaTexto": "VO, BID, por 4 semanas",
-          "nota": "Bretas: 25 mg/kg q12h VO durante quatro semanas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "O guia documenta duração de quatro semanas para toxoplasmose. Divergência de referência e adequação por espécie em revisão; sem cálculo.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": "A dose de 25 mg/kg é só para toxoplasmose, não para infecção bacteriana comum."
+      "alerta": "Toxoplasmose e antibioticoterapia de infecções bacterianas não são equivalentes. A duração e a espécie são essenciais; há divergência entre a referência histórica felina e o protocolo ABCD. Confirmar apresentação e indicação. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": [
+        "https://www.abcdcatsvets.org/guideline-for-toxoplasma-gondii-infection/"
+      ]
     },
     {
       "principio_ativo": "Azitromicina",
@@ -2054,76 +2076,78 @@
     {
       "principio_ativo": "Amicacina",
       "especie": "cão",
-      "pagina_impressa": 42,
-      "pagina_pdf": 38,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 42 (PDF p. 38)",
+      "pagina_impressa": 41,
+      "pagina_pdf": 37,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 41-42 (PDF p. 37-38), conferência visual.",
       "opcoes": [
         {
-          "contexto": "Infecções por Gram-negativos multirresistentes",
+          "contexto": "Infecções por Gram-negativos, contexto em revisão",
           "doseMinima": "15 mg/kg",
           "doseMaxima": "15 mg/kg",
           "viaFrequenciaTexto": "IV, IM ou SC SID",
-          "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Contexto histórico especializado. Avaliar microbiologia, função renal e monitorização.",
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Cães galgos",
           "doseMinima": "10 mg/kg",
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "IV, IM ou SC SID",
-          "nota": "Dose específica para cães galgos no Bretas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Contexto histórico especializado. Avaliar microbiologia, função renal e monitorização.",
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Sepse",
           "doseMinima": "20 mg/kg",
           "doseMaxima": "30 mg/kg",
           "viaFrequenciaTexto": "IV SID",
-          "nota": "Faixa alta IV na sepse, conforme o Bretas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Contexto histórico especializado. Avaliar microbiologia, função renal e monitorização.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "A indicação geral do guia é para Gram-negativos, não exclusivamente multirresistentes. Galgos e sepse são contextos especiais; a linha de sepse felina é limite, não uma faixa genérica. Risco renal e auditivo exige avaliação e monitorização. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": []
     },
     {
       "principio_ativo": "Amicacina",
       "especie": "gato",
-      "pagina_impressa": 42,
-      "pagina_pdf": 38,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 42 (PDF p. 38, página corrigida na revisão, verbete conferido no OCR das páginas vizinhas)",
+      "pagina_impressa": 41,
+      "pagina_pdf": 37,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 41-42 (PDF p. 37-38), conferência visual.",
       "opcoes": [
         {
           "contexto": "Infecções por Gram-negativos sensíveis",
           "doseMinima": "10 mg/kg",
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "IV/IM/SC SID",
-          "nota": "Dose felina SID conferida no Bretas.",
-          "simulavel": true,
-          "tipo": "dose"
-        },
-        {
-          "contexto": "Sepse, até 20 mg/kg IV SID",
-          "doseMinima": "10 mg/kg",
-          "doseMaxima": "20 mg/kg",
-          "viaFrequenciaTexto": "IV SID",
-          "nota": "Escalonamento para sepse citado no Bretas, monitorar função renal, protocolo não simulável.",
+          "nota": "Contexto histórico especializado. Avaliar microbiologia, função renal e monitorização.",
           "simulavel": false,
           "tipo": "protocolo"
         },
         {
-          "contexto": "Dose IM sem finalidade separada",
+          "contexto": "Limite histórico de sepse, não é faixa de dose",
+          "doseMinima": "20 mg/kg",
+          "doseMaxima": "20 mg/kg",
+          "viaFrequenciaTexto": "IV SID",
+          "nota": "A linha felina de sepse informa teto. Não tratar como intervalo de escolha.",
+          "simulavel": false,
+          "tipo": "limite"
+        },
+        {
+          "contexto": "Registro de outra espécie, excluído da ficha felina",
           "doseMinima": "2,5 mg/kg",
           "doseMaxima": "5 mg/kg",
-          "viaFrequenciaTexto": "IM",
-          "nota": "Pendente: alternativa sem finalidade separada conferida no verbete felino.",
+          "viaFrequenciaTexto": "Outra espécie",
+          "nota": "O valor IM pertence ao ouriço, não ao gato.",
           "simulavel": false,
           "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "A indicação geral do guia é para Gram-negativos, não exclusivamente multirresistentes. Galgos e sepse são contextos especiais; a linha de sepse felina é limite, não uma faixa genérica. Risco renal e auditivo exige avaliação e monitorização. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": []
     },
     {
       "principio_ativo": "Espiramicina + Metronidazol",
@@ -2213,58 +2237,69 @@
     {
       "principio_ativo": "Itraconazol",
       "especie": "cão",
-      "pagina_impressa": 251,
-      "pagina_pdf": 247,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 251 (PDF p. 247); nota técnica de esporotricose animal, CRMV-MS, https://crmvms.org.br/wp-content/uploads/2025/04/Nota-te%CC%81cnica-Esporotricose-animal_Versao-2.pdf",
+      "pagina_impressa": 250,
+      "pagina_pdf": 246,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 250-251 (PDF p. 246-247), conferência visual.",
       "opcoes": [
         {
-          "contexto": "Esporotricose e dermatofitose",
+          "contexto": "Antifúngico, esquema histórico geral sem diagnóstico individualizado",
           "doseMinima": "5 mg/kg",
           "doseMaxima": "5 mg/kg",
-          "viaFrequenciaTexto": "VO SID",
-          "nota": "Esporotricose canina 5 a 10 mg/kg SID em nota técnica e dermatofitose 5 mg/kg SID. Bretas traz regime alternativo de 5 mg/kg BID ou 10 mg/kg SID, registrado na opção seguinte.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "VO, intervalo histórico de 12 h; finalidade específica em revisão",
+          "nota": "Não atribuir automaticamente este regime à esporotricose ou dermatofitose.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
-          "contexto": "Esporotricose e dermatofitose",
+          "contexto": "Antifúngico, esquema histórico geral sem diagnóstico individualizado",
           "doseMinima": "10 mg/kg",
           "doseMaxima": "10 mg/kg",
-          "viaFrequenciaTexto": "VO SID",
-          "nota": "Regime alternativo do Bretas, mesma finalidade. Monitorar função hepática.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "VO, intervalo histórico de 24 h; finalidade específica em revisão",
+          "nota": "Não atribuir automaticamente este regime à esporotricose ou dermatofitose.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "A linha do guia tem dois intervalos diferentes, sem diagnóstico individualizado. Dermatofitose, esporotricose e outras micoses requerem protocolos próprios; não equiparar os esquemas. Avaliar forma e monitorização hepática. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": [
+        "https://www.abcdcatsvets.org/guideline-for-dermatophytosis-ringworm-in-cats/",
+        "https://www.crmvsc.gov.br/arquivos/manual_esporotricose.pdf#page=11",
+        "https://crmvsp.gov.br/wp-content/uploads/2025/08/NOTA-TECNICA-00001.2025-ESPOROTRICOSE-CRMV_SP-15.12.2025.pdf#page=15",
+        "https://crmvms.org.br/wp-content/uploads/2025/04/Nota-te%CC%81cnica-Esporotricose-animal_Versao-2.pdf"
+      ]
     },
     {
       "principio_ativo": "Itraconazol",
       "especie": "gato",
-      "pagina_impressa": 251,
-      "pagina_pdf": 247,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 251 (PDF p. 247)",
+      "pagina_impressa": 250,
+      "pagina_pdf": 246,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 250-251 (PDF p. 246-247), conferência visual.",
       "opcoes": [
         {
-          "contexto": "Dermatofitose e micoses sistêmicas, incluindo esporotricose",
+          "contexto": "Antifúngico, esquema histórico geral sem diagnóstico individualizado",
           "doseMinima": "5 mg/kg",
           "doseMaxima": "5 mg/kg",
-          "viaFrequenciaTexto": "VO BID",
-          "nota": "Esquema de 5 mg/kg a cada 12h do Bretas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "VO, intervalo histórico de 12 h; finalidade específica em revisão",
+          "nota": "Não atribuir automaticamente este regime à esporotricose ou dermatofitose.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
-          "contexto": "Dermatofitose e micoses sistêmicas, esquema SID",
+          "contexto": "Antifúngico, esquema histórico geral sem diagnóstico individualizado",
           "doseMinima": "10 mg/kg",
           "doseMaxima": "10 mg/kg",
-          "viaFrequenciaTexto": "VO SID",
-          "nota": "Esquema alternativo de 10 mg/kg a cada 24h do Bretas. A divergência anterior citava 10 mg/kg SID para esporotricose e criptococose.",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "VO, intervalo histórico de 24 h; finalidade específica em revisão",
+          "nota": "Não atribuir automaticamente este regime à esporotricose ou dermatofitose.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "A linha do guia tem dois intervalos diferentes, sem diagnóstico individualizado. Dermatofitose, esporotricose e outras micoses requerem protocolos próprios; não equiparar os esquemas. Avaliar forma e monitorização hepática. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": [
+        "https://www.abcdcatsvets.org/guideline-for-dermatophytosis-ringworm-in-cats/",
+        "https://www.crmvsc.gov.br/arquivos/manual_esporotricose.pdf#page=11",
+        "https://crmvsp.gov.br/wp-content/uploads/2025/08/NOTA-TECNICA-00001.2025-ESPOROTRICOSE-CRMV_SP-15.12.2025.pdf#page=15"
+      ]
     },
     {
       "principio_ativo": "Cetoconazol",
@@ -2412,33 +2447,36 @@
       "especie": "cão",
       "pagina_impressa": 299,
       "pagina_pdf": 295,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 299 (PDF p. 295)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 299 (PDF p. 295), conferência visual.",
       "opcoes": [
         {
           "contexto": "Candidíase mucocutânea",
           "doseMinima": "50.000 UI/kg",
           "doseMaxima": "100.000 UI/kg",
           "viaFrequenciaTexto": "VO, a cada 6 a 8h",
-          "nota": "Bretas CAN/FEL 50.000 a 100.000 UI/kg VO a cada 6 a 8h. Ação local no trato gastrointestinal, sem absorção sistêmica relevante. Entrada anterior em UI/kg mil vezes menor foi descartada.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Referência em unidades de atividade. Não converter UI em mg sem formulação e rotulagem específicas.",
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": "Entrada registra 50 a 100 UI/kg, mil vezes menos que o OCR do Bretas, 50.000 a 100.000 UI/kg. Dose anterior de 10 mg/kg descartada por divergência de unidade."
+      "alerta": "O guia usa UI/kg, não mg/kg. Rótulo humano de suspensão documenta unidades de atividade por volume, mas não valida dose veterinária nem conversão genérica em massa. A antiga divergência de unidade e magnitude exige revisão. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b25cbae5-eaf5-4501-b013-02c778ca4a4e"
+      ]
     },
     {
       "principio_ativo": "Nistatina",
       "especie": "gato",
       "pagina_impressa": 299,
       "pagina_pdf": 295,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 299 (PDF p. 295)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 299 (PDF p. 295), conferência visual.",
       "opcoes": [
         {
           "contexto": "Candidíase",
           "doseMinima": "50 UI/kg",
           "doseMaxima": "100 UI/kg",
           "viaFrequenciaTexto": "VO TID",
-          "nota": "Pendente: 50 a 100 UI/kg diverge por fator 1000 da dose do Bretas, 50.000 a 100.000 UI/kg. Sem calculadora nesta opção.",
+          "nota": "Registro histórico diverge por magnitude da linha do guia; não utilizar como opção.",
           "simulavel": false,
           "tipo": "pendente"
         },
@@ -2447,21 +2485,24 @@
           "doseMinima": "50.000 UI/kg",
           "doseMaxima": "100.000 UI/kg",
           "viaFrequenciaTexto": "VO, a cada 6 a 8 horas",
-          "nota": "Dose do Bretas, linha CAN e FEL. Ação local no trato gastrointestinal.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Referência em unidades de atividade. Não converter UI em mg sem formulação e rotulagem específicas.",
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Candidíase",
           "doseMinima": "10 mg/kg",
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "VO TID",
-          "nota": "Pendente: 10 mg/kg diverge em unidade da dose do Bretas em UI/kg. Sem calculadora nesta opção.",
+          "nota": "Registro histórico em mg/kg diverge da unidade de atividade documentada; não converter.",
           "simulavel": false,
           "tipo": "pendente"
         }
       ],
-      "alerta": "OCR Bretas p. 299: 50.000 a 100.000 UI/kg a cada 6 a 8h. A dose da entrada, 50 a 100 UI/kg, diverge por fator 1.000, foi mantida como opção pendente e a dose do OCR foi acrescentada. Decidir a correção na base."
+      "alerta": "O guia usa UI/kg, não mg/kg. Rótulo humano de suspensão documenta unidades de atividade por volume, mas não valida dose veterinária nem conversão genérica em massa. A antiga divergência de unidade e magnitude exige revisão. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b25cbae5-eaf5-4501-b013-02c778ca4a4e"
+      ]
     },
     {
       "principio_ativo": "Sarolaner",
@@ -3201,9 +3242,9 @@
     {
       "principio_ativo": "Prednisona",
       "especie": "cão",
-      "pagina_impressa": 337,
-      "pagina_pdf": 333,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 337 (PDF p. 333)",
+      "pagina_impressa": 335,
+      "pagina_pdf": 332,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 335-336 (PDF p. 332-333), conferência visual.",
       "opcoes": [
         {
           "contexto": "Alergia e condições responsivas a corticoides",
@@ -3211,8 +3252,8 @@
           "doseMaxima": "1 mg/kg",
           "viaFrequenciaTexto": "IM ou VO, a cada 12h",
           "nota": "Bretas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Imunossupressão",
@@ -3220,8 +3261,8 @@
           "doseMaxima": "2 mg/kg",
           "viaFrequenciaTexto": "IM ou VO, a cada 12h",
           "nota": "Bretas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Uso prolongado em dias alternados",
@@ -3229,18 +3270,23 @@
           "doseMaxima": "2 mg/kg",
           "viaFrequenciaTexto": "VO, em manhãs alternadas",
           "nota": "Bretas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Alergia, imunossupressão e manutenção em dias alternados são contextos diferentes. Meticorten é comprimido oral; a apresentação 20 mg é canina, enquanto 5 mg contempla cães e gatos. Há divergência de frequência frente ao guia. Prednisona e prednisolona não são automaticamente intercambiáveis, sobretudo em gatos. Uso clínico e cálculo bloqueados até revisão.",
+      "fontes_complementares": [
+        "https://www.msd-saude-animal.com.br/produto/meticorten-veterinario-5-mg/",
+        "https://www.msd-saude-animal.com.br/produto/meticorten-veterinario-20-mg/",
+        "https://pubmed.ncbi.nlm.nih.gov/23473553/"
+      ]
     },
     {
       "principio_ativo": "Prednisona",
       "especie": "gato",
-      "pagina_impressa": 337,
-      "pagina_pdf": 333,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 337 (PDF p. 333)",
+      "pagina_impressa": 335,
+      "pagina_pdf": 332,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 335-336 (PDF p. 332-333), conferência visual.",
       "opcoes": [
         {
           "contexto": "Alergia, anti-inflamatório",
@@ -3248,8 +3294,8 @@
           "doseMaxima": "1 mg/kg",
           "viaFrequenciaTexto": "IM ou VO, BID",
           "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Imunossupressão",
@@ -3257,8 +3303,8 @@
           "doseMaxima": "3 mg/kg",
           "viaFrequenciaTexto": "IM ou VO, BID",
           "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Uso prolongado em noites alternadas, anti-inflamatório e imunossupressor",
@@ -3266,11 +3312,16 @@
           "doseMaxima": "4 mg/kg",
           "viaFrequenciaTexto": "VO, em noites alternadas",
           "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": "OCR Bretas p. 337, linha FEL: 1 mg/kg BID para alergia, 3 mg/kg BID para imunossupressão e 2 a 4 mg/kg em noites alternadas no uso prolongado. A frequência da entrada diverge do regime de 2 a 4 mg/kg."
+      "alerta": "Alergia, imunossupressão e manutenção em dias alternados são contextos diferentes. Meticorten é comprimido oral; a apresentação 20 mg é canina, enquanto 5 mg contempla cães e gatos. Há divergência de frequência frente ao guia. Prednisona e prednisolona não são automaticamente intercambiáveis, sobretudo em gatos. Uso clínico e cálculo bloqueados até revisão.",
+      "fontes_complementares": [
+        "https://www.msd-saude-animal.com.br/produto/meticorten-veterinario-5-mg/",
+        "https://www.msd-saude-animal.com.br/produto/meticorten-veterinario-20-mg/",
+        "https://pubmed.ncbi.nlm.nih.gov/23473553/"
+      ]
     },
     {
       "principio_ativo": "Metilprednisolona",
@@ -3322,18 +3373,18 @@
     {
       "principio_ativo": "Hidrocortisona",
       "especie": "cão",
-      "pagina_impressa": 231,
-      "pagina_pdf": 227,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 231 (PDF p. 227)",
+      "pagina_impressa": 230,
+      "pagina_pdf": 226,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 230-231 (PDF p. 226-227), conferência visual.",
       "opcoes": [
         {
           "contexto": "Choque",
           "doseMinima": "10 mg/kg",
           "doseMaxima": "10 mg/kg",
-          "viaFrequenciaTexto": "IV dose única",
-          "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "viaFrequenciaTexto": "IV, frequência não informada no verbete",
+          "nota": "Frequência não documentada. Não inferir dose única.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
           "contexto": "Choque, infusão contínua",
@@ -3350,8 +3401,8 @@
           "doseMaxima": "5 mg/kg",
           "viaFrequenciaTexto": "IV ou VO BID",
           "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Terapia de reposição",
@@ -3359,18 +3410,22 @@
           "doseMaxima": "1 mg/kg",
           "viaFrequenciaTexto": "VO BID",
           "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": "A ficha citava crise hipoadrenocortical. O verbete do Bretas separa choque, anti-inflamatório e terapia de reposição."
+      "alerta": "Choque, anti-inflamatório e reposição são finalidades distintas. A linha histórica de choque IV não informa frequência. Confirmar etiologia, formulação, via e necessidade de reposição mineralocorticoide antes de utilizar. Uso clínico e cálculo bloqueados até revisão.",
+      "fontes_complementares": [
+        "https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for--dogs-and-cats/section-5-fluid-therapy-in-ill-patients/",
+        "https://www.aaha.org/resources/2023-aaha-selected-endocrinopathies-of-dogs-and-cats-guidelines/therapy-3/"
+      ]
     },
     {
       "principio_ativo": "Hidrocortisona",
       "especie": "gato",
-      "pagina_impressa": 231,
-      "pagina_pdf": 227,
-      "fonte": "Bretas 5ª ed., p. 231",
+      "pagina_impressa": 230,
+      "pagina_pdf": 226,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 230-231 (PDF p. 226-227), conferência visual.",
       "opcoes": [
         {
           "contexto": "Choque",
@@ -3396,8 +3451,8 @@
           "doseMaxima": "5 mg/kg",
           "viaFrequenciaTexto": "IV ou VO a cada 12 h",
           "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Terapia de reposição",
@@ -3405,11 +3460,15 @@
           "doseMaxima": "1 mg/kg",
           "viaFrequenciaTexto": "VO a cada 12 h",
           "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": "Crise hipoadrenocortical da entrada não é nomeada no verbete. O contexto de 10 mg/kg é choque."
+      "alerta": "Choque, anti-inflamatório e reposição são finalidades distintas. A linha histórica de choque IV não informa frequência. Confirmar etiologia, formulação, via e necessidade de reposição mineralocorticoide antes de utilizar. Uso clínico e cálculo bloqueados até revisão.",
+      "fontes_complementares": [
+        "https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for--dogs-and-cats/section-5-fluid-therapy-in-ill-patients/",
+        "https://www.aaha.org/resources/2023-aaha-selected-endocrinopathies-of-dogs-and-cats-guidelines/therapy-3/"
+      ]
     },
     {
       "principio_ativo": "Pregabalina",
@@ -5069,7 +5128,7 @@
       "especie": "cão",
       "pagina_impressa": 31,
       "pagina_pdf": 27,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 31",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 31 (PDF p. 27), conferência visual.",
       "opcoes": [
         {
           "contexto": "Interrupção de gestação",
@@ -5077,17 +5136,17 @@
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "SC, repetir após 24h",
           "nota": "Interrupção de gestação nos dias 1 e 2, conforme o Bretas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Indução do parto após 58 dias",
           "doseMinima": "15 mg/kg",
           "doseMaxima": "15 mg/kg",
           "viaFrequenciaTexto": "SC, repetir após 24h",
-          "nota": "Indução do parto após 58 dias de gestação, dose distinta da interrupção. Protocolo, sem simulação livre.",
+          "nota": "Indicação histórica não abrangida pela bula brasileira para esta espécie/finalidade.",
           "simulavel": false,
-          "tipo": "protocolo"
+          "tipo": "pendente"
         },
         {
           "contexto": "Piometra",
@@ -5099,14 +5158,18 @@
           "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Bula brasileira Alizin: interrupção gestacional até 45 dias; piometra/metrite apenas em cadelas e protocolo específico. Indução do parto e aplicações em hiperplasia mamária são contextos históricos distintos, não abrangidos pela indicação de interrupção. Uso clínico e cálculo bloqueados até revisão.",
+      "fontes_complementares": [
+        "https://br.virbac.com/products/reproducao/alizin",
+        "https://wsava.org/global-guidelines/reproduction-guidelines/"
+      ]
     },
     {
       "principio_ativo": "Aglepristona",
       "especie": "gato",
       "pagina_impressa": 31,
       "pagina_pdf": 27,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 31 (PDF p. 27)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 31 (PDF p. 27), conferência visual.",
       "opcoes": [
         {
           "contexto": "Interrupção de gestação, abortivo",
@@ -5114,8 +5177,8 @@
           "doseMaxima": "15 mg/kg",
           "viaFrequenciaTexto": "SC, repetidos após 24 horas",
           "nota": "Esquema de duas aplicações com intervalo de 24 horas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Hiperplasia mamária fibroadenomatosa",
@@ -5123,20 +5186,24 @@
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "SC em dois dias consecutivos por semana, durante três a quatro semanas",
           "nota": "Esquema semanal por três a quatro semanas, dose por aplicação.",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Piometra",
           "doseMinima": "10 mg/kg",
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "IM / SC nos dias 1, 2, 7 e 14",
-          "nota": "Esquema em dias definidos, conferir antibioticoterapia associada e condições na fonte.",
+          "nota": "Indicação histórica não abrangida pela bula brasileira para esta espécie/finalidade.",
           "simulavel": false,
-          "tipo": "protocolo"
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Bula brasileira Alizin: interrupção gestacional até 45 dias; piometra/metrite apenas em cadelas e protocolo específico. Indução do parto e aplicações em hiperplasia mamária são contextos históricos distintos, não abrangidos pela indicação de interrupção. Uso clínico e cálculo bloqueados até revisão.",
+      "fontes_complementares": [
+        "https://br.virbac.com/products/reproducao/alizin",
+        "https://wsava.org/global-guidelines/reproduction-guidelines/"
+      ]
     },
     {
       "principio_ativo": "Aminofilina",
@@ -6945,58 +7012,66 @@
     {
       "principio_ativo": "Pradofloxacino",
       "especie": "cão",
-      "pagina_impressa": 334,
-      "pagina_pdf": 330,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 334 (PDF p. 330)",
+      "pagina_impressa": 332,
+      "pagina_pdf": 329,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 332-333 (PDF p. 329-330), conferência visual.",
       "opcoes": [
         {
-          "contexto": "Infecções respiratórias e urinárias",
+          "contexto": "Antibacteriano, indicação específica pendente",
           "doseMinima": "3 mg/kg",
           "doseMaxima": "3 mg/kg",
           "viaFrequenciaTexto": "VO, SID",
-          "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Faixas do guia por espécie, sem indicação de sítio; não vincular a produto ou formulação de outra espécie.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
-          "contexto": "Infecções respiratórias e urinárias",
+          "contexto": "Antibacteriano, indicação específica pendente",
           "doseMinima": "3 mg/kg",
           "doseMaxima": "5 mg/kg",
           "viaFrequenciaTexto": "VO SID",
-          "nota": "Bretas 5ª ed. p. 334: 3 a 5 mg/kg, VO SID",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Faixas do guia por espécie, sem indicação de sítio; não vincular a produto ou formulação de outra espécie.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
-          "contexto": "Infecções respiratórias e urinárias",
+          "contexto": "Faixa felina, excluída da ficha canina",
           "doseMinima": "5 mg/kg",
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "VO SID",
-          "nota": "Pendente: no Bretas a faixa de 5 a 10 mg/kg é a dose do gato, não do cão. Sem calculadora para cão nesta opção.",
+          "nota": "O intervalo histórico pertence à espécie felina; não selecionar em cães.",
           "simulavel": false,
           "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "O guia apresenta faixas gerais por espécie, sem indicação respiratória ou urinária individualizada. A fonte FDA refere-se à apresentação oral felina e indicação específica nos EUA, não registro brasileiro. Não transpor faixa felina para cães. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": [
+        "https://animaldrugsatfda.fda.gov/adafda/app/search/public/document/downloadFoi/901#page=3",
+        "https://academic.oup.com/jvim/article/31/2/279/8449357"
+      ]
     },
     {
       "principio_ativo": "Pradofloxacino",
       "especie": "gato",
-      "pagina_impressa": 333,
-      "pagina_pdf": 330,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 333 (PDF p. 330)",
+      "pagina_impressa": 332,
+      "pagina_pdf": 329,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 332-333 (PDF p. 329-330), conferência visual.",
       "opcoes": [
         {
-          "contexto": "Infecções respiratórias e urinárias sensíveis",
+          "contexto": "Antibacteriano, indicação específica pendente",
           "doseMinima": "5 mg/kg",
           "doseMaxima": "7,5 mg/kg",
           "viaFrequenciaTexto": "VO SID",
-          "nota": "Faixa dentro da linha FEL do Bretas, 5 a 10 mg/kg a cada 24h.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Faixas do guia por espécie, sem indicação de sítio; não vincular a produto ou formulação de outra espécie.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "O guia apresenta faixas gerais por espécie, sem indicação respiratória ou urinária individualizada. A fonte FDA refere-se à apresentação oral felina e indicação específica nos EUA, não registro brasileiro. Não transpor faixa felina para cães. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": [
+        "https://animaldrugsatfda.fda.gov/adafda/app/search/public/document/downloadFoi/901#page=3",
+        "https://academic.oup.com/jvim/article/31/2/279/8449357"
+      ]
     },
     {
       "principio_ativo": "Orbifloxacino",
@@ -7202,7 +7277,7 @@
       "especie": "cão",
       "pagina_impressa": 287,
       "pagina_pdf": 283,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 287 (PDF p. 283)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 287 (PDF p. 283), conferência visual.",
       "opcoes": [
         {
           "contexto": "Infecção bacteriana de amplo espectro, incluindo riquétsias e clamídias",
@@ -7218,19 +7293,22 @@
           "doseMinima": "25 mg/kg",
           "doseMaxima": "25 mg/kg",
           "viaFrequenciaTexto": "VO BID",
-          "nota": "Ou metade da dose associada à estreptomicina, durante 14 dias, segundo o OCR.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Contexto de brucelose depende de avaliação sanitária e protocolo de associação, sem cálculo isolado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": "A dose de 25 mg/kg é para brucelose, não para hemoparasitoses em geral."
+      "alerta": "Brucelose e outras infecções não são o mesmo contexto. O regime histórico de brucelose inclui alternativa de associação; não interpretar como monoterapia genérica. A brucelose canina exige avaliação sanitária e zoonótica; sua orientação não valida a espécie felina. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": [
+        "https://www.cdc.gov/brucellosis/hcp/animals/index.html"
+      ]
     },
     {
       "principio_ativo": "Minociclina",
       "especie": "gato",
       "pagina_impressa": 287,
       "pagina_pdf": 283,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 287 (PDF p. 283)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 287 (PDF p. 283), conferência visual.",
       "opcoes": [
         {
           "contexto": "Infecções por bactérias sensíveis e hemoparasitoses",
@@ -7246,12 +7324,15 @@
           "doseMinima": "25 mg/kg",
           "doseMaxima": "25 mg/kg",
           "viaFrequenciaTexto": "VO BID",
-          "nota": "Bretas: para brucelose usar 25 mg/kg q12h VO.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Contexto de brucelose depende de avaliação sanitária e protocolo de associação, sem cálculo isolado.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Brucelose e outras infecções não são o mesmo contexto. O regime histórico de brucelose inclui alternativa de associação; não interpretar como monoterapia genérica. A brucelose canina exige avaliação sanitária e zoonótica; sua orientação não valida a espécie felina. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": [
+        "https://www.cdc.gov/brucellosis/hcp/animals/index.html"
+      ]
     },
     {
       "principio_ativo": "Cloranfenicol",
@@ -9100,9 +9181,9 @@
     {
       "principio_ativo": "Eritromicina",
       "especie": "cão",
-      "pagina_impressa": 177,
-      "pagina_pdf": 173,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 177 (PDF p. 173)",
+      "pagina_impressa": 176,
+      "pagina_pdf": 172,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 176-177 (PDF p. 172-173), conferência visual.",
       "opcoes": [
         {
           "contexto": "Antibacteriano, infecções por Gram-positivos",
@@ -9123,32 +9204,33 @@
           "tipo": "dose"
         }
       ],
-      "alerta": ""
+      "alerta": "A finalidade antibacteriana e a procinética são distintas. Alternativas antibacterianas felinas sobrepostas não representam novas indicações. Conferir sal, formulação e fonte da indicação. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": []
     },
     {
       "principio_ativo": "Eritromicina",
       "especie": "gato",
-      "pagina_impressa": 177,
-      "pagina_pdf": 173,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 177 (PDF p. 173)",
+      "pagina_impressa": 176,
+      "pagina_pdf": 172,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 176-177 (PDF p. 172-173), conferência visual.",
       "opcoes": [
         {
           "contexto": "Infecções bacterianas por Gram-positivos sensíveis, antibacteriano",
           "doseMinima": "10 mg/kg",
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "VO TID a BID",
-          "nota": "Dose dentro da faixa antibacteriana do Bretas CAN/FEL 10 a 20 mg/kg VO a cada 8 a 12h.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Sobreposição de alternativas antibacterianas; sem indicação distinta documentada.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
           "contexto": "Infecções bacterianas por Gram-positivos sensíveis, antibacteriano",
           "doseMinima": "10 mg/kg",
           "doseMaxima": "20 mg/kg",
           "viaFrequenciaTexto": "VO TID a BID",
-          "nota": "Faixa antibacteriana do Bretas CAN/FEL.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Sobreposição de alternativas antibacterianas; sem indicação distinta documentada.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
           "contexto": "Procinético",
@@ -9160,14 +9242,15 @@
           "tipo": "dose"
         }
       ],
-      "alerta": ""
+      "alerta": "A finalidade antibacteriana e a procinética são distintas. Alternativas antibacterianas felinas sobrepostas não representam novas indicações. Conferir sal, formulação e fonte da indicação. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": []
     },
     {
       "principio_ativo": "Lincomicina",
       "especie": "cão",
       "pagina_impressa": 260,
       "pagina_pdf": 256,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 260 (PDF p. 256)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 260 (PDF p. 256), conferência visual.",
       "opcoes": [
         {
           "contexto": "Infecções por Gram-positivos e protozoários, via oral",
@@ -9188,35 +9271,37 @@
           "tipo": "dose"
         }
       ],
-      "alerta": ""
+      "alerta": "A linha conjunta distingue administração oral e parenteral. O guia não confirma indicação felina específica de pele ou cavidade oral. Conferir espécie, finalidade e bula por via. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": []
     },
     {
       "principio_ativo": "Lincomicina",
       "especie": "gato",
       "pagina_impressa": 260,
       "pagina_pdf": 256,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 260 (PDF p. 256)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 260 (PDF p. 256), conferência visual.",
       "opcoes": [
         {
-          "contexto": "Infecções de pele e cavidade oral sensíveis",
+          "contexto": "Antibacteriano, finalidade específica não discriminada, via oral",
           "doseMinima": "20 mg/kg",
           "doseMaxima": "20 mg/kg",
           "viaFrequenciaTexto": "VO BID",
-          "nota": "Dose oral do Bretas para CAN/FEL.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Não inferir indicação específica de infecções de pele ou cavidade oral.",
+          "simulavel": false,
+          "tipo": "pendente"
         },
         {
-          "contexto": "Infecções sensíveis, via parenteral",
+          "contexto": "Antibacteriano, finalidade específica não discriminada, via parenteral",
           "doseMinima": "11 mg/kg",
           "doseMaxima": "11 mg/kg",
           "viaFrequenciaTexto": "IV ou IM BID",
-          "nota": "Dose parenteral do Bretas para CAN/FEL, diferente da dose oral.",
-          "simulavel": true,
-          "tipo": "dose"
+          "nota": "Não inferir indicação específica de infecções de pele ou cavidade oral.",
+          "simulavel": false,
+          "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "A linha conjunta distingue administração oral e parenteral. O guia não confirma indicação felina específica de pele ou cavidade oral. Conferir espécie, finalidade e bula por via. Uso clínico bloqueado até revisão.",
+      "fontes_complementares": []
     },
     {
       "principio_ativo": "Ilunocitinibe",
@@ -13135,7 +13220,7 @@
       "especie": "cão",
       "pagina_impressa": 288,
       "pagina_pdf": 284,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 288 (PDF p. 284)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 288 (PDF p. 284), conferência visual.",
       "opcoes": [
         {
           "contexto": "Indução em Cushing PDH",
@@ -13143,8 +13228,8 @@
           "doseMaxima": "50 mg/kg",
           "viaFrequenciaTexto": "VO SID por 5 a 10 dias, depois intervalos de 4 a 7 dias",
           "nota": "Esquema do Bretas para hiperadrenocorticismo hipófise-dependente.",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Hiperadrenocorticismo, indução e intervalos de manutenção",
@@ -13159,10 +13244,10 @@
           "contexto": "Antineoplásico",
           "doseMinima": "25 mg/m²",
           "doseMaxima": "50 mg/m²",
-          "viaFrequenciaTexto": "IV, q 3 semanas, antineoplásico",
-          "nota": "Dose por superfície corporal em protocolo antineoplásico, não simular por peso.",
+          "viaFrequenciaTexto": "Via e apresentação não confirmadas",
+          "nota": "Não utilizar o esquema histórico IV.",
           "simulavel": false,
-          "tipo": "protocolo"
+          "tipo": "pendente"
         },
         {
           "contexto": "Indução em Cushing PDH",
@@ -13174,7 +13259,11 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Indução e manutenção de hiperadrenocorticismo dependem de monitorização e resposta. A via IV antineoplásica do histórico não foi confirmada por apresentação oficial; não constitui alternativa utilizável. Rótulo humano oral não valida dose veterinária. Uso clínico e cálculo bloqueados até revisão.",
+      "fontes_complementares": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4046a224-8832-daa2-e063-6294a90a11d7",
+        "https://www.aaha.org/resources/2023-aaha-selected-endocrinopathies-of-dogs-and-cats-guidelines/therapy-2/"
+      ]
     },
     {
       "principio_ativo": "Octreotida",
@@ -14394,16 +14483,16 @@
       "especie": "cão",
       "pagina_impressa": 126,
       "pagina_pdf": 122,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 126 (PDF p. 122)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 126 (PDF p. 122), conferência visual.",
       "opcoes": [
         {
           "contexto": "Interrupção de gestação maior que 35 dias (com cabergolina)",
           "doseMinima": "1 µg/kg",
           "doseMaxima": "1 µg/kg",
-          "viaFrequenciaTexto": "SC, a cada 48h, dias 1 e 3",
-          "nota": "Protocolo de associação com cabergolina em esquema a cada 48 horas nos dias 1 e 3, não localizado no verbete do Bretas e divergente do regime do livro, não simular.",
+          "viaFrequenciaTexto": "Protocolo da associação em revisão",
+          "nota": "Não confundir administração de cabergolina com cloprostenol.",
           "simulavel": false,
-          "tipo": "protocolo"
+          "tipo": "pendente"
         },
         {
           "contexto": "Piometra de cérvix aberto, associado à cabergolina",
@@ -14418,8 +14507,8 @@
           "contexto": "Interrupção de gestação maior que 35 dias (com cabergolina)",
           "doseMinima": "5 mcg/kg",
           "doseMaxima": "5 mcg/kg",
-          "viaFrequenciaTexto": "VO SID",
-          "nota": "Pendente neste registro: 5 mcg/kg VO SID é a dose da cabergolina associada, não do cloprostenol.",
+          "viaFrequenciaTexto": "Protocolo da associação em revisão",
+          "nota": "Não confundir administração de cabergolina com cloprostenol.",
           "simulavel": false,
           "tipo": "pendente"
         },
@@ -14429,11 +14518,16 @@
           "doseMaxima": "2,5 mcg/kg",
           "viaFrequenciaTexto": "SC SID por 4 a 7 dias",
           "nota": "Bretas CAN.",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Piometra de cérvix aberto e interrupção gestacional não são equivalentes. A administração oral citada na associação pertence à cabergolina, não ao cloprostenol; frequência alternativa em revisão. Via IV contraindicada na referência histórica. Uso clínico e cálculo bloqueados até revisão.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/16458958/",
+        "https://pubmed.ncbi.nlm.nih.gov/17337606/",
+        "https://pubmed.ncbi.nlm.nih.gov/12935867/"
+      ]
     },
     {
       "principio_ativo": "hCG",
@@ -21514,9 +21608,9 @@
     {
       "principio_ativo": "Glucagon",
       "especie": "cão",
-      "pagina_impressa": 220,
-      "pagina_pdf": 216,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Fernando A. Bretas Viana, p. 220",
+      "pagina_impressa": 219,
+      "pagina_pdf": 215,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 219-220 (PDF p. 215-216), conferência visual.",
       "opcoes": [
         {
           "contexto": "Hipoglicemia em carnívoros, bolus inicial",
@@ -21524,8 +21618,8 @@
           "doseMaxima": "50 ng/kg",
           "viaFrequenciaTexto": "IV dose única",
           "nota": "Bolus IV do Bretas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Infusão contínua após a dose inicial",
@@ -21540,20 +21634,24 @@
           "contexto": "Esteatose hepática em vacas",
           "doseMinima": "50 ng/kg",
           "doseMaxima": "50 ng/kg",
-          "viaFrequenciaTexto": "IV dose única",
-          "nota": "Finalidade de outra espécie no verbete, não aplicar ao cão. Não simular.",
+          "viaFrequenciaTexto": "Outra espécie, excluída da ficha canina",
+          "nota": "Não é indicação canina.",
           "simulavel": false,
           "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Hipoglicemia: preparação e acompanhamento glicêmico específicos, com bolus seguido de infusão; taxa em massa por peso por minuto, não dose isolada. Estudos em cães não validam automaticamente gatos. Esteatose em vacas não é indicação canina. Uso clínico e cálculo bloqueados até revisão.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/27541206/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7296875/"
+      ]
     },
     {
       "principio_ativo": "Glucagon",
       "especie": "gato",
-      "pagina_impressa": 220,
-      "pagina_pdf": 216,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 220 (PDF p. 216)",
+      "pagina_impressa": 219,
+      "pagina_pdf": 215,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 219-220 (PDF p. 215-216), conferência visual.",
       "opcoes": [
         {
           "contexto": "Hipoglicemia, dose inicial",
@@ -21561,8 +21659,8 @@
           "doseMaxima": "50 ng/kg",
           "viaFrequenciaTexto": "IV dose única",
           "nota": "Diluir 1 mg em 1.000 ml de solução fisiológica, conforme o Bretas.",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Hipoglicemia, infusão contínua após a dose inicial",
@@ -21574,7 +21672,11 @@
           "tipo": "protocolo"
         }
       ],
-      "alerta": "A ficha também citava esteatose hepática em vacas, finalidade de outra espécie sem dose felina distinta no registro."
+      "alerta": "Hipoglicemia: preparação e acompanhamento glicêmico específicos, com bolus seguido de infusão; taxa em massa por peso por minuto, não dose isolada. Estudos em cães não validam automaticamente gatos. Esteatose em vacas não é indicação canina. Uso clínico e cálculo bloqueados até revisão.",
+      "fontes_complementares": [
+        "https://pubmed.ncbi.nlm.nih.gov/27541206/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7296875/"
+      ]
     },
     {
       "principio_ativo": "Gluconato de Zinco",
@@ -21675,7 +21777,7 @@
       "especie": "cão",
       "pagina_impressa": 222,
       "pagina_pdf": 218,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 222 (PDF p. 218)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 222 (PDF p. 218), conferência visual.",
       "opcoes": [
         {
           "contexto": "Criptorquidismo",
@@ -21692,8 +21794,8 @@
           "doseMaxima": "3,3 mcg/kg",
           "viaFrequenciaTexto": "IM a cada 7 dias (estímulo da libido de machos, um mês antes da cópula)",
           "nota": "Dose alternativa, Bretas 5ª ed.: 3,3 mcg/kg, IM a cada 7 dias (estímulo da libido de machos, um mês antes da cópula)",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Cisto ovariano",
@@ -21705,14 +21807,17 @@
           "tipo": "pendente"
         }
       ],
-      "alerta": ""
+      "alerta": "Distinguir finalidade reprodutiva, diagnóstico e fase. Doses fixas por animal não recebem conversão por peso. Via do cisto ovariano e evidência clínica de criptorquidismo em revisão. Uso clínico e cálculo bloqueados até revisão.",
+      "fontes_complementares": [
+        "https://onlinelibrary.wiley.com/doi/full/10.1111/jsap.13724"
+      ]
     },
     {
       "principio_ativo": "Gonadorrelina",
       "especie": "gato",
       "pagina_impressa": 222,
       "pagina_pdf": 218,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 222 (PDF p. 218)",
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 222 (PDF p. 218), conferência visual.",
       "opcoes": [
         {
           "contexto": "Criptorquidismo, infertilidade ou redução da libido",
@@ -21720,8 +21825,8 @@
           "doseMaxima": "1 mcg/kg",
           "viaFrequenciaTexto": "IM, a cada 2 a 3 dias",
           "nota": "Linha FEL do Bretas nesta finalidade. Indução do estro e cisto folicular são indicações gerais do verbete, sem esta dose separada.",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Criptorquidismo, infertilidade ou redução da libido",
@@ -21742,7 +21847,10 @@
           "tipo": "dose"
         }
       ],
-      "alerta": ""
+      "alerta": "Distinguir finalidade reprodutiva, diagnóstico e fase. Doses fixas por animal não recebem conversão por peso. Via do cisto ovariano e evidência clínica de criptorquidismo em revisão. Uso clínico e cálculo bloqueados até revisão.",
+      "fontes_complementares": [
+        "https://onlinelibrary.wiley.com/doi/full/10.1111/jsap.13724"
+      ]
     },
     {
       "principio_ativo": "Gonadotropina Coriônica Equina (eCG)",
@@ -23258,9 +23366,9 @@
     {
       "principio_ativo": "Medroxiprogesterona",
       "especie": "cão",
-      "pagina_impressa": 272,
-      "pagina_pdf": 268,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 272 (PDF p. 268)",
+      "pagina_impressa": 271,
+      "pagina_pdf": 267,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 271-272 (PDF p. 267-268), conferência visual.",
       "opcoes": [
         {
           "contexto": "Insuficiência luteal",
@@ -23268,8 +23376,8 @@
           "doseMaxima": "0,1 mg/kg",
           "viaFrequenciaTexto": "VO, SID",
           "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Alopécia X de Pomerânias",
@@ -23277,8 +23385,8 @@
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "SC a cada 4 semanas, quatro administrações (alopécia X de Pomerânias)",
           "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Alterações comportamentais",
@@ -23286,8 +23394,8 @@
           "doseMaxima": "10 mg/kg",
           "viaFrequenciaTexto": "IM três vezes ao ano (alterações comportamentais)",
           "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Anticoncepcional",
@@ -23295,18 +23403,21 @@
           "doseMaxima": "3 mg/kg",
           "viaFrequenciaTexto": "IM a cada 5 meses (anticoncepcional)",
           "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Protocolos de dermatologia, insuficiência luteal, comportamento e anticoncepção dependem de diagnóstico, espécie e fase. Não trocar apresentação oral por depósito. Riscos uterinos, mamários e metabólicos exigem avaliação individual. Doses fixas por animal não são doses por peso. Uso clínico e cálculo bloqueados até revisão.",
+      "fontes_complementares": [
+        "https://onlinelibrary.wiley.com/doi/full/10.1111/jsap.13724"
+      ]
     },
     {
       "principio_ativo": "Medroxiprogesterona",
       "especie": "gato",
-      "pagina_impressa": 272,
-      "pagina_pdf": 268,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 272 (PDF p. 268)",
+      "pagina_impressa": 271,
+      "pagina_pdf": 267,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 271-272 (PDF p. 267-268), conferência visual.",
       "opcoes": [
         {
           "contexto": "Dermatologia",
@@ -23336,14 +23447,17 @@
           "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Protocolos de dermatologia, insuficiência luteal, comportamento e anticoncepção dependem de diagnóstico, espécie e fase. Não trocar apresentação oral por depósito. Riscos uterinos, mamários e metabólicos exigem avaliação individual. Doses fixas por animal não são doses por peso. Uso clínico e cálculo bloqueados até revisão.",
+      "fontes_complementares": [
+        "https://onlinelibrary.wiley.com/doi/full/10.1111/jsap.13724"
+      ]
     },
     {
       "principio_ativo": "Megestrol",
       "especie": "cão",
-      "pagina_impressa": 273,
-      "pagina_pdf": 269,
-      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 273 (PDF p. 269)",
+      "pagina_impressa": 272,
+      "pagina_pdf": 268,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 272-273 (PDF p. 268-269), conferência visual.",
       "opcoes": [
         {
           "contexto": "Dermatologia",
@@ -23351,8 +23465,8 @@
           "doseMaxima": "1 mg/kg",
           "viaFrequenciaTexto": "VO a cada 24h",
           "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Alterações comportamentais",
@@ -23360,8 +23474,8 @@
           "doseMaxima": "4 mg/kg",
           "viaFrequenciaTexto": "VO a cada 24h, reduzir à metade após oito dias",
           "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Anticoncepcional e pseudociese",
@@ -23369,8 +23483,8 @@
           "doseMaxima": "2,2 mg/kg",
           "viaFrequenciaTexto": "VO a cada 24h por oito dias do pró-estro",
           "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         },
         {
           "contexto": "Anestro",
@@ -23378,18 +23492,21 @@
           "doseMaxima": "0,5 mg/kg",
           "viaFrequenciaTexto": "VO a cada 24h, durante oito dias",
           "nota": "",
-          "simulavel": true,
-          "tipo": "dose"
+          "simulavel": false,
+          "tipo": "protocolo"
         }
       ],
-      "alerta": ""
+      "alerta": "Dermatologia, comportamento, pseudociese e anticoncepção em fases reprodutivas específicas são contextos distintos. Redução subsequente não é dose autônoma. Avaliar riscos mamários, uterinos e metabólicos. Uso clínico e cálculo bloqueados até revisão.",
+      "fontes_complementares": [
+        "https://onlinelibrary.wiley.com/doi/full/10.1111/jsap.13724"
+      ]
     },
     {
       "principio_ativo": "Megestrol",
       "especie": "gato",
-      "pagina_impressa": 273,
-      "pagina_pdf": 269,
-      "fonte": "Bretas 5ª ed., p. 273",
+      "pagina_impressa": 272,
+      "pagina_pdf": 268,
+      "fonte": "Guia Terapêutico Veterinário, 5ª edição, Bretas Viana, p. 272-273 (PDF p. 268-269), conferência visual.",
       "opcoes": [
         {
           "contexto": "Dermatologia",
@@ -23410,7 +23527,10 @@
           "tipo": "protocolo"
         }
       ],
-      "alerta": "Anticoncepcional é citado na Ação sem regime felino separado no trecho conferido."
+      "alerta": "Dermatologia, comportamento, pseudociese e anticoncepção em fases reprodutivas específicas são contextos distintos. Redução subsequente não é dose autônoma. Avaliar riscos mamários, uterinos e metabólicos. Uso clínico e cálculo bloqueados até revisão.",
+      "fontes_complementares": [
+        "https://onlinelibrary.wiley.com/doi/full/10.1111/jsap.13724"
+      ]
     },
     {
       "principio_ativo": "Melatonina",

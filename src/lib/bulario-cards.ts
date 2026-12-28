@@ -1,5 +1,6 @@
 import { evidenciasApresentacoes } from "./bulario-apresentacoes-oficiais";
 import { revisaoContexto, contextoHistorico } from "./bulario-contextos";
+import { cardRotina, cardDocumental } from "./bulario-rotina";
 
 /**
  * Cards de medicamentos do Bulário ORICSE, padrão aprovado pelo Fabrício
@@ -52,12 +53,73 @@ function semAcento(texto: string): string {
     .toLowerCase();
 }
 
+// Normalizar apenas pontuação decimal e escrita de unidades, sem converter teores.
+function normalizarBusca(texto: string): string {
+  return semAcento(texto).replace(/(\d),(?=\d)/g, "$1.")
+    .replace(/(\d)\s*(mg|mcg|ug|g|ml|ui|kg)\b/g, "$1$2")
+    .replace(/(\d)\s*%/g, "$1%").replace(/\s*\/\s*/g, "/").trim();
+}
+
+function termosBusca(texto: string): string[] {
+  return normalizarBusca(texto).split(/\s+/).filter(Boolean);
+}
+
+function termoNumerico(termo: string): boolean {
+  return /^\d/.test(termo);
+}
+
+function contemTermo(alvo: string, termo: string): boolean {
+  if (!termoNumerico(termo)) return alvo.includes(termo);
+  const literal = termo.replace(/[.*+?^\${}()|[\]\\]/g, "\\$&");
+  // Não confundir 2 mg com 20 mg, 0,2% ou 2 mg/mL.
+  return new RegExp("(?<![\\w.,])" + literal + "(?![\\w/%]|[.,]\\d)").test(alvo);
+}
+
+export type BuscaApresentacao = {
+  encontrados: string[];
+  marcaSemApresentacao: boolean;
+};
+
+function dadosBusca(registro: MedicamentoCard) {
+  const { oficiais, marcasOcultas } = evidenciasApresentacoes(registro.principio_ativo, registro.especie);
+  const marcasHistoricas = registro.nomes_comerciais.split(";")
+    .filter((marca) => !marcasOcultas.has(marca.trim().toLowerCase()));
+  const identidades = [registro.principio_ativo, ...marcasHistoricas, ...oficiais.map(o => o.marca)];
+  return { oficiais, identidades };
+}
+
+/** A correspondência vem de uma única linha documental, não da junção de duas apresentações.
+ * Não deduz equivalência, concentração, disponibilidade ou indicação. Linhas com vários
+ * teores continuam sendo listas, nunca uma SKU confirmada.
+ */
+export function buscaApresentacao(registro: MedicamentoCard, termo: string): BuscaApresentacao {
+  const partes = termosBusca(termo);
+  const numericos = partes.filter(termoNumerico);
+  if (!numericos.length) return { encontrados: [], marcaSemApresentacao: false };
+  const { oficiais, identidades } = dadosBusca(registro);
+  const especial = cardRotina(registro);
+  const linhas = especial ? (cardDocumental(especial)
+    ? especial.apresentacoes.map(item => ({ nome: especial.nome, item }))
+    : [])
+    : oficiais.map(item => ({ nome: item.marca, item: item.apresentacao }));
+  const encontrados = numericos.length === 1 ? linhas.filter(({nome,item}) => {
+    const alvo = normalizarBusca(nome + " " + item);
+    // O princípio também pode identificar a ficha, mas nenhum teor vem de outra linha.
+    const identidade = normalizarBusca(registro.principio_ativo);
+    return partes.every(p => contemTermo(alvo,p) || (!termoNumerico(p) && identidade.includes(p)));
+  }).map(({nome,item}) => nome + ": " + item) : [];
+  const palavras = partes.filter(p => !termoNumerico(p));
+  const marcaSemApresentacao = encontrados.length === 0 && palavras.length > 0 &&
+    identidades.some(nome => palavras.every(p => normalizarBusca(nome).includes(p)));
+  return { encontrados: [...new Set(encontrados)], marcaSemApresentacao };
+}
+
 export function filtrarCards(
   registros: MedicamentoCard[],
   termo: string,
   especie: EspecieCard,
 ): MedicamentoCard[] {
-  const busca = semAcento(termo.trim());
+  const busca = termosBusca(termo);
   // Ordem alfabética por princípio ativo, sem acento, pedido do Fabrício
   // em 24/12/2026. Vale nos filtros CANINO, FELINO, TODOS e na busca.
   const ordenados = [...registros].sort((a, b) =>
@@ -65,15 +127,15 @@ export function filtrarCards(
   );
   return ordenados.filter((r) => {
     if (especie !== "todos" && especieDoCard(r) !== especie) return false;
-    if (!busca) return true;
-    const { oficiais, marcasOcultas } = evidenciasApresentacoes(r.principio_ativo, r.especie);
-    const marcasOficiais = oficiais.map((item) => item.marca).join(" ");
-    const marcasHistoricas = r.nomes_comerciais.split(";")
-      .filter((marca) => !marcasOcultas.has(marca.trim().toLowerCase()))
-      .join(" ");
+    if (!busca.length) return true;
+    if (busca.some(termoNumerico)) {
+      const resultado = buscaApresentacao(r, termo);
+      return resultado.encontrados.length > 0 || resultado.marcaSemApresentacao;
+    }
+    const { identidades } = dadosBusca(r);
     const infusaoRevisada = revisaoContexto(r.principio_ativo, r.especie)?.opcoes.some(o => !!rotuloEmSoro(o));
-    const alvo = semAcento(`${r.principio_ativo} ${marcasHistoricas} ${r.classe_terapeutica} ${marcasOficiais}${infusaoRevisada ? " infusao IV cri" : ""}`);
-    return busca.split(/\s+/).every((parte) => alvo.includes(parte));
+    const alvo = normalizarBusca(identidades.join(" ") + " " + r.classe_terapeutica + (infusaoRevisada ? " infusao IV cri" : ""));
+    return busca.every((parte) => alvo.includes(parte));
   });
 }
 

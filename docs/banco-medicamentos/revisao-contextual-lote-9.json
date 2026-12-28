@@ -1,0 +1,196 @@
+{
+  "data": "2026-12-25",
+  "base": "8459d374594a963f296dd737499e9aae624f94c2",
+  "observacao": "Revisão documental de 16 fichas, 28 opções anteriormente marcadas para simulação. Nenhuma nova dose. Bloqueios até validação clínica, não 28 erros numéricos comprovados. Bula e fonte oficial prevalecem; estudos e diretrizes contextualizam lacunas e não autorizam usos.",
+  "registros": [
+    {
+      "principio_ativo": "Prednisona",
+      "especie": "cão",
+      "flags_bloqueadas": 3,
+      "pagina_impressa": "335-336",
+      "pagina_pdf": "332-333",
+      "fontes_publicas": [
+        "https://www.msd-saude-animal.com.br/produto/meticorten-veterinario-5-mg/",
+        "https://www.msd-saude-animal.com.br/produto/meticorten-veterinario-20-mg/",
+        "https://pubmed.ncbi.nlm.nih.gov/23473553/"
+      ],
+      "motivo": "Alergia, imunossupressão e manutenção em dias alternados são contextos diferentes. Meticorten é comprimido oral; a apresentação 20 mg é canina, enquanto 5 mg contempla cães e gatos. Há divergência de frequência frente ao guia. Prednisona e prednisolona não são automaticamente intercambiáveis, sobretudo em gatos."
+    },
+    {
+      "principio_ativo": "Prednisona",
+      "especie": "gato",
+      "flags_bloqueadas": 3,
+      "pagina_impressa": "335-336",
+      "pagina_pdf": "332-333",
+      "fontes_publicas": [
+        "https://www.msd-saude-animal.com.br/produto/meticorten-veterinario-5-mg/",
+        "https://www.msd-saude-animal.com.br/produto/meticorten-veterinario-20-mg/",
+        "https://pubmed.ncbi.nlm.nih.gov/23473553/"
+      ],
+      "motivo": "Alergia, imunossupressão e manutenção em dias alternados são contextos diferentes. Meticorten é comprimido oral; a apresentação 20 mg é canina, enquanto 5 mg contempla cães e gatos. Há divergência de frequência frente ao guia. Prednisona e prednisolona não são automaticamente intercambiáveis, sobretudo em gatos."
+    },
+    {
+      "principio_ativo": "Hidrocortisona",
+      "especie": "cão",
+      "flags_bloqueadas": 3,
+      "pagina_impressa": "230-231",
+      "pagina_pdf": "226-227",
+      "fontes_publicas": [
+        "https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for--dogs-and-cats/section-5-fluid-therapy-in-ill-patients/",
+        "https://www.aaha.org/resources/2023-aaha-selected-endocrinopathies-of-dogs-and-cats-guidelines/therapy-3/"
+      ],
+      "motivo": "Choque, anti-inflamatório e reposição são finalidades distintas. A linha histórica de choque IV não informa frequência. Confirmar etiologia, formulação, via e necessidade de reposição mineralocorticoide antes de utilizar."
+    },
+    {
+      "principio_ativo": "Hidrocortisona",
+      "especie": "gato",
+      "flags_bloqueadas": 2,
+      "pagina_impressa": "230-231",
+      "pagina_pdf": "226-227",
+      "fontes_publicas": [
+        "https://www.aaha.org/resources/2024-aaha-fluid-therapy-guidelines-for--dogs-and-cats/section-5-fluid-therapy-in-ill-patients/",
+        "https://www.aaha.org/resources/2023-aaha-selected-endocrinopathies-of-dogs-and-cats-guidelines/therapy-3/"
+      ],
+      "motivo": "Choque, anti-inflamatório e reposição são finalidades distintas. A linha histórica de choque IV não informa frequência. Confirmar etiologia, formulação, via e necessidade de reposição mineralocorticoide antes de utilizar."
+    },
+    {
+      "principio_ativo": "Aglepristona",
+      "especie": "cão",
+      "flags_bloqueadas": 1,
+      "pagina_impressa": "31",
+      "pagina_pdf": "27",
+      "fontes_publicas": [
+        "https://br.virbac.com/products/reproducao/alizin",
+        "https://wsava.org/global-guidelines/reproduction-guidelines/"
+      ],
+      "motivo": "Bula brasileira Alizin: interrupção gestacional até 45 dias; piometra/metrite apenas em cadelas e protocolo específico. Indução do parto e aplicações em hiperplasia mamária são contextos históricos distintos, não abrangidos pela indicação de interrupção."
+    },
+    {
+      "principio_ativo": "Aglepristona",
+      "especie": "gato",
+      "flags_bloqueadas": 2,
+      "pagina_impressa": "31",
+      "pagina_pdf": "27",
+      "fontes_publicas": [
+        "https://br.virbac.com/products/reproducao/alizin",
+        "https://wsava.org/global-guidelines/reproduction-guidelines/"
+      ],
+      "motivo": "Bula brasileira Alizin: interrupção gestacional até 45 dias; piometra/metrite apenas em cadelas e protocolo específico. Indução do parto e aplicações em hiperplasia mamária são contextos históricos distintos, não abrangidos pela indicação de interrupção."
+    },
+    {
+      "principio_ativo": "Mitotano",
+      "especie": "cão",
+      "flags_bloqueadas": 1,
+      "pagina_impressa": "288",
+      "pagina_pdf": "284",
+      "fontes_publicas": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4046a224-8832-daa2-e063-6294a90a11d7",
+        "https://www.aaha.org/resources/2023-aaha-selected-endocrinopathies-of-dogs-and-cats-guidelines/therapy-2/"
+      ],
+      "motivo": "Indução e manutenção de hiperadrenocorticismo dependem de monitorização e resposta. A via IV antineoplásica do histórico não foi confirmada por apresentação oficial; não constitui alternativa utilizável. Rótulo humano oral não valida dose veterinária."
+    },
+    {
+      "principio_ativo": "Cloprostenol",
+      "especie": "cão",
+      "flags_bloqueadas": 1,
+      "pagina_impressa": "126",
+      "pagina_pdf": "122",
+      "fontes_publicas": [
+        "https://pubmed.ncbi.nlm.nih.gov/16458958/",
+        "https://pubmed.ncbi.nlm.nih.gov/17337606/",
+        "https://pubmed.ncbi.nlm.nih.gov/12935867/"
+      ],
+      "motivo": "Piometra de cérvix aberto e interrupção gestacional não são equivalentes. A administração oral citada na associação pertence à cabergolina, não ao cloprostenol; frequência alternativa em revisão. Via IV contraindicada na referência histórica."
+    },
+    {
+      "principio_ativo": "Glucagon",
+      "especie": "cão",
+      "flags_bloqueadas": 1,
+      "pagina_impressa": "219-220",
+      "pagina_pdf": "215-216",
+      "fontes_publicas": [
+        "https://pubmed.ncbi.nlm.nih.gov/27541206/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7296875/"
+      ],
+      "motivo": "Hipoglicemia: preparação e acompanhamento glicêmico específicos, com bolus seguido de infusão; taxa em massa por peso por minuto, não dose isolada. Estudos em cães não validam automaticamente gatos. Esteatose em vacas não é indicação canina."
+    },
+    {
+      "principio_ativo": "Glucagon",
+      "especie": "gato",
+      "flags_bloqueadas": 1,
+      "pagina_impressa": "219-220",
+      "pagina_pdf": "215-216",
+      "fontes_publicas": [
+        "https://pubmed.ncbi.nlm.nih.gov/27541206/",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC7296875/"
+      ],
+      "motivo": "Hipoglicemia: preparação e acompanhamento glicêmico específicos, com bolus seguido de infusão; taxa em massa por peso por minuto, não dose isolada. Estudos em cães não validam automaticamente gatos. Esteatose em vacas não é indicação canina."
+    },
+    {
+      "principio_ativo": "Gonadorrelina",
+      "especie": "cão",
+      "flags_bloqueadas": 1,
+      "pagina_impressa": "222",
+      "pagina_pdf": "218",
+      "fontes_publicas": [
+        "https://onlinelibrary.wiley.com/doi/full/10.1111/jsap.13724"
+      ],
+      "motivo": "Distinguir finalidade reprodutiva, diagnóstico e fase. Doses fixas por animal não recebem conversão por peso. Via do cisto ovariano e evidência clínica de criptorquidismo em revisão."
+    },
+    {
+      "principio_ativo": "Gonadorrelina",
+      "especie": "gato",
+      "flags_bloqueadas": 1,
+      "pagina_impressa": "222",
+      "pagina_pdf": "218",
+      "fontes_publicas": [
+        "https://onlinelibrary.wiley.com/doi/full/10.1111/jsap.13724"
+      ],
+      "motivo": "Distinguir finalidade reprodutiva, diagnóstico e fase. Doses fixas por animal não recebem conversão por peso. Via do cisto ovariano e evidência clínica de criptorquidismo em revisão."
+    },
+    {
+      "principio_ativo": "Medroxiprogesterona",
+      "especie": "cão",
+      "flags_bloqueadas": 4,
+      "pagina_impressa": "271-272",
+      "pagina_pdf": "267-268",
+      "fontes_publicas": [
+        "https://onlinelibrary.wiley.com/doi/full/10.1111/jsap.13724"
+      ],
+      "motivo": "Protocolos de dermatologia, insuficiência luteal, comportamento e anticoncepção dependem de diagnóstico, espécie e fase. Não trocar apresentação oral por depósito. Riscos uterinos, mamários e metabólicos exigem avaliação individual. Doses fixas por animal não são doses por peso."
+    },
+    {
+      "principio_ativo": "Medroxiprogesterona",
+      "especie": "gato",
+      "flags_bloqueadas": 0,
+      "pagina_impressa": "271-272",
+      "pagina_pdf": "267-268",
+      "fontes_publicas": [
+        "https://onlinelibrary.wiley.com/doi/full/10.1111/jsap.13724"
+      ],
+      "motivo": "Protocolos de dermatologia, insuficiência luteal, comportamento e anticoncepção dependem de diagnóstico, espécie e fase. Não trocar apresentação oral por depósito. Riscos uterinos, mamários e metabólicos exigem avaliação individual. Doses fixas por animal não são doses por peso."
+    },
+    {
+      "principio_ativo": "Megestrol",
+      "especie": "cão",
+      "flags_bloqueadas": 4,
+      "pagina_impressa": "272-273",
+      "pagina_pdf": "268-269",
+      "fontes_publicas": [
+        "https://onlinelibrary.wiley.com/doi/full/10.1111/jsap.13724"
+      ],
+      "motivo": "Dermatologia, comportamento, pseudociese e anticoncepção em fases reprodutivas específicas são contextos distintos. Redução subsequente não é dose autônoma. Avaliar riscos mamários, uterinos e metabólicos."
+    },
+    {
+      "principio_ativo": "Megestrol",
+      "especie": "gato",
+      "flags_bloqueadas": 0,
+      "pagina_impressa": "272-273",
+      "pagina_pdf": "268-269",
+      "fontes_publicas": [
+        "https://onlinelibrary.wiley.com/doi/full/10.1111/jsap.13724"
+      ],
+      "motivo": "Dermatologia, comportamento, pseudociese e anticoncepção em fases reprodutivas específicas são contextos distintos. Redução subsequente não é dose autônoma. Avaliar riscos mamários, uterinos e metabólicos."
+    }
+  ]
+}

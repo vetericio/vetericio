@@ -1,0 +1,289 @@
+{
+  "data": "2026-12-25",
+  "base": "f25ecde1bae2a0612e7a83adcfc53f718b6a0718",
+  "observacao": "20 fichas, 26 flags efetivamente marcadas na versão conciliada, não 26 erros numéricos. A unidade do metronidazol foi retirada da seleção por divergência concreta. Nenhuma dose nova ou cálculo clínico. Fonte impressa fornecida pelo proprietário; fontes públicas complementares não constituem validação de dose. As demais opções históricas não ganham autorização clínica.",
+  "registros": [
+    {
+      "principio_ativo": "Metronidazol",
+      "especie": "cão",
+      "flags_bloqueadas": 0,
+      "indices_bloqueados": [],
+      "pagina_impressa": "284",
+      "pagina_pdf": "280",
+      "fontes_publicas": [
+        "https://capcvet.org/guidelines/giardia/",
+        "https://vetnil.com.br/produto/vetnidazol-comprimidos-2/"
+      ],
+      "motivo": "Giardíase e infecções por anaeróbios são finalidades distintas. A alternativa diária do guia está impressa em mg, sem denominador de peso, e não pode ser convertida em mg/kg. A bula oral de Vetnidazol não valida esquemas parenterais."
+    },
+    {
+      "principio_ativo": "Metronidazol",
+      "especie": "gato",
+      "flags_bloqueadas": 1,
+      "indices_bloqueados": [
+        1
+      ],
+      "pagina_impressa": "284",
+      "pagina_pdf": "280",
+      "fontes_publicas": [
+        "https://capcvet.org/guidelines/giardia/",
+        "https://vetnil.com.br/produto/vetnidazol-comprimidos-2/"
+      ],
+      "motivo": "Giardíase e infecções por anaeróbios são finalidades distintas. A alternativa diária do guia está impressa em mg, sem denominador de peso, e não pode ser convertida em mg/kg. A bula oral de Vetnidazol não valida esquemas parenterais."
+    },
+    {
+      "principio_ativo": "Enrofloxacina",
+      "especie": "cão",
+      "flags_bloqueadas": 2,
+      "indices_bloqueados": [
+        0,
+        1
+      ],
+      "pagina_impressa": "172-173",
+      "pagina_pdf": "168-169",
+      "fontes_publicas": [
+        "https://www.ourofinopet.com/produtos/medicamentos/enrotrat-tabs/95/#page=1",
+        "https://www.ourofinopet.com/produtos/medicamentos/enrotrat-tabs/95/#page=2"
+      ],
+      "motivo": "Faixa e intervalo do guia não selecionam automaticamente os extremos. Bula Enrotrat Tabs descreve administração diária e apresentação específica por espécie. Não transportar regime oral para injetável; há risco retiniano felino e a alternativa maior canina não tem fonte individual identificada."
+    },
+    {
+      "principio_ativo": "Enrofloxacina",
+      "especie": "gato",
+      "flags_bloqueadas": 2,
+      "indices_bloqueados": [
+        0,
+        1
+      ],
+      "pagina_impressa": "172-173",
+      "pagina_pdf": "168-169",
+      "fontes_publicas": [
+        "https://www.ourofinopet.com/produtos/medicamentos/enrotrat-tabs/95/#page=1",
+        "https://www.ourofinopet.com/produtos/medicamentos/enrotrat-tabs/95/#page=2"
+      ],
+      "motivo": "Faixa e intervalo do guia não selecionam automaticamente os extremos. Bula Enrotrat Tabs descreve administração diária e apresentação específica por espécie. Não transportar regime oral para injetável; há risco retiniano felino e a alternativa maior canina não tem fonte individual identificada."
+    },
+    {
+      "principio_ativo": "Clindamicina",
+      "especie": "cão",
+      "flags_bloqueadas": 1,
+      "indices_bloqueados": [
+        1
+      ],
+      "pagina_impressa": "121-122",
+      "pagina_pdf": "117-118",
+      "fontes_publicas": [
+        "https://www.abcdcatsvets.org/guideline-for-toxoplasma-gondii-infection/"
+      ],
+      "motivo": "Toxoplasmose e antibioticoterapia de infecções bacterianas não são equivalentes. A duração e a espécie são essenciais; há divergência entre a referência histórica felina e o protocolo ABCD. Confirmar apresentação e indicação."
+    },
+    {
+      "principio_ativo": "Clindamicina",
+      "especie": "gato",
+      "flags_bloqueadas": 1,
+      "indices_bloqueados": [
+        1
+      ],
+      "pagina_impressa": "121-122",
+      "pagina_pdf": "117-118",
+      "fontes_publicas": [
+        "https://www.abcdcatsvets.org/guideline-for-toxoplasma-gondii-infection/"
+      ],
+      "motivo": "Toxoplasmose e antibioticoterapia de infecções bacterianas não são equivalentes. A duração e a espécie são essenciais; há divergência entre a referência histórica felina e o protocolo ABCD. Confirmar apresentação e indicação."
+    },
+    {
+      "principio_ativo": "Amicacina",
+      "especie": "cão",
+      "flags_bloqueadas": 3,
+      "indices_bloqueados": [
+        0,
+        1,
+        2
+      ],
+      "pagina_impressa": "41-42",
+      "pagina_pdf": "37-38",
+      "fontes_publicas": [],
+      "motivo": "A indicação geral do guia é para Gram-negativos, não exclusivamente multirresistentes. Galgos e sepse são contextos especiais; a linha de sepse felina é limite, não uma faixa genérica. Risco renal e auditivo exige avaliação e monitorização."
+    },
+    {
+      "principio_ativo": "Amicacina",
+      "especie": "gato",
+      "flags_bloqueadas": 1,
+      "indices_bloqueados": [
+        0
+      ],
+      "pagina_impressa": "41-42",
+      "pagina_pdf": "37-38",
+      "fontes_publicas": [],
+      "motivo": "A indicação geral do guia é para Gram-negativos, não exclusivamente multirresistentes. Galgos e sepse são contextos especiais; a linha de sepse felina é limite, não uma faixa genérica. Risco renal e auditivo exige avaliação e monitorização."
+    },
+    {
+      "principio_ativo": "Itraconazol",
+      "especie": "cão",
+      "flags_bloqueadas": 2,
+      "indices_bloqueados": [
+        0,
+        1
+      ],
+      "pagina_impressa": "250-251",
+      "pagina_pdf": "246-247",
+      "fontes_publicas": [
+        "https://www.abcdcatsvets.org/guideline-for-dermatophytosis-ringworm-in-cats/",
+        "https://www.crmvsc.gov.br/arquivos/manual_esporotricose.pdf#page=11",
+        "https://crmvsp.gov.br/wp-content/uploads/2025/08/NOTA-TECNICA-00001.2025-ESPOROTRICOSE-CRMV_SP-15.12.2025.pdf#page=15",
+        "https://crmvms.org.br/wp-content/uploads/2025/04/Nota-te%CC%81cnica-Esporotricose-animal_Versao-2.pdf"
+      ],
+      "motivo": "A linha do guia tem dois intervalos diferentes, sem diagnóstico individualizado. Dermatofitose, esporotricose e outras micoses requerem protocolos próprios; não equiparar os esquemas. Avaliar forma e monitorização hepática."
+    },
+    {
+      "principio_ativo": "Itraconazol",
+      "especie": "gato",
+      "flags_bloqueadas": 2,
+      "indices_bloqueados": [
+        0,
+        1
+      ],
+      "pagina_impressa": "250-251",
+      "pagina_pdf": "246-247",
+      "fontes_publicas": [
+        "https://www.abcdcatsvets.org/guideline-for-dermatophytosis-ringworm-in-cats/",
+        "https://www.crmvsc.gov.br/arquivos/manual_esporotricose.pdf#page=11",
+        "https://crmvsp.gov.br/wp-content/uploads/2025/08/NOTA-TECNICA-00001.2025-ESPOROTRICOSE-CRMV_SP-15.12.2025.pdf#page=15"
+      ],
+      "motivo": "A linha do guia tem dois intervalos diferentes, sem diagnóstico individualizado. Dermatofitose, esporotricose e outras micoses requerem protocolos próprios; não equiparar os esquemas. Avaliar forma e monitorização hepática."
+    },
+    {
+      "principio_ativo": "Nistatina",
+      "especie": "cão",
+      "flags_bloqueadas": 1,
+      "indices_bloqueados": [
+        0
+      ],
+      "pagina_impressa": "299",
+      "pagina_pdf": "295",
+      "fontes_publicas": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b25cbae5-eaf5-4501-b013-02c778ca4a4e"
+      ],
+      "motivo": "O guia usa UI/kg, não mg/kg. Rótulo humano de suspensão documenta unidades de atividade por volume, mas não valida dose veterinária nem conversão genérica em massa. A antiga divergência de unidade e magnitude exige revisão."
+    },
+    {
+      "principio_ativo": "Nistatina",
+      "especie": "gato",
+      "flags_bloqueadas": 1,
+      "indices_bloqueados": [
+        1
+      ],
+      "pagina_impressa": "299",
+      "pagina_pdf": "295",
+      "fontes_publicas": [
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b25cbae5-eaf5-4501-b013-02c778ca4a4e"
+      ],
+      "motivo": "O guia usa UI/kg, não mg/kg. Rótulo humano de suspensão documenta unidades de atividade por volume, mas não valida dose veterinária nem conversão genérica em massa. A antiga divergência de unidade e magnitude exige revisão."
+    },
+    {
+      "principio_ativo": "Pradofloxacino",
+      "especie": "cão",
+      "flags_bloqueadas": 2,
+      "indices_bloqueados": [
+        0,
+        1
+      ],
+      "pagina_impressa": "332-333",
+      "pagina_pdf": "329-330",
+      "fontes_publicas": [
+        "https://animaldrugsatfda.fda.gov/adafda/app/search/public/document/downloadFoi/901#page=3",
+        "https://academic.oup.com/jvim/article/31/2/279/8449357"
+      ],
+      "motivo": "O guia apresenta faixas gerais por espécie, sem indicação respiratória ou urinária individualizada. A fonte FDA refere-se à apresentação oral felina e indicação específica nos EUA, não registro brasileiro. Não transpor faixa felina para cães."
+    },
+    {
+      "principio_ativo": "Pradofloxacino",
+      "especie": "gato",
+      "flags_bloqueadas": 1,
+      "indices_bloqueados": [
+        0
+      ],
+      "pagina_impressa": "332-333",
+      "pagina_pdf": "329-330",
+      "fontes_publicas": [
+        "https://animaldrugsatfda.fda.gov/adafda/app/search/public/document/downloadFoi/901#page=3",
+        "https://academic.oup.com/jvim/article/31/2/279/8449357"
+      ],
+      "motivo": "O guia apresenta faixas gerais por espécie, sem indicação respiratória ou urinária individualizada. A fonte FDA refere-se à apresentação oral felina e indicação específica nos EUA, não registro brasileiro. Não transpor faixa felina para cães."
+    },
+    {
+      "principio_ativo": "Minociclina",
+      "especie": "cão",
+      "flags_bloqueadas": 1,
+      "indices_bloqueados": [
+        1
+      ],
+      "pagina_impressa": "287",
+      "pagina_pdf": "283",
+      "fontes_publicas": [
+        "https://www.cdc.gov/brucellosis/hcp/animals/index.html"
+      ],
+      "motivo": "Brucelose e outras infecções não são o mesmo contexto. O regime histórico de brucelose inclui alternativa de associação; não interpretar como monoterapia genérica. A brucelose canina exige avaliação sanitária e zoonótica; sua orientação não valida a espécie felina."
+    },
+    {
+      "principio_ativo": "Minociclina",
+      "especie": "gato",
+      "flags_bloqueadas": 1,
+      "indices_bloqueados": [
+        1
+      ],
+      "pagina_impressa": "287",
+      "pagina_pdf": "283",
+      "fontes_publicas": [
+        "https://www.cdc.gov/brucellosis/hcp/animals/index.html"
+      ],
+      "motivo": "Brucelose e outras infecções não são o mesmo contexto. O regime histórico de brucelose inclui alternativa de associação; não interpretar como monoterapia genérica. A brucelose canina exige avaliação sanitária e zoonótica; sua orientação não valida a espécie felina."
+    },
+    {
+      "principio_ativo": "Eritromicina",
+      "especie": "cão",
+      "flags_bloqueadas": 0,
+      "indices_bloqueados": [],
+      "pagina_impressa": "176-177",
+      "pagina_pdf": "172-173",
+      "fontes_publicas": [],
+      "motivo": "A finalidade antibacteriana e a procinética são distintas. Alternativas antibacterianas felinas sobrepostas não representam novas indicações. Conferir sal, formulação e fonte da indicação."
+    },
+    {
+      "principio_ativo": "Eritromicina",
+      "especie": "gato",
+      "flags_bloqueadas": 2,
+      "indices_bloqueados": [
+        0,
+        1
+      ],
+      "pagina_impressa": "176-177",
+      "pagina_pdf": "172-173",
+      "fontes_publicas": [],
+      "motivo": "A finalidade antibacteriana e a procinética são distintas. Alternativas antibacterianas felinas sobrepostas não representam novas indicações. Conferir sal, formulação e fonte da indicação."
+    },
+    {
+      "principio_ativo": "Lincomicina",
+      "especie": "cão",
+      "flags_bloqueadas": 0,
+      "indices_bloqueados": [],
+      "pagina_impressa": "260",
+      "pagina_pdf": "256",
+      "fontes_publicas": [],
+      "motivo": "A linha conjunta distingue administração oral e parenteral. O guia não confirma indicação felina específica de pele ou cavidade oral. Conferir espécie, finalidade e bula por via."
+    },
+    {
+      "principio_ativo": "Lincomicina",
+      "especie": "gato",
+      "flags_bloqueadas": 2,
+      "indices_bloqueados": [
+        0,
+        1
+      ],
+      "pagina_impressa": "260",
+      "pagina_pdf": "256",
+      "fontes_publicas": [],
+      "motivo": "A linha conjunta distingue administração oral e parenteral. O guia não confirma indicação felina específica de pele ou cavidade oral. Conferir espécie, finalidade e bula por via."
+    }
+  ]
+}
