@@ -88,6 +88,7 @@ type ItemMenu = {
   moduloEmPreparacao?: boolean;
   portalOficial?: boolean;
   abaHotel?: string;
+  ancora?: string;
   secaoCrm?: string;
   separador?: "consultorio" | "internacao" | "trabalho" | "comissoes";
   grupoRh?: "trabalho" | "comissoes";
@@ -130,10 +131,11 @@ const areas: AreaMenu[] = [
       { to: "/animais", rotulo: "Pesquisar animais", permissao: "consultorio.atendimentos" },
       { to: "/assinar", rotulo: "Assinar documento", permissao: "consultorio.receituario" },
       {
+        to: "/assinar",
         rotulo: "Assinatura ICP-Brasil",
         permissao: "consultorio.receituario",
-        emBreve: true,
-        moduloEmPreparacao: true,
+        ancora: "icp-brasil-titulo",
+        descricao: "Cadastro do certificado em preparação",
       },
       { to: "/receituario", rotulo: "Receituário", permissao: "consultorio.receituario" },
       { to: "/termos", rotulo: "Termos e documentos", permissao: "consultorio.receituario" },
@@ -614,13 +616,15 @@ export function MenuLateral({
                         key={chave}
                         to={item.to}
                         search={item.to === "/crm" ? { secao: item.secaoCrm || undefined } : undefined}
-                        hash={item.abaHotel || undefined}
+                        hash={item.ancora || item.abaHotel || undefined}
                         onClick={() => setAberto(false)}
                         data-destaque={item.destaque}
                         data-current={location.pathname === item.to && (
                           item.to === "/crm"
                             ? ((location.search as { secao?: string }).secao || "") === (item.secaoCrm || "")
-                            : (!item.abaHotel || location.hash.replace(/^#/, "") === item.abaHotel || ((item.abaHotel === "painel" || (item.to === "/estoque" && item.abaHotel === "catalogo")) && !location.hash))
+                            : item.to === "/assinar"
+                              ? location.hash.replace(/^#/, "") === (item.ancora || "")
+                              : (!item.abaHotel || location.hash.replace(/^#/, "") === item.abaHotel || ((item.abaHotel === "painel" || (item.to === "/estoque" && item.abaHotel === "catalogo")) && !location.hash))
                         ) || undefined}
                         className={area.titulo === "Central de Relacionamento"
                           ? "oricse-menu-item flex min-h-10 items-center px-5 py-2 pl-12 text-sm transition-colors"

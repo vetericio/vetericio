@@ -4,12 +4,15 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 const menu = readFileSync(new URL("../src/components/MenuLateral.tsx", import.meta.url), "utf8");
 const page = readFileSync(new URL("../src/routes/assinar.tsx", import.meta.url), "utf8");
-test("ICP-Brasil fica na seção clínica sem rota ou ação", () => {
+test("ICP-Brasil abre o cartão informativo dentro da página protegida", () => {
   const clinic = menu.slice(menu.indexOf('titulo: "Clínica veterinária"'), menu.indexOf('titulo: "Hotelzinho"'));
-  const item = /\{\s*rotulo: "Assinatura ICP-Brasil",\s*permissao: "consultorio.receituario",\s*emBreve: true,\s*moduloEmPreparacao: true,\s*\}/.exec(clinic);
+  const item = /\{\s*to: "\/assinar",\s*rotulo: "Assinatura ICP-Brasil",\s*permissao: "consultorio.receituario",\s*ancora: "icp-brasil-titulo",\s*descricao: "Cadastro do certificado em preparação",\s*\}/.exec(clinic);
   assert.ok(item);
   assert.equal((menu.match(/rotulo: "Assinatura ICP-Brasil"/g)||[]).length,1);
-  assert.match(menu,/if \(item\.emBreve\)[\s\S]*?aria-disabled="true"[\s\S]*?Em breve/);
+  assert.match(menu,/hash=\{item\.ancora \|\| item\.abaHotel \|\| undefined\}/);
+  assert.match(menu,/item\.to === "\/assinar"\s*\? location\.hash\.replace\(\/\^#\/, ""\) === \(item\.ancora \|\| ""\)/);
+  assert.match(page,/id="icp-brasil-titulo"/);
+  assert.match(clinic,/to: "\/assinar", rotulo: "Assinar documento", permissao: "consultorio.receituario"/);
 });
 test("Editor mantém aviso desabilitado dentro da proteção existente", () => {
   const card = /<section aria-labelledby="icp-brasil-titulo"[\s\S]*?<\/section>/.exec(page);
