@@ -41,7 +41,8 @@ assert.equal(historico.registros.length, 1593);
 assert.ok(visualKeys.size >= 35);
 for (const r of base) {
   if (!visualKeys.has(r.principio_ativo + ":" + r.especie)) {
-    assert.ok(opcoesDoseContextualizadas(r).opcoes.every(o => !o.simulavel && (o.tipo === "pendente" || o.tipo === "limite")), r.principio_ativo);
+    // Sem revisão visual: pendente, limite histórico ou protocolo bloqueado de card separado, nunca simulável.
+    assert.ok(opcoesDoseContextualizadas(r).opcoes.every(o => !o.simulavel && (o.tipo === "pendente" || o.tipo === "limite" || o.tipo === "protocolo")), r.principio_ativo);
   }
 }
 assert.ok(!opcoesDoseContextualizadas(gato).opcoes.some(o => /cisplatina/i.test(o.contexto)));

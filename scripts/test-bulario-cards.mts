@@ -401,7 +401,9 @@ assert.ok(!dipironaHtml.includes("Simulação indisponível"));
 const urso = porNome("Ácido Ursodesoxicólico", "cão");
 const ursoSelecao = selecaoPorObjetivo(urso, opcoesDoseContextualizadas(urso).opcoes);
 assert.equal(ursoSelecao.mostrarSeletor, false);
-assert.equal(opcoesDoseContextualizadas(urso).opcoes[ursoSelecao.indicePadrao].doseMinima, "15 mg/kg");
+// Dose principal atual do Bretas p. 27: 10 a 15 mg/kg, selecionada no mesmo objetivo.
+assert.equal(opcoesDoseContextualizadas(urso).opcoes[ursoSelecao.indicePadrao].doseMinima, "10 mg/kg");
+assert.equal(opcoesDoseContextualizadas(urso).opcoes[ursoSelecao.indicePadrao].doseMaxima, "15 mg/kg");
 const ursoHtml = renderToStaticMarkup(createElement(BularioCard, { registro: urso }));
 assert.ok(!ursoHtml.includes("ESCOLHA A DOSE"));
 assert.ok(ursoHtml.includes("Peso do animal (kg)"));

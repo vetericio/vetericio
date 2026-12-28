@@ -24,7 +24,7 @@ export function cardRotina(registro:Pick<MedicamentoCard,"principio_ativo"|"espe
 export function cardDocumental(item:CardRotina):item is CardDocumental {
   return "protocolos" in item;
 }
-/** Mantém os 1.593 registros de origem; adiciona apenas fichas documentais de produto na interface. */
+/** Mantém os registros de origem da base atual; adiciona apenas fichas documentais de produto na interface. */
 export function catalogoRotina(originais:MedicamentoCard[]):MedicamentoCard[] {
   const registros=originais.map(r=>{
     if (!/drontal/i.test(r.nomes_comerciais+";"+r.apresentacoes)) return r;
