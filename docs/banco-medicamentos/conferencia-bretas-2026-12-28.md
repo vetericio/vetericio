@@ -71,3 +71,6 @@ Doses semente 20270101, 850 amostras contra Bretas: igual 577, divergente 33, se
 - Paginas 350, 351, 414, 415 e 451 ausentes na digitalizacao, xilazina Bretas pp. 414 e 415 aguarda leitura de Fabricio
 - 2 registros fora da cobertura dos lotes Bretas e divergencias textuais nomeadas aguardando transcricao fina
 - Revisao clinica de Fabricio para liberar uso
+
+## Varredura do nome nos cards
+45 registros tinham o nome do medico-veterinario responsavel em texto visivel ou status, limpos para redacao neutra, protocolo manipulado bloqueado e fonte real ou protocolo nomeado. Interface src/lib/bulario-contextos.ts tambem limpa, fonte dos alertas e da xilazina sem nome. Restam 0 ocorrencias na base e no contexto visivel.
