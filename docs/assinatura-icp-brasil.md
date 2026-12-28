@@ -2,7 +2,7 @@
 
 ## Etapa 1: Em breve
 
-Marcador na seção Clínica veterinária, junto do editor existente. O cartão informativo aparece dentro da página protegida de assinatura. O botão de cadastro está desabilitado, sem input de arquivo, sem API, sem armazenamento e sem alteração dos documentos existentes. O editor de imagens continua distinto do assinador.
+Atalho clicável na seção Clínica veterinária, junto do editor existente, direcionado ao cartão informativo na página /assinar#icp-brasil-titulo. O atalho preserva a permissão de receituário e a proteção existente. O cartão informativo aparece dentro da página protegida de assinatura. O botão de cadastro está desabilitado, sem input de arquivo, sem API, sem armazenamento e sem alteração dos documentos existentes. O editor de imagens continua distinto do assinador.
 
 ## Etapa 2: piloto individual com certificado A1
 
