@@ -45,6 +45,10 @@ export function especieDoCard(registro: MedicamentoCard): "canino" | "felino" {
   return registro.especie === "gato" ? "felino" : "canino";
 }
 
+export function textoDeLista(valor: string | readonly string[]): string {
+  return typeof valor === "string" ? valor : valor.join("; ");
+}
+
 function semAcento(texto: string): string {
   return texto
     .normalize("NFD")
@@ -68,7 +72,7 @@ export function filtrarCards(
     if (!busca) return true;
     const { oficiais, marcasOcultas } = evidenciasApresentacoes(r.principio_ativo, r.especie);
     const marcasOficiais = oficiais.map((item) => item.marca).join(" ");
-    const marcasHistoricas = r.nomes_comerciais.split(";")
+    const marcasHistoricas = textoDeLista(r.nomes_comerciais).split(";")
       .filter((marca) => !marcasOcultas.has(marca.trim().toLowerCase()))
       .join(" ");
     const infusaoRevisada = revisaoContexto(r.principio_ativo, r.especie)?.opcoes.some(o => !!rotuloEmSoro(o));
@@ -94,8 +98,8 @@ export function topicos(texto: string): string[] {
 export type ApresentacaoMarca = { marca: string; itens: string[]; naoConfirmada: boolean };
 
 /** Marca e apresentação da marca juntas: "Maxicam: comprimido 0,5 mg, comprimido 2 mg". */
-export function apresentacoesPorMarca(texto: string): ApresentacaoMarca[] {
-  const limpo = texto.trim();
+export function apresentacoesPorMarca(texto: string | readonly string[]): ApresentacaoMarca[] {
+  const limpo = textoDeLista(texto).trim();
   if (!limpo) return [{ marca: "Apresentação", itens: ["não informado na fonte"], naoConfirmada: true }];
   return limpo
     .split(";")

@@ -360,7 +360,18 @@ for (const r of registros) {
       if(cardDocumental(especial)) assert.ok(markup.includes("Cálculo bloqueado"));
       else assert.ok(!markup.includes("ADMINISTRAÇÃO E DOSES DOCUMENTADAS") && !markup.includes("Dose mínima:") && !markup.includes("Dose máxima:"));
     } else {
-    const secao = markup.split('aria-label="Posologia e calculadora"')[1].split('CONTRAINDICAÇÕES')[0];
+    // Delimita a seção semântica, inclusive se houver subseções internas.
+    const inicio = markup.indexOf('aria-label="Posologia e calculadora"');
+    const trecho = markup.slice(markup.lastIndexOf("<section", inicio));
+    let nivel = 0, fim = -1;
+    for (const tag of trecho.matchAll(/<\/?section\b[^>]*>/g)) {
+      nivel += tag[0].startsWith("</") ? -1 : 1;
+      if (nivel === 0) { fim = tag.index! + tag[0].length; break; }
+    }
+    assert.ok(inicio >= 0 && fim > 0, r.principio_ativo + ": seção posológica ausente");
+    const secao = trecho.slice(0, fim);
+    assert.ok(!markup.includes("Peso do animal (kg)"), r.principio_ativo + ": peso fora da seção");
+    assert.ok(!secao.includes("APRESENTAÇÕES E CONCENTRAÇÕES") && !secao.includes("PARA QUE SERVE"), r.principio_ativo + ": conteúdo histórico misturado à posologia");
     assert.ok(secao.includes("Finalidade em revisão"), r.principio_ativo);
     if (alerta) assert.ok(!secao.includes(alerta), r.principio_ativo + ": alerta histórico bruto");
     assert.doesNotMatch(secao, /\d[\d,.]*\s*(?:mg|mcg|µg|mL|UI|g)\s*\//i, r.principio_ativo);
