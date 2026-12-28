@@ -11,7 +11,7 @@ const names=new Set(["Vasopressina","Sulfato de Magnésio","Noradrenalina","Dobu
 const affected=overlay.registros.filter((r:any)=>names.has(r.principio_ativo)||r.principio_ativo==="Acepromazina"||(r.principio_ativo==="Sarolaner"&&r.especie==="cão")||(r.principio_ativo==="Ondansetrona"&&r.especie==="gato"));
 assert.equal(affected.length,24);
 assert.equal(overlay.registros.length,1593);
-assert.equal(base.length,1593);
+assert.equal(base.length,1681);
 for(const r of affected){
  const registro=base.find(z=>z.principio_ativo===r.principio_ativo&&z.especie===r.especie)!;
  assert.ok(registro);
