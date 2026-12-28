@@ -143,7 +143,7 @@ const opcoesPred = opcoesDose(prednisolonaCanino);
 const padraoPred = opcoesPred[indiceDosePadrao(prednisolonaCanino, opcoesPred)];
 assert.ok(padraoPred.bretas);
 assert.equal(padraoPred.doseMinima, "0,5 mg/kg");
-assert.equal(padraoPred.doseMaxima, "2 mg/kg");
+assert.equal(padraoPred.doseMaxima, "1 mg/kg");
 // Sem alternativas: uma opção só, a dose principal do card.
 const semAlternativas = registros.find((r) => !r.doses_alternativas)!;
 assert.equal(opcoesDose(semAlternativas).length, 1);
