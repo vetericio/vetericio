@@ -1,6 +1,6 @@
 import { ChevronDown, Search } from "lucide-react";
 import { evidenciasApresentacoes } from "@/lib/bulario-apresentacoes-oficiais";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cardRotina, cardDocumental, catalogoRotina } from "@/lib/bulario-rotina";
 import {
   apresentacoesPorMarca,
@@ -16,7 +16,6 @@ import {
   seloDose,
   tituloCalculadora,
   topicos,
-  type EspecieCard,
   type MedicamentoCard,
   type OpcaoContextualizada,
 } from "@/lib/bulario-cards";
@@ -48,7 +47,17 @@ function Lista({ itens, colunas = false }: { itens: string[]; colunas?: boolean 
   );
 }
 
-function CabecalhoConsole({ nome, classe, felino }: { nome: string; classe?: string; felino: boolean }) {
+type EspecieVisivel = "canino" | "felino";
+type AlternanciaEspecie = {
+  opcoes: EspecieVisivel[];
+  aoSelecionar: (especie: EspecieVisivel) => void;
+};
+function rotuloEspecie(especie: EspecieVisivel) {
+  return especie === "felino" ? "🐱 FELINO" : "🐶 CANINO";
+}
+
+function CabecalhoConsole({ nome, classe, felino, alternancia }: { nome: string; classe?: string; felino: boolean; alternancia?: AlternanciaEspecie }) {
+  const atual = felino ? "felino" : "canino";
   return (
     <header data-bulario-console="08" className="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-t-xl px-4 py-4 text-white sm:px-6 sm:py-5"
       style={{ background: "linear-gradient(105deg, #173d64 0%, #106e70 100%)" }}>
@@ -58,7 +67,20 @@ function CabecalhoConsole({ nome, classe, felino }: { nome: string; classe?: str
         {classe && <p className="mt-1 text-sm font-medium text-[#d0eafa]" style={{ overflowWrap: "anywhere" }}>{classe}</p>}
       </div>
       <div className="shrink-0 text-right">
-        <span className="inline-flex items-center gap-1 rounded-lg bg-[#e0f5fa] px-3 py-2 text-base font-extrabold text-[#16485e] sm:text-xl">{felino ? "🐱 FELINO" : "🐶 CANINO"}</span>
+        {alternancia && alternancia.opcoes.length > 1 ? (
+          <div role="group" aria-label={`Espécie de ${nome}`} data-bulario-especie-card="true" className="flex flex-wrap justify-end gap-2">
+            {alternancia.opcoes.map(especie => (
+              <button key={especie} type="button" aria-pressed={atual === especie}
+                onClick={() => alternancia.aoSelecionar(especie)}
+                className="min-h-10 rounded-lg border px-3 py-2 text-sm font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:text-base"
+                style={atual === especie ? { background: "#e0f5fa", color: "#16485e", borderColor: "#e0f5fa" } : { background: "transparent", color: "#ffffff", borderColor: "#a8d3dd" }}>
+                {rotuloEspecie(especie)}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <span className="inline-flex items-center gap-1 rounded-lg bg-[#e0f5fa] px-3 py-2 text-base font-extrabold text-[#16485e] sm:text-xl">{rotuloEspecie(atual)}</span>
+        )}
         <p className="mt-1 text-xs font-semibold text-[#d0eafa]">Consulta documental</p>
       </div>
     </header>
@@ -285,14 +307,14 @@ function SeletorDose({
   );
 }
 
-export function BularioCard({ registro }: { registro: MedicamentoCard }) {
+export function BularioCard({ registro, alternancia }: { registro: MedicamentoCard; alternancia?: AlternanciaEspecie }) {
   const especial=cardRotina(registro);
   if(especial){
     const felino=registro.especie==="gato";
     const documental=cardDocumental(especial);
     return (
       <article aria-label={`Card de ${registro.principio_ativo}, ${felino?"felino":"canino"}`} className="min-w-0 overflow-hidden rounded-xl border border-[#b6cad6] bg-[#f6fbfc] shadow-sm">
-        <CabecalhoConsole nome={especial.nome} classe={documental ? especial.composicao : undefined} felino={felino} />
+        <CabecalhoConsole nome={especial.nome} classe={documental ? especial.composicao : undefined} felino={felino} alternancia={alternancia} />
         <div className="min-w-0 space-y-3 p-3 sm:p-4">
         <section className="mt-2"><Titulo texto="PARA QUE SERVE" cor={VINHO}/><p className="mt-1 text-sm leading-snug">{especial.finalidade}</p></section>
         {documental ? <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -316,10 +338,10 @@ export function BularioCard({ registro }: { registro: MedicamentoCard }) {
       </article>
     );
   }
-  return <BularioCardCompleto registro={registro}/>;
+  return <BularioCardCompleto registro={registro} alternancia={alternancia}/>;
 }
 
-function BularioCardCompleto({ registro }: { registro: MedicamentoCard }) {
+function BularioCardCompleto({ registro, alternancia }: { registro: MedicamentoCard; alternancia?: AlternanciaEspecie }) {
   const felino = especieDoCard(registro) === "felino";
   const selo = seloDose(registro);
   const { opcoes, alerta } = opcoesDoseContextualizadas(registro);
@@ -342,7 +364,7 @@ function BularioCardCompleto({ registro }: { registro: MedicamentoCard }) {
   return (
     <article aria-label={`Card de ${registro.principio_ativo}, ${felino ? "felino" : "canino"}`}
       className="min-w-0 overflow-hidden rounded-xl border border-[#b6cad6] bg-[#f6fbfc] shadow-sm" style={{ overflowWrap: "anywhere" }}>
-      <CabecalhoConsole nome={registro.principio_ativo} classe={registro.classe_terapeutica} felino={felino} />
+      <CabecalhoConsole nome={registro.principio_ativo} classe={registro.classe_terapeutica} felino={felino} alternancia={alternancia} />
       <div className="min-w-0 space-y-3 p-3 sm:p-4">
         <section aria-label="Posologia e calculadora" className="grid min-w-0 gap-3 text-[#154767]">
           {selecao.mostrarSeletor ? <SeletorDose registro={registro} opcoes={opcoes} selecionada={selecionada}
@@ -453,10 +475,61 @@ function BularioCardCompleto({ registro }: { registro: MedicamentoCard }) {
   );
 }
 
+export type GrupoBulario = {
+  principio: string;
+  registros: MedicamentoCard[];
+  correspondencias: MedicamentoCard[];
+};
+
+/** Conserva fichas por espécie. A busca por marca continua respeitando o filtro de cada ficha. */
+export function agruparCardsPorPrincipio(registros: MedicamentoCard[], termo: string): GrupoBulario[] {
+  const porPrincipio = new Map<string, MedicamentoCard[]>();
+  for (const registro of registros) {
+    const chave = registro.principio_ativo;
+    porPrincipio.set(chave, [...(porPrincipio.get(chave) ?? []), registro]);
+  }
+  const correspondencias = filtrarCards(registros, termo, "todos");
+  const grupos = new Map<string, GrupoBulario>();
+  for (const ficha of correspondencias) {
+    const chave = ficha.principio_ativo;
+    const grupo = grupos.get(chave) ?? { principio: chave, registros: porPrincipio.get(chave) ?? [ficha], correspondencias: [] };
+    grupo.correspondencias.push(ficha);
+    grupos.set(chave, grupo);
+  }
+  return [...grupos.values()];
+}
+
+export function CardPorEspecie({ grupo }: { grupo: GrupoBulario }) {
+  // O primeiro resultado da busca determina a espécie inicial, sem propagar marca ou dose.
+  const primeira = grupo.correspondencias[0] ?? grupo.registros[0];
+  const inicial = primeira ? especieDoCard(primeira) : "canino";
+  const [selecionada, setSelecionada] = useState<EspecieVisivel>(inicial);
+  const area = useRef<HTMLDivElement>(null);
+  const focoAposTroca = useRef(false);
+  useEffect(() => {
+    if (!focoAposTroca.current) return;
+    focoAposTroca.current = false;
+    area.current?.querySelector<HTMLButtonElement>('[data-bulario-especie-card] button[aria-pressed="true"]')?.focus();
+  }, [selecionada]);
+  const opcoes = (["canino", "felino"] as const).filter(especie => grupo.registros.some(r => especieDoCard(r) === especie));
+  const registro = grupo.registros.find(r => especieDoCard(r) === selecionada) ?? grupo.registros[0];
+  if (!registro) return null;
+  return <div ref={area} data-bulario-grupo={grupo.principio} className="min-w-0">
+    <BularioCard
+      key={`${registro.principio_ativo}:${registro.especie}`}
+      registro={registro}
+      alternancia={{ opcoes, aoSelecionar: (especie) => {
+        if (especie === selecionada) return;
+        focoAposTroca.current = true;
+        setSelecionada(especie);
+      } }}
+    />
+  </div>;
+}
+
 export function BularioCards() {
   const [registros, setRegistros] = useState<MedicamentoCard[] | null>(null);
   const [termo, setTermo] = useState("");
-  const [especie, setEspecie] = useState<EspecieCard>("todos");
   const [limite, setLimite] = useState(PAGINA);
 
   useEffect(() => {
@@ -469,25 +542,7 @@ export function BularioCards() {
     };
   }, []);
 
-  const contagens = useMemo(() => {
-    const todos = registros ?? [];
-    return {
-      canino: todos.filter((r) => especieDoCard(r) === "canino").length,
-      felino: todos.filter((r) => especieDoCard(r) === "felino").length,
-      todos: todos.length,
-    };
-  }, [registros]);
-
-  const filtrados = useMemo(
-    () => filtrarCards(registros ?? [], termo, especie),
-    [registros, termo, especie],
-  );
-
-  const botoes: { valor: EspecieCard; rotulo: string; total: number }[] = [
-    { valor: "canino", rotulo: "🐶 CANINO", total: contagens.canino },
-    { valor: "felino", rotulo: "🐱 FELINO", total: contagens.felino },
-    { valor: "todos", rotulo: "TODOS", total: contagens.todos },
-  ];
+  const grupos = useMemo(() => agruparCardsPorPrincipio(registros ?? [], termo), [registros, termo]);
 
   return (
     <section aria-label="Cards de medicamentos" className="space-y-2">
@@ -496,30 +551,7 @@ export function BularioCards() {
         não é prescrição.
       </p>
 
-      <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Selecionar espécie">
-        {botoes.map((botao) => (
-          <button
-            key={botao.valor}
-            type="button"
-            aria-pressed={especie === botao.valor}
-            onClick={() => {
-              setEspecie(botao.valor);
-              setLimite(PAGINA);
-            }}
-            className="min-h-10 rounded-lg border px-1.5 py-1.5 text-sm font-bold"
-            style={
-              especie === botao.valor
-                ? { background: VINHO, borderColor: VINHO, color: OFF_WHITE }
-                : { background: "#ffffff", borderColor: VINHO, color: VINHO }
-            }
-          >
-            {botao.rotulo}
-            <small className="mt-1 block text-xs font-bold opacity-85">
-              {botao.total} cards
-            </small>
-          </button>
-        ))}
-      </div>
+      <p className="text-xs font-medium text-slate-600">TODOS os princípios ativos. Escolha CANINO ou FELINO diretamente no card quando houver ficha para ambas as espécies.</p>
 
       <label className="block text-sm font-semibold">
         Buscar por princípio ou marca
@@ -540,32 +572,27 @@ export function BularioCards() {
       <p aria-live="polite" className="text-sm font-semibold text-slate-700">
         {registros === null
           ? "Carregando cards..."
-          : `${filtrados.length} ${filtrados.length === 1 ? "encontrado" : "encontrados"} · mostrando ${Math.min(limite, filtrados.length)}`}
+          : `${grupos.length} ${grupos.length === 1 ? "medicamento encontrado" : "medicamentos encontrados"} · mostrando ${Math.min(limite, grupos.length)}`}
       </p>
 
-      {registros !== null && filtrados.length === 0 ? (
+      {registros !== null && grupos.length === 0 ? (
         <p className="rounded-xl border bg-white p-4 text-sm text-muted-foreground">
-          Nenhum card encontrado. Experimente outro termo ou toque em TODOS.
+          Nenhum card encontrado. Experimente outro princípio ou nome comercial.
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-2">
-          {filtrados.slice(0, limite).map((registro) => (
-            <BularioCard
-              key={`${registro.principio_ativo}:${registro.especie}`}
-              registro={registro}
-            />
-          ))}
+          {grupos.slice(0, limite).map(grupo => <CardPorEspecie key={`${grupo.principio}:${termo}`} grupo={grupo} />)}
         </div>
       )}
 
-      {filtrados.length > limite ? (
+      {grupos.length > limite ? (
         <button
           type="button"
           onClick={() => setLimite((atual) => atual + PAGINA)}
           className="min-h-12 w-full rounded-2xl border-[3px] bg-white text-lg font-black"
           style={{ borderColor: VINHO, color: VINHO }}
         >
-          Mostrar mais cards ({filtrados.length - limite} restantes)
+          Mostrar mais cards ({grupos.length - limite} restantes)
         </button>
       ) : null}
     </section>
