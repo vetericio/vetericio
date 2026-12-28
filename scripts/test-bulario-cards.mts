@@ -143,7 +143,7 @@ const opcoesPred = opcoesDose(prednisolonaCanino);
 const padraoPred = opcoesPred[indiceDosePadrao(prednisolonaCanino, opcoesPred)];
 assert.ok(padraoPred.bretas);
 assert.equal(padraoPred.doseMinima, "0,5 mg/kg");
-assert.equal(padraoPred.doseMaxima, "2 mg/kg");
+assert.equal(padraoPred.doseMaxima, "1 mg/kg");
 // Sem alternativas: uma opção só, a dose principal do card.
 const semAlternativas = registros.find((r) => !r.doses_alternativas)!;
 assert.equal(opcoesDose(semAlternativas).length, 1);
@@ -249,8 +249,8 @@ assert.ok(!evidenciasApresentacoes("Cefalexina", "gato").oficiais.some(x => x.ma
 assert.ok(evidenciasApresentacoes("Furosemida Oral", "cão").marcasOcultas.has("diurix"));
 assert.ok(evidenciasApresentacoes("Prednisolona", "gato").marcasOcultas.has("cort-trat"));
 assert.ok(evidenciasApresentacoes("Clotrimazol tópico", "cão").marcasOcultas.has("otomax"));
-assert.ok(evidenciasApresentacoes("Easotic / Otomax", "cão").oficiais.some(x => x.marca === "Otomax"));
-assert.ok(!evidenciasApresentacoes("Easotic / Otomax", "gato").oficiais.some(x => x.marca === "Otomax"));
+assert.ok(evidenciasApresentacoes("Sulfato de gentamicina + valerato de betametasona + clotrimazol (Otomax)", "cão").oficiais.some(x => x.marca === "Otomax"));
+assert.ok(!evidenciasApresentacoes("Sulfato de gentamicina + valerato de betametasona + clotrimazol (Otomax)", "gato").oficiais.some(x => x.marca === "Otomax"));
 const amoxi = registros.find((r) => r.principio_ativo === "Amoxicilina" && r.especie === "cão")!;
 const amoxiHtml = renderToStaticMarkup(createElement(BularioCard, { registro: amoxi }));
 assert.ok(!amoxiHtml.includes("<b>Agemoxi</b>"));
@@ -283,7 +283,12 @@ const pred = opcoesDoseContextualizadas(porNome("Prednisolona", "gato")).opcoes;
 assert.ok(pred.some((o) => o.contexto === "Imunossupressão" && o.doseMinima === "3 mg/kg" && o.fonte.includes("p. 335")));
 const contextoDoc = JSON.parse(readFileSync("docs/banco-medicamentos/contextos-bretas-revisao-visual.json", "utf8"));
 for (const r of contextoDoc.registros) {
-  assert.ok(porNome(r.principio_ativo, r.especie), r.principio_ativo);
+  const registroAtual = registros.find((x) => x.principio_ativo === r.principio_ativo && x.especie === r.especie);
+  if (!registroAtual) {
+    // Overlay historico: card removido ou separado nao pode simular.
+    assert.ok(r.opcoes.every((o: { simulavel: boolean }) => !o.simulavel), r.principio_ativo + ": historico sem card simulavel");
+    continue;
+  }
   assert.ok(r.fonte, r.principio_ativo + ": referência ausente");
   const temSimulacao = r.opcoes.some((o: { simulavel: boolean }) => o.simulavel);
   if (temSimulacao && /Bretas/i.test(r.fonte)) {
@@ -396,7 +401,9 @@ assert.ok(!dipironaHtml.includes("Simulação indisponível"));
 const urso = porNome("Ácido Ursodesoxicólico", "cão");
 const ursoSelecao = selecaoPorObjetivo(urso, opcoesDoseContextualizadas(urso).opcoes);
 assert.equal(ursoSelecao.mostrarSeletor, false);
-assert.equal(opcoesDoseContextualizadas(urso).opcoes[ursoSelecao.indicePadrao].doseMinima, "15 mg/kg");
+// Dose principal atual do Bretas p. 27: 10 a 15 mg/kg, selecionada no mesmo objetivo.
+assert.equal(opcoesDoseContextualizadas(urso).opcoes[ursoSelecao.indicePadrao].doseMinima, "10 mg/kg");
+assert.equal(opcoesDoseContextualizadas(urso).opcoes[ursoSelecao.indicePadrao].doseMaxima, "15 mg/kg");
 const ursoHtml = renderToStaticMarkup(createElement(BularioCard, { registro: urso }));
 assert.ok(!ursoHtml.includes("ESCOLHA A DOSE"));
 assert.ok(ursoHtml.includes("Peso do animal (kg)"));
