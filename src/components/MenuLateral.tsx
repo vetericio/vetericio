@@ -129,6 +129,12 @@ const areas: AreaMenu[] = [
       },
       { to: "/animais", rotulo: "Pesquisar animais", permissao: "consultorio.atendimentos" },
       { to: "/assinar", rotulo: "Assinar documento", permissao: "consultorio.receituario" },
+      {
+        rotulo: "Assinatura ICP-Brasil",
+        permissao: "consultorio.receituario",
+        emBreve: true,
+        moduloEmPreparacao: true,
+      },
       { to: "/receituario", rotulo: "Receituário", permissao: "consultorio.receituario" },
       { to: "/termos", rotulo: "Termos e documentos", permissao: "consultorio.receituario" },
       { to: "/medicacoes", rotulo: "Medicações", permissao: "consultorio.medicacoes" },
@@ -302,12 +308,6 @@ const areas: AreaMenu[] = [
         permissao: "administracao.site",
       },
       { to: "/temas", rotulo: "Temas", permissao: "administracao.temas" },
-      {
-        rotulo: "Assinatura ICP-Brasil",
-        permissao: "administracao.configuracoes",
-        emBreve: true,
-        moduloEmPreparacao: true,
-      },
       {
         rotulo: "Programa de Fidelidade",
         permissao: "administracao.configuracoes",
