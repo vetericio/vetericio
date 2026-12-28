@@ -20,5 +20,10 @@ test("Editor mantém aviso desabilitado dentro da proteção existente", () => {
   assert.match(card[0],/<button type="button" disabled/);
   assert.doesNotMatch(card[0],/<input|<form|onClick=|onChange=|fetch\(|supabase|localStorage|sessionStorage/);
   assert.match(card[0],/não está liberado/);
+  assert.match(card[0],/receita, atestado e laudo/);
+  assert.match(card[0],/aval do titular em cada assinatura/);
+  assert.match(card[0],/arquivo do certificado ficará cifrado/);
+  assert.match(card[0],/senha será só do titular/);
+  assert.doesNotMatch(card[0],/\u2014/);
   assert.match(page,/demoAlvorada\) return/);
 });

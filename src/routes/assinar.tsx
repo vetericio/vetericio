@@ -41,12 +41,12 @@ function PaginaAssinar() {
             <span className="shrink-0 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground">Em breve</span>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            Em preparação: assinatura digital qualificada de documentos PDF com o certificado pessoal e-CPF A1 do profissional.
+            Em preparação: assinatura digital qualificada de receita, atestado e laudo em PDF com o certificado pessoal e-CPF A1 do profissional, com aval do titular em cada assinatura.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-border p-3">
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">Certificado digital A1 (.pfx ou .p12)</p>
-              <p className="text-xs text-muted-foreground">O recebimento ainda não está liberado. Não envie arquivo nem senha nesta etapa.</p>
+              <p className="text-xs text-muted-foreground">O cadastro ainda não está ativado e o recebimento não está liberado. Quando ativar, o arquivo do certificado ficará cifrado e a senha será só do titular, sem compartilhamento com a clínica. Não envie arquivo nem senha nesta etapa.</p>
             </div>
             <button type="button" disabled className="rounded-lg border border-border px-3 py-2 text-sm text-muted-foreground disabled:cursor-not-allowed disabled:opacity-70">
               Cadastrar certificado
