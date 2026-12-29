@@ -1,11 +1,12 @@
 import { z } from "zod";
 import { CONFIANCA_SYNGULAR_V5 } from "./icp-brasil-syngular-v5";
+import { CONFIANCA_SYNGULAR_V12 } from "./icp-brasil-syngular-v12";
 import type { MaterialConfiancaA1 } from "./icp-brasil-confianca";
 const base64=z.string().min(20).max(15000).regex(/^[A-Za-z0-9+/]+={0,2}$/);
 const esquema=z.object({raizes:z.array(base64).min(1).max(10),intermediarias:z.array(base64).max(20),
   lcrUrls:z.array(z.string().url().refine(s=>new URL(s).protocol==="https:")).min(1).max(20)}).strict();
 function manifesto(){
-  return esquema.parse(CONFIANCA_SYNGULAR_V5);
+  return esquema.parse({raizes:[...CONFIANCA_SYNGULAR_V5.raizes,...CONFIANCA_SYNGULAR_V12.raizes],intermediarias:[...CONFIANCA_SYNGULAR_V5.intermediarias,...CONFIANCA_SYNGULAR_V12.intermediarias],lcrUrls:[...CONFIANCA_SYNGULAR_V5.lcrUrls,...CONFIANCA_SYNGULAR_V12.lcrUrls]});
 }
 export function assinaturaA1Disponivel(userId:string){
   if(process.env["ORICSE_A1_PILOT_USER_ID"]!==userId || process.env["ORICSE_A1_SIGNING_ENABLED"]!=="true") return false;
@@ -25,7 +26,10 @@ async function baixarLcr(url:string){
 export async function obterMaterialConfiancaA1(userId:string):Promise<MaterialConfiancaA1>{
   if(process.env["ORICSE_A1_PILOT_USER_ID"]!==userId||process.env["ORICSE_A1_VAULT_ENABLED"]!=="true")throw Error("Assinatura em homologação");
   const m=manifesto();
-  const lcrs=await Promise.all(m.lcrUrls.map(baixarLcr));
+  const resultados=await Promise.allSettled(m.lcrUrls.map(baixarLcr));
+  const lcrs=resultados.flatMap(r=>r.status==="fulfilled"?[r.value]:[]);
+  // Cada elo da cadeia efetivamente usada exige LCR valida no navegador.
+  if(!lcrs.length)throw Error("LCR indisponivel");
   if(lcrs.reduce((v,s)=>v+s.length,0)>9_000_000)throw Error("Material acima do limite");
   return {raizes:m.raizes,intermediarias:m.intermediarias,lcrs};
 }

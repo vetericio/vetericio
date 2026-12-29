@@ -6,12 +6,13 @@ const base64 = /^[A-Za-z0-9+/]*={0,2}$/;
 const b64exato = (n: number) => z.string().regex(base64).refine(s => {
   try { return Buffer.from(s,"base64").length===n && Buffer.from(s,"base64").toString("base64")===s; } catch { return false; }
 });
-export const envelopeA1Schema = z.object({
-  versao:z.literal(1),salt:b64exato(16),iv:b64exato(12),validade:z.string().refine(v=>validadeA1Ok(v)),
+const envelopeArmazenadoSchema = z.object({
+  versao:z.literal(1),salt:b64exato(16),iv:b64exato(12),validade:z.string().refine(v=>{const t=Date.parse(v);return Number.isFinite(t)&&new Date(t).toISOString()===v;}),
   cifrado:z.string().max(2_796_228).regex(base64).refine(s => {
     try { const b=Buffer.from(s,"base64"); return b.length>16 && b.length<=2*1024*1024+16 && b.toString("base64")===s; }catch{return false;}
   }),
 }).strict();
+export const envelopeA1Schema=envelopeArmazenadoSchema.refine(p=>validadeA1Ok(p.validade));
 const outer = z.object({versao:z.literal(1),iv:b64exato(12),cifrado:z.string().max(4_000_000).regex(base64)}).strict();
 type Outer= z.infer<typeof outer>;
 const encoder = new TextEncoder();
@@ -32,12 +33,15 @@ export async function lacrarEnvelopeA1(userId:string, envelope:EnvelopeA1):Promi
     return {versao:1,iv:Buffer.from(iv).toString("base64"),cifrado:Buffer.from(ct).toString("base64")};
   }finally{claro.fill(0);}
 }
-export async function abrirEnvelopeCofreA1(userId:string, dado:unknown) {
+async function abrirEnvelopeArmazenado(userId:string, dado:unknown) {
   const p=outer.parse(dado),key=await serverKey();
   const bytes=new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:Uint8Array.from(Buffer.from(p.iv,"base64")),additionalData:aad(userId)},
     key,Uint8Array.from(Buffer.from(p.cifrado,"base64"))));
-  try{return envelopeA1Schema.parse(JSON.parse(new TextDecoder().decode(bytes)));}
+  try{return envelopeArmazenadoSchema.parse(JSON.parse(new TextDecoder().decode(bytes)));}
   finally{bytes.fill(0);}
+}
+export async function abrirEnvelopeCofreA1(userId:string,dado:unknown) {
+  return envelopeA1Schema.parse(await abrirEnvelopeArmazenado(userId,dado));
 }
 const api="https://www.googleapis.com/drive/v3/files";
 async function localizar(userId:string) {
@@ -55,13 +59,28 @@ async function localizar(userId:string) {
 export async function statusCofre(userId:string) {
   await serverKey(); const {file}=await localizar(userId); return {cadastrado:!!file};
 }
-export async function lerCofre(userId:string) {
-  const {token,file}=await localizar(userId);
-  if(!file || Number(file.size)>4_100_000 || Number(file.size)<=0) throw Error("Certificado indisponível.");
+async function baixarEnvelopeArmazenado(token:string,file:{id:string;size?:string}) {
+  const tamanho=Number(file.size);
+  if(!Number.isSafeInteger(tamanho)||tamanho<=0||tamanho>4_100_000)throw Error("Certificado indisponivel.");
   const r=await driveCofreA1(token,api+"/"+encodeURIComponent(file.id)+"?alt=media");
   const texto=await r.text();
-  if(texto.length>4_100_000)throw Error("Certificado indisponível.");
-  return abrirEnvelopeCofreA1(userId,JSON.parse(texto));
+  if(texto.length!==tamanho||texto.length>4_100_000)throw Error("Certificado indisponivel.");
+  return JSON.parse(texto);
+}
+export async function lerCofre(userId:string) {
+  const {token,file}=await localizar(userId);
+  if(!file)throw Error("Certificado indisponivel.");
+  return abrirEnvelopeCofreA1(userId,await baixarEnvelopeArmazenado(token,file));
+}
+// Somente o coordenador serial pode invocar esta tarefa de retencao.
+// A validade e lida do envelope autenticado por AEAD, nao de metadados Drive.
+export async function excluirCofreVencido(userId:string) {
+  const {token,file}=await localizar(userId);
+  if(!file)return {excluido:false};
+  const envelope=await abrirEnvelopeArmazenado(userId,await baixarEnvelopeArmazenado(token,file));
+  if(Date.parse(envelope.validade)>Date.now())return {excluido:false};
+  await driveCofreA1(token,api+"/"+encodeURIComponent(file.id),{method:"DELETE"});
+  return {excluido:true};
 }
 export async function gravarCofre(userId:string,envelope:EnvelopeA1,substituir:boolean) {
   const lacrado=await lacrarEnvelopeA1(userId,envelope);

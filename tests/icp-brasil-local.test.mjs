@@ -7,9 +7,9 @@ import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { PDFDocument } from "pdf-lib";
 import { validarArquivoA1, validarCpfTitular, conferirA1Local, prepararCadastroA1Local, conferirCofreA1Local, assinarPdfA1Homologacao, assinarPdfComCofreA1 } from "../src/lib/icp-brasil-local.ts";
-import { verificarConfiancaA1 } from "../src/lib/icp-brasil-confianca.ts";
+import { verificarConfiancaA1, decodificarLcrA1 } from "../src/lib/icp-brasil-confianca.ts";
 import { cifrarA1, abrirA1 } from "../src/lib/icp-brasil-envelope.ts";
-import { lacrarEnvelopeA1, abrirEnvelopeCofreA1, statusCofre, gravarCofre, lerCofre, excluirCofre } from "../src/lib/icp-brasil-cofre.server.ts";
+import { lacrarEnvelopeA1, abrirEnvelopeCofreA1, statusCofre, gravarCofre, lerCofre, excluirCofre, excluirCofreVencido } from "../src/lib/icp-brasil-cofre.server.ts";
 
 const id={userId:"11111111-1111-4111-8111-111111111111",nome:"Pessoa Fictícia",cpf:"12345678909",crmv:"CRMV-ZZ 0000"};
 const senha="senha-ficticia-exclusiva-teste-2026";
@@ -81,6 +81,9 @@ test("PFX e PDF fictícios: senha, CPF, envelope e assinatura criptográfica",as
     run(["ca","-config","ca.cnf","-gencrl","-out","root.crl"]);
     run(["crl","-in","root.crl","-outform","DER","-out","root-crl.der"]);
     const material={raizes:[readFileSync(join(dir,"root.der")).toString("base64")],intermediarias:[],lcrs:[readFileSync(join(dir,"root-crl.der")).toString("base64")]};
+    assert.ok(decodificarLcrA1(material.lcrs[0]).nextUpdate);
+    assert.throws(()=>decodificarLcrA1(Buffer.concat([readFileSync(join(dir,"root-crl.der")),Buffer.from([0])]).toString("base64")));
+    assert.throws(()=>decodificarLcrA1("A".repeat(4_000_004)));
     const final=await assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha,identidade:id,moduloPdf,material});
     assert.deepEqual(final.subarray(0,pdf.length),pdf);
     assert.ok(final.length>pdf.length);
@@ -152,6 +155,22 @@ test("cofre Drive simulado: autenticação do envelope, espaços isolados e oper
     process.env.ORICSE_A1_PILOT_USER_ID=id.userId;
     assert.deepEqual(await lerCofre(id.userId),a);
     assert.equal(files.size,1);
+    assert.deepEqual(await excluirCofreVencido(id.userId),{excluido:false});
+    await assert.rejects(()=>excluirCofreVencido(other.userId));
+    const entry=[...files.values()][0], saved=entry.data, now=Date.now;
+    try{
+      Date.now=()=>Date.parse(validadeTeste)+1;
+      await assert.rejects(()=>lerCofre(id.userId));
+      const outer=JSON.parse(saved);
+      outer.cifrado=(outer.cifrado[0]==="A"?"B":"A")+outer.cifrado.slice(1);
+      entry.data=JSON.stringify(outer);
+      await assert.rejects(()=>excluirCofreVencido(id.userId));
+      assert.equal(files.size,1);
+      entry.data=saved;
+      assert.deepEqual(await excluirCofreVencido(id.userId),{excluido:true});
+      assert.equal(files.size,0);
+      assert.deepEqual(await excluirCofreVencido(id.userId),{excluido:false});
+    }finally{Date.now=now;}
   }finally{globalThis.fetch=originalFetch;for(const k of flags){if(before[k]===undefined)delete process.env[k];else process.env[k]=before[k];}}
 });
 test("OAuth exclusivo do cofre rejeita falta de credencial, escopo amplo e redirecionamento",async()=>{

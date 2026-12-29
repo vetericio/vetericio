@@ -139,7 +139,7 @@ export function CertificadoIcpBrasil() {
         <li>Cadastre apenas seu e-CPF A1 (.pfx ou .p12), nunca o de outro profissional ou o e-CNPJ da clínica.</li>
         <li>O arquivo é protegido no navegador antes de chegar ao cofre privado da ORICSE, com uma segunda camada de criptografia no servidor.</li>
         <li>A senha nunca é enviada nem armazenada. Cada abertura e, após homologação, cada assinatura exige sua senha pessoal.</li>
-        <li>Guarde uma cópia de segurança do seu certificado fora da ORICSE. Não compartilhe a senha.</li>
+        <li>Guarde uma cópia de segurança do seu certificado fora da ORICSE. A cópia criptografada do cofre é eliminada após o vencimento; o arquivo original permanece com você. Não compartilhe a senha.</li>
       </ul>
     </div>
     <div className="space-y-3 rounded-lg border border-dashed p-3">
