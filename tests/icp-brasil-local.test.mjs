@@ -9,6 +9,8 @@ import { PDFDocument, PDFName, PDFNull, PDFNumber } from "pdf-lib";
 import { validarArquivoA1, validarCpfTitular, conferirA1Local, prepararCadastroA1Local, conferirCofreA1Local, assinarPdfA1Homologacao, assinarPdfComCofreA1 } from "../src/lib/icp-brasil-local.ts";
 import { verificarConfiancaA1, decodificarLcrA1 } from "../src/lib/icp-brasil-confianca.ts";
 import { cifrarA1, abrirA1 } from "../src/lib/icp-brasil-envelope.ts";
+import { gerarVerificacaoA1, urlVerificacaoA1, cifrarPdfVerificacaoA1, bytesEnvelopeVerificacaoA1, abrirPdfVerificacaoA1, autorizarConsultaA1, A1_VERIFICACAO_PRAZO_MS } from "../src/lib/icp-brasil-verificacao.ts";
+import { geometriaSelo } from "../src/lib/icp-brasil-pdf-visivel.ts";
 import { lacrarEnvelopeA1, abrirEnvelopeCofreA1, statusCofre, gravarCofre, lerCofre, excluirCofre, excluirCofreVencido } from "../src/lib/icp-brasil-cofre.server.ts";
 
 const id={userId:"11111111-1111-4111-8111-111111111111",nome:"Pessoa Fictícia",cpf:"12345678909",crmv:"CRMV-ZZ 0000"};
@@ -85,12 +87,14 @@ test("PFX e PDF fictícios: senha, CPF, envelope e assinatura criptográfica",as
     assert.ok(decodificarLcrA1(material.lcrs[0]).nextUpdate);
     assert.throws(()=>decodificarLcrA1(Buffer.concat([readFileSync(join(dir,"root-crl.der")),Buffer.from([0])]).toString("base64")));
     assert.throws(()=>decodificarLcrA1("A".repeat(4_000_004)));
-    const final=await assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha,identidade:id,moduloPdf,material});
+    const verificacao=gerarVerificacaoA1();const final=await assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha,identidade:id,moduloPdf,material,verificacao});
     assert.deepEqual(final.subarray(0,pdf.length),pdf);
     assert.ok(final.length>pdf.length);
     const finalDoc=await PDFDocument.load(final,{updateMetadata:false});
-    assert.equal(finalDoc.getPageCount(),doc.getPageCount()+1);
+    assert.equal(finalDoc.getPageCount(),doc.getPageCount());
+    assert.ok(finalDoc.getPage(finalDoc.getPageCount()-1).getCropBox().height>doc.getPage(doc.getPageCount()-1).getCropBox().height);
     const rawFinal=Buffer.from(final).toString("latin1");
+    assert.ok(rawFinal.includes(urlVerificacaoA1(verificacao.id)));
     assert.ok(/\/TransformMethod\s*\/DocMDP/.test(rawFinal));
     assert.ok(/\/TransformParams\s+\d+\s+0\s+R/.test(rawFinal));
     assert.ok(/\/P\s+2\s*\/V\s*\/1\.2/.test(rawFinal));
@@ -104,7 +108,7 @@ test("PFX e PDF fictícios: senha, CPF, envelope e assinatura criptográfica",as
     if(process.env.ORICSE_A1_FIXTURE_VISIVEL==="1")writeFileSync(join(tmpdir(),"oricse-fixture-a1-visivel.pdf"),final);
     if(process.env.ORICSE_A1_BROWSER_TEST==="1"){
       const {testarWorkersBrowser}=await import("./icp-brasil-browser-smoke.mjs");
-      await testarWorkersBrowser({pfx:Buffer.from(fixture()).toString("base64"),pdf:Buffer.from(pdf).toString("base64"),senha,identidade:id,material});
+      await testarWorkersBrowser({pfx:Buffer.from(fixture()).toString("base64"),pdf:Buffer.from(pdf).toString("base64"),senha,identidade:id,material,verificacao});
     }
     await assert.rejects(()=>assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha:"senha-fixture-errada",identidade:id,moduloPdf,material}),{name:"FalhaEmissaoA1",etapa:"senha"});
     await assert.rejects(()=>assinarPdfComCofreA1({pdf:Uint8Array.from([1,2,3]),envelope:reg.envelope,senha,identidade:id,moduloPdf,material}),{name:"FalhaEmissaoA1",etapa:"pdf"});
@@ -227,4 +231,31 @@ test("piloto online local: somente titular, cofre desativado e acesso restrito",
     process.env.ORICSE_A1_LOCAL_SIGNING_ENABLED="false";
     assert.equal(modoA1Piloto(id.userId),"restrito");
   }finally{for(const k of keys){if(before[k]===undefined)delete process.env[k];else process.env[k]=before[k]}}
+});
+
+test("cópia de verificação cifrada só abre com código e PDF exatos",async()=>{
+  const pdf=Uint8Array.from(new TextEncoder().encode("%PDF-1.7 fixture"));
+  const v=gerarVerificacaoA1(),u=gerarVerificacaoA1();
+  const e=await cifrarPdfVerificacaoA1(pdf,v),envelope=bytesEnvelopeVerificacaoA1(e.cifrado,e.tamanho);
+  assert.deepEqual(await abrirPdfVerificacaoA1(envelope,v,e.pdfSha256,e.tamanho),pdf);
+  await assert.rejects(()=>abrirPdfVerificacaoA1(envelope,{id:v.id,codigo:u.codigo},e.pdfSha256,e.tamanho));
+  await assert.rejects(()=>abrirPdfVerificacaoA1(envelope,{id:u.id,codigo:v.codigo},e.pdfSha256,e.tamanho));
+  const adulterado=Uint8Array.from(envelope);adulterado[adulterado.length-1]^=1;
+  await assert.rejects(()=>abrirPdfVerificacaoA1(adulterado,v,e.pdfSha256,e.tamanho));
+  const agora=Date.now(),registro={id:v.id,categoria:"icp_verificacao",entidade_tipo:"profissional",visibilidade:"interno",
+    mime_type:"application/octet-stream",tamanho_bytes:envelope.length,drive_file_id:"fixture",metadata:{origem:"icp_verificacao_v1",hashCodigo:e.hashCodigo,pdfSha256:e.pdfSha256,tamanhoOriginal:e.tamanho,expiraEm:new Date(agora+A1_VERIFICACAO_PRAZO_MS).toISOString()}};
+  assert.equal((await autorizarConsultaA1(registro,v.id,v.codigo,agora)).status,200);
+  assert.equal((await autorizarConsultaA1(registro,v.id,u.codigo,agora)).status,401);
+  assert.equal((await autorizarConsultaA1(registro,u.id,v.codigo,agora)).status,404);
+  assert.equal((await autorizarConsultaA1({...registro,categoria:"receitas"},v.id,v.codigo,agora)).status,404);
+  assert.equal((await autorizarConsultaA1(registro,v.id,v.codigo,agora+A1_VERIFICACAO_PRAZO_MS)).status,404);
+  assert.ok(!JSON.stringify(registro).includes(v.codigo));
+});
+test("rodapé estende a última página em todas as rotações, sem mudar área original",()=>{
+  const c={x:12,y:24,width:595,height:842},h=130;
+  for(const rot of [0,90,180,270]){
+    const d=geometriaSelo(c,rot,h);
+    assert.ok(d.caixa.x<=c.x&&d.caixa.y<=c.y&&d.caixa.x+d.caixa.width>=c.x+c.width&&d.caixa.y+d.caixa.height>=c.y+c.height);
+    assert.equal(d.caixa.width*d.caixa.height-c.width*c.height,d.largura*h);
+  }
 });

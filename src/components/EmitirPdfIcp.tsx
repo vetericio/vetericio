@@ -1,9 +1,10 @@
 import { useEffect,useRef,useState } from "react";
 import { PaginasArquivoPdf } from "@/components/PaginasArquivoPdf";
 import { tokenConfiguracoesClinica } from "@/lib/configuracoes-clinica-ui";
-import { obterIdentidadeA1, carregarCofreA1, carregarConfiancaA1 } from "@/lib/documento-clinico.functions";
+import { obterIdentidadeA1, carregarCofreA1, carregarConfiancaA1, registrarVerificacaoA1 } from "@/lib/documento-clinico.functions";
 import type { IdentidadeA1, EtapaFalhaA1 } from "@/lib/icp-brasil-local";
 import type { EnvelopeA1 } from "@/lib/icp-brasil-envelope";
+import { gerarVerificacaoA1, cifrarPdfVerificacaoA1 } from "@/lib/icp-brasil-verificacao";
 import { lerA1Sessao } from "@/lib/icp-brasil-sessao";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -84,12 +85,12 @@ export function EmitirPdfIcp({identidade,clinicaId,pronto,documento,arquivoLocal
         });
       }else envelope=await carregarCofreA1({data:{accessToken,clinicaId}});
       if(v!==versao.current)return;
-      const w=new WorkerAssina();workerRef.current=w;
+      const verificacao=gerarVerificacaoA1();const w=new WorkerAssina();workerRef.current=w;
       const concluir=async(ok:boolean,saida?:ArrayBuffer,etapa?:EtapaFalhaA1|"motor")=>{
         if(v!==versao.current)return;
         limpar();const geracao=versao.current;setAceite(false);
         try{
-          if(ok&&saida){const pdf={bytes:new Uint8Array(saida),nome:doc.nome.replace(/\.pdf$/i,"")+"-assinado-A1.pdf"};await onAssinado?.(pdf);if(geracao===versao.current){baixar(pdf.bytes,pdf.nome);setArquivoAssinado(pdf.nome);}}
+          if(ok&&saida){const pdf={bytes:new Uint8Array(saida),nome:doc.nome.replace(/\.pdf$/i,"")+"-assinado-A1.pdf"};const envelopePdf=await cifrarPdfVerificacaoA1(pdf.bytes,verificacao);if(geracao!==versao.current)return;const auth=await tokenConfiguracoesClinica();if(geracao!==versao.current)return;await registrarVerificacaoA1({data:{accessToken:auth,clinicaId,id:verificacao.id,...envelopePdf}});if(geracao!==versao.current)return;await onAssinado?.(pdf);if(geracao===versao.current){baixar(pdf.bytes,pdf.nome);setArquivoAssinado(pdf.nome);}}
           else setErro(mensagemFalhaA1(etapa));
         }catch(e){if(geracao===versao.current)setErro(e instanceof Error?e.message:"Não foi possível confirmar o registro do PDF assinado.");}
         finally{if(geracao===versao.current)setOcupado(false);}
@@ -97,7 +98,7 @@ export function EmitirPdfIcp({identidade,clinicaId,pronto,documento,arquivoLocal
       w.onmessage=(e:MessageEvent<{ok:boolean;pdf?:ArrayBuffer;etapa?:EtapaFalhaA1|"motor"}>)=>concluir(e.data.ok,e.data.pdf,e.data.etapa);
       w.onerror=()=>concluir(false);timer.current=window.setTimeout(()=>concluir(false),90_000);
       const pdf=Uint8Array.from(doc.bytes).buffer;
-      w.postMessage({pdf,envelope,senha,identidade:atual,material},[pdf]);
+      w.postMessage({pdf,envelope,senha,identidade:atual,material,verificacao},[pdf]);
     }catch{
       if(v===versao.current){limpar();setOcupado(false);setErro("A assinatura não está disponível. O PDF original permanece intacto.");}
     }
@@ -120,7 +121,7 @@ export function EmitirPdfIcp({identidade,clinicaId,pronto,documento,arquivoLocal
       <label className="block text-sm font-medium">Senha do certificado A1
         <input ref={senhaRef} type="password" autoComplete="off" maxLength={512} disabled={!pronto||!doc||ocupado} onChange={e=>setSenhaPreenchida(Boolean(e.currentTarget.value))} className="mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 disabled:opacity-50"/>
       </label>
-      <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={aceite} disabled={!pronto||!doc||ocupado} onChange={e=>setAceite(e.target.checked)}/>Revisei todas as páginas e autorizo esta assinatura em meu nome.</label>
+      <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={aceite} disabled={!pronto||!doc||ocupado} onChange={e=>setAceite(e.target.checked)}/>Revisei o documento e autorizo a assinatura em meu nome e a cópia cifrada acessível por código durante 30 dias.</label>
       <button type="button" disabled={!doc||!aceite||!senhaPreenchida||ocupado||!pronto} onClick={()=>void assinar()} className="min-h-12 w-full rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50">{ocupado?"Assinando PDF. Aguarde...":"Assinar e baixar PDF"}</button>
       {arquivoAssinado&&<p role="status" className="break-all rounded-lg border border-primary/30 bg-primary/10 p-3 text-sm font-medium text-primary">✓ PDF assinado: {arquivoAssinado}</p>}
       <p className="text-xs text-muted-foreground">O PDF assinado será baixado automaticamente. A senha não é armazenada. <a href="https://validar.iti.gov.br/" target="_blank" rel="noreferrer" className="underline">Validar no ITI</a>.</p>
@@ -139,7 +140,7 @@ export function EmitirPdfIcp({identidade,clinicaId,pronto,documento,arquivoLocal
     {modo==="sem"?<button type="button" disabled={!doc||ocupado} className="rounded-lg border px-4 py-3 text-sm disabled:opacity-50" onClick={()=>doc&&baixar(doc.bytes,doc.nome)}>Baixar PDF original</button>:
       <div className="space-y-2">
         <label className="block text-sm font-medium">Senha do A1<input ref={senhaRef} type="password" autoComplete="off" maxLength={512} className="mt-1 block min-h-11 w-full rounded border bg-background px-3"/></label>
-        <label className="flex gap-2 text-sm"><input type="checkbox" checked={aceite} onChange={e=>setAceite(e.target.checked)}/>Revisei todas as páginas e autorizo somente esta assinatura, em meu nome.</label>
+        <label className="flex gap-2 text-sm"><input type="checkbox" checked={aceite} onChange={e=>setAceite(e.target.checked)}/>Revisei o documento e autorizo a assinatura em meu nome e a cópia cifrada acessível por código durante 30 dias.</label>
         <button type="button" disabled={!doc||!aceite||ocupado||!pronto} onClick={()=>void assinar()} className="rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50">{ocupado?"Verificando e assinando":"Assinar e baixar PDF"}</button>
         <p className="text-xs text-muted-foreground">O arquivo não será enviado ao portal do tutor nem arquivado automaticamente. Valide a assinatura no <a href="https://validar.iti.gov.br/" target="_blank" rel="noreferrer" className="underline">VALIDAR do ITI</a> quando necessário.</p>
       </div>

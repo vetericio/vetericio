@@ -25,7 +25,7 @@ export async function testarWorkersBrowser(fixture){
       const b=await chamar("/assets/${cadastro}",{modo:"abrir",envelope:a.envelope,senha:fixture.senha,identidade:fixture.identidade});
       if(!b.ok)throw Error("abertura");
       const pdf=bin(fixture.pdf).buffer;
-      const c=await chamar("/assets/${emissao}",{pdf,envelope:a.envelope,senha:fixture.senha,identidade:fixture.identidade,material:fixture.material},[pdf]);
+      const c=await chamar("/assets/${emissao}",{pdf,envelope:a.envelope,senha:fixture.senha,identidade:fixture.identidade,material:fixture.material,verificacao:fixture.verificacao},[pdf]);
       if(!c.ok||!c.pdf||new Uint8Array(c.pdf).length<5000)throw Error("assinatura");
       window.result="OK";
     }catch(e){window.result="FAIL:"+e.message}
