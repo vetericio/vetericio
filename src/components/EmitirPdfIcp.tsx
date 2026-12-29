@@ -4,7 +4,7 @@ import { Dialog,DialogContent,DialogTitle,DialogDescription } from "@/components
 import { ProtegidoPorSenha } from "@/components/ProtegidoPorSenha";
 import { PaginasArquivoPdf } from "@/components/PaginasArquivoPdf";
 import { tokenConfiguracoesClinica } from "@/lib/configuracoes-clinica-ui";
-import { obterIdentidadeA1, carregarCofreA1, carregarConfiancaA1, registrarVerificacaoA1 } from "@/lib/documento-clinico.functions";
+import { obterIdentidadeA1, consultarModoA1, carregarCofreA1, carregarConfiancaA1, registrarVerificacaoA1 } from "@/lib/documento-clinico.functions";
 import type { IdentidadeA1, EtapaFalhaA1 } from "@/lib/icp-brasil-local";
 import type { EnvelopeA1 } from "@/lib/icp-brasil-envelope";
 import { gerarVerificacaoA1, cifrarPdfVerificacaoA1, A1_VERIFICACAO_PRAZO_DIAS } from "@/lib/icp-brasil-verificacao";
@@ -67,9 +67,10 @@ export function EmitirPdfIcp({identidade,clinicaId,pronto,documento,arquivoLocal
       const atual=await obterIdentidadeA1({data:{accessToken,clinicaId}});
       if(v!==versao.current)return;
       if(atual.userId!==identidade.userId||atual.cpf!==identidade.cpf)throw Error();
-      const [material,{default:WorkerAssina}]=await Promise.all([
+      const [material,{default:WorkerAssina},modoAtual]=await Promise.all([
         carregarConfiancaA1({data:{accessToken,clinicaId}}),
-        import("@/lib/icp-brasil-emissao.worker?worker")
+        import("@/lib/icp-brasil-emissao.worker?worker"),
+        consultarModoA1({data:{accessToken,clinicaId}})
       ]);
       if(v!==versao.current)return;
       let envelope:import("@/lib/icp-brasil-envelope").EnvelopeA1;
@@ -89,7 +90,7 @@ export function EmitirPdfIcp({identidade,clinicaId,pronto,documento,arquivoLocal
         });
       }else envelope=await carregarCofreA1({data:{accessToken,clinicaId}});
       if(v!==versao.current)return;
-      const verificacao=gerarVerificacaoA1();const w=new WorkerAssina();workerRef.current=w;
+      const verificacao=gerarVerificacaoA1(modoAtual.codigoCurto===true);const w=new WorkerAssina();workerRef.current=w;
       const concluir=async(ok:boolean,saida?:ArrayBuffer,etapa?:EtapaFalhaA1|"motor")=>{
         if(v!==versao.current)return;
         limpar();const geracao=versao.current;setAceite(false);

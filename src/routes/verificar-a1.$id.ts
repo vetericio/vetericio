@@ -7,15 +7,15 @@ const headers={
   "X-Content-Type-Options":"nosniff",
   "X-Robots-Tag":"noindex, nofollow, noarchive",
 };
-function falha(status:401|404){
-  return new Response(status===401?"Código de verificação incorreto.":"Documento indisponível ou prazo de verificação encerrado.",{status,headers:{...headers,"Content-Type":"text/plain; charset=utf-8"}});
+function falha(status:401|404|429){
+  return new Response(status===401?"Código de verificação incorreto.":status===429?"Limite de tentativas atingido. Aguarde alguns minutos e tente novamente.":"Documento indisponível ou prazo de verificação encerrado.",{status,headers:{...headers,"Content-Type":"text/plain; charset=utf-8"}});
 }
 function pagina(id:string){
   if(!formatoIdA1.test(id))return falha(404);
   return new Response(`<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verificar assinatura A1 | ORICSE</title>
 <style>body{font:16px system-ui;color:#183b30;background:#f1f5ef;max-width:520px;padding:24px;margin:8vh auto}main{background:white;border:1px solid #c6d5cc;border-radius:18px;padding:24px}label,input,button{display:block;box-sizing:border-box;width:100%}input,button{padding:13px;border-radius:8px;border:1px solid #94a89e;margin:8px 0 16px;font:inherit}button{background:#214c3d;color:white;font-weight:600}a{color:#214c3d}small{color:#52645c}</style>
 <main><h1>Verificar assinatura digital</h1><p>Digite o código impresso no documento para baixar a cópia assinada.</p>
-<form method="post"><label for="codigo">Código de verificação</label><input id="codigo" name="codigo" type="text" maxlength="32" minlength="32" autocomplete="off" required autocapitalize="characters"><button type="submit">Abrir PDF assinado</button></form>
+<form method="post"><label for="codigo">Código de verificação</label><input id="codigo" name="codigo" type="text" maxlength="32" minlength="12" autocomplete="off" required autocapitalize="characters"><button type="submit">Abrir PDF assinado</button></form>
 <p>Confira a autenticidade e a integridade no serviço oficial <a href="https://validar.iti.gov.br/" target="_blank" rel="noreferrer">VALIDAR do ITI</a>.</p><small>O acesso pelo código segue o prazo indicado no PDF. Esse prazo não altera a validade legal do documento. Guarde o PDF original assinado, que pode ser enviado diretamente ao VALIDAR para conferência pelo ITI.</small></main></html>`,{headers:{...headers,"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"}});
 }
 async function consulta(id:string,codigo:string,manifesto:boolean){
@@ -27,7 +27,16 @@ async function consulta(id:string,codigo:string,manifesto:boolean){
       .select("id,categoria,entidade_tipo,visibilidade,mime_type,tamanho_bytes,drive_file_id,metadata").eq("id",id)
       .eq("categoria",A1_VERIFICACAO_CATEGORIA).eq("entidade_tipo","profissional").eq("visibilidade","interno").maybeSingle();
     if(error)return falha(404);
-    const acesso=await autorizarConsultaA1(data,id,codigo);
+    const curto=(data?.metadata as Record<string,unknown>|null)?.origem==="icp_verificacao_v2";
+    let v2:typeof import("@/lib/icp-brasil-verificacao-v2.server")|undefined;
+    if(curto){
+      // Limites por documento, compartilhados entre todos os servidores.
+      // Falha de infraestrutura não libera tentativas ilimitadas.
+      const r=await supabaseAdmin.rpc("oricse_icp_rate_limit_allow",{p_document_id:id});
+      if(r.error||r.data!==true)return falha(429);
+      v2=await import("@/lib/icp-brasil-verificacao-v2.server");
+    }
+    const acesso=await autorizarConsultaA1(data,id,codigo,Date.now(),v2?.conferirCodigoCurtoA1);
     if(acesso.status!==200)return falha(acesso.status);
     if(manifesto){
       const href=new URL(urlVerificacaoA1(id));
@@ -45,8 +54,12 @@ async function consulta(id:string,codigo:string,manifesto:boolean){
         envelope.set(parte.value,lidos);lidos+=parte.value.length;}
     }finally{await leitor.cancel().catch(()=>{});}
     if(lidos!==envelope.length)return falha(404);
-    const pdf=await abrirPdfVerificacaoA1(envelope,{id,codigo},acesso.sha,acesso.tamanho);
+    let material:Uint8Array|undefined;
+    try{
+      if("chaveProtegida" in acesso&&acesso.chaveProtegida&&v2)material=await v2.abrirChavePdfA1(id,codigo,acesso.sha,acesso.tamanho,acesso.chaveProtegida);
+      const pdf=await abrirPdfVerificacaoA1(envelope,{id,codigo},acesso.sha,acesso.tamanho,material);
     return new Response(Uint8Array.from(pdf).buffer,{headers:{...headers,"Content-Type":"application/pdf","Content-Disposition":'inline; filename="documento-assinado-A1.pdf"',"Content-Security-Policy":"frame-ancestors 'none'"}});
+    }finally{material?.fill(0);}
   }catch{return falha(404);}
 }
 async function get(request:Request,id:string){

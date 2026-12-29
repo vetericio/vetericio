@@ -64,7 +64,34 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --yes wrangler@4.168.0 deploy --config .output/server/wrangler.json --keep-vars
+          ORICSE_A1_VERIFICATION_KEY_V2: ${{ secrets.ORICSE_A1_VERIFICATION_KEY_V2 }}
+          ORICSE_A1_VERIFICATION_SHORT_ENABLED: ${{ vars.ORICSE_A1_VERIFICATION_SHORT_ENABLED }}
+        run: |
+          set -euo pipefail
+          short_enabled="${ORICSE_A1_VERIFICATION_SHORT_ENABLED:-false}"
+          case "$short_enabled" in
+            true|false) ;;
+            *) echo "::error::Invalid A1 verification flag"; exit 1 ;;
+          esac
+          config=.output/server/wrangler.json
+          args=(deploy --config "$config" --keep-vars --var "ORICSE_A1_VERIFICATION_SHORT_ENABLED:$short_enabled")
+          if [[ "$short_enabled" == true && -z "${ORICSE_A1_VERIFICATION_KEY_V2:-}" ]]; then
+            echo "::error::The protected recovery key for A1 verification V2 is missing"; exit 1
+          fi
+          if [[ -n "${ORICSE_A1_VERIFICATION_KEY_V2:-}" ]]; then
+            # Validate shape only. Never print or rotate the recovery key.
+            node -e 'const k=process.env.ORICSE_A1_VERIFICATION_KEY_V2;if(!/^[A-Za-z0-9+/]{43}=$/.test(k)||Buffer.from(k,"base64").length!==32)process.exit(1)'
+            names="$(npx --yes wrangler@4.168.0 secret list --config "$config" --format json)"
+            present="$(node -e 'let d="";process.stdin.on("data",x=>d+=x);process.stdin.on("end",()=>{const a=JSON.parse(d);if(!Array.isArray(a))process.exit(1);process.stdout.write(a.some(x=>x.name==="ORICSE_A1_VERIFICATION_KEY_V2")?"yes":"no")})' <<< "$names")"
+            if [[ "$present" == no ]]; then
+              umask 077
+              secrets_file="$(mktemp)"
+              trap 'rm -f -- "$secrets_file"' EXIT
+              node -e 'require("node:fs").writeFileSync(process.argv[1],JSON.stringify({ORICSE_A1_VERIFICATION_KEY_V2:process.env.ORICSE_A1_VERIFICATION_KEY_V2}),{mode:0o600})' "$secrets_file"
+              args+=(--secrets-file "$secrets_file")
+            fi
+          fi
+          npx --yes wrangler@4.168.0 "${args[@]}"
       - name: Verify live build and client assets
         env:
           EXPECTED_BUILD: ${{ github.sha }}

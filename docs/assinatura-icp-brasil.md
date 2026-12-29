@@ -47,3 +47,34 @@ O candidato desta branch NAO esta liberado para producao. O menu atual continua 
 - A orientação QR do ITI não fixa duração do acesso ao arquivo. O prazo de acesso não equivale ao prazo de validade da receita, ao da assinatura/certificado nem ao de guarda documental. O PDF original assinado deve permanecer arquivado na forma aplicável; para documentos clínicos, o CFMV exige a guarda do prontuário por pelo menos cinco anos após o último atendimento (Res. 1321/2020, art. 9º, §3º; art. 3º, redação Res. 1653/2025). O pedido de cópia deve respeitar identidade e sigilo.
 - A cópia protegida no assinador genérico não é o prontuário. Não eliminar um documento original por expiração do código. A assinatura do PDF original pode ser submetida diretamente ao VALIDAR; a decisão de validação depende das evidências criptográficas e temporais. Não prometer validação futura indefinida sem carimbo de tempo/evidência de longo prazo.
 - Fontes consultadas: https://validar.iti.gov.br/orientacoes-qr-code.html ; https://manual.cfmv.gov.br/arquivos/resolucao/1321.pdf ; https://www.cfmv.gov.br/retirada-de-pets-sem-alta-medica-exige-termo-de-responsabilidade-reafirma-cfmv/comunicacao/noticias/2025/07/03/ ; https://validar.iti.gov.br/duvidas.html .
+
+### Código compacto (piloto V2, desativado por padrão)
+
+As novas emissões poderão usar 12 caracteres aleatórios: seis letras maiúsculas
+(A-Z, exceto O) e seis números (1-9), em posições embaralhadas por amostragem
+criptográfica sem viés. A ID permanece aleatória e o QR e a interface ITI
+continuam independentes do código. Os PDFs já assinados continuam válidos com
+o formato anterior e seu prazo original de 30 ou 180 dias.
+
+O código de 12 caracteres não é usado como chave de criptografia. Para cada
+cópia V2, o navegador gera material AES-256 independente e cifra o PDF. O
+material da cópia (não o certificado A1 nem a senha do certificado) é enviado
+por TLS apenas à função autenticada de registro, que protege a chave com
+AES-GCM e uma chave derivada por HMAC de um segredo dedicado ao V2. A base
+armazena somente a chave encapsulada e o HMAC do resumo do código, nunca o
+código, seu resumo simples ou a chave aberta. O segredo não deve ser
+compartilhado com o cofre de certificados. O acesso a cada cópia está limitado
+a 12 tentativas em 10 minutos e 100 por dia; falhas na infraestrutura desse
+limite não autorizam a consulta. A consulta V1 não depende do V2.
+
+Para ativar, é necessário provisionar com segurança
+`ORICSE_A1_VERIFICATION_KEY_V2` (32 bytes aleatórios, codificados em base64,
+fora do código, logs e histórico) e definir
+`ORICSE_A1_VERIFICATION_SHORT_ENABLED=true`, somente após confirmar a função
+RPC dedicada oricse_icp_rate_limit_allow disponível e testar a emissão e o acesso de uma fixture em
+homologação. Não alterar a chave enquanto existir qualquer cópia V2 que
+precise ser aberta. O segredo fica no ambiente production do GitHub Secrets, como fonte de recuperação, e no Worker Cloudflare; jamais imprimir, enviar em mensagens ou substituir durante a existência de cópias V2. A variável não secreta ORICSE_A1_VERIFICATION_SHORT_ENABLED do ambiente production controla novas emissões. Desabilitar a flag
+interrompe apenas novas emissões V2; manter a chave e os leitores V2 para
+preservar os documentos existentes. Não voltar para uma versão anterior sem
+suporte ao leitor V2 enquanto houver cópias vigentes. Não alterar o piloto,
+a senha A1, os dados de clínicas, o prazo e os documentos existentes.
