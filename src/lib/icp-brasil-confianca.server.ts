@@ -8,6 +8,12 @@ const esquema=z.object({raizes:z.array(base64).min(1).max(10),intermediarias:z.a
 function manifesto(){
   return esquema.parse({raizes:[...CONFIANCA_SYNGULAR_V5.raizes,...CONFIANCA_SYNGULAR_V12.raizes],intermediarias:[...CONFIANCA_SYNGULAR_V5.intermediarias,...CONFIANCA_SYNGULAR_V12.intermediarias],lcrUrls:[...CONFIANCA_SYNGULAR_V5.lcrUrls,...CONFIANCA_SYNGULAR_V12.lcrUrls]});
 }
+export function modoA1Piloto(userId:string):"cofre"|"local"|"restrito"{
+  if(process.env.ORICSE_A1_PILOT_USER_ID!==userId)return "restrito";
+  if(process.env.ORICSE_A1_VAULT_ENABLED==="true")return "cofre";
+  if(process.env.ORICSE_A1_LOCAL_SIGNING_ENABLED==="true")return "local";
+  return "restrito";
+}
 export function assinaturaA1Disponivel(userId:string){
   if(process.env["ORICSE_A1_PILOT_USER_ID"]!==userId || process.env["ORICSE_A1_SIGNING_ENABLED"]!=="true") return false;
   try{manifesto();return true;}catch{return false;}
@@ -24,7 +30,7 @@ async function baixarLcr(url:string){
   return Buffer.concat(partes).toString("base64");
 }
 export async function obterMaterialConfiancaA1(userId:string):Promise<MaterialConfiancaA1>{
-  if(process.env["ORICSE_A1_PILOT_USER_ID"]!==userId||process.env["ORICSE_A1_VAULT_ENABLED"]!=="true")throw Error("Assinatura em homologação");
+  if(modoA1Piloto(userId)==="restrito")throw Error("Assinatura em homologação");
   const m=manifesto();
   const resultados=await Promise.allSettled(m.lcrUrls.map(baixarLcr));
   const lcrs=resultados.flatMap(r=>r.status==="fulfilled"?[r.value]:[]);

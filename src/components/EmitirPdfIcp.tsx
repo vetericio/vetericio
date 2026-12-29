@@ -6,7 +6,7 @@ import type { IdentidadeA1 } from "@/lib/icp-brasil-local";
 import { supabase } from "@/integrations/supabase/client";
 
 type Pdf={bytes:Uint8Array;nome:string};
-export function EmitirPdfIcp({identidade,clinicaId,pronto,documento}:{identidade:IdentidadeA1|null;clinicaId:string;pronto:boolean;documento?:Pdf}){
+export function EmitirPdfIcp({identidade,clinicaId,pronto,documento,arquivoLocal}:{identidade:IdentidadeA1|null;clinicaId:string;pronto:boolean;documento?:Pdf;arquivoLocal?:File|null}){
   const [doc,setDoc]=useState<Pdf|null>(documento??null);
   const [modo,setModo]=useState<"sem"|"com">("sem");
   const [aceite,setAceite]=useState(false),[ocupado,setOcupado]=useState(false),[erro,setErro]=useState("");
@@ -21,7 +21,7 @@ export function EmitirPdfIcp({identidade,clinicaId,pronto,documento}:{identidade
     limpar();setDoc(documento??null);setAceite(false);setOcupado(false);setModo("sem");
     const {data}=supabase.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"||ev==="USER_UPDATED"){limpar();setDoc(null);setAceite(false);setOcupado(false);}});
     return()=>{limpar();data.subscription.unsubscribe();};
-  },[identidade?.userId,clinicaId,documento]);
+  },[identidade?.userId,clinicaId,documento,arquivoLocal]);
   useEffect(()=>{setAceite(false);if(senhaRef.current)senhaRef.current.value="";},[modo,doc]);
   function baixar(bytes:Uint8Array,nome:string){
     const url=URL.createObjectURL(new Blob([Uint8Array.from(bytes)],{type:"application/pdf"}));
@@ -46,11 +46,26 @@ export function EmitirPdfIcp({identidade,clinicaId,pronto,documento}:{identidade
       const atual=await obterIdentidadeA1({data:{accessToken,clinicaId}});
       if(v!==versao.current)return;
       if(atual.userId!==identidade.userId||atual.cpf!==identidade.cpf)throw Error();
-      const [envelope,material,{default:WorkerAssina}]=await Promise.all([
-        carregarCofreA1({data:{accessToken,clinicaId}}),
+      const [material,{default:WorkerAssina}]=await Promise.all([
         carregarConfiancaA1({data:{accessToken,clinicaId}}),
         import("@/lib/icp-brasil-emissao.worker?worker")
       ]);
+      if(v!==versao.current)return;
+      let envelope:import("@/lib/icp-brasil-envelope").EnvelopeA1;
+      if(arquivoLocal){
+        const {default:WorkerCadastro}=await import("@/lib/icp-brasil.worker?worker");
+        if(v!==versao.current)return;
+        const bytes=await arquivoLocal.arrayBuffer();
+        if(v!==versao.current){new Uint8Array(bytes).fill(0);return;}
+        const cadastro=new WorkerCadastro();workerRef.current=cadastro;
+        envelope=await new Promise<import("@/lib/icp-brasil-envelope").EnvelopeA1>((resolve,reject)=>{
+          const finish=()=>{cadastro.terminate();if(workerRef.current===cadastro)workerRef.current=null;if(timer.current!==null)window.clearTimeout(timer.current);timer.current=null;};
+          cadastro.onmessage=(ev:MessageEvent<{ok:boolean;envelope?:import("@/lib/icp-brasil-envelope").EnvelopeA1}>)=>{finish();if(ev.data.ok&&ev.data.envelope)resolve(ev.data.envelope);else reject(Error("Certificado nao conferido"));};
+          cadastro.onerror=()=>{finish();reject(Error("Certificado nao conferido"));};
+          timer.current=window.setTimeout(()=>{finish();reject(Error("Tempo de verificacao excedido"));},90_000);
+          cadastro.postMessage({modo:"cadastro",bytes,senha,identidade:atual,material},[bytes]);
+        });
+      }else envelope=await carregarCofreA1({data:{accessToken,clinicaId}});
       if(v!==versao.current)return;
       const w=new WorkerAssina();workerRef.current=w;
       const concluir=(ok:boolean,saida?:ArrayBuffer)=>{

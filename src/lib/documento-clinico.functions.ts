@@ -65,12 +65,24 @@ async function autorizarProfissional(admin: SupabaseAdmin, token: string, clinic
   }
   return userId;
 }
+// Nenhuma chave ou configuracao sensivel e retornada. Todos os outros perfis
+// mantem Em breve, inclusive profissionais autenticados de outras clinicas.
+export const consultarModoA1 = createServerFn({method:"POST"})
+  .validator((input:unknown)=>autenticacaoSchema.strict().parse(input))
+  .handler(async({data})=>{
+    const admin=await obterAdmin();
+    const userId=await autorizarProfissional(admin,data.accessToken,data.clinicaId);
+    const {modoA1Piloto}=await import("@/lib/icp-brasil-confianca.server");
+    return {modo:modoA1Piloto(userId)};
+  });
 /** Retorna exclusivamente os dados do titular autenticado, sem receber material A1. */
 export const obterIdentidadeA1 = createServerFn({method:"POST"})
   .validator((input:unknown) => autenticacaoSchema.strict().parse(input))
   .handler(async ({data}) => {
     const admin = await obterAdmin();
     const userId = await autorizarProfissional(admin, data.accessToken, data.clinicaId);
+    const {modoA1Piloto}=await import("@/lib/icp-brasil-confianca.server");
+    if(modoA1Piloto(userId)==="restrito")throw Error("Assinatura em homologação.");
     const {data: perfil, error} = await admin.from("oricse_pessoas")
       .select("nome_completo,cpf,crmv,crmv_uf").eq("user_id",userId).maybeSingle();
     const cpf = String(perfil?.cpf || "").replace(/\D/g,"");

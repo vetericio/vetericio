@@ -194,3 +194,20 @@ test("OAuth exclusivo do cofre rejeita falta de credencial, escopo amplo e redir
     await assert.rejects(()=>driveCofreA1("fixture","https://example.org/drive/v3/files"));
   }finally{globalThis.fetch=original;for(const k of keys){if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k]}}
 });
+
+test("piloto online local: somente titular, cofre desativado e acesso restrito",async()=>{
+  const {modoA1Piloto,assinaturaA1Disponivel}=await import("../src/lib/icp-brasil-confianca.server.ts");
+  const keys=["ORICSE_A1_PILOT_USER_ID","ORICSE_A1_VAULT_ENABLED","ORICSE_A1_LOCAL_SIGNING_ENABLED","ORICSE_A1_SIGNING_ENABLED"];
+  const before=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
+  try{
+    for(const k of keys)delete process.env[k];
+    assert.equal(modoA1Piloto(id.userId),"restrito");
+    process.env.ORICSE_A1_PILOT_USER_ID=id.userId;process.env.ORICSE_A1_LOCAL_SIGNING_ENABLED="true";
+    assert.equal(modoA1Piloto(id.userId),"local");
+    assert.equal(modoA1Piloto(other.userId),"restrito");
+    assert.equal(assinaturaA1Disponivel(id.userId),false);
+    await assert.rejects(()=>statusCofre(id.userId));
+    process.env.ORICSE_A1_LOCAL_SIGNING_ENABLED="false";
+    assert.equal(modoA1Piloto(id.userId),"restrito");
+  }finally{for(const k of keys){if(before[k]===undefined)delete process.env[k];else process.env[k]=before[k]}}
+});

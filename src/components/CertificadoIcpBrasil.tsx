@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { ShieldCheck, FileKey2 } from "lucide-react";
 import { usePermissoes } from "@/hooks/usePermissoes";
 import { tokenConfiguracoesClinica } from "@/lib/configuracoes-clinica-ui";
-import { obterIdentidadeA1, carregarConfiancaA1, consultarCofreA1, carregarCofreA1, salvarCofreA1, excluirCofreA1 } from "@/lib/documento-clinico.functions";
+import { obterIdentidadeA1, carregarConfiancaA1, consultarModoA1, consultarCofreA1, carregarCofreA1, salvarCofreA1, excluirCofreA1 } from "@/lib/documento-clinico.functions";
 import { supabase } from "@/integrations/supabase/client";
 import type { IdentidadeA1, ResumoA1 } from "@/lib/icp-brasil-local";
 import type { EnvelopeA1 } from "@/lib/icp-brasil-envelope";
 import { EmitirPdfIcp } from "@/components/EmitirPdfIcp";
 
 const LIMITE_ARQUIVO = 2 * 1024 * 1024;
-type EstadoCofre="consultando"|"indisponivel"|"vazio"|"cadastrado";
+type EstadoCofre="consultando"|"indisponivel"|"restrito"|"local"|"vazio"|"cadastrado";
 export function CertificadoIcpBrasil() {
   const { clinicaId, usuarioId, carregando } = usePermissoes();
   const [identidade, setIdentidade] = useState<IdentidadeA1 | null>(null);
@@ -48,9 +48,13 @@ export function CertificadoIcpBrasil() {
     if (!carregando && clinicaId && usuarioId) {
       void (async()=>{
         const accessToken=await tokenConfiguracoesClinica();
+        const modo=await consultarModoA1({data:{accessToken,clinicaId}});
+        if(!ativo)return;
+        if(modo.modo==="restrito"){setCofre("restrito");return;}
         const d=await obterIdentidadeA1({data:{accessToken,clinicaId}});
         if(!ativo||d.userId!==usuarioId)return;
         setIdentidade(d);
+        if(modo.modo==="local"){setCofre("local");return;}
         const status=await consultarCofreA1({data:{accessToken,clinicaId}});
         if(ativo){setCofre(status.cadastrado?"cadastrado":"vazio");setAssinaturaDisponivel(status.assinaturaDisponivel);}
       })().catch(() => {
@@ -126,6 +130,15 @@ export function CertificadoIcpBrasil() {
     }catch{setErro("Não foi possível remover a cópia. Tente novamente.");setOcupado(false);}
   }
 
+  if(cofre==="restrito")return <section aria-labelledby="icp-brasil-titulo" className="mx-auto mb-4 max-w-5xl rounded-xl border bg-card p-4"><h2 id="icp-brasil-titulo" className="font-semibold">Assinatura ICP-Brasil</h2><p className="text-sm text-muted-foreground">Em breve. Disponibilidade geral apos homologacao.</p></section>;
+  if(cofre==="local"&&identidade)return <section aria-labelledby="icp-brasil-titulo" className="mx-auto mb-4 max-w-5xl space-y-4 rounded-xl border bg-card p-4 sm:p-5">
+    <div className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-primary"/><h2 id="icp-brasil-titulo" className="font-semibold">Assinatura ICP-Brasil</h2><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Piloto individual</span></div>
+    <p className="text-sm">Titular: {identidade.nome} • {identidade.crmv}.</p>
+    <p className="text-sm text-muted-foreground">Escolha seu e-CPF A1 e depois o PDF. O arquivo A1 e a senha permanecem no navegador; neste piloto inicial ainda nao sao guardados no cofre.</p>
+    <label className="block text-sm font-medium">Certificado pessoal (.pfx ou .p12)<input type="file" accept=".pfx,.p12" className="mt-2 block w-full text-sm" onChange={e=>{const f=e.target.files?.[0];setErro("");if(!f||! /\.(pfx|p12)$/i.test(f.name)||!f.size||f.size>LIMITE_ARQUIVO){e.target.value="";setArquivo(null);if(f)setErro("Selecione um certificado A1 de ate 2 MB.");}else setArquivo(f);}}/></label>
+    {erro&&<p role="alert" className="text-sm text-destructive">{erro}</p>}
+    <EmitirPdfIcp identidade={identidade} clinicaId={clinicaId} pronto={!!arquivo} arquivoLocal={arquivo}/>
+  </section>;
   return <section aria-labelledby="icp-brasil-titulo" className="mx-auto mb-4 max-w-5xl space-y-4 rounded-xl border bg-card p-4 sm:p-5">
     <div className="flex flex-wrap items-center gap-2">
       <ShieldCheck aria-hidden="true" className="h-5 w-5 text-primary" />
