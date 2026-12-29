@@ -24,7 +24,7 @@ test("Dois caminhos com a mesma permissão, sem misturar imagem e ICP", () => {
   assert.match(menu,/hash=\{item\.ancora \|\| item\.abaHotel \|\| undefined\}/);
   assert.match(menu,/item\.to === "\/assinar"\s*\? location\.hash\.replace\(\/\^#\/, ""\) === \(item\.ancora \|\| ""\)/);
   assert.match(page, /useLocation\(\{ select: \(location\) => location.hash.replace\(\/\^#\/, ""\) === "icp-brasil-titulo" \}\)/);
-  assert.match(page, /\{icp \? <CertificadoIcpBrasil \/> : <>[\s\S]*?<AssinarDocumento \/>[\s\S]*?<\/>\}/);
+  assert.match(page, /\{icp \? <CertificadoIcpBrasil \/> : <>[\s\S]*?<AssinarDocumento [^>]*\/>[\s\S]*?<\/>\}/);
   assert.match(readFileSync(new URL("../src/components/CertificadoIcpBrasil.tsx", import.meta.url), "utf8"), /id="icp-brasil-titulo"/);
 });
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
@@ -73,7 +73,7 @@ test("fluxo simples: o certificado cifrado fica isolado na sessão do titular",a
 });
 test("três escolhas de emissão nas fichas com PDF final e proteção",()=>{
   for(const p of ["src/components/ModelosClinicosAtendimento.tsx","src/components/animal/DocumentoPreventivo.tsx","src/components/Receituario.tsx"]){
-    const s=read(p);for(const rotulo of ["Assinar virtualmente","Assinar com A1","Baixar sem assinar"])assert.ok(s.includes(rotulo),p+" "+rotulo);
+    const s=read(p);for(const rotulo of ["Assinar com imagem","Assinar com certificado A1","Sem assinatura"])assert.ok(s.includes(rotulo),p+" "+rotulo);
     assert.match(s,/documentoInicial=/);assert.match(s,/ProtegidoPorSenha area="assinar"/);
   }
   const receita=read("src/components/Receituario.tsx");
@@ -88,10 +88,31 @@ test("assinador independente separa PDF de senha e não exige trocar modo",()=>{
   const emissor=read("src/components/EmitirPdfIcp.tsx");
   const direto=emissor.slice(emissor.indexOf("if(fluxoDireto)return"),emissor.indexOf('  return <section className="space-y-3'));
   assert.match(card,/envelopeLocal=\{certSessao\?\.envelope\} fluxoDireto/);
-  assert.match(direto,/Escolher PDF[\s\S]*type="file"[\s\S]*Assinar com A1[\s\S]*type="password"/);
+  assert.match(direto,/Escolher PDF[\s\S]*type="file"[\s\S]*Assinar com certificado A1[\s\S]*type="password"/);
   assert.match(direto,/disabled=\{!doc\|\|!aceite\|\|!senhaPreenchida\|\|ocupado\|\|!pronto\}/);
   assert.match(direto,/PDF assinado: \{arquivoAssinado\}/);
   assert.doesNotMatch(direto,/setModo|Em homologação/);
   assert.match(emissor,/somenteA1\|\|fluxoDireto\?"com":"sem"/);
   assert.match(emissor,/useEffect\(\(\)=>\{limpar\(\);setAceite\(false\);setOcupado\(false\);\},\[arquivoLocal,envelopeLocal\]\)/);
+});
+
+test("três formas nos documentos personalizados, relatórios e assinadores independentes",()=>{
+  for(const p of ["src/routes/termos.tsx","src/routes/registros.tsx","src/routes/plantoes.tsx"]){
+    const s=read(p);for(const rotulo of ["Assinar com imagem","Assinar com certificado A1","Sem assinatura"])assert.ok(s.includes(rotulo),p+" "+rotulo);
+    assert.match(s,/AssinaturaPdfModal/);
+    assert.match(s,/pode\("consultorio.receituario"\)/);
+  }
+  const modal=read("src/components/AssinaturaPdfModal.tsx");
+  assert.match(modal,/clinicaId !== escolha.clinicaId/);
+  assert.match(modal,/usuarioId !== escolha.usuarioId/);
+  assert.match(modal,/ProtegidoPorSenha area="assinar"/);
+  assert.match(modal,/EscolherEmissaoIcp/);
+  assert.match(read("src/lib/pdf.ts"),/semAssinatura \|\| opcoes\?\.retornarBytes \? \{ assinatura: null, carimbo: null \}/);
+  assert.match(read("src/routes/plantoes.tsx"),/semAssinatura:true,visualizar: true/);
+  assert.match(read("src/components/PreparacaoTermosClinicos.tsx"),/demonstrativo: true/);
+  assert.match(read("src/components/Receituario.tsx"),/fluxoDireto&&\(tipoReceita!=="normal"\|\|edicaoId\|\|edicao\)/);
+  const assinatura=read("src/components/AssinarDocumento.tsx");
+  assert.match(assinatura,/carregarPdfSemAssinatura\(bytes\)/);
+  assert.match(assinatura,/aoEscolherA1&&doc\?\.bytes/);
+  assert.match(assinatura,/itens.length>0/);
 });

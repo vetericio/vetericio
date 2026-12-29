@@ -47,30 +47,74 @@ async function renderSelo(meta:Metadados,largura:number,normal:string,negrito:st
   const sanitizar=(v:string)=>v.replace(/[\u0000-\u001f\u007f]/g," ").replace(/[^\u0020-\u00ff]/g," ").trim();
   if(meta.verificacao&&(!formatoCodigoA1.test(meta.verificacao.codigo)||prazoVerificacaoA1(meta.verificacao.prazoDias)===null))throw Error("Código de verificação inválido.");
   const qrUrl=meta.verificacao?urlVerificacaoA1(meta.verificacao.id):"https://validar.iti.gov.br/";
-  const qrDim=largura<360?70:86, qrX=largura-qrDim-10, textoLargura=qrX-22;
-  const filas:{texto:string;tamanho:number;bold:boolean}[]=[];
-  function fila(text:string,tamanho=9,b=false){
-    let linha="";const f=b?bold:fonte;
-    for(const c of sanitizar(text)){
-      if(linha&&f.widthOfTextAtSize(linha+c,tamanho)>textoLargura){filas.push({texto:linha,tamanho,bold:b});linha="";}
-      linha+=c;
+  // Modelo compacto em duas colunas, com texto vetorial e QR de 25,4 mm.
+  // A altura cresce quando os dados precisam de mais linhas, sem reduzir a
+  // legibilidade, cortar nomes/certificados ou cobrir o documento original.
+  const qrDim=72, qrX=largura-qrDim-8, margem=8, fimTexto=qrX-6, textoLargura=fimTexto-margem;
+  const duasColunas=textoLargura>=420, separador=margem+textoLargura*0.49;
+  const colDireita=separador+6;
+  type Linha={texto:string;tamanho:number;bold:boolean;x:number;y:number};
+  const linhas:Linha[]=[];
+  function escrever(text:string,x:number,w:number,y:number,tamanho=8,b=false,espaco=1.5){
+    const f=b?bold:fonte;
+    let linha="";
+    const avancar=()=>{
+      if(!linha)return;
+      linhas.push({texto:linha.trimEnd(),tamanho,bold:b,x,y:y+tamanho});
+      y+=tamanho+espaco;
+      linha="";
+    };
+    for(const palavra of sanitizar(text).split(/ +/)){
+      if(!palavra)continue;
+      if(linha&&f.widthOfTextAtSize(linha+" "+palavra,tamanho)>w)avancar();
+      if(linha)linha+=" ";
+      for(const c of palavra){
+        if(linha&&f.widthOfTextAtSize(linha+c,tamanho)>w)avancar();
+        linha+=c;
+      }
     }
-    if(linha)filas.push({texto:linha,tamanho,bold:b});
+    avancar();
+    return y;
   }
-  fila("ASSINADO DIGITALMENTE · ICP-BRASIL",11,true);
-  fila(meta.identidade.nome,11,true);
-  fila(meta.identidade.crmv+" | CPF final "+meta.identidade.cpf.replace(/\D/g,"").slice(-4));
-  fila("Data e hora: "+dataBr(meta.hora)+" (Brasília)");
-  fila("AC: "+meta.emissor.slice(0,200));
-  fila("Série: "+meta.serial.slice(0,128));
-  fila("Validade: "+dataBr(meta.inicio)+" a "+dataBr(meta.fim),8);
-  if(meta.verificacao){fila("Verificação: "+qrUrl,8);fila("Código: "+meta.verificacao.codigo,9,true);fila("Acesso protegido por "+prazoVerificacaoA1(meta.verificacao.prazoDias)+" dias.",8);}
-  fila("VALIDAR: https://validar.iti.gov.br/ · PAdES AD-RB",8);
-  fila("Visualização ORICSE, não é relatório do ITI nem carimbo de tempo.",7.5);
-  const altura=Math.max(qrDim+31,filas.reduce((a,f)=>a+f.tamanho+4,0)+22);
-  const cmds=["1 1 1 rg 0 0 "+numero(largura)+" "+numero(altura)+" re f","0.14 0.36 0.29 RG 0.7 w 8 5 "+numero(largura-16)+" "+numero(altura-10)+" re S","0.09 0.24 0.19 rg"];
-  let y=altura-16;
-  for(const f of filas){const font=f.bold?bold:fonte;y-=f.tamanho;cmds.push("BT /"+(f.bold?negrito:normal)+" "+numero(f.tamanho)+" Tf 1 0 0 1 14 "+numero(y)+" Tm "+font.encodeText(f.texto).toString()+" Tj ET");y-=4;}
+  const cpf=meta.identidade.cpf.replace(/\D/g,"").slice(-4);
+  let esquerda=4;
+  const larguraEsq=duasColunas?separador-margem-5:textoLargura;
+  esquerda=escrever(meta.identidade.nome,margem,larguraEsq,esquerda,9.5,true);
+  esquerda=escrever(meta.identidade.crmv+" | CPF final "+cpf,margem,larguraEsq,esquerda);
+  esquerda=escrever("ASSINADO DIGITALMENTE · ICP-BRASIL",margem,larguraEsq,esquerda,8,true);
+  esquerda=escrever("Data/hora: "+dataBr(meta.hora)+" (Brasília)",margem,larguraEsq,esquerda,7.8);
+  let direita=duasColunas?4:esquerda+2;
+  const rightX=duasColunas?colDireita:margem,rightW=duasColunas?fimTexto-colDireita:textoLargura;
+  direita=escrever("AC: "+meta.emissor,rightX,rightW,direita,8);
+  direita=escrever("Série: "+meta.serial,rightX,rightW,direita,8);
+  direita=escrever("Validade do certificado:",rightX,rightW,direita,7.8,true);
+  direita=escrever(dataBr(meta.inicio)+" a "+dataBr(meta.fim),rightX,rightW,direita,7.5);
+  const divisao=Math.max(esquerda,direita)+0.5;
+  let y=divisao+2;
+  if(meta.verificacao){
+    y=escrever("Verificação: "+qrUrl,margem,textoLargura,y,7.5);
+    const codigo="Código: "+meta.verificacao.codigo;
+    const prazo="Acesso protegido por "+prazoVerificacaoA1(meta.verificacao.prazoDias)+" dias.";
+    const codigoW=bold.widthOfTextAtSize(codigo,8);
+    const prazoW=fonte.widthOfTextAtSize(prazo,7.5);
+    if(codigoW+10+prazoW<=textoLargura){
+      escrever(codigo,margem,codigoW+0.1,y,8,true);
+      escrever(prazo,margem+codigoW+10,prazoW+0.1,y,7.5);
+      y+=9.5;
+    }else{
+      y=escrever(codigo,margem,textoLargura,y,8,true);
+      y=escrever(prazo,margem,textoLargura,y,7.5);
+    }
+  }
+  y=escrever("VALIDAR: https://validar.iti.gov.br/ · PAdES AD-RB | Visualização ORICSE, não é relatório do ITI nem carimbo de tempo.",margem,textoLargura,y,7.2);
+  const altura=Math.max(qrDim+6,y+3);
+  const cmds=["1 1 1 rg 0 0 "+numero(largura)+" "+numero(altura)+" re f",
+    "0.14 0.36 0.29 RG 0.9 w "+numero(margem)+" "+numero(altura-1.2)+" m "+numero(largura-margem)+" "+numero(altura-1.2)+" l S",
+    "0.14 0.36 0.29 RG 0.9 w "+numero(margem)+" 1.2 m "+numero(largura-margem)+" 1.2 l S",
+    "0.56 0.65 0.60 RG 0.45 w "+numero(margem)+" "+numero(altura-divisao)+" m "+numero(fimTexto)+" "+numero(altura-divisao)+" l S"];
+  if(duasColunas)cmds.push(numero(separador)+" "+numero(altura-4)+" m "+numero(separador)+" "+numero(altura-divisao-0.5)+" l S");
+  cmds.push("0.09 0.24 0.19 rg");
+  for(const f of linhas){const font=f.bold?bold:fonte;cmds.push("BT /"+(f.bold?negrito:normal)+" "+numero(f.tamanho)+" Tf 1 0 0 1 "+numero(f.x)+" "+numero(altura-f.y)+" Tm "+font.encodeText(f.texto).toString()+" Tj ET");}
   const qr=QRCode.create(qrUrl,{errorCorrectionLevel:"M"}).modules;
   const lado=qrDim/(qr.size+8),qy=(altura-qrDim)/2;
   cmds.push("1 1 1 rg "+numero(qrX)+" "+numero(qy)+" "+numero(qrDim)+" "+numero(qrDim)+" re f","0 0 0 rg");

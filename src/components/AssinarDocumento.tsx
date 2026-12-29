@@ -60,7 +60,7 @@ async function pdfParaPaginas(bytes: ArrayBuffer): Promise<Pagina[]> {
   return paginas;
 }
 
-export function AssinarDocumento({documentoInicial,aoAssinar}: {documentoInicial?:{nome:string;bytes:Uint8Array};aoAssinar?:(pdf:{nome:string;bytes:Uint8Array})=>void|Promise<void>}={}) {
+export function AssinarDocumento({documentoInicial,aoAssinar,aoEscolherA1}: {documentoInicial?:{nome:string;bytes:Uint8Array};aoAssinar?:(pdf:{nome:string;bytes:Uint8Array})=>void|Promise<void>;aoEscolherA1?:(pdf:{nome:string;bytes:Uint8Array})=>void}={}) {
   const [selos, setSelos] = useState<Record<TipoSelo, string | null>>({
     assinatura: null,
     carimbo: null,
@@ -333,7 +333,7 @@ export function AssinarDocumento({documentoInicial,aoAssinar}: {documentoInicial
 
       <section className="rounded-2xl border border-border bg-card p-4">
         <h2 className="font-display text-base font-semibold text-foreground">
-          Aplicar imagem de assinatura ou carimbo
+          Assinar com imagem
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">Este editor só insere imagens. Ele não assina digitalmente nem valida assinaturas. Se o PDF já tiver uma assinatura digital, preserve o original: editar o arquivo pode invalidá-la.</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -350,6 +350,11 @@ export function AssinarDocumento({documentoInicial,aoAssinar}: {documentoInicial
             />
           </label>
           {doc && <span className="text-xs text-muted-foreground">{doc.nome}</span>}
+          {aoEscolherA1&&doc?.bytes&&<div className="flex flex-wrap gap-2">
+            <button type="button" disabled={salvando||itens.length>0} className="min-h-11 rounded-lg border px-3 text-sm font-semibold disabled:opacity-50" onClick={()=>doc.bytes&&aoEscolherA1({nome:doc.nome,bytes:new Uint8Array(doc.bytes.slice(0))})}>Assinar com certificado A1</button>
+            <button type="button" disabled={salvando} className="min-h-11 rounded-lg border px-3 text-sm font-semibold" onClick={()=>{if(!doc.bytes)return;const url=URL.createObjectURL(new Blob([doc.bytes],{type:"application/pdf"}));const a=document.createElement("a");a.href=url;a.download=doc.nome;a.click();window.setTimeout(()=>URL.revokeObjectURL(url),30_000);}}>Sem assinatura</button>
+            {itens.length>0&&<p className="w-full text-xs text-muted-foreground">Remova as imagens posicionadas antes de escolher a assinatura A1. O PDF original não será alterado.</p>}
+          </div>}
         </div>
 
         {carregando && <p className="mt-3 text-sm text-muted-foreground">Abrindo o arquivo…</p>}

@@ -1,4 +1,7 @@
 import { useEffect,useRef,useState } from "react";
+import { AssinarDocumento } from "@/components/AssinarDocumento";
+import { Dialog,DialogContent,DialogTitle,DialogDescription } from "@/components/ui/dialog";
+import { ProtegidoPorSenha } from "@/components/ProtegidoPorSenha";
 import { PaginasArquivoPdf } from "@/components/PaginasArquivoPdf";
 import { tokenConfiguracoesClinica } from "@/lib/configuracoes-clinica-ui";
 import { obterIdentidadeA1, carregarCofreA1, carregarConfiancaA1, registrarVerificacaoA1 } from "@/lib/documento-clinico.functions";
@@ -22,6 +25,7 @@ function mensagemFalhaA1(etapa?:EtapaFalhaA1|"motor"){
 }
 export function EmitirPdfIcp({identidade,clinicaId,pronto,documento,arquivoLocal,envelopeLocal,somenteA1=false,fluxoDireto=false,onAssinado}:{identidade:IdentidadeA1|null;clinicaId:string;pronto:boolean;documento?:Pdf;arquivoLocal?:File|null;envelopeLocal?:EnvelopeA1;somenteA1?:boolean;fluxoDireto?:boolean;onAssinado?:(pdf:Pdf)=>void|Promise<void>}){
   const [doc,setDoc]=useState<Pdf|null>(documento??null);
+  const [imagem,setImagem]=useState<Pdf|null>(null);
   const [modo,setModo]=useState<"sem"|"com">(somenteA1||fluxoDireto?"com":"sem");
   const [aceite,setAceite]=useState(false),[ocupado,setOcupado]=useState(false),[erro,setErro]=useState("");
   const [senhaPreenchida,setSenhaPreenchida]=useState(false),[arquivoAssinado,setArquivoAssinado]=useState("");
@@ -33,8 +37,8 @@ export function EmitirPdfIcp({identidade,clinicaId,pronto,documento,arquivoLocal
     if(senhaRef.current)senhaRef.current.value="";setSenhaPreenchida(false);
   }
   useEffect(()=>{
-    limpar();setArquivoAssinado("");setDoc(documento??null);setAceite(false);setOcupado(false);setModo(somenteA1||fluxoDireto?"com":"sem");
-    const {data}=supabase.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"||ev==="USER_UPDATED"){limpar();setArquivoAssinado("");setDoc(null);setAceite(false);setOcupado(false);}});
+    limpar();setImagem(null);setArquivoAssinado("");setDoc(documento??null);setAceite(false);setOcupado(false);setModo(somenteA1||fluxoDireto?"com":"sem");
+    const {data}=supabase.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"||ev==="USER_UPDATED"){limpar();setImagem(null);setArquivoAssinado("");setDoc(null);setAceite(false);setOcupado(false);}});
     return()=>{limpar();data.subscription.unsubscribe();};
   },[identidade?.userId,clinicaId,documento,somenteA1,fluxoDireto]);
   useEffect(()=>{limpar();setAceite(false);setOcupado(false);},[arquivoLocal,envelopeLocal]);
@@ -44,7 +48,7 @@ export function EmitirPdfIcp({identidade,clinicaId,pronto,documento,arquivoLocal
     const a=document.createElement("a");a.href=url;a.download=nome;a.click();window.setTimeout(()=>URL.revokeObjectURL(url),30_000);
   }
   async function escolher(f:File|undefined){
-    limpar();setArquivoAssinado("");setDoc(null);setErro("");setAceite(false);setArquivoAssinado("");
+    limpar();setImagem(null);setArquivoAssinado("");setDoc(null);setErro("");setAceite(false);setArquivoAssinado("");
     if(!f)return;
     if(!/\.pdf$/i.test(f.name)||f.size>10*1024*1024||f.size<5){setErro("Selecione um PDF de até 10 MB.");return;}
     if(/^PREVIA-SEM-VALIDADE/i.test(f.name)){setErro("Prévia demonstrativa não pode ser emitida como documento assinado.");return;}
@@ -104,6 +108,7 @@ export function EmitirPdfIcp({identidade,clinicaId,pronto,documento,arquivoLocal
     }
   }
   if(fluxoDireto)return <section aria-label="Assinar PDF com A1" className="grid items-start gap-4 lg:grid-cols-2">
+    {imagem&&<Dialog open onOpenChange={open=>{if(!open)setImagem(null);}}><DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto"><DialogTitle>Assinar com imagem</DialogTitle><DialogDescription>Adicione a imagem da assinatura e do carimbo. Não é uma assinatura digital ICP-Brasil.</DialogDescription><ProtegidoPorSenha area="assinar" titulo="Assinatura protegida"><AssinarDocumento documentoInicial={imagem}/></ProtegidoPorSenha></DialogContent></Dialog>}
     <div className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
       <h3 className="text-base font-semibold"><span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">1</span>Escolher PDF</h3>
       <label className="block rounded-lg border-2 border-dashed border-primary/30 bg-muted/20 p-4 text-sm font-medium">
@@ -112,11 +117,14 @@ export function EmitirPdfIcp({identidade,clinicaId,pronto,documento,arquivoLocal
       </label>
       {doc?<><p role="status" className="break-all text-sm font-semibold text-primary">{doc.nome}</p>
         <div className="max-h-[440px] overflow-auto rounded-lg border p-2"><PaginasArquivoPdf key={doc.nome} bytes={doc.bytes} rotulo="PDF para conferência"/></div>
-        <button type="button" disabled={ocupado} className="text-sm text-muted-foreground underline" onClick={()=>baixar(doc.bytes,doc.nome)}>Baixar PDF original sem assinar</button>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" disabled={ocupado} className="min-h-11 rounded-lg border px-3 text-sm font-semibold" onClick={()=>{limpar();setAceite(false);setImagem(doc);}}>Assinar com imagem</button>
+          <button type="button" disabled={ocupado} className="min-h-11 rounded-lg border px-3 text-sm font-semibold" onClick={()=>baixar(doc.bytes,doc.nome)}>Sem assinatura</button>
+        </div>
       </>:<p className="text-sm text-muted-foreground">Escolha o documento que deseja assinar (até 10 MB).</p>}
     </div>
     <div className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
-      <h3 className="text-base font-semibold"><span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">2</span>Assinar com A1</h3>
+      <h3 className="text-base font-semibold"><span className="mr-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-primary text-sm text-primary-foreground">2</span>Assinar com certificado A1</h3>
       <p role="status" className="rounded-lg bg-muted/40 p-3 text-sm">{pronto?"Certificado pronto para assinar.": "Cadastre seu certificado A1 acima para liberar a assinatura."}</p>
       <label className="block text-sm font-medium">Senha do certificado A1
         <input ref={senhaRef} type="password" autoComplete="off" maxLength={512} disabled={!pronto||!doc||ocupado} onChange={e=>setSenhaPreenchida(Boolean(e.currentTarget.value))} className="mt-1 block min-h-11 w-full rounded-lg border bg-background px-3 disabled:opacity-50"/>
@@ -129,7 +137,7 @@ export function EmitirPdfIcp({identidade,clinicaId,pronto,documento,arquivoLocal
     {erro&&<p role="alert" className="text-sm text-destructive lg:col-span-2">{erro}</p>}
   </section>;
   return <section className="space-y-3 rounded-xl border bg-card p-4">
-    <h3 className="font-semibold">{somenteA1?"Assinar com A1":"Emitir PDF com ou sem assinatura digital"}</h3>
+    <h3 className="font-semibold">{somenteA1?"Assinar com certificado A1":"Emitir PDF com ou sem assinatura digital"}</h3>
     <p className="text-sm text-muted-foreground">Escolha o modo de emissão. A assinatura A1 é pessoal e não substitui a assinatura do tutor quando exigida.</p>
     {!documento&&<label className="block text-sm font-medium">PDF final do documento<input type="file" accept=".pdf,application/pdf" disabled={ocupado} className="mt-2 block text-sm" onChange={e=>void escolher(e.target.files?.[0])}/></label>}
     {!somenteA1&&<div className="grid gap-2 sm:grid-cols-2">

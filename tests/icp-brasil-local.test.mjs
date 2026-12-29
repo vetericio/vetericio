@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join,resolve,sep,basename } from "node:path";
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { PDFDocument, PDFName, PDFNull, PDFNumber } from "pdf-lib";
+import { PDFDocument, PDFName, PDFNull, PDFNumber, degrees } from "pdf-lib";
 import { validarArquivoA1, validarCpfTitular, conferirA1Local, prepararCadastroA1Local, conferirCofreA1Local, assinarPdfA1Homologacao, assinarPdfComCofreA1 } from "../src/lib/icp-brasil-local.ts";
 import { verificarConfiancaA1, decodificarLcrA1 } from "../src/lib/icp-brasil-confianca.ts";
 import { cifrarA1, abrirA1 } from "../src/lib/icp-brasil-envelope.ts";
@@ -93,9 +93,29 @@ test("PFX e PDF fictícios: senha, CPF, envelope e assinatura criptográfica",as
     const finalDoc=await PDFDocument.load(final,{updateMetadata:false});
     assert.equal(finalDoc.getPageCount(),doc.getPageCount());
     assert.ok(finalDoc.getPage(finalDoc.getPageCount()-1).getCropBox().height>doc.getPage(doc.getPageCount()-1).getCropBox().height);
+    const alturaSelo=finalDoc.getPage(finalDoc.getPageCount()-1).getCropBox().height-doc.getPage(doc.getPageCount()-1).getCropBox().height;
+    assert.ok(alturaSelo<=80, "Selo compacto de aproximadamente 28 mm: "+alturaSelo);
     const rawFinal=Buffer.from(final).toString("latin1");
     assert.ok(rawFinal.includes(urlVerificacaoA1(verificacao.id)));
     assert.ok(rawFinal.toLowerCase().includes(Buffer.from("Acesso protegido por 180 dias.", "latin1").toString("hex")), "Prazo visível no selo assinado");
+    // A4, página estreita e rotações preservam os bytes do PDF e a mesma página.
+    for(const [w,h,rot] of [[595,842,90],[595,842,180],[595,842,270],[260,500,0]]){
+      const modelo=await PDFDocument.create();
+      const pagina=modelo.addPage([w,h]);pagina.setRotation(degrees(rot));
+      pagina.drawText("FIXTURE - SEM VALIDADE",{x:18,y:35,size:12});
+      const original=await modelo.save({useObjectStreams:false});
+      const resultado=await assinarPdfComCofreA1({pdf:original,envelope:reg.envelope,senha,identidade:{...id,nome:"Pessoa Fictícia com nome extenso de teste para validação de quebra de linhas e de impressão"},moduloPdf,material,verificacao});
+      assert.deepEqual(resultado.subarray(0,original.length),original);
+      const documento=await PDFDocument.load(resultado,{updateMetadata:false});
+      assert.equal(documento.getPageCount(),1);
+      const novo=documento.getPage(0);
+      assert.equal(novo.getRotation().angle,rot);
+      const dimensoes=novo.getCropBox();
+      assert.ok(rot===90||rot===270?dimensoes.width>w:dimensoes.height>h);
+      const raw=Buffer.from(resultado).toString("latin1");
+      assert.ok(raw.includes(urlVerificacaoA1(verificacao.id)));
+      if(process.env.ORICSE_A1_FIXTURE_VISIVEL==="1")writeFileSync(join(tmpdir(),"oricse-selo-fixture-"+rot+"-"+w+".pdf"),resultado);
+    }
     const legado=await assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha,identidade:id,moduloPdf,material,verificacao:{id:verificacao.id,codigo:verificacao.codigo}});
     assert.ok(Buffer.from(legado).toString("latin1").toLowerCase().includes(Buffer.from("Acesso protegido por 30 dias.", "latin1").toString("hex")), "Compatibilidade com o prazo anterior");
     assert.ok(/\/TransformMethod\s*\/DocMDP/.test(rawFinal));

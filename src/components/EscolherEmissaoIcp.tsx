@@ -29,7 +29,7 @@ export function EscolherEmissaoIcp({documento,clinicaId,fechar,aoAssinar}:{docum
     return()=>{ativo=false;};
   },[clinicaId,tentativa]);
   return <Dialog open onOpenChange={open=>{if(!open)fechar();}}><DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
-    <DialogTitle>Assinar com A1</DialogTitle>
+    <DialogTitle>Assinar com certificado A1</DialogTitle>
     <DialogDescription>Confira o documento e autorize somente esta assinatura. A senha não é enviada ao servidor.</DialogDescription>
     <ProtegidoPorSenha area="assinar" titulo="Assinatura protegida">{pronto?<EmitirPdfIcp identidade={identidade} clinicaId={clinicaId} pronto documento={documento} envelopeLocal={local?.envelope} somenteA1 onAssinado={aoAssinar}/>:modo==="consultando"?<p role="status">Conferindo certificado…</p>:modo==="local"||modo==="cofre"?<CertificadoIcpBrasil somenteCadastro aoCadastrar={()=>setTentativa(t=>t+1)}/>:<p role="alert">Assinatura ICP-Brasil indisponível neste perfil.</p>}</ProtegidoPorSenha>
   </DialogContent></Dialog>;

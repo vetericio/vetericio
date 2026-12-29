@@ -2,7 +2,7 @@ import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
 import { AVISO_DEMO_DOCUMENTOS } from "@/lib/demo-alvorada";
 import { oricseStorage, oricseSession } from "@/lib/oricse-storage";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect,useState } from "react";
 import { toast } from "sonner";
 import { ListaRegistros } from "@/components/ListaRegistros";
 import { ConfirmarAcao, usarConfirmacao } from "@/components/ConfirmarAcao";
@@ -26,6 +26,7 @@ import {
 } from "@/lib/ficha";
 
 
+import { AssinaturaPdfModal,type EscolhaAssinaturaPdf } from "@/components/AssinaturaPdfModal";
 import { exportarPdf } from "@/lib/pdf";
 import {
   AlertDialog,
@@ -71,7 +72,11 @@ function Registros() {
   const demoAlvorada = useDemoAlvorada();
   const { registros, setRegistros, carregado } = useRegistros();
   const finalizar = useFinalizarPlantao();
-  const { pode, carregando: conferindoAcesso } = usePermissoes();
+  const { pode, clinicaId, usuarioId, adminGlobal, carregando: conferindoAcesso } = usePermissoes();
+  const [escolhaPdf,setEscolhaPdf]=useState<EscolhaAssinaturaPdf|null>(null);
+  const [gerandoPdf,setGerandoPdf]=useState(false);
+  const podeAssinar=Boolean(clinicaId&&usuarioId&&(adminGlobal||pode("consultorio.receituario")));
+  useEffect(()=>{setEscolhaPdf(null);},[clinicaId,usuarioId]);
   const { plantao } = usePlantaoAtual();
   const podeFinalizarPlantao = !!plantao && !conferindoAcesso && pode("internacao.plantoes") && pode("internacao.registrar");
   const navigate = useNavigate();
@@ -233,16 +238,17 @@ function Registros() {
     setAssinarAberto(true);
   };
 
-  const gerarPdf = async () => {
+  const gerarPdf = async (modo:"sem"|"imagem"|"a1") => {
     if (demoAlvorada) return void toast.info(AVISO_DEMO_DOCUMENTOS);
+    if(gerandoPdf||(modo!=="sem"&&!podeAssinar))return;
     const quando = assinadoEm.trim() || agoraTexto();
-    setAssinarAberto(false);
+    setGerandoPdf(true);
     try {
-      await exportarPdf(registros, { assinadoEm: quando });
-      toast.success("PDF gerado.");
-    } catch {
-      toast.error("Não foi possível gerar o PDF.");
-    }
+      if(modo==="sem"){await exportarPdf(registros,{assinadoEm:quando,semAssinatura:true});toast.success("PDF sem assinatura gerado.");}
+      else if(clinicaId&&usuarioId){const documento=await exportarPdf(registros,{assinadoEm:quando,semAssinatura:true,retornarBytes:true});if(documento)setEscolhaPdf({modo,documento,clinicaId,usuarioId});}
+      setAssinarAberto(false);
+    } catch {toast.error("Não foi possível gerar o PDF.");}
+    finally{setGerandoPdf(false);}
   };
 
   const emAtencao = ordenados.filter((r) => alteracoesDoRegistro(r).length > 0);
@@ -439,7 +445,7 @@ function Registros() {
       <AlertDialog open={assinarAberto} onOpenChange={setAssinarAberto}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Data e hora da assinatura</AlertDialogTitle>
+            <AlertDialogTitle>Data e hora do relatório</AlertDialogTitle>
             <AlertDialogDescription>
               Vem preenchido com agora. Você pode mudar antes de gerar o PDF.
             </AlertDialogDescription>
@@ -451,13 +457,14 @@ function Registros() {
           />
           <AlertDialogFooter>
             <AlertDialogCancel className="min-h-11">Cancelar</AlertDialogCancel>
-            <AlertDialogAction className="min-h-11" disabled={demoAlvorada} onClick={gerarPdf}>
-              Gerar PDF
-            </AlertDialogAction>
+            {podeAssinar&&<><button type="button" disabled={demoAlvorada||gerandoPdf} className="min-h-11 rounded-lg border px-3 text-sm font-semibold" onClick={()=>void gerarPdf("imagem")}>Assinar com imagem</button>
+            <button type="button" disabled={demoAlvorada||gerandoPdf} className="min-h-11 rounded-lg border px-3 text-sm font-semibold" onClick={()=>void gerarPdf("a1")}>Assinar com certificado A1</button></>}
+            <button type="button" disabled={demoAlvorada||gerandoPdf} className="min-h-11 rounded-lg border px-3 text-sm font-semibold" onClick={()=>void gerarPdf("sem")}>Sem assinatura</button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
+      {escolhaPdf&&<AssinaturaPdfModal escolha={escolhaPdf} fechar={()=>setEscolhaPdf(null)}/>}
       <ConfirmarAcao pedido={confirmacao.pedido} onFechar={confirmacao.fechar} />
 
 

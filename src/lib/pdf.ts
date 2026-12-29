@@ -120,7 +120,7 @@ function desenharGrafico(doc: Doc, c: Curva, x: number, y: number, largura: numb
 
 export async function exportarPdf(
   registros: Registro[],
-  opcoes?: { legenda?: string; arquivo?: string; curvas?: Curva[]; anamneses?: Anamnese[]; assinadoEm?: string; visualizar?: boolean; complemento?: string },
+  opcoes?: { legenda?: string; arquivo?: string; curvas?: Curva[]; anamneses?: Anamnese[]; assinadoEm?: string; visualizar?: boolean; complemento?: string; semAssinatura?: boolean; retornarBytes?: boolean },
 ) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a4" });
@@ -534,7 +534,7 @@ export async function exportarPdf(
     }
   }
 
-  const { assinatura, carimbo } = await lerSelos();
+  const { assinatura, carimbo } = opcoes?.semAssinatura || opcoes?.retornarBytes ? { assinatura: null, carimbo: null } : await lerSelos();
   const assinadoEm =
     opcoes?.assinadoEm ??
     new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
@@ -574,6 +574,7 @@ export async function exportarPdf(
   doc.text("Assinatura / carimbo", margem, y);
 
   const atual = carregarPlantaoAtual();
+  if (opcoes?.retornarBytes) return { bytes: new Uint8Array(doc.output("arraybuffer")), nome: opcoes?.arquivo ?? nomeArquivoPdf(atual?.dia ?? diaDeHoje(), atual?.turno) };
   if (opcoes?.visualizar) {
     const url = doc.output("bloburl");
     const aberta = window.open(String(url), "_blank");
