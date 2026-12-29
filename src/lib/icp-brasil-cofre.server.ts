@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { tokenCofreA1, driveCofreA1 } from "./icp-brasil-drive-oauth.server";
-import { validadeA1Ok, type EnvelopeA1 } from "./icp-brasil-envelope";
+import { validadeA1Ok, detalhesA1Schema, type EnvelopeA1, type DetalhesA1 } from "./icp-brasil-envelope";
 
 const base64 = /^[A-Za-z0-9+/]*={0,2}$/;
 const b64exato = (n: number) => z.string().regex(base64).refine(s => {
@@ -8,10 +8,11 @@ const b64exato = (n: number) => z.string().regex(base64).refine(s => {
 });
 const envelopeArmazenadoSchema = z.object({
   versao:z.literal(1),salt:b64exato(16),iv:b64exato(12),validade:z.string().refine(v=>{const t=Date.parse(v);return Number.isFinite(t)&&new Date(t).toISOString()===v;}),
+  detalhes:detalhesA1Schema.optional(),
   cifrado:z.string().max(2_796_228).regex(base64).refine(s => {
     try { const b=Buffer.from(s,"base64"); return b.length>16 && b.length<=2*1024*1024+16 && b.toString("base64")===s; }catch{return false;}
   }),
-}).strict();
+}).strict().refine(p=>!p.detalhes||p.detalhes.fim===p.validade);
 export const envelopeA1Schema=envelopeArmazenadoSchema.refine(p=>validadeA1Ok(p.validade));
 const outer = z.object({versao:z.literal(1),iv:b64exato(12),cifrado:z.string().max(4_000_000).regex(base64)}).strict();
 type Outer= z.infer<typeof outer>;
@@ -56,16 +57,26 @@ async function localizar(userId:string) {
   if(result.nextPageToken||files.length>1) throw Error("Registro do cofre inconsistente.");
   return {token,name,file:files[0]??null};
 }
-export async function statusCofre(userId:string) {
-  await serverKey(); const {file}=await localizar(userId); return {cadastrado:!!file};
+export async function statusCofre(userId:string):Promise<{cadastrado:boolean;validade:string|null;valido:boolean;detalhes:DetalhesA1|null}> {
+  await serverKey(); const {token,file}=await localizar(userId);
+  if(!file)return {cadastrado:false,validade:null,valido:false,detalhes:null};
+  const envelope=await abrirEnvelopeArmazenado(userId,await baixarEnvelopeArmazenado(token,file));
+  return {cadastrado:true,validade:envelope.validade,valido:validadeA1Ok(envelope.validade),detalhes:envelope.detalhes??null};
 }
 async function baixarEnvelopeArmazenado(token:string,file:{id:string;size?:string}) {
   const tamanho=Number(file.size);
   if(!Number.isSafeInteger(tamanho)||tamanho<=0||tamanho>4_100_000)throw Error("Certificado indisponivel.");
   const r=await driveCofreA1(token,api+"/"+encodeURIComponent(file.id)+"?alt=media");
-  const texto=await r.text();
-  if(texto.length!==tamanho||texto.length>4_100_000)throw Error("Certificado indisponivel.");
-  return JSON.parse(texto);
+  const leitor=r.body?.getReader();if(!leitor)throw Error("Certificado indisponivel.");
+  const bytes=new Uint8Array(tamanho);let lidos=0;
+  try{
+    for(;;){const parte=await leitor.read();if(parte.done)break;
+      if(lidos+parte.value.length>tamanho)throw Error("Certificado indisponivel.");
+      bytes.set(parte.value,lidos);lidos+=parte.value.length;
+    }
+    if(lidos!==tamanho)throw Error("Certificado indisponivel.");
+    return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+  }finally{bytes.fill(0);await leitor.cancel().catch(()=>{});}
 }
 export async function lerCofre(userId:string) {
   const {token,file}=await localizar(userId);
@@ -106,6 +117,10 @@ export async function gravarCofre(userId:string,envelope:EnvelopeA1,substituir:b
     const result=await created.json() as {id?:unknown};
     if(typeof result.id!=="string"||!result.id)throw Error("Cadastro do cofre não confirmado.");
   }
+  // Releia a cópia que o Drive confirmou, sem revelar seu conteúdo ao cliente.
+  const confirmado=await lerCofre(userId);
+  if(confirmado.salt!==envelope.salt||confirmado.iv!==envelope.iv||confirmado.cifrado!==envelope.cifrado||confirmado.validade!==envelope.validade||JSON.stringify(confirmado.detalhes)!==JSON.stringify(envelope.detalhes))
+    throw Error("Cadastro do cofre não confirmado.");
   return {cadastrado:true};
 }
 export async function excluirCofre(userId:string) {

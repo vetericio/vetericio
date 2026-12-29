@@ -4,7 +4,7 @@ import { a1SignaturesLayer, createA1SignerAdapter } from "@signature-kit/a1/sign
 import { signPdf } from "@signature-kit/pdf/sign";
 import { verifyPdfSignatures } from "@signature-kit/pdf/verify";
 import { pdfCoreLayer } from "@signature-kit/pdf-core/pdf-core";
-import { cifrarA1, abrirA1, type EnvelopeA1 } from "./icp-brasil-envelope";
+import { cifrarA1, abrirA1, type EnvelopeA1, type DetalhesA1 } from "./icp-brasil-envelope";
 import { verificarConfiancaA1, type MaterialConfiancaA1 } from "./icp-brasil-confianca";
 import { Certificate } from "pkijs";
 import { prepararEAssinarPdfIti } from "./icp-brasil-pdf-visivel";
@@ -75,7 +75,20 @@ export async function prepararCadastroA1Local(bytes:Uint8Array, senha:string, id
   try {
     const c=await certificadoPessoal(bytes,senha,identidade);
     if(material){const x=Certificate.fromBER(Uint8Array.from(c.certificateDer)); const policies=x.extensions?.find(e=>e.extnID==="2.5.29.32")?.parsedValue?.certificatePolicies; if(!Array.isArray(policies)||!policies.some(p=>/^2\.16\.76\.1\.2\.1\.[1-9]\d*$/.test(String(p.policyIdentifier))))throw Error("Politica A1 nao reconhecida"); await verificarConfiancaA1(c.certificateDer,c.intermediateCertificates,material);}
-    const envelope=await cifrarA1(bytes,senha,identidade.userId,c.validity.notAfter.toISOString());
+    const x=Certificate.fromBER(Uint8Array.from(c.certificateDer));
+    const politicas=x.extensions?.find(e=>e.extnID==="2.5.29.32")?.parsedValue?.certificatePolicies;
+    const oidChave=x.subjectPublicKeyInfo.algorithm.algorithmId,oidAssinatura=x.signatureAlgorithm.algorithmId;
+    const nomeAlgoritmo=(id:string)=>(({"1.2.840.113549.1.1.1":"RSA","1.2.840.113549.1.1.11":"SHA-256 com RSA","1.2.840.113549.1.1.12":"SHA-384 com RSA","1.2.840.113549.1.1.13":"SHA-512 com RSA","1.2.840.10045.2.1":"ECC"} as Record<string,string>)[id]||id);
+    const hex=(b:Uint8Array)=>Array.from(b,n=>n.toString(16).padStart(2,"0")).join("").toUpperCase();
+    const detalhes:DetalhesA1={
+      titular:identidade.nome.slice(0,300),cpfFinal:identidade.cpf.replace(/\D/g,"").slice(-4),crmv:identidade.crmv.slice(0,300),
+      emissor:(c.issuer.commonName||"").slice(0,300),organizacao:(c.issuer.organization||"").slice(0,300),pais:(c.issuer.country||"").slice(0,300),
+      serial:c.serialNumber.slice(0,128),inicio:c.validity.notBefore.toISOString(),fim:c.validity.notAfter.toISOString(),
+      fingerprintSha256:hex(new Uint8Array(await crypto.subtle.digest("SHA-256",Uint8Array.from(c.certificateDer)))),
+      algoritmoChave:nomeAlgoritmo(oidChave),algoritmoCertificado:nomeAlgoritmo(oidAssinatura),
+      politicas:Array.isArray(politicas)?politicas.map(p=>String(p.policyIdentifier)).filter(s=>/^[0-9.]{1,100}$/.test(s)).slice(0,20):[],
+    };
+    const envelope=await cifrarA1(bytes,senha,identidade.userId,c.validity.notAfter.toISOString(),detalhes);
     const resumo:ResumoA1={titular:identidade.nome,cpfFinal:identidade.cpf.replace(/\D/g,"").slice(-4),validade:c.validity.notAfter.toISOString(),identificacaoConferida:true};
     return {envelope,resumo};
   }finally{bytes.fill(0);}

@@ -24,7 +24,7 @@ export function EscolherEmissaoIcp({documento,clinicaId,fechar,aoAssinar}:{docum
       setIdentidade(i);
       if(m.modo==="local"){const cert=lerA1Sessao(i.userId);setLocal(cert);setPronto(Boolean(cert));return;}
       const status=await consultarCofreA1({data:{accessToken,clinicaId}});
-      if(ativo)setPronto(status.cadastrado&&status.assinaturaDisponivel);
+      if(ativo)setPronto(status.cadastrado&&status.valido&&status.assinaturaDisponivel);
     })().catch(()=>{if(ativo)setModo("indisponivel");});
     return()=>{ativo=false;};
   },[clinicaId,tentativa]);

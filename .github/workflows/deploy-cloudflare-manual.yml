@@ -66,6 +66,11 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           ORICSE_A1_VERIFICATION_KEY_V2: ${{ secrets.ORICSE_A1_VERIFICATION_KEY_V2 }}
           ORICSE_A1_VERIFICATION_SHORT_ENABLED: ${{ vars.ORICSE_A1_VERIFICATION_SHORT_ENABLED }}
+          ORICSE_A1_VAULT_ENABLED: ${{ vars.ORICSE_A1_VAULT_ENABLED }}
+          ORICSE_A1_VAULT_KEY: ${{ secrets.ORICSE_A1_VAULT_KEY }}
+          ORICSE_A1_DRIVE_CLIENT_ID: ${{ secrets.ORICSE_A1_DRIVE_CLIENT_ID }}
+          ORICSE_A1_DRIVE_CLIENT_SECRET: ${{ secrets.ORICSE_A1_DRIVE_CLIENT_SECRET }}
+          ORICSE_A1_DRIVE_REFRESH_TOKEN: ${{ secrets.ORICSE_A1_DRIVE_REFRESH_TOKEN }}
         run: |
           set -euo pipefail
           short_enabled="${ORICSE_A1_VERIFICATION_SHORT_ENABLED:-false}"
@@ -74,20 +79,38 @@ jobs:
             *) echo "::error::Invalid A1 verification flag"; exit 1 ;;
           esac
           config=.output/server/wrangler.json
-          args=(deploy --config "$config" --keep-vars --var "ORICSE_A1_VERIFICATION_SHORT_ENABLED:$short_enabled")
+          vault_enabled="${ORICSE_A1_VAULT_ENABLED:-false}"
+          case "$vault_enabled" in
+            true|false) ;;
+            *) echo "::error::Invalid A1 vault flag"; exit 1 ;;
+          esac
+          args=(deploy --config "$config" --keep-vars --var "ORICSE_A1_VERIFICATION_SHORT_ENABLED:$short_enabled" --var "ORICSE_A1_VAULT_ENABLED:$vault_enabled" --var "ORICSE_A1_SIGNING_ENABLED:$vault_enabled")
+          requested_secrets=()
+          if [[ "$vault_enabled" == true ]]; then
+            # Never start the permanent pilot without its independent OAuth credentials and recovery key.
+            for required in ORICSE_A1_VAULT_KEY ORICSE_A1_DRIVE_CLIENT_ID ORICSE_A1_DRIVE_CLIENT_SECRET ORICSE_A1_DRIVE_REFRESH_TOKEN; do
+              [[ -n "${!required:-}" ]] || { echo "::error::Missing protected vault configuration"; exit 1; }
+            done
+            node --import tsx scripts/preflight-a1-cofre-deploy.mjs
+            requested_secrets+=(ORICSE_A1_VAULT_KEY ORICSE_A1_DRIVE_CLIENT_ID ORICSE_A1_DRIVE_CLIENT_SECRET ORICSE_A1_DRIVE_REFRESH_TOKEN)
+          fi
           if [[ "$short_enabled" == true && -z "${ORICSE_A1_VERIFICATION_KEY_V2:-}" ]]; then
             echo "::error::The protected recovery key for A1 verification V2 is missing"; exit 1
           fi
           if [[ -n "${ORICSE_A1_VERIFICATION_KEY_V2:-}" ]]; then
             # Validate shape only. Never print or rotate the recovery key.
             node -e 'const k=process.env.ORICSE_A1_VERIFICATION_KEY_V2;if(!/^[A-Za-z0-9+/]{43}=$/.test(k)||Buffer.from(k,"base64").length!==32)process.exit(1)'
+            requested_secrets+=(ORICSE_A1_VERIFICATION_KEY_V2)
+          fi
+          if (( ${#requested_secrets[@]} > 0 )); then
             names="$(npx --yes wrangler@4.168.0 secret list --config "$config" --format json)"
-            present="$(node -e 'let d="";process.stdin.on("data",x=>d+=x);process.stdin.on("end",()=>{const a=JSON.parse(d);if(!Array.isArray(a))process.exit(1);process.stdout.write(a.some(x=>x.name==="ORICSE_A1_VERIFICATION_KEY_V2")?"yes":"no")})' <<< "$names")"
-            if [[ "$present" == no ]]; then
+            # An incomplete existing vault must be reconciled, never silently rekeyed.
+            missing="$(node -e 'let d="";process.stdin.on("data",x=>d+=x);process.stdin.on("end",()=>{const a=JSON.parse(d);if(!Array.isArray(a))process.exit(1);const have=new Set(a.map(x=>x.name));const want=process.argv.slice(1);const vault=want.filter(x=>x!=="ORICSE_A1_VERIFICATION_KEY_V2");const n=vault.filter(x=>have.has(x)).length;if(n!==0&&n!==vault.length)process.exit(2);process.stdout.write(want.filter(x=>!have.has(x)).join(" "))})' "${requested_secrets[@]}" <<< "$names")"
+            if [[ -n "$missing" ]]; then
               umask 077
               secrets_file="$(mktemp)"
               trap 'rm -f -- "$secrets_file"' EXIT
-              node -e 'require("node:fs").writeFileSync(process.argv[1],JSON.stringify({ORICSE_A1_VERIFICATION_KEY_V2:process.env.ORICSE_A1_VERIFICATION_KEY_V2}),{mode:0o600})' "$secrets_file"
+              node -e 'const fs=require("node:fs");const allowed=new Set(["ORICSE_A1_VERIFICATION_KEY_V2","ORICSE_A1_VAULT_KEY","ORICSE_A1_DRIVE_CLIENT_ID","ORICSE_A1_DRIVE_CLIENT_SECRET","ORICSE_A1_DRIVE_REFRESH_TOKEN"]);const names=process.argv.slice(2);if(names.some(k=>!allowed.has(k)||!process.env[k]))process.exit(1);fs.writeFileSync(process.argv[1],JSON.stringify(Object.fromEntries(names.map(k=>[k,process.env[k]]))),{mode:0o600})' "$secrets_file" $missing
               args+=(--secrets-file "$secrets_file")
             fi
           fi

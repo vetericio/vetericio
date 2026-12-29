@@ -10,12 +10,14 @@ function manifesto(){
 }
 export function modoA1Piloto(userId:string):"cofre"|"local"|"restrito"{
   if(process.env.ORICSE_A1_PILOT_USER_ID!==userId)return "restrito";
-  if(process.env.ORICSE_A1_VAULT_ENABLED==="true")return "cofre";
+  if(assinaturaA1Disponivel(userId))return "cofre";
   if(process.env.ORICSE_A1_LOCAL_SIGNING_ENABLED==="true")return "local";
   return "restrito";
 }
 export function assinaturaA1Disponivel(userId:string){
-  if(process.env["ORICSE_A1_PILOT_USER_ID"]!==userId || process.env["ORICSE_A1_SIGNING_ENABLED"]!=="true") return false;
+  if(process.env["ORICSE_A1_PILOT_USER_ID"]!==userId || process.env["ORICSE_A1_VAULT_ENABLED"]!=="true" || process.env["ORICSE_A1_SIGNING_ENABLED"]!=="true") return false;
+  const k=process.env.ORICSE_A1_VAULT_KEY||"";
+  if(!/^[A-Za-z0-9+/]{43}=$/.test(k)||!process.env.ORICSE_A1_DRIVE_CLIENT_ID||!process.env.ORICSE_A1_DRIVE_CLIENT_SECRET||!process.env.ORICSE_A1_DRIVE_REFRESH_TOKEN)return false;
   try{manifesto();return true;}catch{return false;}
 }
 async function baixarLcr(url:string){
