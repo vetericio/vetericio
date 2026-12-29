@@ -47,7 +47,8 @@ assert.equal(
   filtrarCards(registros, "", "todos").at(-1)?.principio_ativo,
   "Zonisamida",
 );
-assert.ok(registros.every((r) => r.uso_clinico === "bloqueado"));
+assert.ok(registros.every((r) => ["bloqueado", "liberado"].includes(r.uso_clinico)));
+assert.ok(registros.filter((r) => r.uso_clinico === "liberado").every((r) => /bretas/i.test(r.fonte_dose_principal + r.dose_conferida)));
 assert.ok(registros.every((r) => r.dose_minima && r.dose_maxima));
 assert.ok(!JSON.stringify(registros).includes("—"));
 
@@ -214,7 +215,7 @@ for (const item of evidenciasDoc.itens) {
   for (const especie of item.especies_bula) {
     const registro = registros.find((r) => r.principio_ativo === item.principio_ativo && r.especie === especie);
     assert.ok(registro, item.marca);
-    assert.equal(registro.uso_clinico, "bloqueado");
+    assert.ok(["bloqueado", "liberado"].includes(registro.uso_clinico));
     assert.ok(referenciasCard(registro).some((r) => r.texto === item.fonte_url), item.marca);
   }
 }
@@ -311,7 +312,7 @@ assert.ok(!alfMarkup.includes("dose certa"));
 const html = renderToStaticMarkup(createElement(BularioAdminPanel));
 assert.ok(html.includes("Cards de medicamentos"));
 assert.ok(html.includes("Fichas detalhadas"));
-assert.ok(html.includes("Uso clínico bloqueado"));
+assert.ok(html.includes("Uso liberado somente nos registros conferidos no Bretas"));
 assert.ok(html.includes("CANINO") && html.includes("FELINO") && html.includes("TODOS"));
 assert.ok(html.includes("Buscar por princípio ou marca"));
 // A lista usa import dinâmico no cliente. O SSR do painel inicialmente está carregando.
@@ -434,7 +435,7 @@ assert.ok(!cardHtml.includes("Selecione uma finalidade"));
 
 
 console.log(
-  `OK: 1681 cards, 914 caninos e 767 felinos, seletor, busca, formato VO - BID / SC - TID, seleção de dose com Bretas em ${comAlternativas.length} registros, uso clínico bloqueado, objetivo único auto selecionado em ${autoSelecionados} seletor em ${comSeletor} e finalidade em revisão em ${semObjetivo}.`,
+  `OK: 1681 cards, 914 caninos e 767 felinos, seletor, busca, formato VO - BID / SC - TID, seleção de dose com Bretas em ${comAlternativas.length} registros, liberação Bretas parcial, objetivo único auto selecionado em ${autoSelecionados} seletor em ${comSeletor} e finalidade em revisão em ${semObjetivo}.`,
 );
 
 // Protocolo dentro da calculadora, pedido do Fabrício em 25/12/2026.
