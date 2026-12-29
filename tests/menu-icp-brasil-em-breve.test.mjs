@@ -88,7 +88,7 @@ test("assinador independente separa PDF de senha e não exige trocar modo",()=>{
   const emissor=read("src/components/EmitirPdfIcp.tsx");
   const direto=emissor.slice(emissor.indexOf("if(fluxoDireto)return"),emissor.indexOf('  return <section className="space-y-3'));
   assert.match(card,/envelopeLocal=\{certSessao\?\.envelope\} fluxoDireto/);
-  assert.match(direto,/Escolher PDF[\s\S]*type="file"[\s\S]*Assinar com certificado A1[\s\S]*type="password"/);
+  assert.match(direto,/Escolher PDF[\s\S]*<SelecionarArquivo[\s\S]*Assinar com certificado A1[\s\S]*type="password"/);
   assert.match(direto,/disabled=\{!doc\|\|!aceite\|\|!senhaPreenchida\|\|ocupado\|\|!pronto\}/);
   assert.match(direto,/PDF assinado: \{arquivoAssinado\}/);
   assert.doesNotMatch(direto,/setModo|Em homologação/);
@@ -130,4 +130,13 @@ test("o titular vê validade e detalhes da certificadora, sem senha ou chave pri
  assert.match(card,/Impressão digital SHA-256/);
  assert.match(card,/aria-expanded=\{mostrarDetalhes\}/);
  assert.doesNotMatch(card,/privateKeyPem|certPem/);
+});
+
+test("seletor explícito de arquivos em português e nome selecionado",()=>{
+ const seletor=read("src/components/SelecionarArquivo.tsx");
+ assert.match(seletor,/type="file"[^>]*hidden/);
+ assert.match(seletor,/Selecionar arquivo/);assert.match(seletor,/Nenhum arquivo selecionado/);
+ assert.match(seletor,/ref.current.click\(\)/);
+ assert.match(card,/<SelecionarArquivo/);
+ assert.match(read("src/components/EmitirPdfIcp.tsx"),/<SelecionarArquivo/);
 });

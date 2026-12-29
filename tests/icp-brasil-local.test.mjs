@@ -7,12 +7,12 @@ import { tmpdir } from "node:os";
 import { join,resolve,sep,basename } from "node:path";
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { PDFDocument, PDFName, PDFNull, PDFNumber, degrees } from "pdf-lib";
+import { PDFDocument, PDFName, PDFNull, PDFNumber, PDFString, degrees } from "pdf-lib";
 import { validarArquivoA1, validarCpfTitular, conferirA1Local, prepararCadastroA1Local, conferirCofreA1Local, assinarPdfA1Homologacao, assinarPdfComCofreA1 } from "../src/lib/icp-brasil-local.ts";
 import { verificarConfiancaA1, decodificarLcrA1 } from "../src/lib/icp-brasil-confianca.ts";
 import { cifrarA1, abrirA1 } from "../src/lib/icp-brasil-envelope.ts";
 import { gerarVerificacaoA1, urlVerificacaoA1, cifrarPdfVerificacaoA1, bytesEnvelopeVerificacaoA1, abrirPdfVerificacaoA1, autorizarConsultaA1, A1_VERIFICACAO_PRAZO_MS, prazoVerificacaoA1 } from "../src/lib/icp-brasil-verificacao.ts";
-import { geometriaSelo } from "../src/lib/icp-brasil-pdf-visivel.ts";
+import { geometriaPaginaA4,A4_CURTO,A4_LONGO,MARGEM_A4,ESPACO_SELO_A4 } from "../src/lib/icp-brasil-pdf-visivel.ts";
 import { lacrarEnvelopeA1, abrirEnvelopeCofreA1, statusCofre, gravarCofre, lerCofre, excluirCofre, excluirCofreVencido } from "../src/lib/icp-brasil-cofre.server.ts";
 
 const id={userId:"11111111-1111-4111-8111-111111111111",nome:"Pessoa Fictícia",cpf:"12345678909",crmv:"CRMV-ZZ 0000"};
@@ -94,9 +94,13 @@ test("PFX e PDF fictícios: senha, CPF, envelope e assinatura criptográfica",as
     assert.ok(final.length>pdf.length);
     const finalDoc=await PDFDocument.load(final,{updateMetadata:false});
     assert.equal(finalDoc.getPageCount(),doc.getPageCount());
-    assert.ok(finalDoc.getPage(finalDoc.getPageCount()-1).getCropBox().height>doc.getPage(doc.getPageCount()-1).getCropBox().height);
-    const alturaSelo=finalDoc.getPage(finalDoc.getPageCount()-1).getCropBox().height-doc.getPage(doc.getPageCount()-1).getCropBox().height;
-    assert.ok(alturaSelo<=80, "Selo compacto de aproximadamente 28 mm: "+alturaSelo);
+    function conferirA4(p){
+      const {width,height}=p.getMediaBox(),crop=p.getCropBox();
+      assert.ok(Math.abs(Math.min(width,height)-A4_CURTO)<0.001&&Math.abs(Math.max(width,height)-A4_LONGO)<0.001);
+      assert.deepEqual(crop,p.getMediaBox());
+    }
+    conferirA4(finalDoc.getPage(finalDoc.getPageCount()-1));
+    assert.ok(finalDoc.catalog.lookup(PDFName.of("ViewerPreferences")).get(PDFName.of("PrintScaling"))===PDFName.of("None"));
     const rawFinal=Buffer.from(final).toString("latin1");
     assert.ok(rawFinal.includes(urlVerificacaoA1(verificacao.id)));
     assert.ok(rawFinal.toLowerCase().includes(Buffer.from("Acesso protegido por 180 dias.", "latin1").toString("hex")), "Prazo visível no selo assinado");
@@ -112,12 +116,33 @@ test("PFX e PDF fictícios: senha, CPF, envelope e assinatura criptográfica",as
       assert.equal(documento.getPageCount(),1);
       const novo=documento.getPage(0);
       assert.equal(novo.getRotation().angle,rot);
-      const dimensoes=novo.getCropBox();
-      assert.ok(rot===90||rot===270?dimensoes.width>w:dimensoes.height>h);
+      conferirA4(novo);
       const raw=Buffer.from(resultado).toString("latin1");
       assert.ok(raw.includes(urlVerificacaoA1(verificacao.id)));
       if(process.env.ORICSE_A1_FIXTURE_VISIVEL==="1")writeFileSync(join(tmpdir(),"oricse-selo-fixture-"+rot+"-"+w+".pdf"),resultado);
     }
+    // Documento importado multipágina: A4, carta, página grande e crop excêntrico, URI e destino estático.
+    const multiplo=await PDFDocument.create();
+    const p1=multiplo.addPage([612,792]),p2=multiplo.addPage([1000,1500]),p3=multiplo.addPage([842,595]);
+    p2.setCropBox(22,33,900,1400);p3.setRotation(degrees(270));
+    p1.drawText("PAGINA UM TOPO",{x:20,y:760});p1.drawText("PAGINA UM RODAPE",{x:20,y:15});
+    p2.drawText("PAGINA DOIS TOPO",{x:33,y:1410});p2.drawText("PAGINA DOIS RODAPE",{x:33,y:42});
+    p3.drawText("PAGINA TRES",{x:25,y:40});
+    const linkOriginal=multiplo.context.register(multiplo.context.obj({Type:"Annot",Subtype:"Link",Rect:[35,40,180,65],Border:[0,0,0],A:{S:"URI",URI:PDFString.of("https://example.invalid/")}}));
+    p2.node.set(PDFName.of("Annots"),multiplo.context.obj([linkOriginal]));
+    multiplo.catalog.set(PDFName.of("OpenAction"),multiplo.context.obj([p2.ref,PDFName.of("XYZ"),PDFNumber.of(50),PDFNumber.of(900),PDFNumber.of(0)]));
+    const multBytes=await multiplo.save({useObjectStreams:false});
+    const multSigned=await assinarPdfComCofreA1({pdf:multBytes,envelope:reg.envelope,senha,identidade:id,moduloPdf,material,verificacao});
+    assert.deepEqual(multSigned.subarray(0,multBytes.length),multBytes);
+    const multFinal=await PDFDocument.load(multSigned,{updateMetadata:false});
+    assert.equal(multFinal.getPageCount(),3);for(const p of multFinal.getPages())conferirA4(p);
+    const esperado=geometriaPaginaA4(p2.getCropBox(),0);
+    const rect=multFinal.context.lookup(linkOriginal).lookup(PDFName.of("Rect")).asArray().map(x=>x.asNumber());
+    const [sc,,,,tx,ty]=esperado.transformacao;
+    assert.ok(Math.abs(rect[0]-(35*sc+tx))<0.01&&Math.abs(rect[1]-(40*sc+ty))<0.01);
+    const destino=multFinal.catalog.lookup(PDFName.of("OpenAction")).asArray();
+    assert.ok(Math.abs(destino[2].asNumber()-(50*sc+tx))<0.01&&Math.abs(destino[3].asNumber()-(900*sc+ty))<0.01);
+    if(process.env.ORICSE_A1_FIXTURE_VISIVEL==="1")writeFileSync(join(tmpdir(),"oricse-a4-multiplo-fixture.pdf"),multSigned);
     const verificacaoCurta=gerarVerificacaoA1(true);
     const pdfCurto=await assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha,identidade:id,moduloPdf,material,verificacao:verificacaoCurta});
     assert.deepEqual(pdfCurto.subarray(0,pdf.length),pdf);
@@ -308,13 +333,26 @@ test("cópia de verificação cifrada só abre com código e PDF exatos",async()
   assert.equal((await autorizarConsultaA1({...registro,metadata:{...registro.metadata,prazoDias:181}},v.id,v.codigo,agora)).status,404);
   assert.equal((await autorizarConsultaA1({...registro,metadata:{...registro.metadata,expiraEm:new Date(agora+181*dia).toISOString()}},v.id,v.codigo,agora)).status,404);
 });
-test("rodapé estende a última página em todas as rotações, sem mudar área original",()=>{
+test("A4 físico: área original e selo separados, independente de rotação e crop",()=>{
   const c={x:12,y:24,width:595,height:842},h=130;
   for(const rot of [0,90,180,270]){
-    const d=geometriaSelo(c,rot,h);
-    assert.ok(d.caixa.x<=c.x&&d.caixa.y<=c.y&&d.caixa.x+d.caixa.width>=c.x+c.width&&d.caixa.y+d.caixa.height>=c.y+c.height);
-    assert.equal(d.caixa.width*d.caixa.height-c.width*c.height,d.largura*h);
+    const g=geometriaPaginaA4(c,rot,h);
+    assert.ok(Math.abs(Math.min(g.caixa.width,g.caixa.height)-A4_CURTO)<0.001);
+    assert.ok(Math.abs(Math.max(g.caixa.width,g.caixa.height)-A4_LONGO)<0.001);
+    assert.ok(g.area.x>=0&&g.area.y>=0&&g.area.x+g.area.width<=g.caixa.width+0.001&&g.area.y+g.area.height<=g.caixa.height+0.001);
+    const [s,,,,tx,ty]=g.transformacao;
+    assert.ok(c.x*s+tx>=g.area.x-0.001&&c.y*s+ty>=g.area.y-0.001);
+    assert.ok((c.x+c.width)*s+tx<=g.area.x+g.area.width+0.001&&(c.y+c.height)*s+ty<=g.area.y+g.area.height+0.001);
+    assert.ok(g.escala<=1);
+    const [a,b,m,d,x,y]=g.matrizSelo;
+    const xs=[x,a*g.larguraSelo+m*h+x],ys=[y,b*g.larguraSelo+d*h+y];
+    const selo={x:Math.min(...xs),y:Math.min(...ys),w:Math.abs(xs[1]-xs[0]),h:Math.abs(ys[1]-ys[0])};
+    assert.ok(selo.x>=MARGEM_A4-0.001&&selo.y>=MARGEM_A4-0.001);
+    assert.ok(selo.x+selo.w<=g.caixa.width-MARGEM_A4+0.001&&selo.y+selo.h<=g.caixa.height-MARGEM_A4+0.001);
+    const sobrepoe=selo.x<g.area.x+g.area.width&&selo.x+selo.w>g.area.x&&selo.y<g.area.y+g.area.height&&selo.y+selo.h>g.area.y;
+    assert.equal(sobrepoe,false);
   }
+  assert.throws(()=>geometriaPaginaA4(c,0,1000));
 });
 
 test("detalhes públicos são autenticados junto ao A1 e não incluem chave privada",async()=>{
