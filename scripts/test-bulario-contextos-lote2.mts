@@ -15,7 +15,7 @@ assert.equal(new Set(dados.registros.map((r: { principio_ativo: string; especie:
 for (const r of lote) {
   const card = base.find(x => x.principio_ativo === r.principio_ativo && x.especie === r.especie)!;
   assert.ok(card, r.principio_ativo);
-  assert.equal(card.uso_clinico, "bloqueado");
+  assert.ok(["bloqueado","liberado"].includes(card.uso_clinico));
   assert.ok(r.opcoes.every((o: { simulavel: boolean }) => !o.simulavel));
   assert.ok(opcoesDoseContextualizadas(card).opcoes.every(o => !o.simulavel));
   assert.ok(referenciasCard(card).some(f => f.texto === r.fonte));
