@@ -5,10 +5,16 @@ import { tokenConfiguracoesClinica } from "@/lib/configuracoes-clinica-ui";
 import { obterIdentidadeA1, carregarConfiancaA1, consultarModoA1, consultarCofreA1, salvarCofreA1, excluirCofreA1 } from "@/lib/documento-clinico.functions";
 import { supabase } from "@/integrations/supabase/client";
 import type { IdentidadeA1, ResumoA1 } from "@/lib/icp-brasil-local";
-import type { EnvelopeA1 } from "@/lib/icp-brasil-envelope";
+import type { EnvelopeA1, DetalhesA1 } from "@/lib/icp-brasil-envelope";
 import { EmitirPdfIcp } from "@/components/EmitirPdfIcp";
 import { guardarA1Sessao, lerA1Sessao, removerA1Sessao } from "@/lib/icp-brasil-sessao";
 
+function PainelDetalhesA1({detalhes}:{detalhes:DetalhesA1|null|undefined}){
+  if(!detalhes)return <p className="text-sm text-muted-foreground">Os dados completos não foram registrados na versão anterior. Use Substituir para conferir o certificado novamente.</p>;
+  const dt=(v:string)=>new Date(v).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"});
+  const itens=[["Titular",detalhes.titular],["CPF final",detalhes.cpfFinal],["Registro profissional",detalhes.crmv],["Tipo","e-CPF A1"],["Autoridade certificadora",detalhes.emissor],["Empresa / organização emissora",detalhes.organizacao],["País da emissão",detalhes.pais],["Número de série",detalhes.serial],["Válido desde",dt(detalhes.inicio)],["Vencimento",dt(detalhes.fim)],["Algoritmo da chave pública",detalhes.algoritmoChave],["Algoritmo do certificado",detalhes.algoritmoCertificado],["Políticas do certificado",detalhes.politicas.join(", ")],["Impressão digital SHA-256",detalhes.fingerprintSha256]];
+  return <div className="mt-2 rounded-xl border bg-muted/20 p-3"><h3 className="mb-2 font-semibold">Dados do certificado</h3><dl className="grid gap-2 sm:grid-cols-2">{itens.map(([k,v])=><div key={k} className="min-w-0"><dt className="text-xs font-medium text-muted-foreground">{k}</dt><dd className="break-all text-sm">{v||"Não informado no certificado"}</dd></div>)}</dl><p className="mt-3 text-xs text-muted-foreground">Cada assinatura verifica novamente o certificado, o titular, a validade e a revogação. A senha e a chave privada não são exibidas.</p></div>;
+}
 const LIMITE_ARQUIVO = 2 * 1024 * 1024;
 type EstadoCofre="consultando"|"indisponivel"|"restrito"|"local"|"vazio"|"cadastrado";
 export function CertificadoIcpBrasil({somenteCadastro=false,somenteEmissao=false,aoCadastrar,aoAbrirCadastro}: {somenteCadastro?:boolean;somenteEmissao?:boolean;aoCadastrar?:()=>void;aoAbrirCadastro?:()=>void}={}) {
@@ -30,6 +36,8 @@ export function CertificadoIcpBrasil({somenteCadastro=false,somenteEmissao=false
   const timerRef = useRef<number | null>(null);
   const geracao = useRef(0);
   const [certSessao,setCertSessao]=useState<ReturnType<typeof lerA1Sessao>>(null);
+  const [mostrarDetalhes,setMostrarDetalhes]=useState(false);
+  const [detalhesCofre,setDetalhesCofre]=useState<DetalhesA1|null>(null);
   const [validadeCofre,setValidadeCofre]=useState<string|null>(null);
   const certificadoCofreValido=!!validadeCofre&&Date.parse(validadeCofre)>Date.now();
   const usaArquivo=cofre==="vazio"||substituir||(cofre==="local"&&!certSessao);
@@ -45,11 +53,11 @@ export function CertificadoIcpBrasil({somenteCadastro=false,somenteEmissao=false
     limparWorker();
     if (senhaRef.current) senhaRef.current.value = "";setSenhaPreenchida(false);
     if (arquivoRef.current) arquivoRef.current.value = "";
-    setArquivo(null); setResumo(null); setAceite(false); setOcupado(false); setSubstituir(false);
+    setArquivo(null); setResumo(null); setAceite(false); setOcupado(false); setSubstituir(false);setMostrarDetalhes(false);
   }
   useEffect(() => {
     let ativo = true;
-    limparArquivo(); setIdentidade(null); setCertSessao(null);setValidadeCofre(null);setAssinaturaDisponivel(false); setErro("");setCofre("consultando");
+    limparArquivo(); setIdentidade(null); setCertSessao(null);setValidadeCofre(null);setDetalhesCofre(null);setAssinaturaDisponivel(false); setErro("");setCofre("consultando");
     if (!carregando && clinicaId && usuarioId) {
       void (async()=>{
         const accessToken=await tokenConfiguracoesClinica();
@@ -61,14 +69,14 @@ export function CertificadoIcpBrasil({somenteCadastro=false,somenteEmissao=false
         setIdentidade(d);
         if(modo.modo==="local"){setCertSessao(lerA1Sessao(d.userId));setCofre("local");return;}
         const status=await consultarCofreA1({data:{accessToken,clinicaId}});
-        if(ativo){setCofre(status.cadastrado?"cadastrado":"vazio");setAssinaturaDisponivel(status.assinaturaDisponivel);setValidadeCofre(status.validade);}
+        if(ativo){setCofre(status.cadastrado?"cadastrado":"vazio");setAssinaturaDisponivel(status.assinaturaDisponivel);setValidadeCofre(status.validade);setDetalhesCofre(status.detalhes);}
       })().catch(() => {
         if (ativo) {setCofre("indisponivel");setErro("Não foi possível confirmar o cadastro profissional ou o cofre. Nenhum certificado foi recebido.");}
       });
     }
     const { data } = supabase.auth.onAuthStateChange(evento => {
       if (evento === "SIGNED_OUT" || evento === "USER_UPDATED") {
-        ativo = false; removerA1Sessao(usuarioId);limparArquivo();setCertSessao(null);setValidadeCofre(null); setIdentidade(null);setCofre("indisponivel");
+        ativo = false; removerA1Sessao(usuarioId);limparArquivo();setCertSessao(null);setValidadeCofre(null);setDetalhesCofre(null); setIdentidade(null);setCofre("indisponivel");
       }
     });
     return () => { ativo = false; geracao.current++; limparWorker(); data.subscription.unsubscribe(); };
@@ -114,7 +122,7 @@ export function CertificadoIcpBrasil({somenteCadastro=false,somenteEmissao=false
             const confirmado=await consultarCofreA1({data:{accessToken:auth,clinicaId}});
             if(versao!==geracao.current)return;
             if(!confirmado.cadastrado||!confirmado.valido||confirmado.validade!==resultado.validade)throw Error("Cadastro não confirmado");
-            limparArquivo();setCofre("cadastrado");setValidadeCofre(confirmado.validade);setAssinaturaDisponivel(confirmado.assinaturaDisponivel);setResumo(resultado);setErro("");aoCadastrar?.();
+            limparArquivo();setCofre("cadastrado");setValidadeCofre(confirmado.validade);setDetalhesCofre(confirmado.detalhes);setAssinaturaDisponivel(confirmado.assinaturaDisponivel);setResumo(resultado);setErro("");aoCadastrar?.();
           })().catch(()=>{if(versao===geracao.current){setOcupado(false);setErro("O cofre não confirmou o cadastro. Confira novamente antes de substituir o arquivo.");}});
         }else{limparArquivo();setResumo(resultado);}
       };
@@ -140,7 +148,7 @@ export function CertificadoIcpBrasil({somenteCadastro=false,somenteEmissao=false
       if(versao!==geracao.current)return;
       await excluirCofreA1({data:{accessToken,clinicaId}});
       if(versao!==geracao.current)return;
-      limparArquivo();setCofre("vazio");setValidadeCofre(null);setErro("");
+      limparArquivo();setCofre("vazio");setValidadeCofre(null);setDetalhesCofre(null);setErro("");
     }catch{if(versao===geracao.current){setErro("Não foi possível remover a cópia. Tente novamente.");setOcupado(false);}}
   }
 
@@ -159,6 +167,8 @@ export function CertificadoIcpBrasil({somenteCadastro=false,somenteEmissao=false
     {certSessao&&!substituir?<div className="rounded-lg border border-primary/30 p-3 text-sm">
       <strong className="text-primary">✓ Certificado salvo nesta sessão</strong><p>Validade: {new Date(certSessao.validade).toLocaleDateString("pt-BR")}</p>
       <button type="button" className="mt-2 rounded border px-3 py-2" onClick={()=>{removerA1Sessao(identidade.userId);limparArquivo();setCertSessao(null);}}>Remover desta sessão</button>
+      <button type="button" aria-expanded={mostrarDetalhes} className="ml-2 mt-2 rounded border px-3 py-2" onClick={()=>setMostrarDetalhes(v=>!v)}>Detalhes</button>
+      {mostrarDetalhes&&<PainelDetalhesA1 detalhes={certSessao.envelope.detalhes}/>}
     </div>:<div className="space-y-3 rounded-lg border p-3">
       <h3 className="font-semibold">Cadastrar certificado A1</h3><label className="block text-sm font-medium">Certificado pessoal (.pfx ou .p12)<input ref={arquivoRef} type="file" accept=".pfx,.p12" disabled={ocupado} className="mt-2 block w-full text-sm" onChange={e=>{const f=e.target.files?.[0];setErro("");setAceite(false);if(!f||! /\.(pfx|p12)$/i.test(f.name)||!f.size||f.size>LIMITE_ARQUIVO){e.target.value="";setArquivo(null);if(f)setErro("Selecione um certificado A1 de até 2 MB.");}else setArquivo(f);}}/></label>
       <label className="block text-sm font-medium">Senha do certificado<input ref={senhaRef} type="password" autoComplete="off" maxLength={512} onChange={e=>setSenhaPreenchida(Boolean(e.currentTarget.value))} disabled={!arquivo||ocupado} className="mt-1 min-h-11 w-full rounded-lg border bg-background px-3"/></label>
@@ -190,8 +200,10 @@ export function CertificadoIcpBrasil({somenteCadastro=false,somenteEmissao=false
       {cofre==="consultando"&&<p role="status" className="text-sm text-muted-foreground">Verificando acesso ao seu cofre.</p>}
       {cofre==="indisponivel"&&<p role="alert" className="text-sm text-destructive">Cofre indisponível. Nenhum arquivo será recebido. <button className="underline" type="button" onClick={()=>setTentativa(t=>t+1)}>Tentar novamente</button></p>}
       {cofre==="cadastrado"&&!substituir&&<div className="flex flex-wrap items-center gap-2 text-sm"><div className="flex-1"><strong className={certificadoCofreValido?"text-primary":"text-destructive"}>{certificadoCofreValido?"✓ Certificado salvo no cofre":"Certificado vencido ou indisponível"}</strong>{validadeCofre&&<p>Validade: {new Date(validadeCofre).toLocaleDateString("pt-BR")}</p>}{certificadoCofreValido&&<p className="mt-1 text-xs text-muted-foreground">Disponível no seu perfil em outros dispositivos. Digite a senha apenas ao assinar.</p>}</div>
-        <button disabled={ocupado} type="button" className="rounded border px-3 py-2" onClick={()=>{if(window.confirm("Substituir seu certificado cadastrado? A cópia anterior será substituída somente após nova conferência.")){setSubstituir(true);setResumo(null);setAceite(false);}}}>Substituir</button>
+        <button disabled={ocupado} type="button" className="rounded border px-3 py-2" onClick={()=>{if(window.confirm("Substituir seu certificado cadastrado? A cópia anterior será substituída somente após nova conferência.")){setSubstituir(true);setResumo(null);setAceite(false);setMostrarDetalhes(false);}}}>Substituir</button>
         <button disabled={ocupado} type="button" onClick={()=>void excluir()} className="rounded border px-3 py-2">Remover</button>
+        <button type="button" aria-expanded={mostrarDetalhes} className="rounded border px-3 py-2" onClick={()=>setMostrarDetalhes(v=>!v)}>Detalhes</button>
+        {mostrarDetalhes&&<div className="basis-full"><PainelDetalhesA1 detalhes={detalhesCofre}/></div>}
       </div>}
       {(usaArquivo||cofre==="consultando"||cofre==="indisponivel")&&<label className="block text-sm font-medium"><FileKey2 className="mr-1 inline h-4 w-4" /> Selecionar certificado A1
         <input ref={arquivoRef} type="file" accept=".pfx,.p12" disabled={!identidade||ocupado||!usaArquivo}

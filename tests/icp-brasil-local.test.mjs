@@ -191,15 +191,16 @@ test("cofre Drive simulado: autenticação do envelope, espaços isolados e oper
       if(method==="DELETE"){files.delete(f.id);return new Response(null,{status:204});}
       assert.equal(url.searchParams.get("alt"),"media");return new Response(f.data);
     };
-    const a=await cifrarA1(new Uint8Array([1,2,3]),senha,id.userId,validadeTeste),b=await cifrarA1(new Uint8Array([4,5,6]),senha,other.userId,validadeTeste);
-    assert.deepEqual(await statusCofre(id.userId),{cadastrado:false,validade:null,valido:false});
+    const detalheCofre={titular:"Pessoa fictícia",cpfFinal:"8909",crmv:"CRMV-MG 12345",emissor:"AC fictícia",organizacao:"Organização fictícia",pais:"BR",serial:"1234",inicio:new Date(Date.now()-86400000).toISOString(),fim:validadeTeste,fingerprintSha256:"A".repeat(64),algoritmoChave:"RSA",algoritmoCertificado:"SHA-256 com RSA",politicas:["2.16.76.1.2.1.1"]};
+    const a=await cifrarA1(new Uint8Array([1,2,3]),senha,id.userId,validadeTeste,detalheCofre),b=await cifrarA1(new Uint8Array([4,5,6]),senha,other.userId,validadeTeste);
+    assert.deepEqual(await statusCofre(id.userId),{cadastrado:false,validade:null,valido:false,detalhes:null});
     await gravarCofre(id.userId,a,false);
-    assert.deepEqual(await statusCofre(id.userId),{cadastrado:true,validade:validadeTeste,valido:true});
+    assert.deepEqual(await statusCofre(id.userId),{cadastrado:true,validade:validadeTeste,valido:true,detalhes:detalheCofre});
     assert.deepEqual(await lerCofre(id.userId),a);
     await assert.rejects(()=>gravarCofre(id.userId,a,false));
     await assert.rejects(()=>lerCofre(other.userId));
     process.env.ORICSE_A1_PILOT_USER_ID=other.userId;
-    assert.deepEqual(await statusCofre(other.userId),{cadastrado:false,validade:null,valido:false});
+    assert.deepEqual(await statusCofre(other.userId),{cadastrado:false,validade:null,valido:false,detalhes:null});
     await gravarCofre(other.userId,b,false);
     assert.deepEqual(await lerCofre(other.userId),b);
     const arr=[...files.values()];assert.equal(arr.length,2);assert.notEqual(arr[0].name,arr[1].name);
@@ -215,7 +216,7 @@ test("cofre Drive simulado: autenticação do envelope, espaços isolados e oper
     try{
       Date.now=()=>Date.parse(validadeTeste)+1;
       await assert.rejects(()=>lerCofre(id.userId));
-      assert.deepEqual(await statusCofre(id.userId),{cadastrado:true,validade:validadeTeste,valido:false});
+      assert.deepEqual(await statusCofre(id.userId),{cadastrado:true,validade:validadeTeste,valido:false,detalhes:detalheCofre});
       const outer=JSON.parse(saved);
       outer.cifrado=(outer.cifrado[0]==="A"?"B":"A")+outer.cifrado.slice(1);
       entry.data=JSON.stringify(outer);
@@ -314,4 +315,13 @@ test("rodapé estende a última página em todas as rotações, sem mudar área 
     assert.ok(d.caixa.x<=c.x&&d.caixa.y<=c.y&&d.caixa.x+d.caixa.width>=c.x+c.width&&d.caixa.y+d.caixa.height>=c.y+c.height);
     assert.equal(d.caixa.width*d.caixa.height-c.width*c.height,d.largura*h);
   }
+});
+
+test("detalhes públicos são autenticados junto ao A1 e não incluem chave privada",async()=>{
+ const detalhes={titular:"Pessoa fictícia",cpfFinal:"8909",crmv:"CRMV-MG 12345",emissor:"AC fictícia",organizacao:"Organização fictícia",pais:"BR",serial:"1234",inicio:new Date(Date.now()-86400000).toISOString(),fim:validadeTeste,fingerprintSha256:"A".repeat(64),algoritmoChave:"RSA",algoritmoCertificado:"SHA-256 com RSA",politicas:["2.16.76.1.2.1.1"]};
+ const original=new Uint8Array([2,3,4,5]),envelope=await cifrarA1(original,senha,id.userId,validadeTeste,detalhes);
+ assert.deepEqual(await abrirA1(envelope,senha,id.userId),original);
+ await assert.rejects(()=>abrirA1({...envelope,detalhes:{...detalhes,emissor:"alterado"}},senha,id.userId));
+ await assert.rejects(()=>abrirA1({...envelope,detalhes:undefined},senha,id.userId));
+ assert.doesNotMatch(JSON.stringify(detalhes),/privateKey|privateKeyPem|senha/);
 });

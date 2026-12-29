@@ -124,3 +124,10 @@ test("hub de assinaturas: três ações separadas; cadastro no cofre não solici
   assert.match(card,/somenteEmissao/);
   assert.doesNotMatch(card,/carregarCofreA1\(/);
 });
+
+test("o titular vê validade e detalhes da certificadora, sem senha ou chave privada",()=>{
+ assert.match(card,/Empresa \/ organização emissora/);
+ assert.match(card,/Impressão digital SHA-256/);
+ assert.match(card,/aria-expanded=\{mostrarDetalhes\}/);
+ assert.doesNotMatch(card,/privateKeyPem|certPem/);
+});

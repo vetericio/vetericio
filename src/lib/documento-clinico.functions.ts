@@ -1,6 +1,7 @@
 import { contaDemoAlvorada, exigirEmissaoDisponivel } from "@/lib/demo-alvorada";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { detalhesA1Schema } from "@/lib/icp-brasil-envelope";
 import { driveAccessToken, driveFetch } from "@/lib/drive-kv.server";
 
 import { MODELOS_BASE_CLINICOS } from "@/lib/modelos-documentos";
@@ -98,7 +99,7 @@ export const obterIdentidadeA1 = createServerFn({method:"POST"})
   });
 const cofreA1Schema = autenticacaoSchema.strict();
 const envelopeTransporte = z.object({
-  versao:z.literal(1),salt:z.string().max(24),iv:z.string().max(16),cifrado:z.string().min(24).max(2_796_228),validade:z.string().max(24)
+  versao:z.literal(1),salt:z.string().max(24),iv:z.string().max(16),cifrado:z.string().min(24).max(2_796_228),validade:z.string().max(24),detalhes:detalhesA1Schema.optional()
 }).strict();
 const cofreA1Gravar = autenticacaoSchema.extend({envelope:envelopeTransporte,substituir:z.boolean()}).strict();
 const cofreA1Acao = z.discriminatedUnion("acao",[
