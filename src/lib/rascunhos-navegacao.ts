@@ -69,3 +69,14 @@ export function limparRascunhosNavegacao() {
 export function abrirRascunhoNavegacao<T>(escopo: Escopo) {
   return typeof window !== "undefined" ? memoria.abrir<T>(escopo) : null;
 }
+
+// Dados derivados de um registro/modelo só voltam se a origem autorizada não mudou.
+export function lerRascunhoDaOrigem<T extends { origem: string }>(
+  memoria: { ler(): T | null; descartar(): void }, origem: string,
+): T | null {
+  const anterior = memoria.ler();
+  if (!anterior) return null;
+  if (anterior.origem === origem) return anterior;
+  memoria.descartar();
+  return null;
+}

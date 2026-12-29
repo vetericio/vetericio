@@ -1,7 +1,8 @@
 import { oricseStorage, oricseSession } from "@/lib/oricse-storage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, PawPrint, Search, Send, UserPlus, Users } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { abrirRascunhoNavegacao } from "@/lib/rascunhos-navegacao";
 import { supabase, supabaseBanco } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { codigoPublicoTutor, gerarCodigoTutor, lerNomeClinicaLocal, migrarCodigosPublicosTutores } from "@/lib/codigo-tutor";
@@ -100,6 +101,19 @@ const vazio: Omit<Tutor, "id" | "criadoEm"> = {
   observacoes: "",
 };
 
+type FormTutor = typeof vazio;
+const CAMPOS_RASCUNHO_TUTOR = [
+  "nome", "nomeSocial", "pronome", "telefone", "outroTelefone", "email",
+  "tipoPessoa", "cpfCnpj", "rg", "tipoDocumento", "nascimento", "sexo", "profissao",
+  "origem", "contatoPreferencial", "contatoEmergenciaNome", "contatoEmergenciaTelefone",
+  "responsavelFinanceiroNome", "responsavelFinanceiroDocumento", "veterinarioPreferencial",
+  "horarioPreferencial", "cep", "estado", "cidade", "bairro", "endereco", "numero", "complemento", "observacoes",
+] as const satisfies readonly (keyof FormTutor)[];
+type RascunhoTutor = Pick<FormTutor, typeof CAMPOS_RASCUNHO_TUTOR[number]>;
+function camposRascunhoTutor(form: FormTutor): RascunhoTutor {
+  return Object.fromEntries(CAMPOS_RASCUNHO_TUTOR.map(chave => [chave, form[chave]])) as RascunhoTutor;
+}
+
 function carregar(): Tutor[] {
   if (typeof window === "undefined") return [];
   try {
@@ -146,7 +160,10 @@ function mascaraDocumento(v: string, tipo: Tutor["tipoPessoa"]) {
 }
 
 function Tutores() {
-  return <CadastroTutor />;
+  const { usuarioId, clinicaId, carregando, adminGlobal, pode } = usePermissoes();
+  if (carregando) return <main className="p-6" role="status">Verificando acesso…</main>;
+  if (!usuarioId || !(adminGlobal || pode("recepcao.cadastros.visualizar"))) return <main className="p-6" role="alert">Acesso aos tutores indisponível.</main>;
+  return <CadastroTutor key={JSON.stringify([usuarioId,clinicaId])} />;
 }
 
 export function CadastroTutor({ dentroDaBusca }: {
@@ -173,6 +190,20 @@ export function CadastroTutor({ dentroDaBusca }: {
   const [buscandoCep, setBuscandoCep] = useState(false);
   const [erroCep, setErroCep] = useState("");
   const consultaCep = useRef<AbortController | null>(null);
+  const memoriaRascunho = useRef<ReturnType<typeof abrirRascunhoNavegacao<RascunhoTutor>>>(null);
+  const [restaurado, setRestaurado] = useState(false);
+  function descartarRascunho() {
+    memoriaRascunho.current?.descartar();
+    setRestaurado(false);
+  }
+  useLayoutEffect(() => {
+    if (dentroDaBusca || carregando || cadastrosCarregados !== clinicaId || modo !== "novo" || editandoId) return;
+    const memoria = memoriaRascunho.current;
+    if (!memoria?.valido()) return;
+    const dados = camposRascunhoTutor(form);
+    if (JSON.stringify(dados) === JSON.stringify(camposRascunhoTutor(vazio))) memoria.descartar();
+    else memoria.guardar(dados);
+  }, [dentroDaBusca, carregando, cadastrosCarregados, clinicaId, modo, editandoId, form]);
 
   useEffect(() => () => consultaCep.current?.abort(), []);
   useEffect(() => () => { ++consultaParecidos.current; }, [clinicaId]);
@@ -198,6 +229,16 @@ export function CadastroTutor({ dentroDaBusca }: {
     if(!ativo)return;
     setClinicaId(id);
     await atualizarBanco(id);
+    if (!ativo) return;
+    const memoria = abrirRascunhoNavegacao<RascunhoTutor>({ usuarioId: user.id, clinicaId: id, rota: "tutores", entidade: "novo" });
+    memoriaRascunho.current = memoria;
+    const anterior = memoria?.ler();
+    if (anterior) {
+      // Não reutilizar escolhas de consentimento. O profissional deve reconfirmá-las.
+      setForm({ ...vazio, ...camposRascunhoTutor({ ...vazio, ...anterior }), autorizaMarketing: false });
+      setRestaurado(true);
+      setModo("novo");
+    }
    }catch(e){if(ativo)toast.error(e instanceof Error?e.message:"Erro ao carregar tutores do banco");}
    finally{if(ativo)setCarregando(false);}})();return()=>{ativo=false};},[]);
 
@@ -238,6 +279,8 @@ export function CadastroTutor({ dentroDaBusca }: {
   }
 
   function abrirNovo() {
+    if (modo === "novo") return;
+    descartarRascunho();
     limparRevisaoTutor();
     limparConsultaCep();
     setErroCpf("");
@@ -247,6 +290,7 @@ export function CadastroTutor({ dentroDaBusca }: {
   }
 
   function abrirEdicao(tutor: Tutor) {
+    descartarRascunho();
     limparRevisaoTutor();
     limparConsultaCep();
     setErroCpf("");
@@ -260,6 +304,7 @@ export function CadastroTutor({ dentroDaBusca }: {
 
   function cancelarEdicao() {
     if (salvamentoEmCurso.current) return;
+    descartarRascunho();
     limparRevisaoTutor();
     limparConsultaCep();
     if (dentroDaBusca) { dentroDaBusca.onCancelar(); return; }
@@ -380,6 +425,7 @@ export function CadastroTutor({ dentroDaBusca }: {
       const { usuarioPortal: _usuarioPortal, ...dados } = form;
       const {data, error}=await (supabaseBanco as any).rpc("oricse_tutor_salvar_tela",{p_clinica:clinicaId,p_dados:dados,p_id:editandoId});
       if(error)return toast.error(error.message);
+      descartarRascunho();
       if (dentroDaBusca) {
         if (typeof data !== "string" || !data) {
           toast.error("Tutor salvo, mas não foi possível identificar o cadastro. Atualize a busca.");
@@ -413,7 +459,7 @@ export function CadastroTutor({ dentroDaBusca }: {
 
     <div className="inline-flex w-full rounded-2xl border bg-white p-1 shadow-sm sm:w-auto">
       <button type="button" onClick={cancelarEdicao} className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold sm:flex-none ${modo === "procurar" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}><Search size={17}/> Buscar tutor</button>
-      <button type="button" onClick={abrirNovo} className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold sm:flex-none ${modo === "novo" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}><UserPlus size={17}/> Novo tutor</button>
+      <button type="button" onClick={abrirNovo} disabled={carregando || cadastrosCarregados !== clinicaId} className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold sm:flex-none ${modo === "novo" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}><UserPlus size={17}/> Novo tutor</button>
     </div></>}
 
     {modo === "procurar" ? (
@@ -425,6 +471,7 @@ export function CadastroTutor({ dentroDaBusca }: {
       <section className="mt-5 overflow-hidden rounded-2xl border bg-white shadow-sm">
         <div className="space-y-5 p-4 sm:p-5">
           <div><p className="text-xs font-bold uppercase tracking-wide text-primary">{modo === "editar" ? "Editar cadastro" : "Novo cadastro"}</p><h2 className="text-xl font-black">{modo === "editar" ? form.nome || "Tutor" : "Cadastrar tutor"}</h2></div>
+          {restaurado && modo === "novo" && <p role="status" className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm">Rascunho recuperado. Confira novamente a autorização de campanhas antes de salvar.</p>}
           <Bloco titulo="Dados principais">
             <label className="sm:col-span-2 text-sm font-semibold">Nome completo *<input value={form.nome} onChange={(e) => set("nome", e.target.value)} className={campo}/></label>
             <label className="text-sm font-semibold">Nome social<input value={form.nomeSocial} onChange={(e) => set("nomeSocial", e.target.value)} className={campo}/></label>
@@ -523,7 +570,7 @@ export function CadastroTutor({ dentroDaBusca }: {
     {!dentroDaBusca && <section className="mt-6 rounded-2xl border bg-white p-4 shadow-sm sm:p-5">
       <h2 className="flex items-center gap-2 text-lg font-black"><Users size={20} className="text-primary"/> Tutores cadastrados <span className="text-sm text-muted-foreground">({tutores.length})</span></h2>
       <div className="mt-4 flex flex-wrap gap-1.5"><button type="button" onClick={() => setLetra("TODOS")} className={`rounded-lg border px-3 py-1.5 text-sm font-bold ${letra === "TODOS" ? "bg-primary text-primary-foreground" : "bg-white"}`}>Todos</button>{ALFABETO.map((l) => <button key={l} type="button" disabled={!letrasDisponiveis.has(l)} onClick={() => setLetra(l)} className={`h-8 min-w-8 rounded-lg border text-sm font-bold ${letra === l ? "bg-primary text-primary-foreground" : "bg-white"} disabled:opacity-25`}>{l}</button>)}</div>
-      {tutores.length === 0 ? <div className="mt-4 rounded-xl border border-dashed bg-slate-50 p-7 text-center"><p className="text-sm text-muted-foreground">Nenhum tutor cadastrado ainda.</p><button type="button" onClick={abrirNovo} className="mt-3 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">Cadastrar tutor</button></div> : <div className="mt-5 space-y-5">{gruposAlfabeticos.map(([i, lista]) => <div key={i}><div className="mb-2 text-xl font-black text-primary">{i}</div><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{lista.map((t) => <TutorCard key={t.id} tutor={t} animais={animais} onEdit={abrirEdicao} clinicaId={clinicaId}/>)}</div></div>)}</div>}
+      {tutores.length === 0 ? <div className="mt-4 rounded-xl border border-dashed bg-slate-50 p-7 text-center"><p className="text-sm text-muted-foreground">Nenhum tutor cadastrado ainda.</p><button type="button" onClick={abrirNovo} disabled={carregando || cadastrosCarregados !== clinicaId} className="mt-3 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">Cadastrar tutor</button></div> : <div className="mt-5 space-y-5">{gruposAlfabeticos.map(([i, lista]) => <div key={i}><div className="mb-2 text-xl font-black text-primary">{i}</div><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{lista.map((t) => <TutorCard key={t.id} tutor={t} animais={animais} onEdit={abrirEdicao} clinicaId={clinicaId}/>)}</div></div>)}</div>}
     </section>}
   </div>;
 }

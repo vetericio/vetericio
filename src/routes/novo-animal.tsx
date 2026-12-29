@@ -1,13 +1,15 @@
 // Cadastro veterinário com campos específicos para animais exóticos.
 import { oricseStorage, oricseSession } from "@/lib/oricse-storage";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useLocation } from "@tanstack/react-router";
 import { AlertTriangle, ArrowLeft, PawPrint, Save, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { abrirRascunhoNavegacao } from "@/lib/rascunhos-navegacao";
 import { supabase, supabaseBanco } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { codigoPublicoTutor } from "@/lib/codigo-tutor";
 import { RACAS as RACAS_COMPLETAS } from "@/data/racas";
 import { nomeRacaBrasil } from "@/data/racas-brasil";
+import { usePermissoes } from "@/hooks/usePermissoes";
 
 export const Route = createFileRoute("/novo-animal")({ component: NovoAnimal });
 
@@ -129,7 +131,11 @@ function pesoPorDigitacao(valorDigitado: string) {
 }
 
 function NovoAnimal() {
-  return <CadastroAnimal />;
+  const { usuarioId, clinicaId, carregando, adminGlobal, pode } = usePermissoes();
+  const busca = useLocation({ select: location => location.searchStr });
+  if (carregando) return <main className="p-6" role="status">Verificando acesso…</main>;
+  if (!usuarioId || !(adminGlobal || pode("recepcao.cadastros.criar"))) return <main className="p-6" role="alert">Acesso ao cadastro de animais indisponível.</main>;
+  return <CadastroAnimal key={JSON.stringify([usuarioId,clinicaId,busca])} />;
 }
 
 export function CadastroAnimal({ dentroDaBusca }: {
@@ -147,7 +153,22 @@ export function CadastroAnimal({ dentroDaBusca }: {
   const [salvando,setSalvando]=useState(false);
   const [form,setForm]=useState<AnimalForm>(FORM_VAZIO);
   const editando=Boolean(animalId);
-  useEffect(()=>{let ativo=true;(async()=>{try{
+  const escopoNovo = JSON.stringify([tutorIdParam, animalId, dentroDaBusca?.clinicaId || ""]);
+  const memoriaRascunho = useRef<{ escopo: string; memoria: NonNullable<ReturnType<typeof abrirRascunhoNavegacao<AnimalForm>>> } | null>(null);
+  const [escopoCarregado, setEscopoCarregado] = useState("");
+  function descartarRascunho() {
+    memoriaRascunho.current?.memoria.descartar();
+    memoriaRascunho.current = null;
+  }
+  useEffect(()=>{let ativo=true;
+   memoriaRascunho.current=null;
+   setEscopoCarregado("");
+   setCarregando(true);
+   setTutor(null);
+   setAnimalExistente(null);
+   setClinicaId("");
+   setForm(FORM_VAZIO);
+   (async()=>{try{
    const {data:{user}}=await supabaseBanco.auth.getUser();
    if(!user)throw Error("Faça login novamente.");
    // O vínculo do tutor define a clínica; não depender do contexto temporário do admin.
@@ -160,8 +181,28 @@ export function CadastroAnimal({ dentroDaBusca }: {
    setClinicaId(clinicaSelecionada);
    setTutor(data?.tutor||null);
    if(data?.animal){setAnimalExistente(data.animal);setForm({...FORM_VAZIO,...data.animal,peso:data.animal.peso==null?"":String(data.animal.peso),temperamentos:data.animal.temperamentos||[]});}
+   // Não restaurar edições de registros existentes nem formulários incorporados à busca.
+   if (!animalId && !dentroDaBusca && data?.tutor?.id === tutorIdParam && tutorIdParam) {
+     const memoria = abrirRascunhoNavegacao<AnimalForm>({
+       usuarioId: user.id, clinicaId: clinicaSelecionada, rota: "novo-animal", entidade: tutorIdParam,
+     });
+     if (memoria) {
+       memoriaRascunho.current = { escopo: escopoNovo, memoria };
+       const anterior = memoria.ler();
+       if (anterior) setForm({ ...FORM_VAZIO, ...anterior });
+     }
+   }
+   setEscopoCarregado(escopoNovo);
   }catch(e){if(ativo)toast.error(e instanceof Error?e.message:"Não foi possível consultar o tutor no Supabase");}
-  finally{if(ativo)setCarregando(false)}})();return()=>{ativo=false};},[tutorIdParam,animalId,dentroDaBusca?.clinicaId]);
+  finally{if(ativo)setCarregando(false)}})();return()=>{ativo=false};},[tutorIdParam,animalId,dentroDaBusca?.clinicaId,escopoNovo]);
+  useLayoutEffect(() => {
+    const atual = memoriaRascunho.current;
+    if (!atual || carregando || escopoCarregado !== escopoNovo || atual.escopo !== escopoNovo) return;
+    // Os campos pertencem apenas ao formulário de novo animal, sem autorizações ou arquivos.
+    const dados = Object.fromEntries(Object.keys(FORM_VAZIO).map(chave => [chave, form[chave as keyof AnimalForm]])) as AnimalForm;
+    if (JSON.stringify(dados) === JSON.stringify(FORM_VAZIO)) atual.memoria.descartar();
+    else atual.memoria.guardar(dados);
+  }, [form, carregando, escopoCarregado, escopoNovo]);
 
   const racasInternacionais = RACAS_COMPLETAS[form.especie] || [SRD, "Outra raça / variedade", "Não informado"];
   const cadastroExotico = ehExotico(form.especie);
@@ -183,7 +224,7 @@ export function CadastroAnimal({ dentroDaBusca }: {
   }
 
   async function salvar() {
-    if(!tutor||!clinicaId)return toast.error("Tutor não identificado no Supabase.");
+    if(!tutor||!clinicaId||escopoCarregado!==escopoNovo)return toast.error("Tutor não identificado no Supabase.");
     if(!form.nome.trim()||!form.especie)return toast.error("Nome e espécie são obrigatórios.");
     if (form.nascimento && form.nascimento > new Date().toISOString().slice(0, 10)) return toast.error("A data de nascimento não pode estar no futuro.");
     if (form.chegadaTutor && form.nascimento && form.chegadaTutor < form.nascimento) return toast.error("A chegada ao tutor não pode ser anterior ao nascimento.");
@@ -205,6 +246,7 @@ export function CadastroAnimal({ dentroDaBusca }: {
     if (microchip && (animaisDoTutor || []).some((item: any) => item.id !== animalId && String(item.dados?.microchip || "").trim() === microchip)) return toast.error("Este microchip já está cadastrado para outro animal deste tutor.");
     const {data: idSalvo,error}=await (supabaseBanco as any).rpc("oricse_animal_salvar_tela",{p_clinica:clinicaId,p_tutor:tutor.id,p_animal:animalId||null,p_dados:form});
     if(error)return toast.error(error.message);
+    descartarRascunho();
     toast.success(editando?"Animal atualizado no Supabase.":"Animal cadastrado no ORICSE.");
     if (dentroDaBusca) dentroDaBusca.onSalvar(typeof idSalvo === "string" ? idSalvo : undefined);
     else navigate({to:"/tutores"});
@@ -226,7 +268,7 @@ export function CadastroAnimal({ dentroDaBusca }: {
         </div>
       </div>
 
-      {carregando ? <div className="mt-5 rounded-xl border p-5">Carregando tutor do Supabase…</div> : !tutor || (animalId && !animalExistente) ? <div className="mt-5 rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm">{animalId && !animalExistente ? "Animal não encontrado." : <>Tutor não encontrado. Volte à tela de tutores e use o botão <strong>Cadastrar animal</strong>.</>}</div> : (
+      {carregando || (escopoCarregado && escopoCarregado !== escopoNovo) ? <div className="mt-5 rounded-xl border p-5">Carregando tutor do Supabase…</div> : !tutor || (animalId && !animalExistente) ? <div className="mt-5 rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm">{animalId && !animalExistente ? "Animal não encontrado." : <>Tutor não encontrado. Volte à tela de tutores e use o botão <strong>Cadastrar animal</strong>.</>}</div> : (
         <div className="mt-5 space-y-5">
           <Bloco titulo="Identificação">
             <label className="sm:col-span-2 text-sm font-semibold">Nome do animal *<input autoFocus value={form.nome} onChange={(e) => set("nome", e.target.value)} className={campo}/></label>
@@ -278,7 +320,7 @@ export function CadastroAnimal({ dentroDaBusca }: {
 
           <section className="rounded-2xl border bg-white p-4 shadow-sm sm:p-5"><label className="text-sm font-semibold">Observações gerais<textarea rows={4} value={form.observacoes} onChange={(e) => set("observacoes", e.target.value)} className={`${campo} py-3`}/></label></section>
 
-          <div className="flex flex-wrap justify-end gap-2">{dentroDaBusca ? <button type="button" disabled={salvando} onClick={dentroDaBusca.onCancelar} className="rounded-xl border px-4 py-3 font-semibold disabled:opacity-60">Cancelar</button> : <Link to="/tutores" className="rounded-xl border px-4 py-3 font-semibold">Cancelar</Link>}<button type="button" onClick={salvar} disabled={salvando} className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"><Save size={17}/> {salvando ? "Salvando..." : editando ? "Salvar alterações" : "Salvar animal"}</button></div>
+          <div className="flex flex-wrap justify-end gap-2">{dentroDaBusca ? <button type="button" disabled={salvando} onClick={dentroDaBusca.onCancelar} className="rounded-xl border px-4 py-3 font-semibold disabled:opacity-60">Cancelar</button> : <Link to="/tutores" onClick={descartarRascunho} className="rounded-xl border px-4 py-3 font-semibold">Cancelar</Link>}<button type="button" onClick={salvar} disabled={salvando} className="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"><Save size={17}/> {salvando ? "Salvando..." : editando ? "Salvar alterações" : "Salvar animal"}</button></div>
         </div>
       )}
     </div>

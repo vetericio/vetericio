@@ -7,7 +7,8 @@ import { pendenciasVacinacao, textoVacinacao, type TipoDocumentoVacinacao } from
 import { usePermissoes } from "@/hooks/usePermissoes";
 import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
 import { AVISO_DEMO_DOCUMENTOS } from "@/lib/demo-alvorada";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { abrirRascunhoNavegacao, lerRascunhoDaOrigem } from "@/lib/rascunhos-navegacao";
 import { FileDown, FileText, Save, ShieldAlert, FileCheck2, Upload, Eye, EyeOff, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -71,8 +72,9 @@ function preencher(texto: string, dados: Contexto, identidade?: PadraoClinico["i
   };
   return preencherTextoDocumento(texto, valores);
 }
-export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaId: clinicaEsperada, modeloAvulso, identificacaoAvulsa }: {
-  animalId?: string; clinicaId?: string; modeloAvulso?: ModeloClinico; identificacaoAvulsa?: IdentificacaoAvulsa;
+type RascunhoTextoAvulso = { origem: string; conteudo: string };
+export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaId: clinicaEsperada, modeloAvulso, identificacaoAvulsa, rascunhoAvulsoUsuarioId }: {
+  animalId?: string; clinicaId?: string; modeloAvulso?: ModeloClinico; identificacaoAvulsa?: IdentificacaoAvulsa; rascunhoAvulsoUsuarioId?: string;
 } = {}) {
   const { adminGlobal, pode } = usePermissoes();
   const podeEmitirVacinas = adminGlobal || pode("consultorio.receituario");
@@ -100,9 +102,24 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
   const [exameConfirmado, setExameConfirmado] = useState(false);
   const [camposTermo,setCamposTermo] = useState<Record<string,string>>({});
   const [recusaAssinaturaTermo,setRecusaAssinaturaTermo] = useState(false);
+  const memoriaRascunho = useRef<{ memoria: NonNullable<ReturnType<typeof abrirRascunhoNavegacao<RascunhoTextoAvulso>>>; origem: string } | null>(null);
+  function descartarRascunho() {
+    memoriaRascunho.current?.memoria.descartar();
+    if (rascunhoAvulsoUsuarioId && dados?.clinicaId) abrirRascunhoNavegacao({
+      usuarioId: rascunhoAvulsoUsuarioId, clinicaId: dados.clinicaId, rota: "documentos-avulsos", entidade: "identificacao",
+    })?.descartar();
+    memoriaRascunho.current = null;
+  }
+  useLayoutEffect(() => {
+    const atual = memoriaRascunho.current;
+    if (!atual || carregando || !modeloAvulso || modeloAvulso.tipoTermo || modeloAvulso.vacinacao) return;
+    if (conteudo === textoInicial) atual.memoria.descartar();
+    else atual.memoria.guardar({ origem: atual.origem, conteudo });
+  }, [carregando, modeloAvulso, conteudo, textoInicial]);
 
   useEffect(() => {
     let ativo = true;
+    memoriaRascunho.current = null;
     (async () => {
       try {
         const params = new URLSearchParams(window.location.search);
@@ -145,13 +162,27 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
           setSelecionado(modeloAvulso.id); setPadrao(configuracao);
           setTextoInicial(texto); setConteudo(texto);
           setReferencia({ id: modeloAvulso.id, versao: modeloAvulso.versao });
+          // Apenas texto livre; não recuperar declarações de vacinação, decisões de termos ou assinatura.
+          if (rascunhoAvulsoUsuarioId && sessao.session?.user.id === rascunhoAvulsoUsuarioId && autor.id === rascunhoAvulsoUsuarioId
+              && !modeloAvulso.tipoTermo && !modeloAvulso.vacinacao) {
+            const memoria = abrirRascunhoNavegacao<RascunhoTextoAvulso>({
+              usuarioId: rascunhoAvulsoUsuarioId, clinicaId, rota: "documentos-avulsos", entidade: "conteudo",
+            });
+            if (memoria) {
+              const origem = JSON.stringify([modeloAvulso.id, modeloAvulso.versao, modeloAvulso.texto, texto,
+                contexto.animal, contexto.tutor, contexto.tutorId, autor.id]);
+              memoriaRascunho.current = { memoria, origem };
+              const anterior = lerRascunhoDaOrigem(memoria, origem);
+              if (anterior) setConteudo(anterior.conteudo);
+            }
+          }
         }
       } catch(e) {
         if (ativo) setErro(e instanceof Error ? e.message : "Não foi possível carregar os modelos.");
       } finally { if (ativo) setCarregando(false); }
     })();
     return () => { ativo = false; };
-  }, [animalEscolhido, clinicaEsperada, modeloAvulso, identificacaoAvulsa]);
+  }, [animalEscolhido, clinicaEsperada, modeloAvulso, identificacaoAvulsa, rascunhoAvulsoUsuarioId]);
 
   const modelosVisiveis = useMemo(() => modelos.filter(item => !item.vacinacao || podeEmitirVacinas), [modelos, podeEmitirVacinas]);
   const modelo = useMemo(() => modelosVisiveis.find((item) => item.id === selecionado), [modelosVisiveis,selecionado]);
@@ -284,6 +315,7 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
         },
       }});
       if (!resposta?.ok || !resposta.registroId) throw new Error("O armazenamento não confirmou o arquivo.");
+      descartarRascunho();
       toast.success("Rascunho arquivado na pasta de documentos da clínica.");
       pdf.save(filename);
     } catch(e) {
@@ -339,6 +371,7 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
         ...(termoDados ? { dadosTermo: termoDados } : {}),
       }});
       if (!resultado.registrado) throw new Error("A emissão não foi confirmada.");
+      descartarRascunho();
       setRegistro({id:resultado.documentoId,visivel:resultado.visivelTutor});
       setUploadPendente(null);
       toast.success("Documento registrado. Acesso do tutor continua bloqueado.");

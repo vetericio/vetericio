@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { criarMemoriaRascunhos } from "../src/lib/rascunhos-navegacao.ts";
+import { criarMemoriaRascunhos, lerRascunhoDaOrigem } from "../src/lib/rascunhos-navegacao.ts";
 const escopo = { usuarioId:"perfil-a", clinicaId:"clinica-a", rota:"registro-clinico", entidade:"paciente-a" };
 const fixture = { consulta:{ queixa:"exemplo ficticio" }, procedimento:{ tipo:"exemplo" }, etapa:3 };
 test("preserva imediatamente o rascunho ao sair e voltar à mesma página", () => {
@@ -57,4 +57,14 @@ test("rascunhos expiram e não crescem indefinidamente", () => {
   primeira.guardar(fixture);
   for (let n=0;n<24;n++) memoria.abrir({...escopo,entidade:String(n)}).guardar(fixture);
   assert.equal(primeira.ler(),null);
+});
+
+test("modelo ou registro de origem alterado não restaura texto anterior", () => {
+  const memoria = criarMemoriaRascunhos();
+  memoria.definirTitular(escopo.usuarioId);
+  const rascunho = memoria.abrir({...escopo, rota:"documentos-avulsos"});
+  rascunho.guardar({origem:"modelo-v1-paciente-a", conteudo:"texto ficticio"});
+  assert.equal(lerRascunhoDaOrigem(rascunho,"modelo-v1-paciente-a").conteudo,"texto ficticio");
+  assert.equal(lerRascunhoDaOrigem(rascunho,"modelo-v2-paciente-a"),null);
+  assert.equal(rascunho.ler(),null);
 });

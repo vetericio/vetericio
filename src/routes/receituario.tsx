@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
+import { usePermissoes } from "@/hooks/usePermissoes";
 import { useEffect, useState } from "react";
 import { ProtegidoPorSenha } from "@/components/ProtegidoPorSenha";
 import { Receituario } from "@/components/Receituario";
@@ -18,12 +19,16 @@ export const Route = createFileRoute("/receituario")({
 
 function PaginaReceituario() {
   const [temAnimal, setTemAnimal] = useState(false);
+  const { usuarioId, clinicaId, carregando, adminGlobal, pode } = usePermissoes();
+  const searchStr = useLocation({ select: l => l.searchStr });
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setTemAnimal(Boolean(params.get("animalId")) && !params.has("editarReceita"));
-  }, []);
+  }, [searchStr]);
 
+  if (carregando) return <main className="p-6" role="status">Verificando acesso…</main>;
+  if (!usuarioId || !(adminGlobal || pode("consultorio.receituario"))) return <main className="p-6" role="alert">Acesso ao receituário indisponível.</main>;
   return (
     <ProtegidoPorSenha area="receituario" titulo="Receituário protegido">
       {temAnimal && (
@@ -32,7 +37,7 @@ function PaginaReceituario() {
           Criar pedido, termo ou documento com modelo da clínica
         </a>
       )}
-      <Receituario />
+      <Receituario key={JSON.stringify([usuarioId,clinicaId,searchStr])} />
     </ProtegidoPorSenha>
   );
 }
