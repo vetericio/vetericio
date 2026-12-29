@@ -32,10 +32,8 @@ async function consulta(id:string,codigo:string,manifesto:boolean){
     if(curto){
       // Limites por documento, compartilhados entre todos os servidores.
       // Falha de infraestrutura não libera tentativas ilimitadas.
-      for(const limite of [{escopo:"icp-verificacao-curta-10min",n:12,janela:600},{escopo:"icp-verificacao-curta-dia",n:100,janela:86400}]){
-        const r=await supabaseAdmin.rpc("oricse_rate_limit_allow",{p_escopo:limite.escopo,p_chave:id,p_limite:limite.n,p_janela_segundos:limite.janela});
-        if(r.error||r.data!==true)return falha(429);
-      }
+      const r=await supabaseAdmin.rpc("oricse_icp_rate_limit_allow",{p_document_id:id});
+      if(r.error||r.data!==true)return falha(429);
       v2=await import("@/lib/icp-brasil-verificacao-v2.server");
     }
     const acesso=await autorizarConsultaA1(data,id,codigo,Date.now(),v2?.conferirCodigoCurtoA1);

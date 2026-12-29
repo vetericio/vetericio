@@ -10,7 +10,7 @@ test("Rota real com serviços simulados: ITI, código antigo, limite e falha fec
  const registros=new Map(),arquivos=new Map(),limites=new Map();let falharRpc=false,leituras=0;
  const fake={supabaseAdmin:{
    from:()=>{let id;const q={select:()=>q,eq:(k,v)=>{if(k==="id")id=v;return q},maybeSingle:async()=>({data:registros.get(id)||null,error:null})};return q},
-   rpc:async(nome,p)=>{assert.equal(nome,"oricse_rate_limit_allow");if(falharRpc)return {data:null,error:{message:"fixture"}};const k=p.p_escopo+"|"+p.p_chave,n=(limites.get(k)||0)+1;limites.set(k,n);return {data:n<=p.p_limite,error:null};}
+   rpc:async(nome,p)=>{assert.equal(nome,"oricse_icp_rate_limit_allow");if(falharRpc)return {data:null,error:{message:"fixture"}};const k=p.p_document_id,n=(limites.get(k)||0)+1;limites.set(k,n);return {data:n<=12,error:null};}
  },driveAccessToken:async()=>"fixture",driveFetch:async(_,url)=>{leituras++;return new Response(arquivos.get(url.split("/").at(-1).split("?")[0]));}};
  globalThis.__fixtureIcpCurto=fake;
  try{

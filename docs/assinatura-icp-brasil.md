@@ -71,10 +71,9 @@ Para ativar, é necessário provisionar com segurança
 `ORICSE_A1_VERIFICATION_KEY_V2` (32 bytes aleatórios, codificados em base64,
 fora do código, logs e histórico) e definir
 `ORICSE_A1_VERIFICATION_SHORT_ENABLED=true`, somente após confirmar a função
-RPC de limitação disponível e testar a emissão e o acesso de uma fixture em
+RPC dedicada oricse_icp_rate_limit_allow disponível e testar a emissão e o acesso de uma fixture em
 homologação. Não alterar a chave enquanto existir qualquer cópia V2 que
-precise ser aberta. O segredo deve ter recuperação segura sob controle do
-operador e jamais ser impresso ou enviado em mensagens. Desabilitar a flag
+precise ser aberta. O segredo fica no ambiente production do GitHub Secrets, como fonte de recuperação, e no Worker Cloudflare; jamais imprimir, enviar em mensagens ou substituir durante a existência de cópias V2. A variável não secreta ORICSE_A1_VERIFICATION_SHORT_ENABLED do ambiente production controla novas emissões. Desabilitar a flag
 interrompe apenas novas emissões V2; manter a chave e os leitores V2 para
 preservar os documentos existentes. Não voltar para uma versão anterior sem
 suporte ao leitor V2 enquanto houver cópias vigentes. Não alterar o piloto,
