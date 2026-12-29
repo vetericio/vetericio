@@ -1,3 +1,5 @@
+import { limparRascunhosNavegacao } from "@/lib/rascunhos-navegacao";
+
 export type PerfilAdminClinica = "internacao" | "consultorio" | "recepcao" | "caixa";
 
 export type ContextoAdminClinica = {
@@ -22,5 +24,6 @@ export function salvarContextoAdminClinica(contexto: ContextoAdminClinica) {
 }
 
 export function limparContextoAdminClinica() {
+  limparRascunhosNavegacao();
   contextoAtual = null;
 }

@@ -8,7 +8,8 @@ import type { ReceitaEditavel } from "@/lib/receita-edicao";
 import { clinicaComQrReceita, RECEITA_CONSULTA_BASE, gerarSegredoReceita, hashReceita } from "@/lib/receita-consulta";
 import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
 import { AVISO_DEMO_DOCUMENTOS } from "@/lib/demo-alvorada";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { abrirRascunhoNavegacao, lerRascunhoDaOrigem } from "@/lib/rascunhos-navegacao";
 import { ChevronDown, Download, FileDown, Plus, Printer, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase, supabaseBanco } from "@/integrations/supabase/client";
@@ -69,6 +70,15 @@ const novoItem = (): ItemReceituario => ({
   dias: "",
   observacao: "",
 });
+
+// Somente os campos editáveis de uma receita comum nova vinculada ao paciente.
+type RascunhoReceita = {
+  origem: string;
+  campos: { telefoneTutor: string; cpfTutor: string; enderecoTutor: string; idade: string;
+    especie: EspecieReceituario; outraEspecie: string; raca: string; sexo: string; peso: string;
+    pelagem: string; castrado: string; microchip: string; data: string;
+    itens: ItemReceituario[]; observacoes: string };
+};
 
 const POSICOES_PADRAO: Record<TipoSelo, PosicaoSeloReceituario> = {
   assinatura: { x: 0.06, y: 0.2, largura: 0.32 },
@@ -173,9 +183,26 @@ export function Receituario({
   const [originalEdicao, setOriginalEdicao] = useState<{ nome: string; bytes: Uint8Array<ArrayBuffer> } | null>(null);
   const [viOriginal, setViOriginal] = useState(false);
   const [mostrarOriginal, setMostrarOriginal] = useState(true);
+  const memoriaRascunho = useRef<{ memoria: NonNullable<ReturnType<typeof abrirRascunhoNavegacao<RascunhoReceita>>>; origem: string; inicial: string } | null>(null);
+  function descartarRascunho() {
+    memoriaRascunho.current?.memoria.descartar();
+    memoriaRascunho.current = null;
+  }
+  useLayoutEffect(() => {
+    const atual = memoriaRascunho.current;
+    if (!atual || carregandoDados || edicaoId || edicao || !vinculo) return;
+    if (tipoReceita !== "normal") { atual.memoria.descartar(); return; }
+    const campos = { telefoneTutor, cpfTutor, enderecoTutor, idade, especie, outraEspecie, raca, sexo, peso,
+      pelagem, castrado, microchip, data, itens, observacoes };
+    const comparacao = JSON.stringify({ ...campos, itens: campos.itens.map(({id, ...item}) => item) });
+    if (comparacao === atual.inicial) atual.memoria.descartar();
+    else atual.memoria.guardar({ origem: atual.origem, campos });
+  }, [carregandoDados, edicaoId, edicao, vinculo, tipoReceita, telefoneTutor, cpfTutor, enderecoTutor,
+    idade, especie, outraEspecie, raca, sexo, peso, pelagem, castrado, microchip, data, itens, observacoes]);
 
   useEffect(() => {
     let ativo = true;
+    memoriaRascunho.current = null;
     async function preencher() {
       const params = new URLSearchParams(window.location.search);
       const editar = params.get("editarReceita") || "";
@@ -236,10 +263,12 @@ export function Receituario({
         } else {
           setMensagemDados("Endereço cadastrado da clínica carregado.");
         }
+        let textoModeloOrigem = "";
         if (dados.clinicaId) {
           const padrao = await obterModeloDocumentoEmissao({ data: {
             accessToken: sessao.session.access_token, clinicaId: dados.clinicaId, tipo: "receita",
           } });
+          textoModeloOrigem = padrao.modelo.texto || "";
           if (ativo) {
             setPadraoReceita(padrao);
             setEndereco(contatosParaDocumento(padrao.identidade).endereco);
@@ -275,7 +304,41 @@ export function Receituario({
           }
         }
         const perfil = await consultaPerfil;
-        if (ativo) setPerfilEmissor(perfil);
+        if (ativo) {
+          setPerfilEmissor(perfil);
+          // A ficha e o padrão atuais precisam ter sido carregados antes de recuperar a prescrição.
+          if (!embutido && !editar && dados.animal?.id && dados.tutor?.id && dados.clinicaId
+              && animalId === dados.animal.id && (!tutorId || tutorId === dados.tutor.id)) {
+            const memoria = abrirRascunhoNavegacao<RascunhoReceita>({
+              usuarioId: sessao.session.user.id, clinicaId: dados.clinicaId, rota: "receituario",
+              entidade: JSON.stringify([dados.animal.id, dados.tutor.id]),
+            });
+            if (memoria) {
+              const a = dados.animal, t = dados.tutor;
+              const especieSalva = String(a.especie || "").toLocaleLowerCase("pt-BR");
+              const especieInicial: EspecieReceituario = /gat|fel/.test(especieSalva) ? "Felina" : /cão|cao|cach|can/.test(especieSalva) || !especieSalva ? "Canina" : "Outro";
+              const {id: _id, ...itemVazio} = novoItem();
+              const inicial = JSON.stringify({ telefoneTutor: t.telefone || "", cpfTutor: t.cpf || "", enderecoTutor: t.endereco || "",
+                idade: idadePacienteReceituario(a.nascimento || "", a.idade || "", hojeNoBrasil()), especie: especieInicial,
+                outraEspecie: especieInicial === "Outro" ? a.especie : "", raca: a.raca || "", sexo: a.sexo || "",
+                peso: a.peso ? a.peso.replace(".", ",") : "", pelagem: a.pelagem || "", castrado: a.castrado || "Não informado",
+                microchip: a.microchip || "", data: new Date().toLocaleDateString("pt-BR"), itens: [itemVazio], observacoes: "" });
+              const origem = JSON.stringify([dados.animal, dados.tutor, hojeNoBrasil(), textoModeloOrigem]);
+              memoriaRascunho.current = { memoria, origem, inicial };
+              const anterior = lerRascunhoDaOrigem(memoria, origem);
+              if (anterior) {
+                const f = anterior.campos;
+                setTelefoneTutor(f.telefoneTutor); setCpfTutor(f.cpfTutor); setEnderecoTutor(f.enderecoTutor);
+                setIdade(f.idade); setEspecie(f.especie); setOutraEspecie(f.outraEspecie); setRaca(f.raca); setSexo(f.sexo);
+                setPeso(f.peso); setPelagem(f.pelagem); setCastrado(f.castrado); setMicrochip(f.microchip);
+                setData(f.data); setItens(f.itens); setObservacoes(f.observacoes);
+                // Nenhuma decisão de envio ao tutor, aprovação ou assinatura é restaurada.
+                setEnviarPortal(false); setMotivoOcultacao(""); setMotivoOutro("");
+                setMensagemDados("Rascunho recuperado. Revise a prescrição e selecione novamente se será enviada ao Portal do Tutor.");
+              }
+            }
+          }
+        }
       } catch (error) {
         if (ativo) {
           const mensagem = error instanceof Error ? error.message : "Não foi possível preencher os dados do atendimento.";
@@ -502,6 +565,7 @@ export function Receituario({
           await registrarReceita(receita, token);
         }
         receita.salva = true;
+        descartarRascunho();
         onSalva?.();
         toast.success(edicao
           ? edicao.qrNovo ? "Receita atualizada com QR no mesmo registro."
@@ -537,6 +601,7 @@ export function Receituario({
     const base64=await new Promise<string>((resolve,reject)=>{const leitor=new FileReader();leitor.onload=()=>resolve(String(leitor.result||""));leitor.onerror=()=>reject(Error("Não foi possível ler o PDF assinado."));leitor.readAsDataURL(new Blob([Uint8Array.from(pdf.bytes)],{type:"application/pdf"}));});
     await registrarReceita({...fluxo.receita,nome:pdf.nome},sessao.session.access_token,base64);
     confirmadaDireta.current=fluxo.receita.registro.id;
+    descartarRascunho();
     toast.success("PDF assinado registrado no prontuário.");
     window.setTimeout(()=>{setAssinaturaDireta(atual=>atual===fluxo?null:atual);onSalva?.();},300);
   }

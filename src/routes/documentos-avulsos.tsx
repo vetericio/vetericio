@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, FileText, Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { abrirRascunhoNavegacao } from "@/lib/rascunhos-navegacao";
 import { carregarModelosClinicos, ModelosClinicosAtendimento, type IdentificacaoAvulsa, type ModeloClinico } from "@/components/ModelosClinicosAtendimento";
 import { usePermissoes } from "@/hooks/usePermissoes";
 import { supabase, supabaseBanco } from "@/integrations/supabase/client";
@@ -9,16 +10,28 @@ export const Route = createFileRoute("/documentos-avulsos")({ component: Documen
 
 type Paciente = { id: string; nome: string; especie: string | null; tutor_id: string; tutor: string };
 
-function DocumentosAvulsos() {
-  const { clinicaId, carregando, adminGlobal, pode } = usePermissoes();
-  if (carregando) return <main className="p-6" role="status">Verificando acesso…</main>;
-  if (!(adminGlobal || pode("consultorio.receituario")) || !clinicaId) {
-    return <main className="p-6" role="alert">Você precisa estar em uma clínica com permissão para emitir documentos.</main>;
-  }
-  return <Emissao key={clinicaId} clinicaId={clinicaId} />;
+type RascunhoIdentificacao = {
+  modeloId: string; versao: number; modo: "cadastro" | "manual";
+  campos: Record<string,string>;
+  paciente?: { id: string; tutorId: string };
+};
+function memoriaIdentificacao(usuarioId: string, clinicaId: string) {
+  return abrirRascunhoNavegacao<RascunhoIdentificacao>({usuarioId, clinicaId, rota: "documentos-avulsos", entidade: "identificacao"});
+}
+function descartarConteudo(usuarioId: string, clinicaId: string) {
+  abrirRascunhoNavegacao({usuarioId, clinicaId, rota: "documentos-avulsos", entidade: "conteudo"})?.descartar();
 }
 
-function Emissao({ clinicaId }: { clinicaId: string }) {
+function DocumentosAvulsos() {
+  const { usuarioId, clinicaId, carregando, adminGlobal, pode } = usePermissoes();
+  if (carregando) return <main className="p-6" role="status">Verificando acesso…</main>;
+  if (!(adminGlobal || pode("consultorio.receituario")) || !clinicaId || !usuarioId) {
+    return <main className="p-6" role="alert">Você precisa estar em uma clínica com permissão para emitir documentos.</main>;
+  }
+  return <Emissao key={JSON.stringify([usuarioId,clinicaId])} usuarioId={usuarioId} clinicaId={clinicaId} />;
+}
+
+function Emissao({ usuarioId, clinicaId }: { usuarioId: string; clinicaId: string }) {
   const [modelos, setModelos] = useState<ModeloClinico[] | null>(null);
   const [erro, setErro] = useState(false);
   const [tentativa, setTentativa] = useState(0);
@@ -28,16 +41,22 @@ function Emissao({ clinicaId }: { clinicaId: string }) {
     async function carregar() {
       try {
         const { data } = await supabase.auth.getSession();
-        if (!data.session?.access_token) throw new Error("Sessão expirada.");
+        if (!data.session?.access_token || data.session.user.id !== usuarioId) throw new Error("Sessão expirada.");
         const lista = await carregarModelosClinicos(clinicaId, data.session.access_token);
-        if (ativo) setModelos(lista);
+        if (ativo) {
+          setModelos(lista);
+          const memoria = memoriaIdentificacao(usuarioId, clinicaId);
+          const anterior = memoria?.ler();
+          if (anterior && lista.some(m => m.id === anterior.modeloId && m.versao === anterior.versao)) setModeloId(anterior.modeloId);
+          else if (anterior) { memoria?.descartar(); descartarConteudo(usuarioId, clinicaId); }
+        }
       } catch {
         if (ativo) setErro(true);
       }
     }
     void carregar();
     return () => { ativo = false; };
-  }, [clinicaId, tentativa]);
+  }, [usuarioId, clinicaId, tentativa]);
   const modelo = modelos?.find(m => m.id === modeloId);
   return <main className="mx-auto min-h-screen w-full max-w-4xl space-y-5 px-4 pb-28 pt-6 sm:px-6">
     <header className="flex items-start gap-3">
@@ -50,6 +69,8 @@ function Emissao({ clinicaId }: { clinicaId: string }) {
       <select id="modelo-avulso" disabled={!modelos} value={modeloId}
         onChange={e => {
           if (modeloId && !window.confirm("Trocar de documento? Os campos não salvos serão descartados.")) return;
+          memoriaIdentificacao(usuarioId,clinicaId)?.descartar();
+          descartarConteudo(usuarioId,clinicaId);
           setModeloId(e.target.value);
         }}
         className="min-h-11 w-full rounded-lg border bg-background px-3 text-sm">
@@ -59,19 +80,50 @@ function Emissao({ clinicaId }: { clinicaId: string }) {
       {erro ? <p role="alert" className="text-sm">Não foi possível carregar os documentos. <button type="button" className="font-semibold underline" onClick={() => { setErro(false); setTentativa(n => n + 1); }}>Tentar novamente</button></p>
         : !modelos && <p role="status" className="text-sm text-muted-foreground">Carregando documentos…</p>}
     </section>
-    {modelo && <SelecionarPaciente key={modelo.id} clinicaId={clinicaId} modelo={modelo}/>}
+    {modelo && <SelecionarPaciente key={JSON.stringify([modelo.id,modelo.versao])} usuarioId={usuarioId} clinicaId={clinicaId} modelo={modelo}/>}
   </main>;
 }
 
-function SelecionarPaciente({ clinicaId, modelo }: { clinicaId: string; modelo: ModeloClinico }) {
+function SelecionarPaciente({ usuarioId, clinicaId, modelo }: { usuarioId: string; clinicaId: string; modelo: ModeloClinico }) {
+  const memoria = useRef(memoriaIdentificacao(usuarioId,clinicaId));
+  const anterior = useRef(memoria.current?.ler());
+  const recuperado = anterior.current?.modeloId === modelo.id && anterior.current?.versao === modelo.versao ? anterior.current : null;
   const [busca, setBusca] = useState("");
   const [animal, setAnimal] = useState<Paciente | null>(null);
-  const [modo, setModo] = useState<"cadastro" | "manual">("cadastro");
+  const [restaurandoPaciente, setRestaurandoPaciente] = useState(Boolean(recuperado?.modo === "cadastro" && recuperado.paciente));
+  const [falhaRecuperacao, setFalhaRecuperacao] = useState(false);
+  const [modo, setModo] = useState<"cadastro" | "manual">(recuperado?.modo ?? "cadastro");
   const [manual, setManual] = useState<IdentificacaoAvulsa | null>(null);
-  const [rascunho, setRascunho] = useState<Record<string, string>>({});
+  const [rascunho, setRascunho] = useState<Record<string, string>>(recuperado?.campos ?? {});
   const [lista, setLista] = useState<Paciente[]>([]);
   const [estado, setEstado] = useState<"aguardando" | "carregando" | "ok" | "erro">("aguardando");
   const [tentativa, setTentativa] = useState(0);
+  useLayoutEffect(() => {
+    if (restaurandoPaciente) return;
+    memoria.current?.guardar({ modeloId: modelo.id, versao: modelo.versao, modo, campos: modo === "manual" ? rascunho : {},
+      ...(modo === "cadastro" && animal ? { paciente: { id: animal.id, tutorId: animal.tutor_id } } : {}) });
+  }, [modelo.id, modelo.versao, modo, rascunho, animal, restaurandoPaciente]);
+  useEffect(() => {
+    const escolhido = recuperado?.modo === "cadastro" ? recuperado.paciente : undefined;
+    if (!escolhido) return;
+    const controle = new AbortController();
+    void (async () => {
+      try {
+        // Consultar os registros atuais e confirmar o vínculo. Nunca confie em nomes armazenados.
+        const a = await supabaseBanco.from("oricse_animais").select("id,nome,especie,tutor_id")
+          .eq("clinica_id",clinicaId).eq("id",escolhido.id).eq("tutor_id",escolhido.tutorId).abortSignal(controle.signal).maybeSingle();
+        if (a.error || !a.data || a.data.id !== escolhido.id || a.data.tutor_id !== escolhido.tutorId) throw Error("Paciente indisponível.");
+        const t = await supabaseBanco.from("tutores").select("id,nome").eq("clinica_id",clinicaId)
+          .eq("id",escolhido.tutorId).abortSignal(controle.signal).maybeSingle();
+        if (t.error || !t.data || t.data.id !== escolhido.tutorId) throw Error("Tutor indisponível.");
+        if (controle.signal.aborted || !memoria.current?.valido()) return;
+        setAnimal({...a.data, tutor_id: t.data.id, tutor: t.data.nome});
+      } catch {
+        if (!controle.signal.aborted) { descartarConteudo(usuarioId,clinicaId); setFalhaRecuperacao(true); }
+      } finally { if (!controle.signal.aborted) setRestaurandoPaciente(false); }
+    })();
+    return () => controle.abort();
+  }, [usuarioId, clinicaId, recuperado]);
 
   useEffect(() => {
     const termo = busca.trim().replace(/[%_\\]/g, "");
@@ -104,23 +156,26 @@ function SelecionarPaciente({ clinicaId, modelo }: { clinicaId: string; modelo: 
     return () => {window.clearTimeout(timer);controle.abort();};
   }, [animal, busca, clinicaId, tentativa, modo]);
 
+  if (restaurandoPaciente) return <p role="status" className="rounded-xl border bg-card p-4 text-sm">Conferindo o paciente do rascunho…</p>;
   return <>
+    {falhaRecuperacao && <p role="alert" className="rounded-xl border bg-card p-4 text-sm">Não foi possível recuperar o paciente. Busque novamente antes de continuar.</p>}
     {animal || manual ? <>
       <button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-lg border bg-card px-3 text-sm font-medium"
         onClick={() => {
           if (window.confirm("Voltar aos dados do paciente? Os campos não salvos do documento serão descartados.")) {
+            descartarConteudo(usuarioId,clinicaId);
             setAnimal(null); setManual(null);
           }
         }}>
         <ArrowLeft size={16} /> {animal ? "Trocar paciente" : "Voltar aos dados do paciente"}
       </button>
-      <ModelosClinicosAtendimento animalId={animal?.id} clinicaId={clinicaId} modeloAvulso={modelo} identificacaoAvulsa={manual ?? undefined}/>
+      <ModelosClinicosAtendimento animalId={animal?.id} clinicaId={clinicaId} modeloAvulso={modelo} identificacaoAvulsa={manual ?? undefined} rascunhoAvulsoUsuarioId={usuarioId}/>
     </> : <section className="space-y-3 rounded-xl border bg-card p-4">
       <h2 className="text-sm font-semibold">2. Identifique o paciente</h2>
       <div role="group" aria-label="Como preencher os dados do paciente" className="flex flex-wrap gap-2">
         {([["cadastro", "Buscar paciente cadastrado"], ["manual", "Preencher na hora"]] as const).map(([valor, rotulo]) =>
           <button type="button" key={valor} aria-pressed={modo === valor}
-            onClick={() => setModo(valor)}
+            onClick={() => { if (modo !== valor) { descartarConteudo(usuarioId,clinicaId); setModo(valor); } }}
             className="min-h-11 rounded-lg border px-3 text-sm font-medium aria-pressed:border-primary aria-pressed:bg-primary/10 aria-pressed:text-primary">{rotulo}</button>)}
       </div>
       {modo === "manual" ? <FormularioAvulso modelo={modelo} rascunho={rascunho} atualizarRascunho={setRascunho} onContinuar={setManual}/> : <>
@@ -135,7 +190,7 @@ function SelecionarPaciente({ clinicaId, modelo }: { clinicaId: string; modelo: 
       {estado === "erro" && <div role="alert" className="text-sm">Não foi possível buscar os animais. <button type="button" className="font-semibold underline" onClick={() => setTentativa(n => n + 1)}>Tentar novamente</button></div>}
       {estado === "ok" && !lista.length && <p role="status" className="text-sm text-muted-foreground">Nenhum animal com tutor cadastrado foi encontrado.</p>}
       {lista.length > 0 && <ul className="grid gap-2 sm:grid-cols-2">
-        {lista.map(p => <li key={p.id}><button type="button" onClick={() => setAnimal(p)}
+        {lista.map(p => <li key={p.id}><button type="button" onClick={() => {setFalhaRecuperacao(false);setAnimal(p);}}
           className="block min-h-12 w-full break-words rounded-lg border bg-background p-3 text-left hover:border-primary">
           <span className="block text-sm font-semibold">{p.nome}</span>
           <span className="block text-xs text-muted-foreground">{p.especie ? p.especie + " · " : ""}Tutor: {p.tutor}</span>

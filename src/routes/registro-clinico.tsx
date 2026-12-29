@@ -4,7 +4,8 @@ import { usePermissoes } from "@/hooks/usePermissoes";
 import { descarregarOricseStorage, oricseStorage } from "@/lib/oricse-storage";
 import { createFileRoute, Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, BedDouble, Check, ChevronDown, ChevronUp, ClipboardPlus, FileText, FlaskConical, PawPrint, Plus, Save, Scissors, ShoppingCart, Stethoscope, Trash2, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { abrirRascunhoNavegacao } from "@/lib/rascunhos-navegacao";
 import { toast } from "sonner";
 import { codigoPublicoTutor } from "@/lib/codigo-tutor";
 import { obterAutorClinico } from "@/lib/perfil-clinico";
@@ -137,28 +138,45 @@ function resumoMedicacoes(lista: Medicacao[]) {
 
 function formConsultaVazio():ConsultaForm { return { acessoRua:"", contatoAnimais:"", ambiente:"", moradia:"", ventilacao:"", apetite:"", exposicoes:[], vacinacao:"", vermifugacao:"", dieta:"", doencasPrevias:"", medicamentosRecentes:"", alergias:"", queixa:"", sistemas:Object.fromEntries(Object.keys(SISTEMAS).map(s=>[s,{sinais:[],observacoes:""}])), oftalmo:oftalmoVazio(), peso:"", temperatura:"", fc:"", fr:"", pas:"", glicemia:"", mucosas:"", hidratacao:"", dor:"", exameGeral:"", suspeitas:"", examesSolicitados:"", medicacoes:"", medicacoesDetalhadas:[], conduta:"", retorno:"", retornoEm:"" }; }
 
+type RascunhoRegistro = {
+  consulta: ConsultaForm;
+  procedimento: ProcedimentoForm;
+  modo: "" | "consulta" | "procedimento";
+  etapa: number;
+  data: string;
+  aberto: string | null;
+  acompanharPosCirurgico: boolean;
+  altaPosCirurgico: string;
+};
+
 function RegistroClinico() {
+  const { usuarioId, clinicaId, carregando, adminGlobal, pode } = usePermissoes();
   const busca = useLocation({ select: (location) => location.searchStr });
   const params = new URLSearchParams(busca);
   const animalId = params.get("animalId") || "";
   const agendamentoId = params.get("agendamentoId") || "";
   const tipo = params.get("tipo");
-  return <RegistroClinicoPaciente key={JSON.stringify([animalId, agendamentoId, tipo])}
-    animalId={animalId} agendamentoId={agendamentoId} tipo={tipo} />;
+  if (carregando) return <main className="p-6" role="status">Verificando acesso…</main>;
+  if (!usuarioId || !(adminGlobal || pode("consultorio.atendimentos"))) return <main className="p-6" role="alert">Acesso ao atendimento indisponível.</main>;
+  return <RegistroClinicoPaciente key={JSON.stringify([usuarioId, clinicaId, animalId, agendamentoId, tipo])}
+    usuarioId={usuarioId} animalId={animalId} agendamentoId={agendamentoId} tipo={tipo} />;
 }
 
-function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
-  animalId: string; agendamentoId: string; tipo: string | null;
+function RegistroClinicoPaciente({ usuarioId, animalId, agendamentoId, tipo }: {
+  usuarioId: string; animalId: string; agendamentoId: string; tipo: string | null;
 }) {
   const {pode,adminGlobal}=usePermissoes();
   const navigate=useNavigate();
   const registroId=useRef("");
   const emEnvio=useRef(false);
+  const concluido=useRef(false);
+  const memoriaRascunho=useRef<ReturnType<typeof abrirRascunhoNavegacao<RascunhoRegistro>>>(null);
   const [salvandoConsulta,setSalvandoConsulta]=useState(false);
   const [animal,setAnimal]=useState<Animal|null>(null);
   const [tutor,setTutor]=useState<Tutor|null>(null);
   const [carregandoAnimal,setCarregandoAnimal]=useState(true);
   const [erroAnimal,setErroAnimal]=useState("");
+  const [erroAutor,setErroAutor]=useState("");
   const [clinicaAnimalId,setClinicaAnimalId]=useState("");
   const [modo,setModo]=useState<""|"consulta"|"procedimento">(()=>tipo==="consulta"||tipo==="procedimento"?tipo:"");
   const [etapa,setEtapa]=useState(1);
@@ -210,30 +228,60 @@ function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
   useEffect(() => {
     let ativo = true;
     void obterAutorClinico().then(perfil => {
-      if (ativo) setResponsavel({ id: perfil.id, nome: perfil.identificacao, crmv: perfil.crmv });
-    }).catch(error => console.error("Não foi possível identificar o responsável pelo atendimento:", error));
+      if (ativo) {
+        if (perfil.id !== usuarioId) setErroAutor("A sessão mudou. Reabra a ficha.");
+        else setResponsavel({ id: perfil.id, nome: perfil.identificacao, crmv: perfil.crmv });
+      }
+    }).catch(error => { if (ativo) setErroAutor("Não foi possível identificar o responsável pelo atendimento. Reabra a ficha."); console.error("Não foi possível identificar o responsável pelo atendimento:", error); });
     return () => { ativo = false; };
   }, []);
   useEffect(() => {
-    if (!animal || animal.id !== animalId || rascunhoCarregado) return;
+    if (!animal || animal.id !== animalId || !clinicaAnimalId || !responsavel.id || rascunhoCarregado) return;
+    if (responsavel.id !== usuarioId) return;
+    const memoria = abrirRascunhoNavegacao<RascunhoRegistro>({
+      usuarioId, clinicaId: clinicaAnimalId, rota: "registro-clinico",
+      entidade: JSON.stringify([animalId, agendamentoId, tipo]),
+    });
+    memoriaRascunho.current = memoria;
     const inicial = { ...formConsultaVazio(), peso: animal.peso || "" };
     try {
+      const sessao = memoria?.ler();
+      // A leitura do rascunho legado permanece como antes, restrita ao animal
+      // autorizado pela API. Os campos novos nunca são sincronizados com a clínica.
       const salvo = oricseStorage.getItem(chaveRascunho);
-      if (!salvo) setConsulta(inicial);
-      else {
-        const bruto = JSON.parse(salvo);
-        setConsulta({ ...inicial, ...bruto, peso: bruto.peso || inicial.peso,
-          oftalmo: { ...oftalmoVazio(), ...(bruto.oftalmo || {}) } });
+      const bruto = sessao?.consulta ?? (salvo ? JSON.parse(salvo) : null);
+      setConsulta(bruto ? { ...inicial, ...bruto, peso: bruto.peso ?? inicial.peso,
+        oftalmo: { ...oftalmoVazio(), ...(bruto.oftalmo || {}) } } : inicial);
+      if (sessao) {
+        setProcedimento(sessao.procedimento);
+        setModo(sessao.modo);
+        // A comanda é recalculada a partir do catálogo atual, não restauramos
+        // valores, aprovações ou itens financeiros. Voltar à revisão clínica.
+        setEtapa(Math.max(1, Math.min(7, sessao.etapa)));
+        setData(sessao.data);
+        setAberto(sessao.aberto);
+        setAcompanharPosCirurgico(sessao.acompanharPosCirurgico);
+        setAltaPosCirurgico(sessao.altaPosCirurgico);
       }
     } catch {
       setConsulta(inicial);
-      return;
+    } finally {
+      setRascunhoCarregado(true);
     }
-    setRascunhoCarregado(true);
-  }, [animal, animalId, chaveRascunho, rascunhoCarregado]);
+  }, [animal, animalId, agendamentoId, tipo, clinicaAnimalId, usuarioId, responsavel.id, chaveRascunho, rascunhoCarregado]);
+  // A edição mais recente é atualizada em memória no commit do React, sem
+  // aguardar o timer legado de 250 ms que pode ser cancelado pela navegação.
+  useLayoutEffect(() => {
+    if (!rascunhoCarregado || concluido.current || !modo) return;
+    memoriaRascunho.current?.guardar({ consulta, procedimento, modo, etapa, data,
+      aberto, acompanharPosCirurgico, altaPosCirurgico });
+  }, [rascunhoCarregado, consulta, procedimento, modo, etapa, data, aberto, acompanharPosCirurgico, altaPosCirurgico]);
   useEffect(() => {
-    if (!animalId || !rascunhoCarregado || modo !== "consulta") return;
-    const t = window.setTimeout(() => oricseStorage.setItem(chaveRascunho, JSON.stringify(consulta)), 250);
+    if (!animalId || !rascunhoCarregado || modo !== "consulta" || concluido.current) return;
+    const t = window.setTimeout(() => {
+      if (!concluido.current && memoriaRascunho.current?.valido())
+        oricseStorage.setItem(chaveRascunho, JSON.stringify(consulta));
+    }, 250);
     return () => window.clearTimeout(t);
   }, [consulta, modo, animalId, chaveRascunho, rascunhoCarregado]);
   useEffect(() => {
@@ -376,8 +424,8 @@ function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
   }, [naComanda, consulta.examesSolicitados, catalogo, servicoAgenda, servicoAgendadoNoCatalogo, situacaoServicoAgenda]);
 
 
-  if(carregandoAnimal)return <main className="mx-auto max-w-4xl px-4 py-8"><div className="mt-5 rounded-2xl border p-6">Carregando animal…</div></main>;
-  if(!animal)return <main className="mx-auto max-w-4xl px-4 py-8"><Link to="/animais" className="text-sm text-muted-foreground">← Voltar</Link><div className="mt-5 rounded-2xl border p-6">{erroAnimal||"Animal não encontrado."}</div></main>;
+  if(carregandoAnimal || (animal && !rascunhoCarregado && !erroAutor))return <main className="mx-auto max-w-4xl px-4 py-8"><div className="mt-5 rounded-2xl border p-6">Carregando animal…</div></main>;
+  if(!animal || !rascunhoCarregado)return <main className="mx-auto max-w-4xl px-4 py-8"><Link to="/animais" className="text-sm text-muted-foreground">← Voltar</Link><div className="mt-5 rounded-2xl border p-6">{erroAutor||erroAnimal||"Animal não encontrado."}</div></main>;
 
   const toggleExposicao=(nome:string)=>setConsulta(f=>({...f,exposicoes:f.exposicoes.includes(nome)?f.exposicoes.filter(x=>x!==nome):[...f.exposicoes,nome]}));
   const toggleSinal=(sistema:string,sinal:string)=>setConsulta(f=>({...f,sistemas:{...f.sistemas,[sistema]:{...f.sistemas[sistema],sinais:f.sistemas[sistema].sinais.includes(sinal)?f.sistemas[sistema].sinais.filter(x=>x!==sinal):[...f.sistemas[sistema].sinais,sinal]}}}));
@@ -563,6 +611,8 @@ function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
           toast.warning("Consulta salva, mas a Central de Relacionamento não confirmou o retorno. Registre-o manualmente na aba Retornos.");
         }
       }
+      concluido.current = true;
+      memoriaRascunho.current?.descartar();
       oricseStorage.removeItem(chaveRascunho);
       toast.success(retornoRegistrado
         ? "Consulta e comanda salvas. Retorno enviado à Central de Relacionamento."
@@ -586,6 +636,8 @@ function RegistroClinicoPaciente({ animalId, agendamentoId, tipo }: {
     acompanhamentoCrm: acompanharPosCirurgico,
     dataAlta: altaPosCirurgico || null,
   }}; oricseStorage.setItem(PRONTUARIO_KEY,JSON.stringify([novo,...atual])); try { await descarregarOricseStorage(); } catch (error) { console.error("Procedimento não confirmado no banco:", error); toast.error("O procedimento ainda não foi confirmado no servidor. Tente novamente."); return; }
+  concluido.current = true;
+  memoriaRascunho.current?.descartar();
   if (acompanharPosCirurgico) {
     try {
       const { data: sessao, error: erroSessao } = await supabase.auth.getSession();

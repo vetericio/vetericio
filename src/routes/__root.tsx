@@ -2,6 +2,7 @@ import { buscarPesquisaObrigatoria, type PesquisaPendente } from "@/lib/oricse-p
 import { contaDemoAlvorada } from "@/lib/demo-alvorada";
 import { DemoAlvoradaContext } from "@/lib/demo-alvorada-context";
 import { oricseStorage } from "@/lib/oricse-storage";
+import { definirTitularRascunhos, limparRascunhosNavegacao } from "@/lib/rascunhos-navegacao";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -516,6 +517,7 @@ function RootComponent() {
     const { data: listener } = supabase.auth.onAuthStateChange(
       (_event, session) => {
         eventoAuthRecebido = true;
+        definirTitularRascunhos(session?.user?.id || "");
         const id = setTimeout(() => {
           pendentes.delete(id);
           if (ativo) void validarSessao(session);
@@ -525,9 +527,14 @@ function RootComponent() {
     );
     // Fallback de sessão inicial: nunca sobrescrever um evento de login mais recente.
     void supabase.auth.getSession().then(({ data }) => {
-      if (ativo && !eventoAuthRecebido) void validarSessao(data.session);
+      if (ativo && !eventoAuthRecebido) {
+        definirTitularRascunhos(data.session?.user?.id || "");
+        void validarSessao(data.session);
+      }
     });
+    window.addEventListener("oricse:clinica-alterada", limparRascunhosNavegacao);
     return () => {
+      window.removeEventListener("oricse:clinica-alterada", limparRascunhosNavegacao);
       ativo = false;
       validacaoAtual++;
       pendentes.forEach(clearTimeout);
