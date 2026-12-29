@@ -23,8 +23,8 @@ test("Dois caminhos com a mesma permissão, sem misturar imagem e ICP", () => {
   assert.match(signatures, /to: "\/assinar",\s*rotulo: "Assinatura e carimbo \(imagem\)",\s*permissao: "consultorio.receituario",\s*descricao: "Cadastrar e aplicar imagens"/);
   assert.match(menu,/hash=\{item\.ancora \|\| item\.abaHotel \|\| undefined\}/);
   assert.match(menu,/item\.to === "\/assinar"\s*\? location\.hash\.replace\(\/\^#\/, ""\) === \(item\.ancora \|\| ""\)/);
-  assert.match(page, /useLocation\(\{ select: \(location\) => location.hash.replace\(\/\^#\/, ""\) === "icp-brasil-titulo" \}\)/);
-  assert.match(page, /\{icp \? <CertificadoIcpBrasil \/> : <>[\s\S]*?<AssinarDocumento [^>]*\/>[\s\S]*?<\/>\}/);
+  assert.match(page,/hash==="icp-brasil-titulo"\?"cadastro":hash==="assinar-avulso-a1"\?"avulso":"imagem"/);
+  assert.match(page,/modo==="cadastro"\?<CertificadoIcpBrasil key="cadastro" somenteCadastro\/>:modo==="avulso"\?<CertificadoIcpBrasil key="avulso" somenteEmissao[\s\S]*?<AssinarDocumento [^>]*\/>/);
   assert.match(readFileSync(new URL("../src/components/CertificadoIcpBrasil.tsx", import.meta.url), "utf8"), /id="icp-brasil-titulo"/);
 });
 const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
@@ -115,4 +115,12 @@ test("três formas nos documentos personalizados, relatórios e assinadores inde
   assert.match(assinatura,/carregarPdfSemAssinatura\(bytes\)/);
   assert.match(assinatura,/aoEscolherA1&&doc\?\.bytes/);
   assert.match(assinatura,/itens.length>0/);
+});
+
+test("hub de assinaturas: três ações separadas; cadastro no cofre não solicita senha após salvar",()=>{
+  for(const titulo of ["Inserir certificado A1","Assinar documento avulso com A1","Assinar com imagem e carimbo"])assert.ok(page.includes(titulo));
+  assert.match(card,/\{usaArquivo&&<><label[^>]*>Senha do certificado \(somente para conferir a titularidade\)/);
+  assert.match(card,/confirmado.cadastrado\|\|!confirmado.valido\|\|confirmado.validade!==resultado.validade/);
+  assert.match(card,/somenteEmissao/);
+  assert.doesNotMatch(card,/carregarCofreA1\(/);
 });

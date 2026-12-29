@@ -57,15 +57,25 @@ async function localizar(userId:string) {
   return {token,name,file:files[0]??null};
 }
 export async function statusCofre(userId:string) {
-  await serverKey(); const {file}=await localizar(userId); return {cadastrado:!!file};
+  await serverKey(); const {token,file}=await localizar(userId);
+  if(!file)return {cadastrado:false,validade:null,valido:false};
+  const envelope=await abrirEnvelopeArmazenado(userId,await baixarEnvelopeArmazenado(token,file));
+  return {cadastrado:true,validade:envelope.validade,valido:validadeA1Ok(envelope.validade)};
 }
 async function baixarEnvelopeArmazenado(token:string,file:{id:string;size?:string}) {
   const tamanho=Number(file.size);
   if(!Number.isSafeInteger(tamanho)||tamanho<=0||tamanho>4_100_000)throw Error("Certificado indisponivel.");
   const r=await driveCofreA1(token,api+"/"+encodeURIComponent(file.id)+"?alt=media");
-  const texto=await r.text();
-  if(texto.length!==tamanho||texto.length>4_100_000)throw Error("Certificado indisponivel.");
-  return JSON.parse(texto);
+  const leitor=r.body?.getReader();if(!leitor)throw Error("Certificado indisponivel.");
+  const bytes=new Uint8Array(tamanho);let lidos=0;
+  try{
+    for(;;){const parte=await leitor.read();if(parte.done)break;
+      if(lidos+parte.value.length>tamanho)throw Error("Certificado indisponivel.");
+      bytes.set(parte.value,lidos);lidos+=parte.value.length;
+    }
+    if(lidos!==tamanho)throw Error("Certificado indisponivel.");
+    return JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+  }finally{bytes.fill(0);await leitor.cancel().catch(()=>{});}
 }
 export async function lerCofre(userId:string) {
   const {token,file}=await localizar(userId);
@@ -106,6 +116,10 @@ export async function gravarCofre(userId:string,envelope:EnvelopeA1,substituir:b
     const result=await created.json() as {id?:unknown};
     if(typeof result.id!=="string"||!result.id)throw Error("Cadastro do cofre não confirmado.");
   }
+  // Releia a cópia que o Drive confirmou, sem revelar seu conteúdo ao cliente.
+  const confirmado=await lerCofre(userId);
+  if(confirmado.salt!==envelope.salt||confirmado.iv!==envelope.iv||confirmado.cifrado!==envelope.cifrado||confirmado.validade!==envelope.validade)
+    throw Error("Cadastro do cofre não confirmado.");
   return {cadastrado:true};
 }
 export async function excluirCofre(userId:string) {

@@ -192,18 +192,19 @@ test("cofre Drive simulado: autenticação do envelope, espaços isolados e oper
       assert.equal(url.searchParams.get("alt"),"media");return new Response(f.data);
     };
     const a=await cifrarA1(new Uint8Array([1,2,3]),senha,id.userId,validadeTeste),b=await cifrarA1(new Uint8Array([4,5,6]),senha,other.userId,validadeTeste);
-    assert.deepEqual(await statusCofre(id.userId),{cadastrado:false});
+    assert.deepEqual(await statusCofre(id.userId),{cadastrado:false,validade:null,valido:false});
     await gravarCofre(id.userId,a,false);
+    assert.deepEqual(await statusCofre(id.userId),{cadastrado:true,validade:validadeTeste,valido:true});
     assert.deepEqual(await lerCofre(id.userId),a);
     await assert.rejects(()=>gravarCofre(id.userId,a,false));
     await assert.rejects(()=>lerCofre(other.userId));
     process.env.ORICSE_A1_PILOT_USER_ID=other.userId;
-    assert.deepEqual(await statusCofre(other.userId),{cadastrado:false});
+    assert.deepEqual(await statusCofre(other.userId),{cadastrado:false,validade:null,valido:false});
     await gravarCofre(other.userId,b,false);
     assert.deepEqual(await lerCofre(other.userId),b);
     const arr=[...files.values()];assert.equal(arr.length,2);assert.notEqual(arr[0].name,arr[1].name);
     const anterior=arr[1].data;arr[1].data=arr[0].data;
-    await assert.rejects(()=>lerCofre(other.userId));arr[1].data=anterior;
+    await assert.rejects(()=>lerCofre(other.userId));await assert.rejects(()=>statusCofre(other.userId));arr[1].data=anterior;
     await excluirCofre(other.userId);
     process.env.ORICSE_A1_PILOT_USER_ID=id.userId;
     assert.deepEqual(await lerCofre(id.userId),a);
@@ -214,10 +215,11 @@ test("cofre Drive simulado: autenticação do envelope, espaços isolados e oper
     try{
       Date.now=()=>Date.parse(validadeTeste)+1;
       await assert.rejects(()=>lerCofre(id.userId));
+      assert.deepEqual(await statusCofre(id.userId),{cadastrado:true,validade:validadeTeste,valido:false});
       const outer=JSON.parse(saved);
       outer.cifrado=(outer.cifrado[0]==="A"?"B":"A")+outer.cifrado.slice(1);
       entry.data=JSON.stringify(outer);
-      await assert.rejects(()=>excluirCofreVencido(id.userId));
+      await assert.rejects(()=>excluirCofreVencido(id.userId));await assert.rejects(()=>statusCofre(id.userId));
       assert.equal(files.size,1);
       entry.data=saved;
       assert.deepEqual(await excluirCofreVencido(id.userId),{excluido:true});
@@ -250,7 +252,7 @@ test("OAuth exclusivo do cofre rejeita falta de credencial, escopo amplo e redir
 
 test("piloto online local: somente titular, cofre desativado e acesso restrito",async()=>{
   const {modoA1Piloto,assinaturaA1Disponivel}=await import("../src/lib/icp-brasil-confianca.server.ts");
-  const keys=["ORICSE_A1_PILOT_USER_ID","ORICSE_A1_VAULT_ENABLED","ORICSE_A1_LOCAL_SIGNING_ENABLED","ORICSE_A1_SIGNING_ENABLED"];
+  const keys=["ORICSE_A1_PILOT_USER_ID","ORICSE_A1_VAULT_ENABLED","ORICSE_A1_LOCAL_SIGNING_ENABLED","ORICSE_A1_SIGNING_ENABLED","ORICSE_A1_VAULT_KEY","ORICSE_A1_DRIVE_CLIENT_ID","ORICSE_A1_DRIVE_CLIENT_SECRET","ORICSE_A1_DRIVE_REFRESH_TOKEN"];
   const before=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
   try{
     for(const k of keys)delete process.env[k];
@@ -260,6 +262,13 @@ test("piloto online local: somente titular, cofre desativado e acesso restrito",
     assert.equal(modoA1Piloto(other.userId),"restrito");
     assert.equal(assinaturaA1Disponivel(id.userId),false);
     await assert.rejects(()=>statusCofre(id.userId));
+    process.env.ORICSE_A1_VAULT_ENABLED="true";process.env.ORICSE_A1_SIGNING_ENABLED="true";
+    assert.equal(modoA1Piloto(id.userId),"local"); // config incompleta não interrompe piloto atual
+    process.env.ORICSE_A1_VAULT_KEY=randomBytes(32).toString("base64");
+    process.env.ORICSE_A1_DRIVE_CLIENT_ID="fixture";process.env.ORICSE_A1_DRIVE_CLIENT_SECRET="fixture";process.env.ORICSE_A1_DRIVE_REFRESH_TOKEN="fixture";
+    assert.equal(modoA1Piloto(id.userId),"cofre"); assert.equal(modoA1Piloto(other.userId),"restrito");
+    assert.equal(assinaturaA1Disponivel(id.userId),true);assert.equal(assinaturaA1Disponivel(other.userId),false);
+    process.env.ORICSE_A1_VAULT_ENABLED="false";
     process.env.ORICSE_A1_LOCAL_SIGNING_ENABLED="false";
     assert.equal(modoA1Piloto(id.userId),"restrito");
   }finally{for(const k of keys){if(before[k]===undefined)delete process.env[k];else process.env[k]=before[k]}}
