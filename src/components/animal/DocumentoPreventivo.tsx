@@ -114,7 +114,7 @@ export function DocumentoPreventivo({ clinicaId, animalId, registroId, tipo, onC
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
-      {documentoAssinar&&(documentoAssinar.modo==="a1"?<EscolherEmissaoIcp documento={documentoAssinar} clinicaId={clinicaId} fechar={()=>setDocumentoAssinar(null)}/>:<Dialog open onOpenChange={open=>{if(!open)setDocumentoAssinar(null);}}><DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto"><DialogTitle>Assinar virtualmente</DialogTitle><DialogDescription>PDF carregado. Posicione a assinatura e o carimbo.</DialogDescription><ProtegidoPorSenha area="assinar" titulo="Assinatura protegida"><AssinarDocumento documentoInicial={documentoAssinar}/></ProtegidoPorSenha></DialogContent></Dialog>)}
+      {documentoAssinar&&(documentoAssinar.modo==="a1"?<EscolherEmissaoIcp documento={documentoAssinar} clinicaId={clinicaId} fechar={()=>setDocumentoAssinar(null)}/>:<Dialog open onOpenChange={open=>{if(!open)setDocumentoAssinar(null);}}><DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto"><DialogTitle>Assinar com imagem</DialogTitle><DialogDescription>PDF carregado. Posicione a assinatura e o carimbo.</DialogDescription><ProtegidoPorSenha area="assinar" titulo="Assinatura protegida"><AssinarDocumento documentoInicial={documentoAssinar}/></ProtegidoPorSenha></DialogContent></Dialog>)}
       <section role="dialog" aria-modal="true" aria-labelledby="titulo-documento-preventivo"
         className="max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
@@ -168,9 +168,9 @@ export function DocumentoPreventivo({ clinicaId, animalId, registroId, tipo, onC
             </label>
             <button type="submit" disabled={gerando || contatos.some(([chave]) => !contatosEmissao[chave])}
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 font-bold text-primary-foreground disabled:opacity-60">
-              <Download size={16} /> {gerando ? "Gerando…" : "Baixar sem assinar"}
+              <Download size={16} /> {gerando ? "Gerando…" : "Sem assinatura"}
             </button>
-            <div className="flex flex-wrap gap-2"><button type="submit" data-emissao="imagem" disabled={gerando} className="min-h-11 rounded-xl border px-4 font-semibold">Assinar virtualmente</button><button type="submit" data-emissao="a1" disabled={gerando} className="min-h-11 rounded-xl border px-4 font-semibold">Assinar com A1</button></div>
+            <div className="flex flex-wrap gap-2"><button type="submit" data-emissao="imagem" disabled={gerando} className="min-h-11 rounded-xl border px-4 font-semibold">Assinar com imagem</button><button type="submit" data-emissao="a1" disabled={gerando} className="min-h-11 rounded-xl border px-4 font-semibold">Assinar com certificado A1</button></div>
           </form>
         )}
       </section>

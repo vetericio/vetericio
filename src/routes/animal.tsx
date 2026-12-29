@@ -1488,7 +1488,7 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
             </div>
           )}
 
-          {documentoAssinar&&clinicaId&&(documentoAssinar.modo==="a1"?<EscolherEmissaoIcp documento={documentoAssinar} clinicaId={clinicaId} fechar={()=>setDocumentoAssinar(null)}/>:<Dialog open onOpenChange={open=>{if(!open)setDocumentoAssinar(null);}}><DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto"><DialogTitle>Assinar virtualmente</DialogTitle><DialogDescription>Será gerada uma nova cópia, mantendo o documento original arquivado.</DialogDescription><ProtegidoPorSenha area="assinar" titulo="Assinatura protegida"><AssinarDocumento documentoInicial={documentoAssinar}/></ProtegidoPorSenha></DialogContent></Dialog>)}
+          {documentoAssinar&&clinicaId&&(documentoAssinar.modo==="a1"?<EscolherEmissaoIcp documento={documentoAssinar} clinicaId={clinicaId} fechar={()=>setDocumentoAssinar(null)}/>:<Dialog open onOpenChange={open=>{if(!open)setDocumentoAssinar(null);}}><DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto"><DialogTitle>Assinar com imagem</DialogTitle><DialogDescription>Será gerada uma nova cópia, mantendo o documento original arquivado.</DialogDescription><ProtegidoPorSenha area="assinar" titulo="Assinatura protegida"><AssinarDocumento documentoInicial={documentoAssinar}/></ProtegidoPorSenha></DialogContent></Dialog>)}
           {documentoEmVisualizacao && (
             <div role="dialog" aria-modal="true" aria-label={"Visualizar " + documentoEmVisualizacao.nome}
               className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-3"
@@ -1499,11 +1499,11 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
                   <div className="flex items-center gap-2">
                     <a href={documentoEmVisualizacao.url} download={documentoEmVisualizacao.nome}
                       className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 text-sm font-semibold">
-                      <Download size={16} /> Baixar original
+                      <Download size={16} /> Sem nova assinatura (baixar original)
                     </a>
                     {!demoAlvorada&&(adminGlobal||pode("consultorio.receituario"))&&documentoEmVisualizacao.mimeType==="application/pdf"&&!/^PREVIA-SEM-VALIDADE/i.test(documentoEmVisualizacao.nome)&&<>
-                      <button type="button" className="min-h-10 rounded-lg border px-3 text-sm font-semibold" onClick={()=>{setDocumentoAssinar({nome:documentoEmVisualizacao.nome,bytes:documentoEmVisualizacao.bytes,modo:"imagem"});setDocumentoEmVisualizacao(null);}}>Assinar virtualmente</button>
-                      <button type="button" className="min-h-10 rounded-lg border px-3 text-sm font-semibold" onClick={()=>{setDocumentoAssinar({nome:documentoEmVisualizacao.nome,bytes:documentoEmVisualizacao.bytes,modo:"a1"});setDocumentoEmVisualizacao(null);}}>Assinar com A1</button>
+                      <button type="button" className="min-h-10 rounded-lg border px-3 text-sm font-semibold" onClick={()=>{setDocumentoAssinar({nome:documentoEmVisualizacao.nome,bytes:documentoEmVisualizacao.bytes,modo:"imagem"});setDocumentoEmVisualizacao(null);}}>Assinar com imagem</button>
+                      <button type="button" className="min-h-10 rounded-lg border px-3 text-sm font-semibold" onClick={()=>{setDocumentoAssinar({nome:documentoEmVisualizacao.nome,bytes:documentoEmVisualizacao.bytes,modo:"a1"});setDocumentoEmVisualizacao(null);}}>Assinar com certificado A1</button>
                     </>}
                     {documentoEmVisualizacao.mimeType === "application/pdf" && <BotaoImprimirPdfArquivado bytes={documentoEmVisualizacao.bytes} />}
                     <button type="button" onClick={() => setDocumentoEmVisualizacao(null)}

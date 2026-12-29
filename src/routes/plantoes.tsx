@@ -1,12 +1,14 @@
 import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
 import { AVISO_DEMO_DOCUMENTOS } from "@/lib/demo-alvorada";
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect,useState } from "react";
 import { toast } from "sonner";
 import { ConfirmarAcao, usarConfirmacao } from "@/components/ConfirmarAcao";
 import { usePlantoes } from "@/hooks/usePlantoes";
 import { formatarEventoPlantao, formatarTodos, rotuloPlantao, type Plantao } from "@/lib/ficha";
 import { nomeArquivoPdf, rotuloPlantaoPdfDe } from "@/lib/plantao";
+import { usePermissoes } from "@/hooks/usePermissoes";
+import { AssinaturaPdfModal,type EscolhaAssinaturaPdf } from "@/components/AssinaturaPdfModal";
 import { exportarPdf } from "@/lib/pdf";
 import { importarPlantaoDoPdf, type ResultadoImportacao } from "@/lib/importar-pdf";
 import { useRef } from "react";
@@ -59,6 +61,11 @@ function textoPlantao(p: Plantao) {
 
 function Plantoes() {
   const demoAlvorada = useDemoAlvorada();
+  const {clinicaId,usuarioId,adminGlobal,pode}=usePermissoes();
+  const podeAssinar=Boolean(clinicaId&&usuarioId&&(adminGlobal||pode("consultorio.receituario")));
+  const [escolhaPdf,setEscolhaPdf]=useState<EscolhaAssinaturaPdf|null>(null);
+  const [gerandoPdf,setGerandoPdf]=useState(false);
+  useEffect(()=>{setEscolhaPdf(null);},[clinicaId,usuarioId]);
   const { plantoes, setPlantoes } = usePlantoes();
   const [aberto, setAberto] = useState<string | null>(null);
   const [baixando, setBaixando] = useState<string | null>(null);
@@ -105,20 +112,24 @@ function Plantoes() {
     }
   };
 
-  const pdf = async (p: Plantao) => {
+  const pdf = async (p: Plantao,modo:"sem"|"imagem"|"a1") => {
     if (demoAlvorada) return void toast.info(AVISO_DEMO_DOCUMENTOS);
+    if(gerandoPdf||(modo!=="sem"&&!podeAssinar))return;
+    setGerandoPdf(true);
     try {
-      await exportarPdf(p.registros, {
+      const documento=await exportarPdf(p.registros, {
+        semAssinatura:true,retornarBytes:modo!=="sem",
         ...(p.curvas ? { curvas: p.curvas } : {}),
         ...(p.anamneses ? { anamneses: p.anamneses } : {}),
         legenda: rotuloPlantaoPdfDe(p.data, p.turno),
         complemento: complementoDePlantao(p),
         arquivo: nomeArquivoPdf(p.data, p.turno),
       });
-      toast.success("PDF gerado.");
+      if(modo==="sem")toast.success("PDF sem assinatura gerado.");
+      else if(documento&&clinicaId&&usuarioId)setEscolhaPdf({modo,documento,clinicaId,usuarioId});
     } catch {
       toast.error("Não foi possível gerar o PDF.");
-    }
+    }finally{setGerandoPdf(false);}
   };
 
   const visualizarPdf = async (p: Plantao) => {
@@ -130,7 +141,7 @@ function Plantoes() {
         legenda: rotuloPlantaoPdfDe(p.data, p.turno),
         complemento: complementoDePlantao(p),
         arquivo: nomeArquivoPdf(p.data, p.turno),
-        visualizar: true,
+        semAssinatura:true,visualizar: true,
       });
     } catch {
       toast.error("Não foi possível visualizar o PDF.");
@@ -148,6 +159,7 @@ function Plantoes() {
         const p = plantoes[i]!;
         setBaixando(`${i + 1} de ${plantoes.length}`);
         await exportarPdf(p.registros, {
+        semAssinatura:true,
         ...(p.curvas ? { curvas: p.curvas } : {}),
           legenda: rotuloPlantaoPdfDe(p.data, p.turno),
         complemento: complementoDePlantao(p),
@@ -233,7 +245,7 @@ function Plantoes() {
           disabled={baixando !== null}
           className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 disabled:opacity-60"
         >
-          {baixando ? `Baixando ${baixando}...` : "Baixar todos os plantões (PDF)"}
+          {baixando ? `Baixando ${baixando}...` : "Baixar todos sem assinatura (PDF)"}
         </button>
         <input
           ref={entradaArquivo}
@@ -317,11 +329,13 @@ function Plantoes() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => pdf(p)}
+                    disabled={gerandoPdf} onClick={() => pdf(p,"sem")}
                     className="rounded-lg bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
                   >
-                    Baixar PDF
+                    Sem assinatura
                   </button>
+                  {podeAssinar&&<><button type="button" disabled={gerandoPdf} onClick={()=>void pdf(p,"imagem")} className="rounded-lg border px-2.5 py-1 text-xs font-semibold">Assinar com imagem</button>
+                  <button type="button" disabled={gerandoPdf} onClick={()=>void pdf(p,"a1")} className="rounded-lg border px-2.5 py-1 text-xs font-semibold">Assinar com certificado A1</button></>}
                   {!p.turnoChave && <button
                     type="button"
                     onClick={() => excluir(p)}
@@ -342,6 +356,7 @@ function Plantoes() {
         </div>
       )}
 
+      {escolhaPdf&&<AssinaturaPdfModal escolha={escolhaPdf} fechar={()=>setEscolhaPdf(null)}/>}
       <ConfirmarAcao pedido={confirmacao.pedido} onFechar={confirmacao.fechar} />
     </main>
   );
