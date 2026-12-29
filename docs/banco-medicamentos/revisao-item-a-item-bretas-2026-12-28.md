@@ -1,0 +1,854 @@
+# Bulario ORICSE, revisao item a item contra o Bretas e liberacao parcial, 28/12/2026
+
+Decisao registrada em 28/12/2026: se estiver no Bretas e conferir, libera para uso, calculadora inclusive. Revisao item a item dos 697 verbetes principais do Bretas 5a edicao contra os 1.681 registros da ORICSE, dose, via, frequencia, indicacoes, contraindicacoes, interacoes, apresentacoes e pagina citada, em 4 lotes alfabeticos.
+
+## Numeros
+- Verbetes principais do Bretas revisados: 697, sendo 692 legiveis na digitalizacao e 5 inteiros nas paginas ausentes, salbutamol, sarolaner e secnidazol p. 351, voriconazol p. 414 e xilazina p. 415.
+- Registros conferidos: 1.681, sendo 914 cao e 767 gato.
+- Liberados para uso: 858, sendo 464 cao e 394 gato. Dose, via, frequencia e pagina conferem com o Bretas.
+- Corrigir antes de liberar: 195 registros com divergencia nomeada e valor direto do Bretas, principalmente pagina citada deslocada, dose fundida por via ou finalidade e frequencia incompleta. Seguem bloqueados ate a correcao ser aplicada e reconferida.
+- Bloquear: 615 registros sem verbete Bretas da forma ou associacao, sem dose da especie, alerta de nao uso, pagina ausente ou ilegivel, ou divergencia so nomeada.
+- Total bloqueado apos esta rodada e teste aleatorio de 500: 823 registros.
+
+Por lote: A a D, 578 conferidos, 382 liberados, 7 corrigir, 189 bloquear. E a L, 421 conferidos, 240 liberados, 41 corrigir, 140 bloquear. M a R, 417 conferidos, 147 liberados, 86 corrigir, 184 bloquear. S a Z, 265 conferidos, 102 liberados, 61 corrigir, 102 bloquear.
+
+## Ressalvas
+- Compilado Bretas em CSV e OCR da digitalizacao, pagina aproximada. Liberacao se apoia na conferencia item a item com dose_conferida e fonte_dose_principal com pagina.
+- Paginas 350, 351, 414, 415 e 451 ausentes na digitalizacao. Registros dessas paginas seguem bloqueados, incluindo xilazina, salbutamol, sarolaner, secnidazol, voriconazol, romifidina e selamectina.
+- Alertas de nao uso seguem bloqueados, incluindo latanoprosta e amitraz em gato, furazolidona, vacina de leishmaniose com venda suspensa, nitrofurantoina e valaciclovir em gato.
+- Registro sem verbete Bretas segue bloqueado neste gate, mesmo com dose de bula ou literatura. Isso nao afirma que a outra fonte esteja errada.
+
+
+## Teste aleatorio de 500, 29/12/2026
+
+- Amostra de 500 itens sorteados da base, semente 20261229, conferidos um a um contra o verbete do Bretas: dose, via, frequencia e pagina citada.
+- Igual: 298. Divergente: 24. Sem verbete localizado no compilado: 172. Pagina ausente ou verbete nao localizado na pagina citada: 6.
+- Amostras linha a linha em teste-aleatorio-500-bretas-2026-12-29.csv, na mesma pasta deste relatorio.
+- Divergencias corrigidas pelo Bretas no campo quando a correcao era direta e nomeadas em observacoes_revisao nos demais casos. Treze registros que estavam liberados foram bloqueados por falta de verbete localizado ou dose fundida por finalidade: Lisinopril cao, Etoricoxibe cao, Dalteparina Sodica cao, Vitamina D2 gato, Vitamina D3 gato, Cinarizina cao, Heparina cao, Ioimbina gato, Ciclosporina cao, Cefadroxila gato, Bromoprida cao, Exenatida gato e Gabapentina cao.
+- Resultado final da base: 858 liberados e 823 bloqueados, total 1.681 registros.
+
+## Bloqueados nomeados, 823 registros
+
+- Acarbose, cão
+- Acarbose, gato
+- Acebutolol, cão
+- Aceponato de hidrocortisona + sulfato de gentamicina + nitrato de miconazol (Easotic), cão
+- Acepromazina, cão
+- Acepromazina, gato
+- Acetilcisteína Colírio, cão
+- Acetilcisteína Colírio, gato
+- Aciclovir Pomada Oftálmica 3%, gato
+- Afoxolaner, gato
+- Afoxolaner + Milbemicina Oxima, gato
+- Albendazol, cão
+- Albendazol, gato
+- Albumina Canina, cão
+- Alfa-Casozepina, cão
+- Alfa-Casozepina, gato
+- Alprazolam, gato
+- Amicacina Colírio Fortificada, cão
+- Amicacina Colírio Fortificada, gato
+- Amitraz, gato
+- Ampicilina + Sulbactam, cão
+- Ampicilina + Sulbactam, gato
+- Anastrozol, cão
+- Apixabana, cão
+- Apixabana, gato
+- Articaína + Epinefrina, cão
+- Articaína + Epinefrina, gato
+- Astaxantina, cão
+- Astaxantina, gato
+- Atorvastatina, cão
+- Atropina Colírio 1%, cão
+- Atropina Colírio 1%, gato
+- Auritop (Ciprofloxacino + Cetoconazol + Fluocinolona + Lidocaína), cão
+- Auritop (Ciprofloxacino + Cetoconazol + Fluocinolona + Lidocaína), gato
+- Aveia Coloidal Shampoo, cão
+- Aveia Coloidal Shampoo, gato
+- Azacitidina, cão
+- Azacitidina, gato
+- Azaperona, cão
+- Azaperona, gato
+- Azul de Toluidina, cão
+- Baclofeno, cão
+- Beclometasona inalada, gato
+- Bedinvetmab, cão
+- Bedinvetmab, gato
+- Bendamustina, cão
+- Benzilpenicilinas (Associações), cão
+- Benzilpenicilinas (Associações), gato
+- Benzoato de Denatônio, cão
+- Benzoato de Denatônio, gato
+- Beta-Glucana, cão
+- Betaxolol Colírio 0,5%, cão
+- Betaxolol Colírio 0,5%, gato
+- Bexagliflozina, gato
+- Bimatoprosta Colírio 0,01%, cão
+- Bisoprolol, cão
+- Boldenona, cão
+- Boldenona, gato
+- Bortezomibe, cão
+- Bortezomibe, gato
+- Boswellia, cão
+- Brimonidina, cão
+- Brinzolamida Colírio 1%, cão
+- Brinzolamida Colírio 1%, gato
+- Bromfenaco oftálmico, cão
+- Bromfenaco oftálmico, gato
+- Bromoprida, cão
+- Bupivacaína Lipossomal, cão
+- Butilbrometo de Escopolamina, cão
+- Butilbrometo de Escopolamina, gato
+- Capecitabina, cão
+- Carbonato de Cálcio + Quitosana, cão
+- Carbonato de Cálcio + Quitosana, gato
+- Carboximetilcelulose / Lubrificante Ocular, cão
+- Carboximetilcelulose / Lubrificante Ocular, gato
+- Carbômero Gel Oftálmico 0,2%, cão
+- Carbômero Gel Oftálmico 0,2%, gato
+- Carfilzomibe, cão
+- Carmustina, cão
+- Cefadroxila, gato
+- Cefazolina oftálmica fortificada, cão
+- Cefazolina oftálmica fortificada, gato
+- Cefdinir, cão
+- Cefdinir, gato
+- Cefixima, cão
+- Cefixima, gato
+- Cefoperazona, cão
+- Cefoperazona, gato
+- Cefotetam, cão
+- Cefotetam, gato
+- Cefpodoxima, cão
+- Ceftriaxona, cão
+- Ceruminolítico / Solução de Limpeza Auricular, cão
+- Ceruminolítico / Solução de Limpeza Auricular, gato
+- Cetoanálogos + Aminoácidos Essenciais, cão
+- Cetoanálogos + Aminoácidos Essenciais, gato
+- Cetoconazol, gato
+- Cetoconazol + Clorexidina Shampoo, cão
+- Cetoconazol + Clorexidina Shampoo, gato
+- Cetorolaco de Trometamol Colírio 0,5%, cão
+- Cetorolaco de Trometamol Colírio 0,5%, gato
+- Ciclopentolato Colírio 1%, cão
+- Ciclopentolato Colírio 1%, gato
+- Ciclosporina, cão
+- Ciclosporina Oftálmica 0,2%, cão
+- Ciclosporina Oftálmica 0,2%, gato
+- Cidofovir Colírio 0,5%, gato
+- Cilostazol, cão
+- Cimicoxibe, cão
+- Cinarizina, cão
+- Cipermetrina Shampoo, cão
+- Ciprofloxacino Colírio 0,3%, cão
+- Ciprofloxacino Colírio 0,3%, gato
+- Cisaprida, cão
+- Cisaprida, gato
+- Citrato de Cafeína, gato
+- Clobazam, cão
+- Clobazam, gato
+- Cloranfenicol oftálmico, cão
+- Cloranfenicol oftálmico, gato
+- Clorazepato, cão
+- Cloreto de Sódio 0,45%, cão
+- Cloreto de Sódio 0,45%, gato
+- Cloreto de Sódio 3%, cão
+- Cloreto de Sódio 3%, gato
+- Clorexidina + Miconazol + Ácido Bórico Otológico, cão
+- Clorexidina + Miconazol + Ácido Bórico Otológico, gato
+- Clorexidina 2% + Miconazol 2%, cão
+- Clorexidina 2% + Miconazol 2%, gato
+- Clorexidina Dermatológica, cão
+- Clorexidina Dermatológica, gato
+- Clorexidina Shampoo, cão
+- Clorexidina Shampoo, gato
+- Clotrimazol + sulfato de gentamicina + valerato de betametasona + benzocaína (Aurivet), cão
+- Clotrimazol + sulfato de gentamicina + valerato de betametasona + benzocaína (Aurivet), gato
+- Clotrimazol tópico, cão
+- Clotrimazol tópico, gato
+- Coenzima Q10, cão
+- Coenzima Q10, gato
+- Colistina, cão
+- Colistina, gato
+- Colostro Bovino, cão
+- Colostro Bovino, gato
+- Complexo B, cão
+- Complexo B, gato
+- Concentrado de Hemácias, cão
+- Concentrado de Hemácias, gato
+- Cranberry, cão
+- Crioprecipitado, cão
+- Crioprecipitado, gato
+- Crisaborole Pomada, cão
+- Cromoglicato dissódico, gato
+- Curcumina, cão
+- D-Manose, cão
+- D-Manose, gato
+- Dalteparina Sódica, cão
+- Dapagliflozina, cão
+- Dasatinibe, cão
+- Deltametrina (coleira), cão
+- Deltametrina (coleira), gato
+- Detomidina, cão
+- Detomidina, gato
+- Dexametasona Colírio 0,1%, cão
+- Dexametasona Colírio 0,1%, gato
+- Dexclorfeniramina, gato
+- Dexmedetomidina, cão
+- Dexmedetomidina Oromucosal, cão
+- Dextrano 70, cão
+- Dextrano 70, gato
+- Diclofenaco Sódico Colírio 0,1%, cão
+- Diclofenaco Sódico Colírio 0,1%, gato
+- Dietilcarbamazina, cão
+- Dietilcarbamazina + Oxibendazol, cão
+- Difenoxilato, cão
+- Difenoxilato, gato
+- Difloxacino, cão
+- Diltiazem, cão
+- Dinotefuran + Permetrina + Piriproxifeno, cão
+- Dinotefuran + Piriproxifeno, gato
+- Dipirona (Metamizol), gato
+- Docetaxel, cão
+- Docetaxel, gato
+- Domperidona, gato
+- Dorzolamida 2% + Timolol 0,5% Colírio, cão
+- Dorzolamida 2% + Timolol 0,5% Colírio, gato
+- Dorzolamida Colírio 2%, cão
+- Dorzolamida Colírio 2%, gato
+- Doxapram, cão
+- Doxapram, gato
+- Doxepina, cão
+- Doxepina, gato
+- Droperidol, cão
+- Droperidol, gato
+- Duloxetina, cão
+- Duloxetina, gato
+- Eltrombopague, cão
+- Emodepsida + Praziquantel, gato
+- Enilconazol, cão
+- Enilconazol, gato
+- Enrofloxacino, cão
+- Enrofloxacino, gato
+- Enrofloxacino + Sulfadiazina de Prata, cão
+- Enrofloxacino + Sulfadiazina de Prata, gato
+- Enrofloxacino Otológico, cão
+- Enxofre + Ácido Salicílico Shampoo, cão
+- Enxofre + Ácido Salicílico Shampoo, gato
+- Enxofre Cálcico Banho, cão
+- Enxofre Cálcico Banho, gato
+- Enzimas Pancreáticas, cão
+- Eplerenona, cão
+- Eprinomectina, gato
+- Epsiprantel, cão
+- Epsiprantel, gato
+- Eritromicina, cão
+- Eritromicina, gato
+- Eritromicina Pomada Oftálmica 0,5%, cão
+- Eritromicina Pomada Oftálmica 0,5%, gato
+- Esafoxolaner + Eprinomectina + Praziquantel, gato
+- Espinosade, gato
+- Espinosade + Milbemicina Oxima, cão
+- Esqualano 25 por cento (Cerumene), cão
+- Esqualano 25 por cento (Cerumene), gato
+- Estanozolol, cão
+- Estanozolol, gato
+- Estibogluconato de Sódio, cão
+- Etofenprox + Piriproxifeno, cão
+- Etoposídeo, cão
+- Etoricoxibe, cão
+- Exenatida, gato
+- Extrato de calêndula + extrato de aloe vera + veículo de limpeza auricular (Otoderm Auriclean), cão
+- Extrato de calêndula + extrato de aloe vera + veículo de limpeza auricular (Otoderm Auriclean), gato
+- Famotidina, cão
+- Famotidina, gato
+- Febantel + Pirantel + Praziquantel + Ivermectina, cão
+- Febantel + Praziquantel, cão
+- Febantel + Praziquantel, gato
+- Felbamato, cão
+- Fenilbutazona, cão
+- Fenilbutazona, gato
+- Fenilpropanolamina, cão
+- Fenilpropanolamina, gato
+- Fenitoína Sódica, cão
+- Fenobarbital, cão
+- Fenobarbital, gato
+- Fentanila Injetável, cão
+- Fentanila Injetável, gato
+- Fentanila Transdérmica, cão
+- Fentanila Transdérmica, gato
+- Feromônio Sintético, cão
+- Feromônio Sintético, gato
+- Fipronil, cão
+- Fipronil + Metopreno, cão
+- Fipronil + Metopreno, gato
+- Fipronil + Metopreno + Amitraz, cão
+- Fipronil + Permetrina, cão
+- Fipronil + Piriproxifeno, cão
+- Fipronil + Piriproxifeno, gato
+- Firocoxibe, gato
+- Fitosfingosina Shampoo, cão
+- Fitosfingosina Shampoo, gato
+- Flecainida, cão
+- Florfenicol + Terbinafina + Betametasona, cão
+- Florfenicol + Terbinafina + Betametasona, gato
+- Flucitosina, cão
+- Flucitosina, gato
+- Fludarabina, cão
+- Flunixina Meglumina, cão
+- Fluorometolona Colírio 0,1%, cão
+- Fluorometolona Colírio 0,1%, gato
+- Fluralaner + Moxidectina, gato
+- Fluralaner Injetável Anual, cão
+- Fluralaner Injetável Anual, gato
+- Fluralaner Spot-on, cão
+- Fluralaner Spot-on, gato
+- Flurbiprofeno Colírio 0,03%, cão
+- Flurbiprofeno Colírio 0,03%, gato
+- Fomepizol, cão
+- Fomepizol, gato
+- Fosfato de Sódio Monobásico, cão
+- Fosfato de Sódio Monobásico, gato
+- Ftalilsulfatiazol, cão
+- Ftalilsulfatiazol, gato
+- Gabapentina, cão
+- Gabapentina, gato
+- Ganciclovir Gel Oftálmico 0,15%, cão
+- Ganciclovir Gel Oftálmico 0,15%, gato
+- Gatifloxacino Colírio 0,5%, cão
+- Gatifloxacino Colírio 0,5%, gato
+- Gelatina Succinilada, cão
+- Gelatina Succinilada, gato
+- Gentamicina + Miconazol + Betametasona Tópico, cão
+- Gentamicina + Miconazol + Betametasona Tópico, gato
+- Gentamicina + Mometasona + Clotrimazol Otológico, cão
+- Gentamicina + Tiabendazol + Betametasona + Lidocaína, cão
+- Gentamicina + Tiabendazol + Betametasona + Lidocaína, gato
+- Gentamicina oftálmica, cão
+- Gentamicina oftálmica, gato
+- Gilvetmabe, cão
+- Grapiprant, gato
+- Heparina, cão
+- Hialuronato de Sódio Colírio, cão
+- Hialuronato de Sódio Colírio, gato
+- Hialuronato de Sódio Intra-articular, cão
+- Hidrocodona, cão
+- Hidrocortisona Aceponato Otológico, cão
+- Hidrocortisona Aceponato Otológico, gato
+- Hidroxiureia, cão
+- Hidroxocobalamina, cão
+- Hidróxido de Magnésio, cão
+- Hidróxido de Magnésio, gato
+- Hipromelose, cão
+- Hipromelose, gato
+- Ibafloxacino, cão
+- Ibafloxacino, gato
+- Ilunocitinibe, cão
+- Imatinibe, cão
+- Imatinibe, gato
+- Imidacloprida, cão
+- Imidacloprida, gato
+- Imidacloprida + Flumetrina Coleira, cão
+- Imidacloprida + Flumetrina Coleira, gato
+- Imidacloprida + Permetrina, cão
+- Imidacloprida + Piriproxifeno, cão
+- Imidacloprida + Piriproxifeno, gato
+- Imiquimode Creme, cão
+- Imiquimode Creme, gato
+- Indoxacarbe, cão
+- Indoxacarbe, gato
+- Indoxacarbe + Permetrina, cão
+- Insulina NPH, gato
+- Insulina PZI, cão
+- Insulina PZI, gato
+- Interferona Ômega, gato
+- Iodeto de Potássio, gato
+- Ioimbina, gato
+- Isavuconazol, cão
+- Isavuconazol, gato
+- Ivabradina, cão
+- Ivermectina, cão
+- Ivermectina, gato
+- Ivermectina + Pirantel, cão
+- Ixazomibe, cão
+- L-Asparaginase, cão
+- L-Asparaginase, gato
+- L-Teanina, cão
+- L-Teanina, gato
+- Lacosamida, cão
+- Lacosamida, gato
+- Lactato de Etila Shampoo, cão
+- Lactato de Etila Shampoo, gato
+- Lactoferrina, gato
+- Lansoprazol, cão
+- Lansoprazol, gato
+- Lapatinibe, cão
+- Latanoprosta Colírio 0,005%, cão
+- Latanoprosta Colírio 0,005%, gato
+- Letrozol, cão
+- Leucovorina, cão
+- Leucovorina, gato
+- Leuprolida, cão
+- Levofloxacino Colírio 0,5%, cão
+- Levofloxacino Colírio 0,5%, gato
+- Levosimendana, cão
+- Lidocaína + Prilocaína Creme, cão
+- Lidocaína + Prilocaína Creme, gato
+- Lincomicina, cão
+- Lincomicina, gato
+- Liraglutida, cão
+- Liraglutida, gato
+- Lisina, gato
+- Lisinopril, cão
+- Lokivetmab, cão
+- Lokivetmab, gato
+- Lorazepam, cão
+- Losartana, cão
+- Loteprednol Colírio 0,5%, cão
+- Loteprednol Colírio 0,5%, gato
+- Lotilaner + Milbemicina Oxima, cão
+- Lotilaner + Milbemicina Oxima, gato
+- Lufenuron, gato
+- Lípides, Emulsão Endovenosa de, cão
+- Lípides, Emulsão Endovenosa de, gato
+- Marbofloxacino + Clotrimazol + Dexametasona, cão
+- Marbofloxacino + Clotrimazol + Dexametasona, gato
+- Masitinibe, cão
+- Mavacoxibe, gato
+- Mecloretamina, cão
+- Mecloretamina, gato
+- Medetomidina, cão
+- Megestrol, gato
+- Melarsomina, cão
+- Mepivacaína, cão
+- Mepivacaína, gato
+- Mesalazina, cão
+- Mesilato de Desferroxamina, cão
+- Mesilato de Desferroxamina, gato
+- Metadona, cão
+- Metadona, gato
+- Metaflumizona, gato
+- Metaflumizona + Amitraz, cão
+- Metaraminol, cão
+- Metazolamida, cão
+- Metazolamida, gato
+- Metiltestosterona, gato
+- Metimazol Tópico Auricular, gato
+- Metocarbamol, cão
+- Metocarbamol, gato
+- Metoexital, cão
+- Metoexital, gato
+- Metoprolol, cão
+- Metronidazol Benzoato, gato
+- Mexiletina, cão
+- Mexilhão Verde, cão
+- Miconazol + Clorexidina Shampoo, cão
+- Miconazol + Clorexidina Shampoo, gato
+- Miconazol tópico, cão
+- Miconazol tópico, gato
+- Milbemicina Oxima + Lufenuron, cão
+- Milbemicina Oxima + Lufenuron + Praziquantel, cão
+- Milbemicina Oxima + Praziquantel, cão
+- Milbemicina Oxima + Praziquantel, gato
+- Milbemicina Oxima + Praziquantel Palatável, cão
+- Milbemicina Oxima + Praziquantel Palatável, gato
+- Miltefosina, gato
+- Misoprostol, cão
+- Misoprostol, gato
+- Mitomicina, cão
+- Monossulfeto de Tetraetiuram Tópico, cão
+- Monossulfeto de Tetraetiuram Tópico, gato
+- Moxidectina, cão
+- Moxidectina, gato
+- Moxidectina + Imidacloprida, cão
+- Moxidectina + Imidacloprida, gato
+- Moxidectina Injetável Anual, cão
+- Moxidectina Injetável Anual, gato
+- Moxidectina Oral Mensal, cão
+- Moxifloxacino Colírio 0,5%, cão
+- Moxifloxacino Colírio 0,5%, gato
+- Moxifloxacino Sistêmico, cão
+- Moxifloxacino Sistêmico, gato
+- Mupirocina tópica, cão
+- Mupirocina tópica, gato
+- Natamicina Colírio 5%, cão
+- Natamicina Colírio 5%, gato
+- Neomicina + Polimixina B + Dexametasona Colírio, cão
+- Neomicina + Polimixina B + Dexametasona Colírio, gato
+- Neomicina Oral, cão
+- Neomicina Oral, gato
+- Nepafenaco Colírio 0,1%, cão
+- Nepafenaco Colírio 0,1%, gato
+- Netilmicina, cão
+- Netilmicina, gato
+- Niclosamida, cão
+- Niclosamida, gato
+- Nimesulida, cão
+- Nimesulida, gato
+- Nitazoxanida, cão
+- Nitenpiram, cão
+- Nitenpiram, gato
+- Nitrato de miconazol + sulfato de polimixina B + acetato de prednisolona (Surolan), cão
+- Nitrato de miconazol + sulfato de polimixina B + acetato de prednisolona (Surolan), gato
+- Nitrato de Sódio, cão
+- Nitrato de Sódio, gato
+- Nitrofurazona Pomada, cão
+- Nitrofurazona Pomada, gato
+- Nizatidina, cão
+- Nizatidina, gato
+- Norfloxacino Colírio 0,3%, cão
+- Norfloxacino Colírio 0,3%, gato
+- Nortriptilina, cão
+- Nortriptilina, gato
+- Oclacitinib, cão
+- Oclacitinib, gato
+- Ofloxacino Colírio 0,3%, cão
+- Ofloxacino Colírio 0,3%, gato
+- Ofloxacino Otológico 0,3%, cão
+- Ofloxacino Otológico 0,3%, gato
+- Ofloxacino Sistêmico, cão
+- Ofloxacino Sistêmico, gato
+- Omeprazol, cão
+- Omeprazol, gato
+- Omeprazol Injetável, cão
+- Omeprazol Injetável, gato
+- Ondansetrona, gato
+- Orbifloxacino, cão
+- Orbifloxacino, gato
+- Orbifloxacino + furoato de mometasona + posaconazol (Posatex), cão
+- Ornidazol, cão
+- Ornidazol, gato
+- Oto-Sana (Gentamicina + Cetoconazol + Betametasona), cão
+- Oto-Sana (Gentamicina + Cetoconazol + Betametasona), gato
+- Otolin (Sulfametazina Sódica + Procaína), cão
+- Otolin (Sulfametazina Sódica + Procaína), gato
+- Oxaliplatina, cão
+- Oxantel + Pirantel + Praziquantel, cão
+- Oxibendazol, cão
+- Oxicodona, cão
+- Oxicodona, gato
+- Oxitetraciclina + Polimixina B Pomada Oftálmica, cão
+- Oxitetraciclina + Polimixina B Pomada Oftálmica, gato
+- Paclitaxel, cão
+- Paclitaxel, gato
+- Pamidronato Dissódico, gato
+- Pamoato de Pirantel, cão
+- Pamoato de Pirantel, gato
+- Pancreatina, cão
+- Pancreatina, gato
+- Pancrelipase, cão
+- Pancrelipase, gato
+- Pantoprazol, cão
+- Pantoprazol, gato
+- Parecoxibe, cão
+- Parecoxibe, gato
+- Pegaspargase, cão
+- Pegaspargase, gato
+- Pelo & Derme 1500 DHA + EPA, cão
+- Pelo & Derme 1500 DHA + EPA, gato
+- Pelo & Derme 750 DHA + EPA, cão
+- Pelo & Derme 750 DHA + EPA, gato
+- Pelo & Derme Gold, cão
+- Pelo & Derme Gold, gato
+- Pentazocina + Naloxona, cão
+- Pentazocina + Naloxona, gato
+- Pentoxifilina, cão
+- Pentoxifilina, gato
+- Perampanel, cão
+- Perampanel, gato
+- Permetrina Shampoo, cão
+- Permetrina Tópica, cão
+- Peróxido de Benzoíla 2,5%, cão
+- Peróxido de Benzoíla 2,5%, gato
+- Peróxido de Benzoíla shampoo, cão
+- Petidina, cão
+- Petidina, gato
+- Picolinato de Cromo, gato
+- Pilocarpina Colírio 2%, cão
+- Pilocarpina Colírio 2%, gato
+- Pimecrolimo Creme, cão
+- Pimecrolimo Creme, gato
+- Pimobendana, cão
+- Pimobendana, gato
+- Pioglitazona, gato
+- Piperacilina + Tazobactam, cão
+- Piperacilina + Tazobactam, gato
+- Piperazina, cão
+- Piperazina, gato
+- Pirantel + Praziquantel, cão
+- Pirantel + Praziquantel Felino, cão
+- Pirantel + Praziquantel Felino, gato
+- Pirimetamina, cão
+- Pirimetamina, gato
+- Piroxicam, cão
+- Piroxicam, gato
+- Pivalato de Desoxicorticosterona (DOCP), cão
+- Pivalato de Desoxicorticosterona (DOCP), gato
+- Plasma Fresco Congelado, cão
+- Plasma Fresco Congelado, gato
+- Plasma-Lyte A, cão
+- Plasma-Lyte A, gato
+- Polietilenoglicol 3350, cão
+- Polietilenoglicol 3350, gato
+- Polimixina B, cão
+- Polimixina B, gato
+- Polissulfato Sódico de Pentosana, cão
+- Polissulfato Sódico de Pentosana, gato
+- Polivitamínico / Suporte Hematopoiético, cão
+- Polivitamínico / Suporte Hematopoiético, gato
+- Ponazurila, cão
+- Ponazurila, gato
+- Posaconazol, cão
+- Posaconazol, gato
+- Pradofloxacino, cão
+- Pradofloxacino, gato
+- Praziquantel, cão
+- Praziquantel, gato
+- Prazosina, cão
+- Prazosina, gato
+- Prednisolona, cão
+- Prednisolona, gato
+- Prednisolona Acetato Colírio 1%, cão
+- Prednisolona Acetato Colírio 1%, gato
+- Prednisona, cão
+- Prednisona, gato
+- Pregabalina, cão
+- Pregabalina, gato
+- Pregabalina Solução Oral Felina, gato
+- Prilocaína + Epinefrina, cão
+- Prilocaína + Epinefrina, gato
+- Primidona, cão
+- Probiótico + Prebiótico Veterinário, cão
+- Probiótico + Prebiótico Veterinário, gato
+- Probióticos Enterococcus, cão
+- Probióticos Enterococcus, gato
+- Procainamida, cão
+- Procainamida, gato
+- Procarbazina, cão
+- Proclorperazina, cão
+- Proclorperazina, gato
+- Proligestona, cão
+- Proligestona, gato
+- Prometazina, cão
+- Prometazina, gato
+- Promun Cat Pó, gato
+- Promun Defense Boost Cat, gato
+- Promun Defense Boost Dog, cão
+- Promun Dog Pó, cão
+- Promun Dog Tabs, cão
+- Propafenona, cão
+- Proparacaína Colírio, cão
+- Proparacaína Colírio, gato
+- Protocolo Niacinamida + Doxiciclina, cão
+- Prucaloprida, gato
+- Pseudoefedrina, gato
+- Quercetina, cão
+- Quinidina, cão
+- Quinidina, gato
+- Rabacfosadina, cão
+- Rabeprazol, cão
+- Rabeprazol, gato
+- Ramipril, cão
+- Ramipril, gato
+- Ranitidina, cão
+- Ranitidina, gato
+- Remifentanil, cão
+- Renaltec (Porus One), gato
+- Retapamulina Pomada, cão
+- Retinol + Aminoácidos + Cloranfenicol Pomada Oftálmica, cão
+- Retinol + Aminoácidos + Cloranfenicol Pomada Oftálmica, gato
+- Rifampicina, cão
+- Rifampicina, gato
+- Rifaximina, cão
+- Rifaximina, gato
+- Ringer Acetato, cão
+- Ringer Acetato, gato
+- Rivaroxabana, cão
+- Rivaroxabana, gato
+- Robenacoxibe, cão
+- Robenacoxibe, gato
+- Romifidina, cão
+- Romifidina, gato
+- Romiplostim, cão
+- Ropivacaína 0,75%, cão
+- Ropivacaína 0,75%, gato
+- Roxitromicina, cão
+- Roxitromicina, gato
+- Rufinamida, cão
+- Saccharomyces boulardii, cão
+- Sacubitril/Valsartana, cão
+- Salbutamol, cão
+- Salbutamol, gato
+- Salmeterol inalado, gato
+- SAMe (S-Adenosilmetionina), cão
+- SAMe (S-Adenosilmetionina), gato
+- Sangue Total, cão
+- Sangue Total, gato
+- Sarolaner, cão
+- Sarolaner, gato
+- Sarolaner + Moxidectina + Pirantel, cão
+- Sarolaner + Moxidectina + Pirantel, gato
+- Secnidazol, cão
+- Secnidazol, gato
+- Selamectina, cão
+- Selamectina, gato
+- Selamectina + Sarolaner, gato
+- Selegilina, cão
+- Selegilina, gato
+- Sevelamer, cão
+- Sevelamer, gato
+- Sevoflurano, cão
+- Sevoflurano, gato
+- Sildenafil, cão
+- Sildenafil, gato
+- Simeticona, cão
+- Simeticona, gato
+- Sirolimo, cão
+- Sirolimo, gato
+- Sitagliptina, cão
+- Sitagliptina, gato
+- Somatropina, cão
+- Sorafenibe, cão
+- Sucralfato, cão
+- Sucralfato, gato
+- Sulfacetamida Colírio 10%, cão
+- Sulfacetamida Colírio 10%, gato
+- Sulfadiazina + Trimetoprim, cão
+- Sulfadiazina + Trimetoprim, gato
+- Sulfadiazina de Prata Creme, cão
+- Sulfadiazina de Prata Creme, gato
+- Sulfadimetoxina + Metronidazol, cão
+- Sulfadimetoxina + Metronidazol, gato
+- Sulfadimetoxina + Ormetoprim, cão
+- Sulfaguanidina, cão
+- Sulfaguanidina, gato
+- Sulfametazina Sistêmica, cão
+- Sulfametazina Sistêmica, gato
+- Sulfametoxazol + Trimetoprim, cão
+- Sulfametoxazol + Trimetoprim, gato
+- Sulfassalazina, cão
+- Sulfato de Cobre tópico, cão
+- Sulfato de Efedrina, cão
+- Sulfato de Efedrina, gato
+- Sulfato de gentamicina + sulfanilamida + sulfadiazina + ureia + palmitato de vitamina A (Vetaglós), cão
+- Sulfato de gentamicina + sulfanilamida + sulfadiazina + ureia + palmitato de vitamina A (Vetaglós), gato
+- Sulfato de gentamicina + valerato de betametasona + clotrimazol (Otomax), cão
+- Sulfato de Magnésio, cão
+- Sulfato de Magnésio, gato
+- Sulfato de Sódio, gato
+- Sulfeto de Selênio shampoo, cão
+- Sulfeto de Selênio shampoo, gato
+- Tacrolimus Oftálmico 0,03%, cão
+- Tacrolimus Oftálmico 0,03%, gato
+- Tacrolimus tópico, cão
+- Tacrolimus tópico, gato
+- Talidomida, cão
+- Tapentadol, cão
+- Tapentadol, gato
+- Telmisartana, cão
+- Telmisartana, gato
+- Temozolomida, cão
+- Teofilina, cão
+- Teofilina, gato
+- Terbinafina, cão
+- Terbinafina, gato
+- Terbutalina, cão
+- Terbutalina, gato
+- Tetraciclina Pomada Oftálmica 1%, cão
+- Tetraciclina Pomada Oftálmica 1%, gato
+- Tiabendazol + Neomicina + Dexametasona, cão
+- Tiabendazol + Neomicina + Dexametasona, gato
+- Tiabendazol Sistêmico, cão
+- Tianfenicol, cão
+- Tianfenicol, gato
+- Ticarcilina Dissódica + Clavulanato de Potássio, cão
+- Ticarcilina Dissódica + Clavulanato de Potássio, gato
+- Tigeciclina, gato
+- Tigilanol Tiglato, cão
+- Tiletamina + Zolazepam, cão
+- Tiletamina + Zolazepam, gato
+- Tilmicosina, cão
+- Tilmicosina, gato
+- Timolol Colírio 0,5%, cão
+- Timolol Colírio 0,5%, gato
+- Tioridazina, cão
+- Tiotepa, cão
+- Tobramicina + Dexametasona Colírio, cão
+- Tobramicina + Dexametasona Colírio, gato
+- Tobramicina Colírio 0,3%, cão
+- Tobramicina Colírio 0,3%, gato
+- Toceranibe, cão
+- Toceranibe, gato
+- Toltrazuril, cão
+- Toltrazuril, gato
+- Topiramato, cão
+- Topiramato, gato
+- Tramadol, cão
+- Tramadol, gato
+- Trametinibe, cão
+- Travoprosta Colírio 0,004%, cão
+- Trazodona, cão
+- Trazodona, gato
+- Triantereno + Hidroclorotiazida, cão
+- Trifluridina Colírio 1%, gato
+- Trilostano, cão
+- Trilostano, gato
+- TrizEDTA + Clorexidina Otológica, cão
+- TrizEDTA + Clorexidina Otológica, gato
+- Tropicamida, cão
+- Tropicamida, gato
+- Vacina Antirrábica, cão
+- Vacina Antirrábica, gato
+- Vacina Bordetella Intranasal, cão
+- Vacina Bordetella Oral, cão
+- Vacina FeLV, gato
+- Vacina Giardia, cão
+- Vacina Influenza Canina, cão
+- Vacina Leishmaniose, cão
+- Vacina V10, cão
+- Vacina V3, gato
+- Vacina V4, gato
+- Vacina V5, gato
+- Vacina V8, cão
+- Valaciclovir, cão
+- Valaciclovir, gato
+- Vancomicina Colírio Fortificada, cão
+- Vancomicina Colírio Fortificada, gato
+- Vedaprofeno, cão
+- Velagliflozina, gato
+- Vemurafenibe, cão
+- Venetoclax, gato
+- Venlafaxina, cão
+- Venlafaxina, gato
+- Verdinexor, cão
+- Vigabatrina, cão
+- Vigabatrina, gato
+- Vitamina B1 (Tiamina), cão
+- Vitamina B1 (Tiamina), gato
+- Vitamina B12, cão
+- Vitamina B12, gato
+- Vitamina B6 (Piridoxina), cão
+- Vitamina D2 (Ergocalciferol), gato
+- Vitamina D3, gato
+- Vitamina E, gato
+- Vitamina K1 (Fitomenadiona), cão
+- Vitamina K1 (Fitomenadiona), gato
+- Voriconazol, cão
+- Voriconazol, gato
+- Voriconazol Colírio 1%, cão
+- Voriconazol Colírio 1%, gato
+- Xilazina 2%, cão
+- Xilazina 2%, gato
+- Zonisamida, gato
+- Ácido Acético Otológico 2%, cão
+- Ácido Acético Otológico 2%, gato
+- Ácido Bórico Otológico 2%, cão
+- Ácido Bórico Otológico 2%, gato
+- Ácido Fusídico tópico, cão
+- Ácido Fusídico tópico, gato
+- Óleo de Krill, cão
+- Óleo de Krill, gato
+- Óleo de Oliva, cão
+- Óleo de Oliva, gato
+- Óxido Nitroso, cão
+- Óxido Nitroso, gato
