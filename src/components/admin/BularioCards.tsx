@@ -545,8 +545,7 @@ export function BularioCards() {
   return (
     <section aria-label="Cards de medicamentos" className="space-y-2">
       <p className="rounded-lg border border-red-200 bg-red-50 p-2 text-sm font-bold text-red-900">
-        Uso clínico bloqueado até revisão do médico-veterinário responsável. Card de referência,
-        não é prescrição.
+        Uso liberado somente nos registros conferidos no Bretas 5ª edição. Os demais seguem bloqueados. Card de referência, não é prescrição.
       </p>
 
       <p className="text-xs font-medium text-slate-600">TODOS os princípios ativos. Escolha CANINO ou FELINO diretamente no card quando houver ficha para ambas as espécies.</p>
