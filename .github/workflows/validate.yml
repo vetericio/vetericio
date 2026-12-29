@@ -95,6 +95,9 @@ jobs:
       - name: Disabled upcoming module menu regression
         run: node --test tests/menu-fiscal-em-breve.test.mjs tests/menu-bulario-em-breve.test.mjs tests/menu-icp-brasil-em-breve.test.mjs
 
+      - name: ICP-Brasil A1 cryptography and isolated vault regression
+        run: node --import tsx --test tests/icp-brasil-local.test.mjs tests/icp-pdf-protegido.test.mjs
+
       - name: Admin formulary reference and calculation regression
         run: npm run test:bulario
       - name: Build

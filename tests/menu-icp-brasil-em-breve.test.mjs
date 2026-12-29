@@ -24,17 +24,26 @@ test("Dois caminhos com a mesma permissão, sem misturar imagem e ICP", () => {
   assert.match(menu,/hash=\{item\.ancora \|\| item\.abaHotel \|\| undefined\}/);
   assert.match(menu,/item\.to === "\/assinar"\s*\? location\.hash\.replace\(\/\^#\/, ""\) === \(item\.ancora \|\| ""\)/);
   assert.match(page, /useLocation\(\{ select: \(location\) => location.hash.replace\(\/\^#\/, ""\) === "icp-brasil-titulo" \}\)/);
-  assert.match(page, /\{icp \? <section[\s\S]*?<\/section> : <>[\s\S]*?<AssinarDocumento \/>[\s\S]*?<\/>\}/);
-  assert.match(page, /id="icp-brasil-titulo"/);
+  assert.match(page, /\{icp \? <CertificadoIcpBrasil \/> : <>[\s\S]*?<AssinarDocumento \/>[\s\S]*?<\/>\}/);
+  assert.match(readFileSync(new URL("../src/components/CertificadoIcpBrasil.tsx", import.meta.url), "utf8"), /id="icp-brasil-titulo"/);
 });
-test("ICP permanece informativo e inacessível para upload, ambos protegidos", () => {
-  const card = /<section aria-labelledby="icp-brasil-titulo"[\s\S]*?<\/section>/.exec(page);
-  assert.ok(card);
-  assert.match(page,/<ProtegidoPorSenha area="assinar"[\s\S]*?icp-brasil-titulo[\s\S]*?<AssinarDocumento \/>[\s\S]*?<\/ProtegidoPorSenha>/);
-  assert.match(card[0],/Em breve/);
-  assert.match(card[0],/\.pfx ou \.p12/);
-  assert.match(card[0],/<button type="button" disabled/);
-  assert.doesNotMatch(card[0],/<input|<form|onClick=|onChange=|fetch\(|supabase|localStorage|sessionStorage|<AssinarDocumento/);
-  assert.match(card[0],/não está liberado/);
-  assert.match(page,/demoAlvorada\) return/);
+const read=p=>readFileSync(new URL("../"+p,import.meta.url),"utf8");
+const card=read("src/components/CertificadoIcpBrasil.tsx");
+const api=read("src/lib/documento-clinico.functions.ts"),vault=read("src/lib/icp-brasil-cofre.server.ts"),worker=read("src/lib/icp-brasil.worker.ts");
+test("cofre autentica o titular, não usa arquivo ou senha no transporte",()=>{
+  assert.match(api,/const userId=await autorizarProfissional\(admin,data.accessToken,data.clinicaId\)/);
+  assert.match(api,/cofreA1Gravar = autenticacaoSchema.extend\(\{envelope:envelopeTransporte,substituir:z.boolean\(\)\}\).strict\(\)/);
+  assert.match(card,/salvarCofreA1\(\{data:\{accessToken:auth,clinicaId,envelope,substituir\}\}\)/);
+  assert.match(card,/w.postMessage\(\{modo:"cadastro",bytes,senha,identidade:atual,material\},\[bytes\]\)/);
+  assert.match(worker,/prepararCadastroA1Local/);
+  assert.doesNotMatch(card+worker,/localStorage|sessionStorage|indexedDB|console\./);
+  assert.match(read("src/lib/icp-brasil-drive-oauth.server.ts"),/drive\.appdata/);
+  assert.doesNotMatch(vault,/driveAccessToken|drive-kv\.server/);
+  assert.match(vault,/spaces=appDataFolder/);
+  assert.match(vault,/parents:\["appDataFolder"\]/);
+  assert.doesNotMatch(vault,/permissions\?|-\/permissions|type:"anyone"|webViewLink|drivePath/);
+  assert.match(vault,/ORICSE_A1_VAULT_KEY/);
+  assert.match(vault,/additionalData:aad\(userId\)/);
+  assert.match(card,/Sem assinatura digital/);assert.match(card,/Com assinatura digital A1/);
+  assert.match(card,/Em homologação/);
 });

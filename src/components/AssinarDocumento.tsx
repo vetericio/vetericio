@@ -109,11 +109,14 @@ export function AssinarDocumento() {
   const abrirDocumento = async (arquivo: File | undefined) => {
     if (!arquivo) return;
     setCarregando(true);
+    setDoc(null);
     setItens([]);
     setPagina(0);
     try {
       if (arquivo.type === "application/pdf" || /\.pdf$/i.test(arquivo.name)) {
         const bytes = await arquivo.arrayBuffer();
+        const { carregarPdfSemAssinatura } = await import("@/lib/pdf-assinatura-existente");
+        await carregarPdfSemAssinatura(bytes);
         const paginas = await pdfParaPaginas(bytes);
         if (paginas.length === 0) throw new Error("PDF vazio");
         setDoc({ nome: arquivo.name, bytes, imagem: null, paginas });
@@ -128,8 +131,8 @@ export function AssinarDocumento() {
           paginas: [{ imagem: dataUrl, largura, altura: Math.round(largura / prop) }],
         });
       }
-    } catch {
-      toast.error("Não foi possível abrir este arquivo");
+    } catch (erro) {
+      toast.error(erro instanceof Error && erro.name === "PdfEdicaoProtegidaError" ? erro.message : "Não foi possível abrir este arquivo");
     } finally {
       setCarregando(false);
     }
@@ -214,7 +217,8 @@ export function AssinarDocumento() {
       const { PDFDocument } = await import("pdf-lib");
       let pdf;
       if (doc.bytes) {
-        pdf = await PDFDocument.load(doc.bytes.slice(0));
+        const { carregarPdfSemAssinatura } = await import("@/lib/pdf-assinatura-existente");
+        pdf = await carregarPdfSemAssinatura(doc.bytes);
       } else {
         pdf = await PDFDocument.create();
         const dataUrl = doc.imagem!;
@@ -253,7 +257,7 @@ export function AssinarDocumento() {
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       toast.success("PDF com imagem de assinatura ou carimbo gerado. Não foi assinado digitalmente.");
     } catch (erro) {
-      const detalhe = erro instanceof Error && /imagem PNG ou JPEG|formato informado/.test(erro.message)
+      const detalhe = erro instanceof Error && (erro.name === "PdfEdicaoProtegidaError" || /imagem PNG ou JPEG|formato informado/.test(erro.message))
         ? erro.message : "";
       toast.error(detalhe || "Não foi possível gerar o PDF com as imagens. Confira se o PDF permite alterações e tente novamente.");
     } finally {

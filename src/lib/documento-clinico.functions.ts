@@ -65,6 +65,85 @@ async function autorizarProfissional(admin: SupabaseAdmin, token: string, clinic
   }
   return userId;
 }
+// Nenhuma chave ou configuracao sensivel e retornada. Todos os outros perfis
+// mantem Em breve, inclusive profissionais autenticados de outras clinicas.
+export const consultarModoA1 = createServerFn({method:"POST"})
+  .validator((input:unknown)=>autenticacaoSchema.strict().parse(input))
+  .handler(async({data})=>{
+    const admin=await obterAdmin();
+    const userId=await autorizarProfissional(admin,data.accessToken,data.clinicaId);
+    const {modoA1Piloto}=await import("@/lib/icp-brasil-confianca.server");
+    return {modo:modoA1Piloto(userId)};
+  });
+/** Retorna exclusivamente os dados do titular autenticado, sem receber material A1. */
+export const obterIdentidadeA1 = createServerFn({method:"POST"})
+  .validator((input:unknown) => autenticacaoSchema.strict().parse(input))
+  .handler(async ({data}) => {
+    const admin = await obterAdmin();
+    const userId = await autorizarProfissional(admin, data.accessToken, data.clinicaId);
+    const {modoA1Piloto}=await import("@/lib/icp-brasil-confianca.server");
+    if(modoA1Piloto(userId)==="restrito")throw Error("Assinatura em homologação.");
+    const {data: perfil, error} = await admin.from("oricse_pessoas")
+      .select("nome_completo,cpf,crmv,crmv_uf").eq("user_id",userId).maybeSingle();
+    const cpf = String(perfil?.cpf || "").replace(/\D/g,"");
+    if (error || !perfil?.nome_completo?.trim() || !perfil.crmv || !perfil.crmv_uf || !/^\d{11}$/.test(cpf))
+      throw new Error("Cadastro profissional incompleto.");
+    return {userId, nome:perfil.nome_completo, cpf, crmv:"CRMV-"+perfil.crmv_uf+" "+perfil.crmv};
+  });
+const cofreA1Schema = autenticacaoSchema.strict();
+const envelopeTransporte = z.object({
+  versao:z.literal(1),salt:z.string().max(24),iv:z.string().max(16),cifrado:z.string().min(24).max(2_796_228),validade:z.string().max(24)
+}).strict();
+const cofreA1Gravar = autenticacaoSchema.extend({envelope:envelopeTransporte,substituir:z.boolean()}).strict();
+const cofreA1Acao = z.discriminatedUnion("acao",[
+  cofreA1Gravar.extend({acao:z.literal("gravar")}).strict(),
+  autenticacaoSchema.extend({acao:z.literal("excluir")}).strict(),
+]);
+
+export const consultarCofreA1 = createServerFn({method:"POST"})
+  .validator((input:unknown)=>cofreA1Schema.parse(input))
+  .handler(async({data})=>{
+    const admin=await obterAdmin();
+    const userId=await autorizarProfissional(admin,data.accessToken,data.clinicaId);
+    try { const {statusCofre}=await import("@/lib/icp-brasil-cofre.server"); const {assinaturaA1Disponivel}=await import("@/lib/icp-brasil-confianca.server"); return {...await statusCofre(userId),assinaturaDisponivel:assinaturaA1Disponivel(userId)}; }
+    catch { throw Error("O cofre do certificado está indisponível."); }
+  });
+export const carregarConfiancaA1 = createServerFn({method:"POST"})
+  .validator((input:unknown)=>cofreA1Schema.parse(input))
+  .handler(async({data})=>{
+    const admin=await obterAdmin();
+    const userId=await autorizarProfissional(admin,data.accessToken,data.clinicaId);
+    try { const {obterMaterialConfiancaA1}=await import("@/lib/icp-brasil-confianca.server"); return await obterMaterialConfiancaA1(userId); }
+    catch { throw Error("Validação de confiança ou revogação indisponível."); }
+  });export const carregarCofreA1 = createServerFn({method:"POST"})
+  .validator((input:unknown)=>cofreA1Schema.parse(input))
+  .handler(async({data})=>{
+    const admin=await obterAdmin();
+    const userId=await autorizarProfissional(admin,data.accessToken,data.clinicaId);
+    try { const {lerCofre}=await import("@/lib/icp-brasil-cofre.server"); return await lerCofre(userId); }
+    catch { throw Error("Não foi possível acessar o certificado criptografado."); }
+  });
+export async function executarA1CofreInterno(input:unknown) {
+  const data=cofreA1Acao.parse(input), admin=await obterAdmin();
+  const userId=await autorizarProfissional(admin,data.accessToken,data.clinicaId);
+  try {
+    const cofre=await import("@/lib/icp-brasil-cofre.server");
+    return data.acao==="gravar" ? await cofre.gravarCofre(userId,data.envelope,data.substituir) : await cofre.excluirCofre(userId);
+  }catch{throw Error("Não foi possível alterar o cofre. Atualize a página e tente novamente.");}
+}
+async function alterarCofreCoordenado(data:z.infer<typeof cofreA1Acao>) {
+  const {executarEscritaCoordenada}=await import("@/lib/drive-coordinator-binding.server");
+  const resultado=await executarEscritaCoordenada("a1",data);
+  if(!resultado || resultado.error || typeof resultado.cadastrado!=="boolean")
+    throw Error("O cofre do certificado está indisponível. Nenhuma confirmação de alteração.");
+  return {cadastrado:resultado.cadastrado as boolean};
+}
+export const salvarCofreA1 = createServerFn({method:"POST"})
+  .validator((input:unknown)=>cofreA1Gravar.parse(input))
+  .handler(async({data})=>alterarCofreCoordenado({...data,acao:"gravar"}));
+export const excluirCofreA1 = createServerFn({method:"POST"})
+  .validator((input:unknown)=>cofreA1Schema.parse(input))
+  .handler(async({data})=>alterarCofreCoordenado({...data,acao:"excluir"}));
 async function conferirAnimal(admin: SupabaseAdmin, clinicaId: string, animalId: string, tutorId: string) {
   const { data: animal, error } = await admin.from("oricse_animais")
     .select("id,tutor_id,clinica_id").eq("id",animalId).eq("clinica_id",clinicaId).eq("tutor_id",tutorId).maybeSingle();

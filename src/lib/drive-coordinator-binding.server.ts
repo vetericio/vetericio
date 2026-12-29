@@ -14,7 +14,7 @@ export function setDriveCoordinatorBinding(value: unknown) {
     : null;
 }
 
-export async function executarEscritaCoordenada(kind: "db" | "state", input: unknown): Promise<any> {
+export async function executarEscritaCoordenada(kind: "db" | "state" | "a1", input: unknown): Promise<any> {
   if (!namespace) {
     throw new Error("Coordenação de escrita Cloudflare não configurada. Nenhum dado foi alterado.");
   }

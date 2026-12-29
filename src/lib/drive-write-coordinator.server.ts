@@ -24,6 +24,17 @@ export class OricseWriteCoordinator {
         if(payload.kind === "state") {
           return await salvarEstadoOricseInterno(payload.input as never);
         }
+        if(payload.kind === "a1-retencao") {
+          // Caminho interno do cron, sem identificador fornecido por cliente.
+          const titular=process.env.ORICSE_A1_PILOT_USER_ID;
+          if(process.env.ORICSE_A1_VAULT_ENABLED!=="true"||!titular||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(titular))return {excluido:false};
+          const {excluirCofreVencido}=await import("@/lib/icp-brasil-cofre.server");
+          return await excluirCofreVencido(titular);
+        }
+        if(payload.kind === "a1") {
+          const { executarA1CofreInterno } = await import("@/lib/documento-clinico.functions");
+          return await executarA1CofreInterno(payload.input);
+        }
         if(payload.kind === "db") {
           this.lastCommitMs = Math.max(Date.now(), this.lastCommitMs + 1);
           return await executarDriveDbInterno(payload.input as never, true, new Date(this.lastCommitMs).toISOString());

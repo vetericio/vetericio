@@ -1,3 +1,4 @@
+import { EscolherEmissaoIcp } from "@/components/EscolherEmissaoIcp";
 import { VacinasDocumento, type LinhaVacina } from "@/components/VacinasDocumento";
 import { pendenciasVacinacao, textoVacinacao, type TipoDocumentoVacinacao } from "@/lib/documentos-vacinacao";
 import { usePermissoes } from "@/hooks/usePermissoes";
@@ -83,6 +84,7 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
   const [abrindoModelo, setAbrindoModelo] = useState(false);
   const [carregando,setCarregando] = useState(true);
   const [emitindo,setEmitindo] = useState(false);
+  const [documentoIcp,setDocumentoIcp]=useState<{bytes:Uint8Array;nome:string}|null>(null);
   const [erro,setErro] = useState("");
   const [referencia,setReferencia] = useState<{id:string;versao:number}|null>(null);
   const [arquivoAssinado,setArquivoAssinado] = useState<File|null>(null);
@@ -201,7 +203,7 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
   function invalidarDocumentoAssinado() {
     setArquivoAssinado(null);setAssinaturaConferida(false);setUploadPendente(null);setRegistro(null);
   }
-  async function exportar(arquivar: boolean) {
+  async function exportar(arquivar: boolean, selecionarAssinatura = false) {
     if (demoAlvorada) return void toast.info(AVISO_DEMO_DOCUMENTOS);
     if (!modelo || !padrao || !dados?.animal || !dados.clinicaId || (arquivar && !dados.animal.id)) return;
     if (!conteudo.trim()) return toast.error("Preencha o conteúdo antes de gerar o documento.");
@@ -246,6 +248,10 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
         ],
       });
       const filename = (modelo.nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9_-]+/g, "_").slice(0, 65) || "documento") + ".pdf";
+      if (!arquivar && selecionarAssinatura) {
+        setDocumentoIcp({bytes:new Uint8Array(pdf.output("arraybuffer")),nome:filename});
+        return;
+      }
       if (!arquivar) {
         pdf.save(filename);
         toast.success("PDF gerado para conferência. Não é um documento assinado.");
@@ -358,6 +364,7 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
   if (carregando) return <section className="mt-4 rounded-xl border bg-card p-5 text-sm text-muted-foreground">Carregando modelos da clínica...</section>;
   if (erro) return <section className="mt-4 rounded-xl border bg-card p-5 text-sm" role="status"><ShieldAlert size={18} className="mb-2 text-amber-600"/>{erro}</section>;
   return <section className="mt-5 rounded-xl border bg-card p-4 sm:p-5">
+    {documentoIcp && dados?.clinicaId && <EscolherEmissaoIcp documento={documentoIcp} clinicaId={dados.clinicaId} fechar={()=>setDocumentoIcp(null)}/>}
     <div className="mb-4 flex items-start gap-2">
       <FileText size={20} className="mt-0.5 text-primary"/>
       <div><h2 className="text-lg font-semibold">{modeloAvulso?.nome ?? "Modelos da clínica"}</h2>
@@ -431,6 +438,7 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
       </p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={emitindo || !perfilCompleto || Boolean(pendencias.length)} onClick={()=>void exportar(false)} className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-semibold disabled:opacity-50"><FileDown size={17}/> Baixar PDF</button>
+        <button type="button" disabled={emitindo || !perfilCompleto || Boolean(pendencias.length)} onClick={()=>void exportar(false,true)} className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-semibold disabled:opacity-50"><FileCheck2 size={17}/> Emitir com ou sem A1</button>
         {!identificacaoAvulsa && <button type="button" disabled={emitindo || !perfilCompleto || Boolean(pendencias.length)} onClick={()=>void exportar(true)} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50"><Save size={17}/>{emitindo?"Processando...":"Arquivar rascunho"}</button>}
       </div>
       {!identificacaoAvulsa && <div className="mt-4 space-y-3 border-t pt-4">
