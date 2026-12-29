@@ -152,16 +152,18 @@ export function usePermissoes() {
   const [adminGlobal, setAdminGlobal] = useState(false);
   // Uma resposta atrasada de uma clínica anterior não deve sobrescrever a atual.
   const versaoConsulta = useRef(0);
+  const usuarioConfirmado = useRef("");
 
-  const carregar = useCallback(async (forcar = false) => {
+  const carregar = useCallback(async (forcar = false, consultaSilenciosa = false) => {
     const versao = ++versaoConsulta.current;
-    if (forcar || !snapshotPermissoes ||
-      Date.now() - snapshotObtidoEm >= CACHE_PERMISSOES_MS) {
+    if (!consultaSilenciosa && (forcar || !snapshotPermissoes ||
+      Date.now() - snapshotObtidoEm >= CACHE_PERMISSOES_MS)) {
       setCarregando(true);
     }
     try {
       const resultado = await obterPermissoesCompartilhadas(forcar);
       if (versao !== versaoConsulta.current) return;
+      usuarioConfirmado.current = resultado.usuarioId;
       setPermissoes(resultado.permissoes);
       setClinicaId(resultado.clinicaId);
       setClinicaNome(resultado.clinicaNome);
@@ -171,6 +173,7 @@ export function usePermissoes() {
     } catch (error) {
       if (versao !== versaoConsulta.current) return;
       console.error("Não foi possível carregar as permissões do usuário:", error);
+      usuarioConfirmado.current = "";
       setPermissoes([]);
       setClinicaId("");
       setClinicaNome("");
@@ -186,11 +189,25 @@ export function usePermissoes() {
     void carregar();
     // Uma mudança de usuário ou clínica força nova consulta, sem aproveitamento
     // indevido do snapshot anterior. TOKEN_REFRESHED não muda permissões.
-    const { data } = supabase.auth.onAuthStateChange((evento) => {
+    const { data } = supabase.auth.onAuthStateChange((evento, sessao) => {
       if (evento === "TOKEN_REFRESHED" || evento === "INITIAL_SESSION") return;
-      setTimeout(() => void carregar(true), 0);
+      // SIGNED_IN também pode ocorrer ao voltar à aba com a mesma conta.
+      // Revalidar as permissões no servidor imediatamente, sem desmontar o
+      // formulário enquanto a identidade confirmada continua igual.
+      const mesmoUsuario = evento === "SIGNED_IN" && !!sessao?.user?.id &&
+        sessao.user.id === usuarioConfirmado.current;
+      if (!mesmoUsuario) {
+        usuarioConfirmado.current = "";
+        // Invalidar a consulta em voo antes de agendar a próxima.
+        versaoConsulta.current += 1;
+        setCarregando(true);
+      }
+      setTimeout(() => void carregar(true, mesmoUsuario), 0);
     });
-    const quandoAlterarClinica = () => { void carregar(true); };
+    const quandoAlterarClinica = () => {
+      usuarioConfirmado.current = "";
+      void carregar(true);
+    };
     if (typeof window !== "undefined") {
       window.addEventListener("oricse:clinica-alterada", quandoAlterarClinica);
     }
