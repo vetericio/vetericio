@@ -24,6 +24,10 @@ export class OricseWriteCoordinator {
         if(payload.kind === "state") {
           return await salvarEstadoOricseInterno(payload.input as never);
         }
+        if(payload.kind === "a1") {
+          const { executarA1CofreInterno } = await import("@/lib/documento-clinico.functions");
+          return await executarA1CofreInterno(payload.input);
+        }
         if(payload.kind === "db") {
           this.lastCommitMs = Math.max(Date.now(), this.lastCommitMs + 1);
           return await executarDriveDbInterno(payload.input as never, true, new Date(this.lastCommitMs).toISOString());

@@ -130,10 +130,11 @@ const areas: AreaMenu[] = [
       { to: "/animais", rotulo: "Pesquisar animais", permissao: "consultorio.atendimentos" },
       { to: "/assinar", rotulo: "Assinar documento", permissao: "consultorio.receituario" },
       {
+        to: "/assinar",
         rotulo: "Assinatura ICP-Brasil",
         permissao: "consultorio.receituario",
-        emBreve: true,
-        moduloEmPreparacao: true,
+        abaHotel: "icp-brasil-titulo",
+        descricao: "Conferir seu certificado pessoal",
       },
       { to: "/receituario", rotulo: "Receituário", permissao: "consultorio.receituario" },
       { to: "/termos", rotulo: "Termos e documentos", permissao: "consultorio.receituario" },

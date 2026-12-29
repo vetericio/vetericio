@@ -1,0 +1,148 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync,writeFileSync,mkdtempSync,rmSync,existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join,resolve,sep,basename } from "node:path";
+import { execFileSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { PDFDocument } from "pdf-lib";
+import { validarArquivoA1, validarCpfTitular, conferirA1Local, prepararCadastroA1Local, conferirCofreA1Local, assinarPdfA1Homologacao, assinarPdfComCofreA1 } from "../src/lib/icp-brasil-local.ts";
+import { verificarConfiancaA1 } from "../src/lib/icp-brasil-confianca.ts";
+import { cifrarA1, abrirA1 } from "../src/lib/icp-brasil-envelope.ts";
+import { lacrarEnvelopeA1, abrirEnvelopeCofreA1, statusCofre, gravarCofre, lerCofre, excluirCofre } from "../src/lib/icp-brasil-cofre.server.ts";
+
+const id={userId:"11111111-1111-4111-8111-111111111111",nome:"Pessoa Fictícia",cpf:"12345678909",crmv:"CRMV-ZZ 0000"};
+const senha="senha-ficticia-exclusiva-teste-2026";
+const other={...id,userId:"22222222-2222-4222-8222-222222222222",cpf:"11111111111"};
+test("arquivo, titular e envelope: tamanho, vínculo, cifra e autenticação",async()=>{
+  assert.equal(validarArquivoA1("exemplo.pfx",400),true);assert.equal(validarArquivoA1("exemplo.pdf",400),false);
+  assert.equal(validarArquivoA1("x.p12",3*1024*1024),false);
+  assert.equal(validarCpfTitular(id.cpf,"CPF=12345678909"),true);
+  assert.equal(validarCpfTitular(id.cpf,"CPF=12345678909, CNPJ=12345678901234"),false);
+  assert.equal(validarCpfTitular(other.cpf,"CPF=12345678909"),false);
+  const dados=new Uint8Array([1,2,3,4,5]),envelope=await cifrarA1(dados,senha,id.userId);
+  assert.deepEqual(await abrirA1(envelope,senha,id.userId),dados);
+  await assert.rejects(()=>abrirA1(envelope,"senha-incorreta",id.userId));
+  await assert.rejects(()=>abrirA1(envelope,senha,other.userId));
+  const before=process.env.ORICSE_A1_VAULT_KEY;
+  try{
+    process.env.ORICSE_A1_VAULT_KEY=randomBytes(32).toString("base64");
+    const ext=await lacrarEnvelopeA1(id.userId,envelope);
+    assert.notEqual(ext.cifrado,envelope.cifrado);
+    assert.deepEqual(await abrirEnvelopeCofreA1(id.userId,ext),envelope);
+    await assert.rejects(()=>abrirEnvelopeCofreA1(other.userId,ext));
+    const invalid={...ext,cifrado:(ext.cifrado[0]==="A"?"B":"A")+ext.cifrado.slice(1)};
+    await assert.rejects(()=>abrirEnvelopeCofreA1(id.userId,invalid));
+    delete process.env.ORICSE_A1_VAULT_KEY;
+    await assert.rejects(()=>lacrarEnvelopeA1(id.userId,envelope));
+  }finally{if(before===undefined)delete process.env.ORICSE_A1_VAULT_KEY;else process.env.ORICSE_A1_VAULT_KEY=before;}
+});
+test("PFX e PDF fictícios: senha, CPF, envelope e assinatura criptográfica",async()=>{
+  const dir=mkdtempSync(join(tmpdir(),"oricse-icp-fixture-"));
+  const exe=process.platform==="win32"&&existsSync("C:\\Program Files\\Git\\usr\\bin\\openssl.exe")?"C:\\Program Files\\Git\\usr\\bin\\openssl.exe":"openssl";
+  const run=(args)=>execFileSync(exe,args,{cwd:dir,stdio:"ignore"});
+  try{
+    run(["req","-x509","-newkey","rsa:2048","-nodes","-keyout","root.key","-out","root.pem","-days","2","-subj","/CN=CA FICTICIA TESTE ORICSE","-addext","basicConstraints=critical,CA:TRUE","-addext","keyUsage=critical,keyCertSign,cRLSign"]);
+    run(["req","-new","-newkey","rsa:2048","-nodes","-keyout","leaf.key","-out","leaf.csr","-subj","/CN=PESSOA FICTICIA TESTE ORICSE"]);
+    writeFileSync(join(dir,"ext.cnf"),"basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,nonRepudiation\ncertificatePolicies=2.16.76.1.2.1.1\nsubjectAltName=otherName:2.16.76.1.3.1;PRINTABLE:010119901234567890900000000000000000000000000000000000000000000000\n");
+    run(["x509","-req","-in","leaf.csr","-CA","root.pem","-CAkey","root.key","-CAcreateserial","-out","leaf.pem","-days","1","-sha256","-extfile","ext.cnf"]);
+    run(["pkcs12","-export","-inkey","leaf.key","-in","leaf.pem","-certfile","root.pem","-out","fixture.p12","-passout","pass:"+senha]);
+    run(["x509","-in","root.pem","-outform","DER","-out","root.der"]);
+    const fixture=()=>new Uint8Array(readFileSync(join(dir,"fixture.p12")));
+    await assert.rejects(()=>conferirA1Local(fixture(),"senha-errada",id));
+    await assert.rejects(()=>conferirA1Local(fixture(),senha,other));
+    assert.equal((await conferirA1Local(fixture(),senha,id)).identificacaoConferida,true);
+    const reg=await prepararCadastroA1Local(fixture(),senha,id);
+    assert.equal((await conferirCofreA1Local(reg.envelope,senha,id)).identificacaoConferida,true);
+    await assert.rejects(()=>conferirCofreA1Local(reg.envelope,senha,other));
+    const doc=await PDFDocument.create();doc.addPage().drawText("HOMOLOGACAO SEM VALIDADE CLINICA");
+    const pdf=await doc.save({useObjectStreams:false});
+    const wasm=readFileSync(new URL("../node_modules/@signature-kit/pdf-core/dist/pdf-core.wasm",import.meta.url));
+    const moduloPdf=await WebAssembly.compile(wasm);
+    const result=await assinarPdfA1Homologacao({pdf,pfx:fixture(),senha,identidade:id,moduloPdf,raizesTeste:[new Uint8Array(readFileSync(join(dir,"root.der")))]});
+    assert.deepEqual(result.pdf.subarray(0,pdf.length),pdf);
+    assert.equal(result.verificacoes.length,1);
+    assert.equal(result.verificacoes[0].cryptographicValid,true);
+    assert.equal(result.verificacoes[0].chainValid,true);
+    assert.equal(result.verificacoes[0].revocationStatus,"not_checked");
+    // Verificação criptográfica independente da biblioteca de geração.
+    const br=result.verificacoes[0].byteRange;
+    const content=Buffer.concat([Buffer.from(result.pdf.slice(br[0],br[0]+br[1])),Buffer.from(result.pdf.slice(br[2],br[2]+br[3]))]);
+    const hex=Buffer.from(result.pdf.slice(br[1]+1,br[2]-1)).toString("ascii");
+    const cms=Buffer.from(hex,"hex");let n=cms[1],h=2;if(n&128){const k=n&127;n=0;for(let i=0;i<k;i++)n=n*256+cms[2+i];h+=k;}
+    writeFileSync(join(dir,"cms.der"),cms.subarray(0,h+n));writeFileSync(join(dir,"byterange.bin"),content);
+    run(["cms","-verify","-binary","-inform","DER","-in","cms.der","-content","byterange.bin","-CAfile","root.pem","-purpose","any","-out","conteudo-verificado.bin"]);
+    // CRL sintética assinada pela mesma CA de teste, sem revogações.
+    writeFileSync(join(dir,"index.txt"),"");
+    writeFileSync(join(dir,"serial"),"1000\n");
+    writeFileSync(join(dir,"crlnumber"),"1000\n");
+    writeFileSync(join(dir,"ca.cnf"),"[ca]\ndefault_ca=teste\n[teste]\ndatabase=index.txt\ncertificate=root.pem\nprivate_key=root.key\nserial=serial\ncrlnumber=crlnumber\ndefault_md=sha256\ndefault_crl_days=1\n");
+    run(["ca","-config","ca.cnf","-gencrl","-out","root.crl"]);
+    run(["crl","-in","root.crl","-outform","DER","-out","root-crl.der"]);
+    const material={raizes:[readFileSync(join(dir,"root.der")).toString("base64")],intermediarias:[],lcrs:[readFileSync(join(dir,"root-crl.der")).toString("base64")]};
+    const final=await assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha,identidade:id,moduloPdf,material});
+    assert.deepEqual(final.subarray(0,pdf.length),pdf);
+    assert.ok(final.length>pdf.length);
+    if(process.env.ORICSE_A1_BROWSER_TEST==="1"){
+      const {testarWorkersBrowser}=await import("./icp-brasil-browser-smoke.mjs");
+      await testarWorkersBrowser({pfx:Buffer.from(fixture()).toString("base64"),pdf:Buffer.from(pdf).toString("base64"),senha,identidade:id,material});
+    }
+    await assert.rejects(()=>assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha,identidade:id,moduloPdf,material:{...material,lcrs:[]}}));
+    await assert.rejects(()=>assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha,identidade:id,moduloPdf,material:{...material,raizes:[]}}));
+    run(["ca","-batch","-config","ca.cnf","-revoke","leaf.pem"]);
+    run(["ca","-config","ca.cnf","-gencrl","-out","revoked.crl"]);
+    run(["crl","-in","revoked.crl","-outform","DER","-out","revoked.der"]);
+    await assert.rejects(()=>assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha,identidade:id,moduloPdf,material:{...material,lcrs:[readFileSync(join(dir,"revoked.der")).toString("base64")]}}));
+  }finally{const alvo=resolve(dir),raiz=resolve(tmpdir())+sep;if(alvo.startsWith(raiz)&&basename(alvo).startsWith("oricse-icp-fixture-"))rmSync(alvo,{recursive:true,force:true});}
+});
+
+test("cofre Drive simulado: autenticação do envelope, espaços isolados e operações sem senha",async()=>{
+  const flags=["ORICSE_A1_VAULT_KEY","ORICSE_A1_PILOT_USER_ID","ORICSE_A1_VAULT_ENABLED","GOOGLE_DRIVE_SERVICE_ACCOUNT_EMAIL","GOOGLE_DRIVE_SERVICE_ACCOUNT_PRIVATE_KEY","GOOGLE_DRIVE_CLIENT_ID","GOOGLE_DRIVE_CLIENT_SECRET","GOOGLE_DRIVE_REFRESH_TOKEN"];
+  const before=Object.fromEntries(flags.map(k=>[k,process.env[k]])),originalFetch=globalThis.fetch;
+  const files=new Map();let seq=0;
+  try{
+    process.env.ORICSE_A1_VAULT_KEY=randomBytes(32).toString("base64");
+    process.env.ORICSE_A1_PILOT_USER_ID=id.userId;process.env.ORICSE_A1_VAULT_ENABLED="true";
+    delete process.env.GOOGLE_DRIVE_SERVICE_ACCOUNT_EMAIL;delete process.env.GOOGLE_DRIVE_SERVICE_ACCOUNT_PRIVATE_KEY;
+    process.env.GOOGLE_DRIVE_CLIENT_ID="simulado";process.env.GOOGLE_DRIVE_CLIENT_SECRET="simulado";process.env.GOOGLE_DRIVE_REFRESH_TOKEN="simulado";
+    globalThis.fetch=async(input,init={})=>{
+      const url=new URL(String(input)),path=url.pathname,method=init.method||"GET";
+      if(url.hostname==="oauth2.googleapis.com")return Response.json({access_token:"simulado"});
+      assert.equal(url.hostname,"www.googleapis.com");
+      assert.equal(new Headers(init.headers).get("authorization"),"Bearer simulado");
+      if(path==="/drive/v3/files"&&method==="GET"){
+        assert.equal(url.searchParams.get("spaces"),"appDataFolder");
+        const q=url.searchParams.get("q");assert.match(q,/'appDataFolder' in parents/);
+        const name=q.match(/name='([^']+)'/)[1];
+        return Response.json({files:[...files.values()].filter(x=>x.name===name).map(x=>({id:x.id,size:String(x.data.length)}))});
+      }
+      if(path==="/upload/drive/v3/files"&&method==="POST"){
+        const meta=JSON.parse(await init.body.get("metadata").text());assert.deepEqual(meta.parents,["appDataFolder"]);
+        const data=await init.body.get("file").text();assert.doesNotMatch(data,/senha-ficticia|12345678909|simulado/);
+        const id="fixture-"+(++seq);files.set(id,{id,name:meta.name,data});return Response.json({id});
+      }
+      const f=files.get(path.split("/").at(-1));
+      if(!f)return new Response(null,{status:404});
+      if(method==="PATCH"){f.data=String(init.body);return Response.json({id:f.id});}
+      if(method==="DELETE"){files.delete(f.id);return new Response(null,{status:204});}
+      assert.equal(url.searchParams.get("alt"),"media");return new Response(f.data);
+    };
+    const a=await cifrarA1(new Uint8Array([1,2,3]),senha,id.userId),b=await cifrarA1(new Uint8Array([4,5,6]),senha,other.userId);
+    assert.deepEqual(await statusCofre(id.userId),{cadastrado:false});
+    await gravarCofre(id.userId,a,false);
+    assert.deepEqual(await lerCofre(id.userId),a);
+    await assert.rejects(()=>gravarCofre(id.userId,a,false));
+    await assert.rejects(()=>lerCofre(other.userId));
+    process.env.ORICSE_A1_PILOT_USER_ID=other.userId;
+    assert.deepEqual(await statusCofre(other.userId),{cadastrado:false});
+    await gravarCofre(other.userId,b,false);
+    assert.deepEqual(await lerCofre(other.userId),b);
+    const arr=[...files.values()];assert.equal(arr.length,2);assert.notEqual(arr[0].name,arr[1].name);
+    const anterior=arr[1].data;arr[1].data=arr[0].data;
+    await assert.rejects(()=>lerCofre(other.userId));arr[1].data=anterior;
+    await excluirCofre(other.userId);
+    process.env.ORICSE_A1_PILOT_USER_ID=id.userId;
+    assert.deepEqual(await lerCofre(id.userId),a);
+    assert.equal(files.size,1);
+  }finally{globalThis.fetch=originalFetch;for(const k of flags){if(before[k]===undefined)delete process.env[k];else process.env[k]=before[k];}}
+});
