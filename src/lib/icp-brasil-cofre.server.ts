@@ -73,10 +73,19 @@ export async function gravarCofre(userId:string,envelope:EnvelopeA1,substituir:b
     await driveCofreA1(token,"https://www.googleapis.com/upload/drive/v3/files/"+encodeURIComponent(file.id)+"?uploadType=media",
       {method:"PATCH",headers:{"content-type":"application/json"},body});
   }else{
-    const form=new FormData();
-    form.append("metadata",new Blob([JSON.stringify({name,parents:["appDataFolder"]})],{type:"application/json"}));
-    form.append("file",new Blob([body],{type:"application/json"}),name);
-    await driveCofreA1(token,"https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",{method:"POST",body:form});
+    // Drive API v3 requires multipart/related (not browser multipart/form-data).
+    // The metadata names only appDataFolder; the body is the double-encrypted envelope.
+    const boundary="oricse-a1-"+crypto.randomUUID();
+    const metadata=JSON.stringify({name,parents:["appDataFolder"]});
+    const multipart=[
+      "--"+boundary,"Content-Type: application/json; charset=UTF-8","",metadata,
+      "--"+boundary,"Content-Type: application/json","",body,
+      "--"+boundary+"--","",
+    ].join("\r\n");
+    const created=await driveCofreA1(token,"https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",
+      {method:"POST",headers:{"content-type":"multipart/related; boundary="+boundary},body:multipart});
+    const result=await created.json() as {id?:unknown};
+    if(typeof result.id!=="string"||!result.id)throw Error("Cadastro do cofre não confirmado.");
   }
   return {cadastrado:true};
 }
