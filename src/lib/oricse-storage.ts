@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { limparRascunhosNavegacao } from "@/lib/rascunhos-navegacao";
 import { carregarEstadoOricseDrive, salvarEstadoOricseDrive } from "@/lib/oricse-storage.functions";
 
 type Alteracao = { chave: string; valor: string | null; esperado: string | null };
@@ -208,6 +209,7 @@ export async function descarregarOricseStorage() {
 }
 
 export function limparMemoriaOricse() {
+  limparRascunhosNavegacao();
   geracaoMemoria += 1;
   memoria.clear();
   sessao.clear();
