@@ -1,3 +1,5 @@
+import "./icp-verificacao-codigo-curto.test.mjs";
+import "./icp-verificacao-codigo-curto-route.test.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync,writeFileSync,mkdtempSync,rmSync,existsSync } from "node:fs";
@@ -116,6 +118,13 @@ test("PFX e PDF fictícios: senha, CPF, envelope e assinatura criptográfica",as
       assert.ok(raw.includes(urlVerificacaoA1(verificacao.id)));
       if(process.env.ORICSE_A1_FIXTURE_VISIVEL==="1")writeFileSync(join(tmpdir(),"oricse-selo-fixture-"+rot+"-"+w+".pdf"),resultado);
     }
+    const verificacaoCurta=gerarVerificacaoA1(true);
+    const pdfCurto=await assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha,identidade:id,moduloPdf,material,verificacao:verificacaoCurta});
+    assert.deepEqual(pdfCurto.subarray(0,pdf.length),pdf);
+    const rawCurto=Buffer.from(pdfCurto).toString("latin1");
+    assert.ok(rawCurto.toLowerCase().includes(Buffer.from("Código: "+verificacaoCurta.codigo,"latin1").toString("hex")),"Código curto no PDF PAdES");
+    assert.ok(rawCurto.includes(urlVerificacaoA1(verificacaoCurta.id)));
+    if(process.env.ORICSE_A1_FIXTURE_VISIVEL==="1")writeFileSync(join(tmpdir(),"oricse-selo-codigo-curto.pdf"),pdfCurto);
     const legado=await assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha,identidade:id,moduloPdf,material,verificacao:{id:verificacao.id,codigo:verificacao.codigo}});
     assert.ok(Buffer.from(legado).toString("latin1").toLowerCase().includes(Buffer.from("Acesso protegido por 30 dias.", "latin1").toString("hex")), "Compatibilidade com o prazo anterior");
     assert.ok(/\/TransformMethod\s*\/DocMDP/.test(rawFinal));
