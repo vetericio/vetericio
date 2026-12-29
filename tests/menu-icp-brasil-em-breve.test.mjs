@@ -83,3 +83,15 @@ test("três escolhas de emissão nas fichas com PDF final e proteção",()=>{
   assert.match(read("src/components/EmitirPdfIcp.tsx"),/await onAssinado\?\.\(pdf\)/);
   assert.match(read("src/components/AssinarDocumento.tsx"),/PREVIA-SEM-VALIDADE/);
 });
+
+test("assinador independente separa PDF de senha e não exige trocar modo",()=>{
+  const emissor=read("src/components/EmitirPdfIcp.tsx");
+  const direto=emissor.slice(emissor.indexOf("if(fluxoDireto)return"),emissor.indexOf('  return <section className="space-y-3'));
+  assert.match(card,/envelopeLocal=\{certSessao\?\.envelope\} fluxoDireto/);
+  assert.match(direto,/Escolher PDF[\s\S]*type="file"[\s\S]*Assinar com A1[\s\S]*type="password"/);
+  assert.match(direto,/disabled=\{!doc\|\|!aceite\|\|!senhaPreenchida\|\|ocupado\|\|!pronto\}/);
+  assert.match(direto,/PDF assinado: \{arquivoAssinado\}/);
+  assert.doesNotMatch(direto,/setModo|Em homologação/);
+  assert.match(emissor,/somenteA1\|\|fluxoDireto\?"com":"sem"/);
+  assert.match(emissor,/useEffect\(\(\)=>\{limpar\(\);setAceite\(false\);setOcupado\(false\);\},\[arquivoLocal,envelopeLocal\]\)/);
+});
