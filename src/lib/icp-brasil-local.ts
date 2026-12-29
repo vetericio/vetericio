@@ -118,32 +118,42 @@ export async function assinarPdfA1Homologacao(input: {
  *  cadeia ICP-Brasil e LCR de todos os certificados não raiz. Não publica
  *  em prontuário nem substitui a assinatura exigida do tutor.
  */
+export type EtapaFalhaA1="pdf"|"senha"|"certificado"|"confianca"|"assinatura"|"verificacao";
+export class FalhaEmissaoA1 extends Error {
+  constructor(readonly etapa:EtapaFalhaA1){super("Falha na etapa "+etapa);this.name="FalhaEmissaoA1";}
+}
 export async function assinarPdfComCofreA1(input:{
   pdf:Uint8Array;envelope:EnvelopeA1;senha:string;identidade:IdentidadeA1;
   moduloPdf:WebAssembly.Module;material:MaterialConfiancaA1;
 }) {
   const {pdf,senha,identidade,moduloPdf,material}=input;
+  let etapa:EtapaFalhaA1="pdf";let pfx:Uint8Array|undefined;
+  try{
   if(pdf.length<=0||pdf.length>LIMITE_PDF_A1||String.fromCharCode(...pdf.subarray(0,5))!=="%PDF-")throw Error("PDF inválido");
   const {carregarPdfSemAssinatura}=await import("./pdf-assinatura-existente");
   const documentoOriginal=await carregarPdfSemAssinatura(Uint8Array.from(pdf).buffer,true);
-  const pfx=await abrirA1(input.envelope,senha,identidade.userId);
-  try{
+  etapa="senha";pfx=await abrirA1(input.envelope,senha,identidade.userId);
+    etapa="certificado";
     const certificado=await certificadoPessoal(pfx,senha,identidade);
     // Política de certificado A1 de assinatura ICP-Brasil, não e-CNPJ.
     const x=Certificate.fromBER(Uint8Array.from(certificado.certificateDer));
     const policies=x.extensions?.find(e=>e.extnID==="2.5.29.32")?.parsedValue?.certificatePolicies;
     if(!Array.isArray(policies)||!policies.some(p=>/^2\.16\.76\.1\.2\.1\.[1-9]\d*$/.test(String(p.policyIdentifier))))throw Error("Certificado A1 não reconhecido");
+    etapa="confianca";
     const roots=await verificarConfiancaA1(certificado.certificateDer,certificado.intermediateCertificates,material);
     const layer=pdfCoreLayer(moduloPdf);
+    etapa="assinatura";
     const assinado=await prepararEAssinarPdfIti(pdf,documentoOriginal,{identidade,emissor:certificado.issuer.commonName||certificado.issuer.organization||"Autoridade certificadora",serial:certificado.serialNumber,inicio:certificado.validity.notBefore,fim:certificado.validity.notAfter,hora:new Date()},moduloPdf,a1SignaturesLayer({pfx,password:Redacted.make(senha)}));
     if(assinado.length<=pdf.length||!pdf.every((b,i)=>b===assinado[i]))throw Error("PDF original alterado");
+    etapa="verificacao";
     const v=await Effect.runPromise(verifyPdfSignatures({pdf:assinado,trustedRoots:roots}).pipe(Effect.provide(layer)));
     const ultima=v.at(-1);
     const serial=(s:string)=>s.toLowerCase().replace(/^0+/,"");
     if(v.length!==1||!ultima?.valid||!ultima.cryptographicValid||!ultima.coverageValid||!ultima.coversFileEnd||!ultima.chainValid||
       !ultima.signerSerialNumber||serial(ultima.signerSerialNumber)!==serial(certificado.serialNumber))
       throw Error("Assinatura não conferida");
+    etapa="confianca";
     await verificarConfiancaA1(certificado.certificateDer,certificado.intermediateCertificates,material);
     return assinado;
-  }finally{pfx.fill(0);}
+  }catch{throw new FalhaEmissaoA1(etapa);}finally{pfx?.fill(0);}
 }

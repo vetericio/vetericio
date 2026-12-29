@@ -1,4 +1,4 @@
-import { assinarPdfComCofreA1, type IdentidadeA1 } from "./icp-brasil-local";
+import { assinarPdfComCofreA1, FalhaEmissaoA1, type IdentidadeA1 } from "./icp-brasil-local";
 import type { EnvelopeA1 } from "./icp-brasil-envelope";
 import type { MaterialConfiancaA1 } from "./icp-brasil-confianca";
 import wasmUrl from "@signature-kit/pdf-core/pdf-core.wasm?url";
@@ -12,6 +12,6 @@ self.addEventListener("message",async(e:MessageEvent<Pedido>)=>{
     const pdf=await assinarPdfComCofreA1({...p,pdf:new Uint8Array(p.pdf),moduloPdf});
     const saida=Uint8Array.from(pdf).buffer;
     self.postMessage({ok:true,pdf:saida},{transfer:[saida]});
-  }catch{self.postMessage({ok:false});}
+  }catch(falha){self.postMessage({ok:false,etapa:falha instanceof FalhaEmissaoA1?falha.etapa:"motor"});}
   finally{self.close();}
 });
