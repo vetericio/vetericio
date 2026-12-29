@@ -2,7 +2,7 @@
 
 ## Etapa 1: Em breve
 
-Marcador na seção Clínica veterinária, junto do editor existente. O cartão informativo aparece dentro da página protegida de assinatura. O botão de cadastro está desabilitado, sem input de arquivo, sem API, sem armazenamento e sem alteração dos documentos existentes. O editor de imagens continua distinto do assinador.
+Em Mais opções, abra Assinaturas. Há dois atalhos separados: Assinatura ICP-Brasil (/assinar#icp-brasil-titulo) e Assinatura e carimbo (imagem) (/assinar). Ambos preservam a permissão de receituário e a proteção existente. A tela ICP é exclusivamente informativa; o botão de cadastro está desabilitado, sem input de arquivo, sem API, sem armazenamento e sem alteração dos documentos existentes. A opção de imagem abre o editor existente e não é uma assinatura digital.
 
 ## Etapa 2: piloto individual com certificado A1
 
@@ -22,3 +22,14 @@ Fontes primárias:
 - https://validar.iti.gov.br/duvidas.html
 
 Rollback da etapa 1: reverter apenas o commit visual; não há migração ou dados criados. A etapa 2 permanece futura, não ativada.
+
+## Candidato de homologacao individual em 29/12/2026
+
+O candidato desta branch NAO esta liberado para producao. O menu atual continua separado em ICP e imagem. Nenhum certificado real foi recebido.
+
+- Certificado e senha sao abertos somente no Web Worker do navegador. Confere CPF do SAN, validade, chave privada, politica A1, cadeia ICP e LCR. Antes de enviar, cifra o PKCS#12 com AES-GCM, PBKDF2 de 600 mil iteracoes e validade vinculada ao titular. Servidor aplica segunda cifra AES-GCM de 256 bits, com segredo independente, e Drive appDataFolder privado. Sem senhas armazenadas. Nao registrar corpo da requisicao.
+- OAuth exclusivo (ORICSE_A1_DRIVE_CLIENT_ID, ORICSE_A1_DRIVE_CLIENT_SECRET, ORICSE_A1_DRIVE_REFRESH_TOKEN), somente drive.appdata. Rejeita falta de credencial, escopo nao confirmado e excessivo, sem fallback para conta de servico ou Drive clinico.
+- ORICSE_A1_VAULT_KEY: 32 bytes de entropia independente. Nunca inserir em repositorio ou chat, nunca substituir segredo existente sem plano de rotacao. ORICSE_A1_PILOT_USER_ID: titular unico verificado. ORICSE_A1_VAULT_ENABLED e ORICSE_A1_SIGNING_ENABLED: manter desligados ate revisao de seguranca e homologacao.
+- Emissao sem nova assinatura preserva original e nao dispensa assinatura legal obrigatoria. Assinatura A1 exige confirmacao explicita e senha por PDF, verifica bytes originais, cadeia, revogacao e cobertura apos assinatura. Impede assinatura adicional, PDF com conteudo ativo ou marcador de assinatura, e regravacao de PDF assinado pelo editor de imagem. Nao emitir receita especial nem somente pelo assinador generico. Nao arquivar automaticamente no prontuario nem enviar ao tutor.
+- Antes de ativar: revisar de forma independente a dependencia criptografica e fluxos de autenticacao/isolamento; confirmar politica da AC concreta; configurar OAuth dedicado com consentimento do titular, testar com arquivos ficticios criar/ler/excluir em sessoes distintas, negar outros profissionais, provar ausencia de fallback. Validar LCR reais e PAdES por documento inofensivo no ITI pelo titular. Verificar politica de retencao: recusa leitura e assinatura vencida, mas rotina operacional de exclusao definitiva apos validade ainda precisa ser implementada e testada antes de receber certificado real. Qualquer log somente metadados minimos sem segredo.
+- Fontes oficiais: https://developers.google.com/workspace/drive/api/guides/appdata ; https://developers.google.com/identity/protocols/oauth2/web-server ; https://validar.iti.gov.br/guia.html ; https://manual.cfmv.gov.br/arquivos/resolucao/1321.pdf ; https://manual.cfmv.gov.br/arquivos/resolucao/1465.pdf .

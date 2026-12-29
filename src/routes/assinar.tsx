@@ -1,6 +1,6 @@
 import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
 import { AVISO_DEMO_DOCUMENTOS } from "@/lib/demo-alvorada";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 
 import { CertificadoIcpBrasil } from "@/components/CertificadoIcpBrasil";
 import { AssinarDocumento } from "@/components/AssinarDocumento";
@@ -9,13 +9,13 @@ import { ProtegidoPorSenha } from "@/components/ProtegidoPorSenha";
 export const Route = createFileRoute("/assinar")({
   head: () => ({
     meta: [
-      { title: "Aplicar imagem de assinatura ou carimbo — Oricse" },
+      { title: "Assinaturas | Oricse" },
       {
         name: "description",
         content:
-          "Insira uma imagem de assinatura ou carimbo em um PDF ou foto. Este editor não realiza assinatura digital.",
+          "Assinatura ICP-Brasil em preparação e editor de imagens de assinatura e carimbo.",
       },
-      { property: "og:title", content: "Aplicar imagem de assinatura ou carimbo — Oricse" },
+      { property: "og:title", content: "Assinaturas | Oricse" },
       {
         property: "og:description",
         content: "Aplique as imagens de assinatura e carimbo do seu perfil a um PDF ou foto.",
@@ -29,13 +29,15 @@ export const Route = createFileRoute("/assinar")({
 
 function PaginaAssinar() {
   const demoAlvorada = useDemoAlvorada();
+  const icp = useLocation({ select: (location) => location.hash.replace(/^#/, "") === "icp-brasil-titulo" });
   if (demoAlvorada) return <p className="mx-auto max-w-xl p-6 text-center">{AVISO_DEMO_DOCUMENTOS}</p>;
   return (
-    <ProtegidoPorSenha area="assinar" titulo="Editor de imagem de assinatura protegido">
+    <ProtegidoPorSenha area="assinar" titulo={icp ? "Assinatura ICP-Brasil" : "Editor de imagem de assinatura protegido"}>
       <main>
-        <h1 className="sr-only">Aplicar imagem de assinatura ou carimbo</h1>
-        <CertificadoIcpBrasil />
-        <AssinarDocumento />
+        {icp ? <CertificadoIcpBrasil /> : <>
+          <h1 className="sr-only">Assinatura e carimbo (imagem)</h1>
+          <AssinarDocumento />
+        </>}
       </main>
     </ProtegidoPorSenha>
   );

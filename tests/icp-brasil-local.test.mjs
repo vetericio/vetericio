@@ -13,6 +13,7 @@ import { lacrarEnvelopeA1, abrirEnvelopeCofreA1, statusCofre, gravarCofre, lerCo
 
 const id={userId:"11111111-1111-4111-8111-111111111111",nome:"Pessoa Fictícia",cpf:"12345678909",crmv:"CRMV-ZZ 0000"};
 const senha="senha-ficticia-exclusiva-teste-2026";
+const validadeTeste=new Date(Date.now()+86400000).toISOString();
 const other={...id,userId:"22222222-2222-4222-8222-222222222222",cpf:"11111111111"};
 test("arquivo, titular e envelope: tamanho, vínculo, cifra e autenticação",async()=>{
   assert.equal(validarArquivoA1("exemplo.pfx",400),true);assert.equal(validarArquivoA1("exemplo.pdf",400),false);
@@ -20,7 +21,7 @@ test("arquivo, titular e envelope: tamanho, vínculo, cifra e autenticação",as
   assert.equal(validarCpfTitular(id.cpf,"CPF=12345678909"),true);
   assert.equal(validarCpfTitular(id.cpf,"CPF=12345678909, CNPJ=12345678901234"),false);
   assert.equal(validarCpfTitular(other.cpf,"CPF=12345678909"),false);
-  const dados=new Uint8Array([1,2,3,4,5]),envelope=await cifrarA1(dados,senha,id.userId);
+  const dados=new Uint8Array([1,2,3,4,5]),envelope=await cifrarA1(dados,senha,id.userId,validadeTeste);
   assert.deepEqual(await abrirA1(envelope,senha,id.userId),dados);
   await assert.rejects(()=>abrirA1(envelope,"senha-incorreta",id.userId));
   await assert.rejects(()=>abrirA1(envelope,senha,other.userId));
@@ -97,17 +98,17 @@ test("PFX e PDF fictícios: senha, CPF, envelope e assinatura criptográfica",as
 });
 
 test("cofre Drive simulado: autenticação do envelope, espaços isolados e operações sem senha",async()=>{
-  const flags=["ORICSE_A1_VAULT_KEY","ORICSE_A1_PILOT_USER_ID","ORICSE_A1_VAULT_ENABLED","GOOGLE_DRIVE_SERVICE_ACCOUNT_EMAIL","GOOGLE_DRIVE_SERVICE_ACCOUNT_PRIVATE_KEY","GOOGLE_DRIVE_CLIENT_ID","GOOGLE_DRIVE_CLIENT_SECRET","GOOGLE_DRIVE_REFRESH_TOKEN"];
+  const flags=["ORICSE_A1_VAULT_KEY","ORICSE_A1_PILOT_USER_ID","ORICSE_A1_VAULT_ENABLED","GOOGLE_DRIVE_SERVICE_ACCOUNT_EMAIL","GOOGLE_DRIVE_SERVICE_ACCOUNT_PRIVATE_KEY","ORICSE_A1_DRIVE_CLIENT_ID","ORICSE_A1_DRIVE_CLIENT_SECRET","ORICSE_A1_DRIVE_REFRESH_TOKEN"];
   const before=Object.fromEntries(flags.map(k=>[k,process.env[k]])),originalFetch=globalThis.fetch;
   const files=new Map();let seq=0;
   try{
     process.env.ORICSE_A1_VAULT_KEY=randomBytes(32).toString("base64");
     process.env.ORICSE_A1_PILOT_USER_ID=id.userId;process.env.ORICSE_A1_VAULT_ENABLED="true";
     delete process.env.GOOGLE_DRIVE_SERVICE_ACCOUNT_EMAIL;delete process.env.GOOGLE_DRIVE_SERVICE_ACCOUNT_PRIVATE_KEY;
-    process.env.GOOGLE_DRIVE_CLIENT_ID="simulado";process.env.GOOGLE_DRIVE_CLIENT_SECRET="simulado";process.env.GOOGLE_DRIVE_REFRESH_TOKEN="simulado";
+    process.env.ORICSE_A1_DRIVE_CLIENT_ID="simulado";process.env.ORICSE_A1_DRIVE_CLIENT_SECRET="simulado";process.env.ORICSE_A1_DRIVE_REFRESH_TOKEN="simulado";
     globalThis.fetch=async(input,init={})=>{
       const url=new URL(String(input)),path=url.pathname,method=init.method||"GET";
-      if(url.hostname==="oauth2.googleapis.com")return Response.json({access_token:"simulado"});
+      if(url.hostname==="oauth2.googleapis.com")return Response.json({access_token:"simulado",token_type:"Bearer",expires_in:3600,scope:"https://www.googleapis.com/auth/drive.appdata"});
       assert.equal(url.hostname,"www.googleapis.com");
       assert.equal(new Headers(init.headers).get("authorization"),"Bearer simulado");
       if(path==="/drive/v3/files"&&method==="GET"){
@@ -127,7 +128,7 @@ test("cofre Drive simulado: autenticação do envelope, espaços isolados e oper
       if(method==="DELETE"){files.delete(f.id);return new Response(null,{status:204});}
       assert.equal(url.searchParams.get("alt"),"media");return new Response(f.data);
     };
-    const a=await cifrarA1(new Uint8Array([1,2,3]),senha,id.userId),b=await cifrarA1(new Uint8Array([4,5,6]),senha,other.userId);
+    const a=await cifrarA1(new Uint8Array([1,2,3]),senha,id.userId,validadeTeste),b=await cifrarA1(new Uint8Array([4,5,6]),senha,other.userId,validadeTeste);
     assert.deepEqual(await statusCofre(id.userId),{cadastrado:false});
     await gravarCofre(id.userId,a,false);
     assert.deepEqual(await lerCofre(id.userId),a);
@@ -145,4 +146,25 @@ test("cofre Drive simulado: autenticação do envelope, espaços isolados e oper
     assert.deepEqual(await lerCofre(id.userId),a);
     assert.equal(files.size,1);
   }finally{globalThis.fetch=originalFetch;for(const k of flags){if(before[k]===undefined)delete process.env[k];else process.env[k]=before[k];}}
+});
+test("OAuth exclusivo do cofre rejeita falta de credencial, escopo amplo e redirecionamento",async()=>{
+  const {tokenCofreA1,driveCofreA1}=await import("../src/lib/icp-brasil-drive-oauth.server.ts");
+  const keys=["ORICSE_A1_DRIVE_CLIENT_ID","ORICSE_A1_DRIVE_CLIENT_SECRET","ORICSE_A1_DRIVE_REFRESH_TOKEN"];
+  const old=Object.fromEntries(keys.map(k=>[k,process.env[k]])),original=globalThis.fetch;
+  let calls=0;
+  const scope="https://www.googleapis.com/auth/drive.appdata";
+  try{
+    for(const k of keys)delete process.env[k];
+    globalThis.fetch=async()=>{calls++;throw Error("rede inesperada")};
+    await assert.rejects(()=>tokenCofreA1());assert.equal(calls,0);
+    for(const k of keys)process.env[k]="fixture";
+    globalThis.fetch=async(url,init)=>{calls++;assert.equal(url,"https://oauth2.googleapis.com/token");assert.equal(init.redirect,"error");return Response.json({access_token:"fixture",token_type:"Bearer",expires_in:3600,scope:"https://www.googleapis.com/auth/drive"})};
+    await assert.rejects(()=>tokenCofreA1());assert.equal(calls,1);
+    globalThis.fetch=async()=>Response.json({access_token:"fixture",token_type:"Bearer",expires_in:3600});
+    await assert.rejects(()=>tokenCofreA1());
+    globalThis.fetch=async()=>Response.json({access_token:"fixture",token_type:"Bearer",expires_in:3600,scope});
+    assert.equal(await tokenCofreA1(),"fixture");
+    globalThis.fetch=async()=>{throw Error("rede inesperada")};
+    await assert.rejects(()=>driveCofreA1("fixture","https://example.org/drive/v3/files"));
+  }finally{globalThis.fetch=original;for(const k of keys){if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k]}}
 });

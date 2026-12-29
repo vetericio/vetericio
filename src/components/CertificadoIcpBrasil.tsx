@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { ShieldCheck, FileKey2 } from "lucide-react";
 import { usePermissoes } from "@/hooks/usePermissoes";
 import { tokenConfiguracoesClinica } from "@/lib/configuracoes-clinica-ui";
-import { obterIdentidadeA1, consultarCofreA1, carregarCofreA1, salvarCofreA1, excluirCofreA1 } from "@/lib/documento-clinico.functions";
+import { obterIdentidadeA1, carregarConfiancaA1, consultarCofreA1, carregarCofreA1, salvarCofreA1, excluirCofreA1 } from "@/lib/documento-clinico.functions";
 import { supabase } from "@/integrations/supabase/client";
 import type { IdentidadeA1, ResumoA1 } from "@/lib/icp-brasil-local";
 import type { EnvelopeA1 } from "@/lib/icp-brasil-envelope";
@@ -100,9 +100,11 @@ export function CertificadoIcpBrasil() {
       };
       w.onerror=falha;timerRef.current=window.setTimeout(falha,45_000);
       if(usaArquivo && arquivo){
+        const material=await carregarConfiancaA1({data:{accessToken,clinicaId}});
+        if(versao!==geracao.current)return;
         const bytes=await arquivo.arrayBuffer();
         if(versao!==geracao.current){new Uint8Array(bytes).fill(0);return;}
-        w.postMessage({modo:"cadastro",bytes,senha,identidade:atual},[bytes]);
+        w.postMessage({modo:"cadastro",bytes,senha,identidade:atual,material},[bytes]);
       }else{
         const envelope=await carregarCofreA1({data:{accessToken,clinicaId}});
         if(versao!==geracao.current)return;
@@ -177,7 +179,7 @@ export function CertificadoIcpBrasil() {
       </div>}
     </div>
     <div className="grid gap-2 sm:grid-cols-2">
-      <div className="rounded-lg border p-3 text-sm"><strong>Sem assinatura digital</strong><p className="mt-1 text-muted-foreground">Emita normalmente pelos receituários e documentos. O editor abaixo aplica imagem ou carimbo quando necessário.</p></div>
+      <div className="rounded-lg border p-3 text-sm"><strong>Sem assinatura digital</strong><p className="mt-1 text-muted-foreground">Emita normalmente pelos receituários e documentos. A outra opcao do menu aplica imagem ou carimbo quando necessário.</p></div>
       <div className="rounded-lg border p-3 text-sm"><strong>Com assinatura digital A1</strong><p className="mt-1 text-muted-foreground">{assinaturaDisponivel?"Confirme o PDF e digite sua senha antes de assinar.":"Em homologação. A emissão qualificada será habilitada após validar a cadeia e revogação."} Nenhum documento será assinado automaticamente.</p></div>
     </div>
     <EmitirPdfIcp identidade={identidade} clinicaId={clinicaId} pronto={cofre==="cadastrado"&&assinaturaDisponivel}/>

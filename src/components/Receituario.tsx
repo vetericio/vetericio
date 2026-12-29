@@ -344,7 +344,7 @@ export function Receituario({
   const adicionarSelo = (tipo: TipoSelo) => {
     if (!selos[tipo]) {
       const artigo = tipo === "assinatura" ? "a assinatura" : "o carimbo";
-      toast.error("Cadastre primeiro " + artigo + " em Assinar um documento.");
+      toast.error("Cadastre primeiro " + artigo + " em Mais opções → Assinaturas → Assinatura e carimbo (imagem).");
       return;
     }
     setPosicoesSelos((atual) => ({ ...atual, [tipo]: atual[tipo] ?? POSICOES_PADRAO[tipo] }));
@@ -704,7 +704,7 @@ export function Receituario({
             <PreviaAssinaturaReceita dados={rodapePrevia} selos={selos} posicoes={posicoesSelos} setPosicoes={setPosicoesSelos} />
           )}
           <div className="mt-3 flex flex-wrap gap-2">{(["assinatura", "carimbo"] as TipoSelo[]).map((tipo) => <button key={tipo} type="button" onClick={() => adicionarSelo(tipo)} className="rounded-xl bg-secondary px-3 py-2 text-sm font-semibold text-secondary-foreground hover:bg-secondary/70">{tipo === "assinatura" ? "+ Assinatura" : "+ Carimbo"}</button>)}</div>
-          {!selos.assinatura && !selos.carimbo && <p className="mt-2 text-xs text-muted-foreground">Cadastre a assinatura e o carimbo em Assinar um documento.</p>}
+          {!selos.assinatura && !selos.carimbo && <p className="mt-2 text-xs text-muted-foreground">Cadastre a assinatura e o carimbo em Mais opções → Assinaturas → Assinatura e carimbo (imagem).</p>}
         </section>
 
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm"><h2 className="font-display font-semibold text-foreground">Final da receita</h2><div className="mt-3 grid gap-3 sm:grid-cols-[0.7fr_1.3fr]"><label><span className={rotulo}>Data</span><input value={data} readOnly={Boolean(edicao)} onChange={(e) => setData(e.target.value)} className={campo} placeholder="dd/mm/aaaa" /></label><label><span className={rotulo}>Endereço da clínica</span><textarea value={endereco} readOnly rows={2} className={campo} placeholder="Endereço cadastrado da clínica" /></label></div><p className="mt-2 text-xs text-muted-foreground">O PDF usa os contatos de Configurações → Clínica. Os dados pessoais do profissional não são utilizados como contato.</p></section>

@@ -1,13 +1,13 @@
 import { z } from "zod";
-import { driveAccessToken, driveFetch } from "./drive-kv.server";
-import type { EnvelopeA1 } from "./icp-brasil-envelope";
+import { tokenCofreA1, driveCofreA1 } from "./icp-brasil-drive-oauth.server";
+import { validadeA1Ok, type EnvelopeA1 } from "./icp-brasil-envelope";
 
 const base64 = /^[A-Za-z0-9+/]*={0,2}$/;
 const b64exato = (n: number) => z.string().regex(base64).refine(s => {
   try { return Buffer.from(s,"base64").length===n && Buffer.from(s,"base64").toString("base64")===s; } catch { return false; }
 });
 export const envelopeA1Schema = z.object({
-  versao:z.literal(1),salt:b64exato(16),iv:b64exato(12),
+  versao:z.literal(1),salt:b64exato(16),iv:b64exato(12),validade:z.string().refine(v=>validadeA1Ok(v)),
   cifrado:z.string().max(2_796_228).regex(base64).refine(s => {
     try { const b=Buffer.from(s,"base64"); return b.length>16 && b.length<=2*1024*1024+16 && b.toString("base64")===s; }catch{return false;}
   }),
@@ -39,15 +39,14 @@ export async function abrirEnvelopeCofreA1(userId:string, dado:unknown) {
   try{return envelopeA1Schema.parse(JSON.parse(new TextDecoder().decode(bytes)));}
   finally{bytes.fill(0);}
 }
-const scope="https://www.googleapis.com/auth/drive.appdata";
 const api="https://www.googleapis.com/drive/v3/files";
 async function localizar(userId:string) {
   if(process.env["ORICSE_A1_PILOT_USER_ID"]!==userId || process.env["ORICSE_A1_VAULT_ENABLED"]!=="true")throw Error("Cofre em homologação.");
-  const token=await driveAccessToken(scope);
+  const token=await tokenCofreA1();
   const hash=Buffer.from(await crypto.subtle.digest("SHA-256",encoder.encode("oricse/a1/"+userId))).toString("hex");
   const name="a1-"+hash+".json";
   const q=encodeURIComponent("'appDataFolder' in parents and name='"+name+"' and trashed=false");
-  const list=await driveFetch(token,api+"?spaces=appDataFolder&q="+q+"&fields=nextPageToken,files(id,size)&pageSize=2");
+  const list=await driveCofreA1(token,api+"?spaces=appDataFolder&q="+q+"&fields=nextPageToken,files(id,size)&pageSize=2");
   const result=await list.json() as {files?:Array<{id:string;size?:string}>;nextPageToken?:string};
   const files=result.files??[];
   if(result.nextPageToken||files.length>1) throw Error("Registro do cofre inconsistente.");
@@ -59,7 +58,7 @@ export async function statusCofre(userId:string) {
 export async function lerCofre(userId:string) {
   const {token,file}=await localizar(userId);
   if(!file || Number(file.size)>4_100_000 || Number(file.size)<=0) throw Error("Certificado indisponível.");
-  const r=await driveFetch(token,api+"/"+encodeURIComponent(file.id)+"?alt=media");
+  const r=await driveCofreA1(token,api+"/"+encodeURIComponent(file.id)+"?alt=media");
   const texto=await r.text();
   if(texto.length>4_100_000)throw Error("Certificado indisponível.");
   return abrirEnvelopeCofreA1(userId,JSON.parse(texto));
@@ -71,18 +70,18 @@ export async function gravarCofre(userId:string,envelope:EnvelopeA1,substituir:b
   if(!file && substituir)throw Error("O certificado anterior não existe. Atualize a página.");
   const body=JSON.stringify(lacrado);
   if(file) {
-    await driveFetch(token,"https://www.googleapis.com/upload/drive/v3/files/"+encodeURIComponent(file.id)+"?uploadType=media",
+    await driveCofreA1(token,"https://www.googleapis.com/upload/drive/v3/files/"+encodeURIComponent(file.id)+"?uploadType=media",
       {method:"PATCH",headers:{"content-type":"application/json"},body});
   }else{
     const form=new FormData();
     form.append("metadata",new Blob([JSON.stringify({name,parents:["appDataFolder"]})],{type:"application/json"}));
     form.append("file",new Blob([body],{type:"application/json"}),name);
-    await driveFetch(token,"https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",{method:"POST",body:form});
+    await driveCofreA1(token,"https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id",{method:"POST",body:form});
   }
   return {cadastrado:true};
 }
 export async function excluirCofre(userId:string) {
   const {token,file}=await localizar(userId);
-  if(file)await driveFetch(token,api+"/"+encodeURIComponent(file.id),{method:"DELETE"});
+  if(file)await driveCofreA1(token,api+"/"+encodeURIComponent(file.id),{method:"DELETE"});
   return {cadastrado:false};
 }

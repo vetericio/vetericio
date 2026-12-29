@@ -69,10 +69,11 @@ export async function conferirA1Local(bytes: Uint8Array, senha: string, identida
   } finally { bytes.fill(0); }
 }
 
-export async function prepararCadastroA1Local(bytes:Uint8Array, senha:string, identidade:IdentidadeA1) {
+export async function prepararCadastroA1Local(bytes:Uint8Array, senha:string, identidade:IdentidadeA1, material?:MaterialConfiancaA1) {
   try {
     const c=await certificadoPessoal(bytes,senha,identidade);
-    const envelope=await cifrarA1(bytes,senha,identidade.userId);
+    if(material){const x=Certificate.fromBER(Uint8Array.from(c.certificateDer)); const policies=x.extensions?.find(e=>e.extnID==="2.5.29.32")?.parsedValue?.certificatePolicies; if(!Array.isArray(policies)||!policies.some(p=>/^2\.16\.76\.1\.2\.1\.[1-9]\d*$/.test(String(p.policyIdentifier))))throw Error("Politica A1 nao reconhecida"); await verificarConfiancaA1(c.certificateDer,c.intermediateCertificates,material);}
+    const envelope=await cifrarA1(bytes,senha,identidade.userId,c.validity.notAfter.toISOString());
     const resumo:ResumoA1={titular:identidade.nome,cpfFinal:identidade.cpf.replace(/\D/g,"").slice(-4),validade:c.validity.notAfter.toISOString(),identificacaoConferida:true};
     return {envelope,resumo};
   }finally{bytes.fill(0);}
@@ -122,6 +123,8 @@ export async function assinarPdfComCofreA1(input:{
 }) {
   const {pdf,senha,identidade,moduloPdf,material}=input;
   if(pdf.length<=0||pdf.length>LIMITE_PDF_A1||String.fromCharCode(...pdf.subarray(0,5))!=="%PDF-")throw Error("PDF inválido");
+  const {carregarPdfSemAssinatura}=await import("./pdf-assinatura-existente");
+  await carregarPdfSemAssinatura(Uint8Array.from(pdf).buffer,true);
   const pfx=await abrirA1(input.envelope,senha,identidade.userId);
   try{
     const certificado=await certificadoPessoal(pfx,senha,identidade);

@@ -20,7 +20,7 @@ export async function testarWorkersBrowser(fixture){
     function chamar(path,p,transfer=[]){return new Promise((resolve,reject)=>{const w=new Worker(path);const timer=setTimeout(()=>{w.terminate();reject(Error("timeout"))},35000);w.onmessage=e=>{clearTimeout(timer);w.terminate();resolve(e.data)};w.onerror=()=>{clearTimeout(timer);w.terminate();reject(Error("worker"))};w.postMessage(p,transfer)})}
     try{
       const bytes=bin(fixture.pfx).buffer;
-      const a=await chamar("/assets/${cadastro}",{modo:"cadastro",bytes,senha:fixture.senha,identidade:fixture.identidade},[bytes]);
+      const a=await chamar("/assets/${cadastro}",{modo:"cadastro",bytes,senha:fixture.senha,identidade:fixture.identidade,material:fixture.material},[bytes]);
       if(!a.ok||!a.envelope)throw Error("cadastro");
       const b=await chamar("/assets/${cadastro}",{modo:"abrir",envelope:a.envelope,senha:fixture.senha,identidade:fixture.identidade});
       if(!b.ok)throw Error("abertura");

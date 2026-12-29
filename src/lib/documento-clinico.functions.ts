@@ -80,7 +80,7 @@ export const obterIdentidadeA1 = createServerFn({method:"POST"})
   });
 const cofreA1Schema = autenticacaoSchema.strict();
 const envelopeTransporte = z.object({
-  versao:z.literal(1),salt:z.string().max(24),iv:z.string().max(16),cifrado:z.string().min(24).max(2_796_228)
+  versao:z.literal(1),salt:z.string().max(24),iv:z.string().max(16),cifrado:z.string().min(24).max(2_796_228),validade:z.string().max(24)
 }).strict();
 const cofreA1Gravar = autenticacaoSchema.extend({envelope:envelopeTransporte,substituir:z.boolean()}).strict();
 const cofreA1Acao = z.discriminatedUnion("acao",[

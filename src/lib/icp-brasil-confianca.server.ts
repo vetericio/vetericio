@@ -23,7 +23,7 @@ async function baixarLcr(url:string){
   return Buffer.concat(partes).toString("base64");
 }
 export async function obterMaterialConfiancaA1(userId:string):Promise<MaterialConfiancaA1>{
-  if(!assinaturaA1Disponivel(userId))throw Error("Assinatura em homologação");
+  if(process.env["ORICSE_A1_PILOT_USER_ID"]!==userId||process.env["ORICSE_A1_VAULT_ENABLED"]!=="true")throw Error("Assinatura em homologação");
   const m=manifesto();
   const lcrs=await Promise.all(m.lcrUrls.map(baixarLcr));
   if(lcrs.reduce((v,s)=>v+s.length,0)>9_000_000)throw Error("Material acima do limite");
