@@ -1,3 +1,4 @@
+import { ORICSE_RECUPERACAO_INICIAL } from "@/lib/recuperacao-inicial";
 import { buscarPesquisaObrigatoria, type PesquisaPendente } from "@/lib/oricse-pesquisa-obrigatoria";
 import { contaDemoAlvorada } from "@/lib/demo-alvorada";
 import { DemoAlvoradaContext } from "@/lib/demo-alvorada-context";
@@ -227,9 +228,14 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         {/* A geometria da home pertence à própria página. Manter uma só fonte
             evita que o Canva e o site público disputem posições. */}
+        <script dangerouslySetInnerHTML={{ __html: ORICSE_RECUPERACAO_INICIAL }} />
         <HeadContent />
       </head>
       <body>
+        <aside id="oricse-recuperacao-inicial" hidden suppressHydrationWarning role="status"
+          style={{position:"fixed",inset:"12px 12px auto 12px",zIndex:10000,maxWidth:560,margin:"0 auto",padding:"16px 20px",background:"#fff",color:"#4a1826",border:"1px solid #c1aaa9",borderRadius:12,font:"15px/1.5 Arial, sans-serif",boxShadow:"0 8px 24px #0002"}}>
+          Alguns arquivos da página não carregaram. <a href="/atualizar.html?next=%2F" suppressHydrationWarning style={{fontWeight:700,textDecoration:"underline",color:"#7d293e"}}>Atualizar o sistema</a>.
+        </aside>
         {children}
         <Scripts />
       </body>
@@ -239,7 +245,9 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => { document.documentElement.dataset.oricseAplicacaoPronta = "1"; window.dispatchEvent(new Event("oricse:aplicacao-pronta")); }, []);
   const location = useLocation();
+  useEffect(() => { window.dispatchEvent(new Event("oricse:aplicacao-pronta")); }, [location.pathname]);
   useEffect(() => registrarVistaDaVitrine(location.pathname), [location.pathname]);
   const navigate = useNavigate();
   // Uma clínica em seu subdomínio é uma página pública, mesmo que o visitante
