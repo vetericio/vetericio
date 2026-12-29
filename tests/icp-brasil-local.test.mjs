@@ -9,7 +9,7 @@ import { PDFDocument, PDFName, PDFNull, PDFNumber } from "pdf-lib";
 import { validarArquivoA1, validarCpfTitular, conferirA1Local, prepararCadastroA1Local, conferirCofreA1Local, assinarPdfA1Homologacao, assinarPdfComCofreA1 } from "../src/lib/icp-brasil-local.ts";
 import { verificarConfiancaA1, decodificarLcrA1 } from "../src/lib/icp-brasil-confianca.ts";
 import { cifrarA1, abrirA1 } from "../src/lib/icp-brasil-envelope.ts";
-import { gerarVerificacaoA1, urlVerificacaoA1, cifrarPdfVerificacaoA1, bytesEnvelopeVerificacaoA1, abrirPdfVerificacaoA1, autorizarConsultaA1, A1_VERIFICACAO_PRAZO_MS } from "../src/lib/icp-brasil-verificacao.ts";
+import { gerarVerificacaoA1, urlVerificacaoA1, cifrarPdfVerificacaoA1, bytesEnvelopeVerificacaoA1, abrirPdfVerificacaoA1, autorizarConsultaA1, A1_VERIFICACAO_PRAZO_MS, prazoVerificacaoA1 } from "../src/lib/icp-brasil-verificacao.ts";
 import { geometriaSelo } from "../src/lib/icp-brasil-pdf-visivel.ts";
 import { lacrarEnvelopeA1, abrirEnvelopeCofreA1, statusCofre, gravarCofre, lerCofre, excluirCofre, excluirCofreVencido } from "../src/lib/icp-brasil-cofre.server.ts";
 
@@ -95,6 +95,9 @@ test("PFX e PDF fictícios: senha, CPF, envelope e assinatura criptográfica",as
     assert.ok(finalDoc.getPage(finalDoc.getPageCount()-1).getCropBox().height>doc.getPage(doc.getPageCount()-1).getCropBox().height);
     const rawFinal=Buffer.from(final).toString("latin1");
     assert.ok(rawFinal.includes(urlVerificacaoA1(verificacao.id)));
+    assert.ok(rawFinal.toLowerCase().includes(Buffer.from("Acesso protegido por 180 dias.", "latin1").toString("hex")), "Prazo visível no selo assinado");
+    const legado=await assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha,identidade:id,moduloPdf,material,verificacao:{id:verificacao.id,codigo:verificacao.codigo}});
+    assert.ok(Buffer.from(legado).toString("latin1").toLowerCase().includes(Buffer.from("Acesso protegido por 30 dias.", "latin1").toString("hex")), "Compatibilidade com o prazo anterior");
     assert.ok(/\/TransformMethod\s*\/DocMDP/.test(rawFinal));
     assert.ok(/\/TransformParams\s+\d+\s+0\s+R/.test(rawFinal));
     assert.ok(/\/P\s+2\s*\/V\s*\/1\.2/.test(rawFinal));
@@ -243,13 +246,28 @@ test("cópia de verificação cifrada só abre com código e PDF exatos",async()
   const adulterado=Uint8Array.from(envelope);adulterado[adulterado.length-1]^=1;
   await assert.rejects(()=>abrirPdfVerificacaoA1(adulterado,v,e.pdfSha256,e.tamanho));
   const agora=Date.now(),registro={id:v.id,categoria:"icp_verificacao",entidade_tipo:"profissional",visibilidade:"interno",
-    mime_type:"application/octet-stream",tamanho_bytes:envelope.length,drive_file_id:"fixture",metadata:{origem:"icp_verificacao_v1",hashCodigo:e.hashCodigo,pdfSha256:e.pdfSha256,tamanhoOriginal:e.tamanho,expiraEm:new Date(agora+A1_VERIFICACAO_PRAZO_MS).toISOString()}};
+    mime_type:"application/octet-stream",tamanho_bytes:envelope.length,drive_file_id:"fixture",metadata:{origem:"icp_verificacao_v1",hashCodigo:e.hashCodigo,pdfSha256:e.pdfSha256,tamanhoOriginal:e.tamanho,prazoDias:v.prazoDias,expiraEm:new Date(agora+A1_VERIFICACAO_PRAZO_MS).toISOString()}};
   assert.equal((await autorizarConsultaA1(registro,v.id,v.codigo,agora)).status,200);
   assert.equal((await autorizarConsultaA1(registro,v.id,u.codigo,agora)).status,401);
   assert.equal((await autorizarConsultaA1(registro,u.id,v.codigo,agora)).status,404);
   assert.equal((await autorizarConsultaA1({...registro,categoria:"receitas"},v.id,v.codigo,agora)).status,404);
   assert.equal((await autorizarConsultaA1(registro,v.id,v.codigo,agora+A1_VERIFICACAO_PRAZO_MS)).status,404);
   assert.ok(!JSON.stringify(registro).includes(v.codigo));
+  const dia=86400000;
+  assert.equal(v.prazoDias,180);
+  assert.equal(A1_VERIFICACAO_PRAZO_MS,180*dia);
+  assert.equal(prazoVerificacaoA1(undefined),30);
+  assert.equal(prazoVerificacaoA1(30),30);
+  assert.equal(prazoVerificacaoA1(180),180);
+  for(const invalido of [null,0,31,181,"180",360,Infinity])assert.equal(prazoVerificacaoA1(invalido),null);
+  assert.equal((await autorizarConsultaA1(registro,v.id,v.codigo,agora+179*dia)).status,200);
+  const legado={...registro,metadata:{...registro.metadata,expiraEm:new Date(agora+30*dia).toISOString()}};
+  delete legado.metadata.prazoDias;
+  assert.equal((await autorizarConsultaA1(legado,v.id,v.codigo,agora+29*dia)).status,200);
+  assert.equal((await autorizarConsultaA1(legado,v.id,v.codigo,agora+30*dia)).status,404);
+  assert.equal((await autorizarConsultaA1({...legado,metadata:{...legado.metadata,expiraEm:registro.metadata.expiraEm}},v.id,v.codigo,agora)).status,404);
+  assert.equal((await autorizarConsultaA1({...registro,metadata:{...registro.metadata,prazoDias:181}},v.id,v.codigo,agora)).status,404);
+  assert.equal((await autorizarConsultaA1({...registro,metadata:{...registro.metadata,expiraEm:new Date(agora+181*dia).toISOString()}},v.id,v.codigo,agora)).status,404);
 });
 test("rodapé estende a última página em todas as rotações, sem mudar área original",()=>{
   const c={x:12,y:24,width:595,height:842},h=130;
