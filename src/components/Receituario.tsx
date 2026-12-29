@@ -1,4 +1,7 @@
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { EscolherEmissaoIcp } from "@/components/EscolherEmissaoIcp";
+import { AssinarDocumento } from "@/components/AssinarDocumento";
+import { ProtegidoPorSenha } from "@/components/ProtegidoPorSenha";
 import { baixarPdfReceita, imprimirPdfReceita } from "@/lib/receita-saida";
 import { PaginasArquivoPdf } from "@/components/PaginasArquivoPdf";
 import type { ReceitaEditavel } from "@/lib/receita-edicao";
@@ -72,7 +75,7 @@ const POSICOES_PADRAO: Record<TipoSelo, PosicaoSeloReceituario> = {
   carimbo: { x: 0.58, y: 0.14, largura: 0.24 },
 };
 
-type AcaoReceita = "download" | "baixar-e-salvar" | "imprimir" | "salvar";
+type AcaoReceita = "download" | "baixar-e-salvar" | "imprimir" | "salvar" | "a1" | "virtual" | "sem-assinatura";
 type AcaoComVias = Exclude<AcaoReceita, "salvar">;
 const ACOES_RECEITA = [
   ["imprimir", "Imprimir", Printer],
@@ -158,6 +161,8 @@ export function Receituario({
   const [acaoComVias, setAcaoComVias] = useState<AcaoComVias | null>(null);
   const [feedbackSalvar, setFeedbackSalvar] = useState("");
   const [acaoAtual, setAcaoAtual] = useState<AcaoReceita | null>(null);
+  const [assinaturaDireta,setAssinaturaDireta]=useState<{modo:"a1"|"virtual";documento:{bytes:Uint8Array;nome:string};receita:ReceitaGerada;titularId:string}|null>(null);
+  const confirmadaDireta=useRef<string|null>(null);
   const [tipoReceita, setTipoReceita] = useState<TipoReceita>("normal");
   const [enviarPortal, setEnviarPortal] = useState(true);
   const [motivoOcultacao, setMotivoOcultacao] = useState("");
@@ -364,11 +369,11 @@ export function Receituario({
       : undefined,
   }), [tipoReceita, data, endereco, perfilEmissor, padraoReceita, comQrNaEmissao]);
 
-  async function registrarReceita({ registro, nome, documento, hashConsulta, dadosEditaveis }: ReceitaGerada, accessToken: string) {
+  async function registrarReceita({ registro, nome, documento, hashConsulta, dadosEditaveis }: ReceitaGerada, accessToken: string, pdfAssinado?:string) {
     const anexo = await enviarAnexoPortal({ data: {
       accessToken, clinicaId: registro.clinica_id, animalId: registro.animal_id, registroId: registro.id,
       categoria: "receitas", tutorId: registro.tutor_id, nome, hashConsulta,
-      tipoReceitaQr: hashConsulta ? (registro.tipo === "especial" ? "especial" : "normal") : undefined, dadosEditaveis, base64: documento.output("datauristring"),
+      tipoReceitaQr: hashConsulta ? (registro.tipo === "especial" ? "especial" : "normal") : undefined, dadosEditaveis, base64: pdfAssinado ?? documento.output("datauristring"),
     } });
     const { error } = await supabaseBanco.from("oricse_portal_receitas").upsert({
       ...registro, drive_arquivo_id: anexo.arquivoId,
@@ -388,6 +393,10 @@ export function Receituario({
   }
 
   const gerar = async (acao: AcaoReceita, vias?: 1 | 2) => {
+    const assinando=acao==="a1"||acao==="virtual";
+    const semAssinatura=acao==="sem-assinatura";
+    const fluxoDireto=assinando||semAssinatura;
+    if(fluxoDireto&&(tipoReceita!=="normal"||edicaoId||edicao))return void informarErroReceita("Use o fluxo original para controle especial ou revisão de receita.");
     if (demoAlvorada) return void toast.info(AVISO_DEMO_DOCUMENTOS);
     if (processando.current || carregandoDados || !vinculo || (edicaoId && !edicao)) return;
     if (originalEdicao && !viOriginal) return void informarErroReceita("Confira o PDF original antes de salvar a alteração.");
@@ -415,14 +424,14 @@ export function Receituario({
     };
     const dadosEditaveis = { ...dadosEmissao, observacoes };
     const chave = JSON.stringify([
-      vinculo, tipoReceita, dadosEmissao, selos, posicoesSelos, enviarPortal, motivoOcultacao, motivoOutro,
+      vinculo, tipoReceita, dadosEmissao, selos, posicoesSelos, enviarPortal, motivoOcultacao, motivoOutro, fluxoDireto?acao:"original",
     ]);
     processando.current = true;
     setAcaoAtual(acao);
     setErroRegistro("");
     setFeedbackSalvar("");
     try {
-      let receita = receitaGerada.current;
+      let receita = fluxoDireto ? null : receitaGerada.current;
       const jaSalva = receita?.chave === chave && receita.salva;
       let pdfVias: Uint8Array<ArrayBuffer> | undefined;
       if (receita?.chave !== chave || !receita.salva) {
@@ -444,10 +453,10 @@ export function Receituario({
             ? await prepararLogoDocumento(padraoReceita.identidade, padraoReceita.modelo.usarLogo)
             : undefined;
           const registroId = edicao ? edicaoId : crypto.randomUUID();
-          const segredo = comQrNaEmissao ? gerarSegredoReceita() : null;
+          const segredo = comQrNaEmissao && !semAssinatura ? gerarSegredoReceita() : null;
           const dadosPdf = {
             ...dadosEmissao, observacoes: observacoes.trim(), textoFinalReceita: textoPadraoSelecionado, tipo: tipoReceita, profissional,
-            especie: especie === "Outro" ? outraEspecie.trim() : especie, posicoesSelos, selos, papel,
+            especie: especie === "Outro" ? outraEspecie.trim() : especie, posicoesSelos:fluxoDireto?{}:posicoesSelos, selos:fluxoDireto?{assinatura:null,carimbo:null}:selos, papel,
             logoClinica, nomeClinica: padraoReceita?.identidade.nome,
             urlConsultaPublica: segredo ? `${RECEITA_CONSULTA_BASE}#${registroId}.${segredo}` : undefined,
           };
@@ -471,9 +480,16 @@ export function Receituario({
               motivo_outro: !enviarPortal && motivoOcultacao === "outro" ? motivoOutro.trim() : null,
             },
           };
-          receitaGerada.current = receita;
+          if(!fluxoDireto)receitaGerada.current = receita;
         }
         if (vias) pdfVias = await criarViasReceituario(receita.dadosPdf, vias);
+        if(semAssinatura){baixarPdfReceita(pdfVias??new Uint8Array(receita.documento.output("arraybuffer")),receita.nome);toast.info("PDF sem assinatura baixado. Nenhum registro de emissão foi criado.");return;}
+        if(assinando){
+          const titularId=sessaoPerfil.session?.user.id;
+          if(!titularId)throw Error("Sessão expirada.");
+          setAssinaturaDireta({modo:acao,documento:{bytes:pdfVias??new Uint8Array(receita.documento.output("arraybuffer")),nome:receita.nome},receita,titularId});
+          return;
+        }
         if (edicao) {
           const resultado = await salvarEdicaoReceita({ data: {
             accessToken: token, clinicaId: vinculo.clinicaId, registroId: edicaoId, revisao: edicao.revisao,
@@ -512,6 +528,18 @@ export function Receituario({
       setAcaoAtual(null);
     }
   };
+
+  async function registrarAssinaturaDireta(pdf:{nome:string;bytes:Uint8Array}) {
+    const fluxo=assinaturaDireta;
+    if(!fluxo||confirmadaDireta.current===fluxo.receita.registro.id)throw Error("Esta receita já foi registrada.");
+    const {data:sessao}=await supabase.auth.getSession();
+    if(!sessao.session?.access_token||sessao.session.user.id!==fluxo.titularId||vinculo?.clinicaId!==fluxo.receita.registro.clinica_id||vinculo.animalId!==fluxo.receita.registro.animal_id)throw Error("O perfil ou atendimento mudou. Reabra a receita.");
+    const base64=await new Promise<string>((resolve,reject)=>{const leitor=new FileReader();leitor.onload=()=>resolve(String(leitor.result||""));leitor.onerror=()=>reject(Error("Não foi possível ler o PDF assinado."));leitor.readAsDataURL(new Blob([Uint8Array.from(pdf.bytes)],{type:"application/pdf"}));});
+    await registrarReceita({...fluxo.receita,nome:pdf.nome},sessao.session.access_token,base64);
+    confirmadaDireta.current=fluxo.receita.registro.id;
+    toast.success("PDF assinado registrado no prontuário.");
+    window.setTimeout(()=>{setAssinaturaDireta(atual=>atual===fluxo?null:atual);onSalva?.();},300);
+  }
 
   function solicitarAcao(acao: AcaoReceita) {
     if (tipoReceita === "especial" || acao === "salvar") void gerar(acao);
@@ -710,6 +738,7 @@ export function Receituario({
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm"><h2 className="font-display font-semibold text-foreground">Final da receita</h2><div className="mt-3 grid gap-3 sm:grid-cols-[0.7fr_1.3fr]"><label><span className={rotulo}>Data</span><input value={data} readOnly={Boolean(edicao)} onChange={(e) => setData(e.target.value)} className={campo} placeholder="dd/mm/aaaa" /></label><label><span className={rotulo}>Endereço da clínica</span><textarea value={endereco} readOnly rows={2} className={campo} placeholder="Endereço cadastrado da clínica" /></label></div><p className="mt-2 text-xs text-muted-foreground">O PDF usa os contatos de Configurações → Clínica. Os dados pessoais do profissional não são utilizados como contato.</p></section>
 
       </fieldset>
+      {assinaturaDireta&&vinculo&&(assinaturaDireta.modo==="a1"?<EscolherEmissaoIcp documento={assinaturaDireta.documento} clinicaId={vinculo.clinicaId} fechar={()=>setAssinaturaDireta(null)} aoAssinar={registrarAssinaturaDireta}/>:<Dialog open onOpenChange={open=>{if(!open)setAssinaturaDireta(null);}}><DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto"><DialogTitle>Assinar virtualmente</DialogTitle><DialogDescription>Posicione sua assinatura e carimbo. O PDF final será registrado no prontuário.</DialogDescription><ProtegidoPorSenha area="assinar" titulo="Assinatura protegida"><AssinarDocumento documentoInicial={assinaturaDireta.documento} aoAssinar={registrarAssinaturaDireta}/></ProtegidoPorSenha></DialogContent></Dialog>)}
       {vinculo && !demoAlvorada && <div className={embutido ? "mt-4 grid w-full grid-cols-2 sm:flex sm:flex-wrap sm:justify-end gap-1.5 rounded-2xl border bg-card p-1.5 shadow-sm sm:gap-2 sm:p-2" : "fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-3xl grid-cols-2 sm:flex sm:flex-wrap sm:justify-end gap-1.5 rounded-2xl border bg-card p-1.5 shadow-lg sm:gap-2 sm:p-2"}>
         {feedbackSalvar && <p role="status" className="col-span-full w-full basis-full rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-sm text-emerald-950">
           {feedbackSalvar}
@@ -717,6 +746,7 @@ export function Receituario({
         {erroRegistro && <p role="alert" className="col-span-full w-full basis-full rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
           {erroRegistro}
         </p>}
+        {tipoReceita==="normal"&&!edicaoId&&!edicao&&<div className="col-span-full flex w-full flex-wrap gap-2"><button type="button" disabled={Boolean(acaoAtual)||carregandoDados} onClick={()=>solicitarAcao("virtual")} className="min-h-11 rounded-xl border px-3 text-sm font-semibold">Assinar virtualmente</button><button type="button" disabled={Boolean(acaoAtual)||carregandoDados} onClick={()=>solicitarAcao("a1")} className="min-h-11 rounded-xl border px-3 text-sm font-semibold">Assinar com A1</button><button type="button" disabled={Boolean(acaoAtual)||carregandoDados} onClick={()=>solicitarAcao("sem-assinatura")} className="min-h-11 rounded-xl border px-3 text-sm font-semibold">Baixar sem assinar</button></div>}
         {ACOES_RECEITA.filter(([acao]) => tipoReceita === "normal" || acao !== "imprimir").map(([acao, rotuloAcao, Icone]) => (
           <button key={acao} type="button" onClick={() => solicitarAcao(acao)} disabled={Boolean(acaoAtual) || carregandoDados || Boolean(originalEdicao && !viOriginal)}
             className={`flex min-h-11 items-center justify-center gap-1 rounded-xl px-1 text-xs font-semibold disabled:opacity-60 sm:gap-2 sm:px-3 sm:text-sm ${acao === "salvar" ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border hover:bg-muted"}`}>

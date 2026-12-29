@@ -7,10 +7,11 @@ import { supabase } from "@/integrations/supabase/client";
 import type { IdentidadeA1, ResumoA1 } from "@/lib/icp-brasil-local";
 import type { EnvelopeA1 } from "@/lib/icp-brasil-envelope";
 import { EmitirPdfIcp } from "@/components/EmitirPdfIcp";
+import { guardarA1Sessao, lerA1Sessao, removerA1Sessao } from "@/lib/icp-brasil-sessao";
 
 const LIMITE_ARQUIVO = 2 * 1024 * 1024;
 type EstadoCofre="consultando"|"indisponivel"|"restrito"|"local"|"vazio"|"cadastrado";
-export function CertificadoIcpBrasil() {
+export function CertificadoIcpBrasil({somenteCadastro=false,aoCadastrar}: {somenteCadastro?:boolean;aoCadastrar?:()=>void}={}) {
   const { clinicaId, usuarioId, carregando } = usePermissoes();
   const [identidade, setIdentidade] = useState<IdentidadeA1 | null>(null);
   const [cofre,setCofre]=useState<EstadoCofre>("consultando");
@@ -27,7 +28,8 @@ export function CertificadoIcpBrasil() {
   const workerRef = useRef<Worker | null>(null);
   const timerRef = useRef<number | null>(null);
   const geracao = useRef(0);
-  const usaArquivo=cofre==="vazio"||substituir;
+  const [certSessao,setCertSessao]=useState<ReturnType<typeof lerA1Sessao>>(null);
+  const usaArquivo=cofre==="vazio"||substituir||(cofre==="local"&&!certSessao);
 
   function limparWorker() {
     workerRef.current?.terminate();
@@ -44,7 +46,7 @@ export function CertificadoIcpBrasil() {
   }
   useEffect(() => {
     let ativo = true;
-    limparArquivo(); setIdentidade(null); setErro("");setCofre("consultando");
+    limparArquivo(); setIdentidade(null); setCertSessao(null); setErro("");setCofre("consultando");
     if (!carregando && clinicaId && usuarioId) {
       void (async()=>{
         const accessToken=await tokenConfiguracoesClinica();
@@ -54,7 +56,7 @@ export function CertificadoIcpBrasil() {
         const d=await obterIdentidadeA1({data:{accessToken,clinicaId}});
         if(!ativo||d.userId!==usuarioId)return;
         setIdentidade(d);
-        if(modo.modo==="local"){setCofre("local");return;}
+        if(modo.modo==="local"){setCertSessao(lerA1Sessao(d.userId));setCofre("local");return;}
         const status=await consultarCofreA1({data:{accessToken,clinicaId}});
         if(ativo){setCofre(status.cadastrado?"cadastrado":"vazio");setAssinaturaDisponivel(status.assinaturaDisponivel);}
       })().catch(() => {
@@ -63,7 +65,7 @@ export function CertificadoIcpBrasil() {
     }
     const { data } = supabase.auth.onAuthStateChange(evento => {
       if (evento === "SIGNED_OUT" || evento === "USER_UPDATED") {
-        ativo = false; limparArquivo(); setIdentidade(null);setCofre("indisponivel");
+        ativo = false; removerA1Sessao(usuarioId);limparArquivo();setCertSessao(null); setIdentidade(null);setCofre("indisponivel");
       }
     });
     return () => { ativo = false; geracao.current++; limparWorker(); data.subscription.unsubscribe(); };
@@ -71,7 +73,7 @@ export function CertificadoIcpBrasil() {
 
   async function conferir() {
     if (!identidade || !aceite || ocupado || !senhaRef.current?.value ||
-        (usaArquivo && !arquivo) || !["vazio","cadastrado"].includes(cofre)) return;
+        (usaArquivo && !arquivo) || !["vazio","cadastrado","local"].includes(cofre)) return;
     const senha = senhaRef.current.value; senhaRef.current.value = "";
     const versao = ++geracao.current;
     setOcupado(true); setResumo(null); setErro("");
@@ -93,16 +95,23 @@ export function CertificadoIcpBrasil() {
           if(!e.data.envelope){falha();return;}
           // Único upload: envelope AES-GCM, jamais o PKCS#12 ou a senha.
           const envelope=e.data.envelope;
-          void (async()=>{
+          if(cofre==="local"){
+            try {
+              guardarA1Sessao(identidade.userId,envelope);
+              limparArquivo();setCertSessao(lerA1Sessao(identidade.userId));setResumo(resultado);setErro("");aoCadastrar?.();
+            }catch{setOcupado(false);setErro("Não foi possível salvar o certificado nesta sessão.");}
+            return;
+          }
+          void(async()=>{
             const auth=await tokenConfiguracoesClinica();
             if(versao!==geracao.current)return;
             await salvarCofreA1({data:{accessToken:auth,clinicaId,envelope,substituir}});
             if(versao!==geracao.current)return;
-            limparArquivo();setCofre("cadastrado");setResumo(resultado);setErro("");
+            limparArquivo();setCofre("cadastrado");setResumo(resultado);setErro("");aoCadastrar?.();
           })().catch(()=>{if(versao===geracao.current){setOcupado(false);setErro("O cofre não confirmou o cadastro. Confira novamente antes de substituir o arquivo.");}});
         }else{limparArquivo();setResumo(resultado);}
       };
-      w.onerror=falha;timerRef.current=window.setTimeout(falha,45_000);
+      w.onerror=falha;timerRef.current=window.setTimeout(falha,90_000);
       if(usaArquivo && arquivo){
         const material=await carregarConfiancaA1({data:{accessToken,clinicaId}});
         if(versao!==geracao.current)return;
@@ -134,10 +143,18 @@ export function CertificadoIcpBrasil() {
   if(cofre==="local"&&identidade)return <section aria-labelledby="icp-brasil-titulo" className="mx-auto mb-4 max-w-5xl space-y-4 rounded-xl border bg-card p-4 sm:p-5">
     <div className="flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-primary"/><h2 id="icp-brasil-titulo" className="font-semibold">Assinatura ICP-Brasil</h2><span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Piloto individual</span></div>
     <p className="text-sm">Titular: {identidade.nome} • {identidade.crmv}.</p>
-    <p className="text-sm text-muted-foreground">Escolha seu e-CPF A1 e depois o PDF. O arquivo A1 e a senha permanecem no navegador; neste piloto inicial ainda nao sao guardados no cofre.</p>
-    <label className="block text-sm font-medium">Certificado pessoal (.pfx ou .p12)<input type="file" accept=".pfx,.p12" className="mt-2 block w-full text-sm" onChange={e=>{const f=e.target.files?.[0];setErro("");if(!f||! /\.(pfx|p12)$/i.test(f.name)||!f.size||f.size>LIMITE_ARQUIVO){e.target.value="";setArquivo(null);if(f)setErro("Selecione um certificado A1 de ate 2 MB.");}else setArquivo(f);}}/></label>
+    <p className="text-sm text-muted-foreground">O certificado fica cifrado nesta sessão e pode ser usado em outros documentos. O cofre permanente ainda está em preparação.</p>
+    {certSessao&&!substituir?<div className="rounded-lg border border-primary/30 p-3 text-sm">
+      <strong>Certificado salvo nesta sessão</strong><p>Validade: {new Date(certSessao.validade).toLocaleDateString("pt-BR")}</p>
+      <button type="button" className="mt-2 rounded border px-3 py-2" onClick={()=>{removerA1Sessao(identidade.userId);limparArquivo();setCertSessao(null);}}>Remover desta sessão</button>
+    </div>:<div className="space-y-3 rounded-lg border p-3">
+      <label className="block text-sm font-medium">Certificado pessoal (.pfx ou .p12)<input ref={arquivoRef} type="file" accept=".pfx,.p12" disabled={ocupado} className="mt-2 block w-full text-sm" onChange={e=>{const f=e.target.files?.[0];setErro("");setAceite(false);if(!f||! /\.(pfx|p12)$/i.test(f.name)||!f.size||f.size>LIMITE_ARQUIVO){e.target.value="";setArquivo(null);if(f)setErro("Selecione um certificado A1 de até 2 MB.");}else setArquivo(f);}}/></label>
+      <label className="block text-sm font-medium">Senha do certificado<input ref={senhaRef} type="password" autoComplete="off" maxLength={512} disabled={!arquivo||ocupado} className="mt-1 min-h-11 w-full rounded-lg border bg-background px-3"/></label>
+      <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={aceite} disabled={!arquivo||ocupado} onChange={e=>setAceite(e.target.checked)}/>Sou o titular e autorizo guardar a cópia cifrada somente nesta sessão.</label>
+      <button type="button" disabled={!arquivo||!aceite||ocupado} onClick={()=>void conferir()} className="min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50">{ocupado?"Conferindo…":"Salvar certificado"}</button>
+    </div>}
     {erro&&<p role="alert" className="text-sm text-destructive">{erro}</p>}
-    <EmitirPdfIcp identidade={identidade} clinicaId={clinicaId} pronto={!!arquivo} arquivoLocal={arquivo}/>
+    {!somenteCadastro&&<EmitirPdfIcp identidade={identidade} clinicaId={clinicaId} pronto={!!certSessao} envelopeLocal={certSessao?.envelope}/>}
   </section>;
   return <section aria-labelledby="icp-brasil-titulo" className="mx-auto mb-4 max-w-5xl space-y-4 rounded-xl border bg-card p-4 sm:p-5">
     <div className="flex flex-wrap items-center gap-2">
@@ -195,6 +212,6 @@ export function CertificadoIcpBrasil() {
       <div className="rounded-lg border p-3 text-sm"><strong>Sem assinatura digital</strong><p className="mt-1 text-muted-foreground">Emita normalmente pelos receituários e documentos. A outra opcao do menu aplica imagem ou carimbo quando necessário.</p></div>
       <div className="rounded-lg border p-3 text-sm"><strong>Com assinatura digital A1</strong><p className="mt-1 text-muted-foreground">{assinaturaDisponivel?"Confirme o PDF e digite sua senha antes de assinar.":"Em homologação. A emissão qualificada será habilitada após validar a cadeia e revogação."} Nenhum documento será assinado automaticamente.</p></div>
     </div>
-    <EmitirPdfIcp identidade={identidade} clinicaId={clinicaId} pronto={cofre==="cadastrado"&&assinaturaDisponivel}/>
+    {!somenteCadastro&&<EmitirPdfIcp identidade={identidade} clinicaId={clinicaId} pronto={cofre==="cadastrado"&&assinaturaDisponivel}/>}
   </section>;
 }

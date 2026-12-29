@@ -44,6 +44,10 @@ import { obterStatusTermosPaciente } from "@/lib/status-termos-paciente.function
 import { consultarExclusaoRt, excluirTermoOuReceitaRt } from "@/lib/exclusao-documentos-rt.functions";
 import { AgendamentosAnimal } from "@/components/animal/AgendamentosAnimal";
 import { DocumentoPreventivo } from "@/components/animal/DocumentoPreventivo";
+import { EscolherEmissaoIcp } from "@/components/EscolherEmissaoIcp";
+import { AssinarDocumento } from "@/components/AssinarDocumento";
+import { ProtegidoPorSenha } from "@/components/ProtegidoPorSenha";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { obterMomentoLocalAplicacao } from "@/lib/documento-preventivo.functions";
 import { obterAutorClinico } from "@/lib/perfil-clinico";
 import { camposPreventivos, dataDoRotulo, dataPreventivaBR, fimDaValidade, hojeNoBrasil, normalizarCamposPreventivos, pendenciasPreventivo, selecaoPreventivos, vacinasPredefinidas, type CamposPreventivos, type TipoPreventivo } from "@/lib/dados-preventivos";
@@ -450,6 +454,7 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
   const [tipoVacina, setTipoVacina] = useState("");
   const [documentoPreventivo, setDocumentoPreventivo] = useState<Registro["preventivo"]>(undefined);
   const [documentoEmVisualizacao, setDocumentoEmVisualizacao] = useState<{url:string;nome:string;mimeType:string;bytes:Uint8Array}|null>(null);
+  const [documentoAssinar,setDocumentoAssinar]=useState<{nome:string;bytes:Uint8Array;modo:"a1"|"imagem"}|null>(null);
   const [termosGerados, setTermosGerados] = useState<{documentoId:string;codigoTermo:string|null;geradoPeloOricse:boolean;previaSalva:boolean}[]>([]);
   const [statusTermosCompleto, setStatusTermosCompleto] = useState(false);
   const [podeExcluirComoRt, setPodeExcluirComoRt] = useState(false);
@@ -1483,6 +1488,7 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
             </div>
           )}
 
+          {documentoAssinar&&clinicaId&&(documentoAssinar.modo==="a1"?<EscolherEmissaoIcp documento={documentoAssinar} clinicaId={clinicaId} fechar={()=>setDocumentoAssinar(null)}/>:<Dialog open onOpenChange={open=>{if(!open)setDocumentoAssinar(null);}}><DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto"><DialogTitle>Assinar virtualmente</DialogTitle><DialogDescription>Será gerada uma nova cópia, mantendo o documento original arquivado.</DialogDescription><ProtegidoPorSenha area="assinar" titulo="Assinatura protegida"><AssinarDocumento documentoInicial={documentoAssinar}/></ProtegidoPorSenha></DialogContent></Dialog>)}
           {documentoEmVisualizacao && (
             <div role="dialog" aria-modal="true" aria-label={"Visualizar " + documentoEmVisualizacao.nome}
               className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-3"
@@ -1493,8 +1499,12 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
                   <div className="flex items-center gap-2">
                     <a href={documentoEmVisualizacao.url} download={documentoEmVisualizacao.nome}
                       className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 text-sm font-semibold">
-                      <Download size={16} /> Baixar
+                      <Download size={16} /> Baixar original
                     </a>
+                    {!demoAlvorada&&(adminGlobal||pode("consultorio.receituario"))&&documentoEmVisualizacao.mimeType==="application/pdf"&&!/^PREVIA-SEM-VALIDADE/i.test(documentoEmVisualizacao.nome)&&<>
+                      <button type="button" className="min-h-10 rounded-lg border px-3 text-sm font-semibold" onClick={()=>{setDocumentoAssinar({nome:documentoEmVisualizacao.nome,bytes:documentoEmVisualizacao.bytes,modo:"imagem"});setDocumentoEmVisualizacao(null);}}>Assinar virtualmente</button>
+                      <button type="button" className="min-h-10 rounded-lg border px-3 text-sm font-semibold" onClick={()=>{setDocumentoAssinar({nome:documentoEmVisualizacao.nome,bytes:documentoEmVisualizacao.bytes,modo:"a1"});setDocumentoEmVisualizacao(null);}}>Assinar com A1</button>
+                    </>}
                     {documentoEmVisualizacao.mimeType === "application/pdf" && <BotaoImprimirPdfArquivado bytes={documentoEmVisualizacao.bytes} />}
                     <button type="button" onClick={() => setDocumentoEmVisualizacao(null)}
                       aria-label="Fechar visualização" className="rounded-lg border p-2"><X size={19} /></button>

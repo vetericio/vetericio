@@ -87,6 +87,20 @@ test("PFX e PDF fictícios: senha, CPF, envelope e assinatura criptográfica",as
     const final=await assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha,identidade:id,moduloPdf,material});
     assert.deepEqual(final.subarray(0,pdf.length),pdf);
     assert.ok(final.length>pdf.length);
+    const finalDoc=await PDFDocument.load(final,{updateMetadata:false});
+    assert.equal(finalDoc.getPageCount(),doc.getPageCount()+1);
+    const rawFinal=Buffer.from(final).toString("latin1");
+    assert.ok(/\/TransformMethod\s*\/DocMDP/.test(rawFinal));
+    assert.ok(/\/TransformParams\s+\d+\s+0\s+R/.test(rawFinal));
+    assert.ok(/\/P\s+2\s*\/V\s*\/1\.2/.test(rawFinal));
+    const brFinal=rawFinal.match(/\/ByteRange\s*\[\s*(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s*\]/)?.slice(1).map(Number);
+    assert.ok(brFinal);assert.equal(brFinal[0],0);assert.equal(brFinal[2]+brFinal[3],final.length);
+    const contentFinal=Buffer.concat([Buffer.from(final.subarray(0,brFinal[1])),Buffer.from(final.subarray(brFinal[2],brFinal[2]+brFinal[3]))]);
+    const cmsFinal=Buffer.from(Buffer.from(final.subarray(brFinal[1]+1,brFinal[2]-1)).toString("ascii"),"hex");
+    let tamanho=cmsFinal[1],cabecalho=2;if(tamanho&128){const k=tamanho&127;tamanho=0;for(let j=0;j<k;j++)tamanho=tamanho*256+cmsFinal[2+j];cabecalho+=k;}
+    writeFileSync(join(dir,"cms-final.der"),cmsFinal.subarray(0,cabecalho+tamanho));writeFileSync(join(dir,"byterange-final.bin"),contentFinal);
+    run(["cms","-verify","-binary","-inform","DER","-in","cms-final.der","-content","byterange-final.bin","-CAfile","root.pem","-purpose","any","-out","verificado-final.bin"]);
+    if(process.env.ORICSE_A1_FIXTURE_VISIVEL==="1")writeFileSync(join(tmpdir(),"oricse-fixture-a1-visivel.pdf"),final);
     if(process.env.ORICSE_A1_BROWSER_TEST==="1"){
       const {testarWorkersBrowser}=await import("./icp-brasil-browser-smoke.mjs");
       await testarWorkersBrowser({pfx:Buffer.from(fixture()).toString("base64"),pdf:Buffer.from(pdf).toString("base64"),senha,identidade:id,material});

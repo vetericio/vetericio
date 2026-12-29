@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
 import { Download, X } from "lucide-react";
+import { EscolherEmissaoIcp } from "@/components/EscolherEmissaoIcp";
+import { AssinarDocumento } from "@/components/AssinarDocumento";
+import { ProtegidoPorSenha } from "@/components/ProtegidoPorSenha";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { obterDocumentoPreventivo } from "@/lib/documento-preventivo.functions";
 import type { DadosDocumentoPreventivo } from "@/lib/documento-preventivo-pdf";
@@ -34,6 +38,7 @@ export function DocumentoPreventivo({ clinicaId, animalId, registroId, tipo, onC
   const [gerando, setGerando] = useState(false);
   const [padrao, setPadrao] = useState<Awaited<ReturnType<typeof obterModeloDocumentoEmissao>> | null>(null);
   const [orientacoes, setOrientacoes] = useState("");
+  const [documentoAssinar,setDocumentoAssinar]=useState<{bytes:Uint8Array;nome:string;modo:"a1"|"imagem"}|null>(null);
   const contatosClinica = padrao ? contatosParaDocumento(padrao.identidade) : null;
   const contatosEmissao = comEstabelecimento && contatosClinica ? {
     enderecoProfissional: contatosClinica.endereco,
@@ -77,6 +82,7 @@ export function DocumentoPreventivo({ clinicaId, animalId, registroId, tipo, onC
 
   async function baixar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const modo=(e.nativeEvent as SubmitEvent).submitter?.getAttribute("data-emissao");
     if (!dados || !padrao || gerando) return;
     if (comEstabelecimento && !/^[0-9A-Z]{12}\d{2}$/i.test(identificacao.cnpj.replace(/[.\-/\s]/g, ""))) {
       setErro("Informe um CNPJ com 14 caracteres.");
@@ -97,7 +103,8 @@ export function DocumentoPreventivo({ clinicaId, animalId, registroId, tipo, onC
       const { prepararPapelDocumento } = await import("@/lib/modelos-documentos-pdf");
       const papel = await prepararPapelDocumento(padrao.identidade, { ...padrao.modelo, usarLogo: comEstabelecimento && padrao.modelo.usarLogo });
       const pdf = await criarDocumentoPreventivoPdf(dados, { ...identificacao, ...contatosEmissao, comEstabelecimento }, papel, orientacoes);
-      pdf.save(`${tipo === "vacina" ? "atestado-vacinacao" : "comprovante-vermifugacao"}-${registroId.slice(0, 8)}.pdf`);
+      const nome=`${tipo === "vacina" ? "atestado-vacinacao" : "comprovante-vermifugacao"}-${registroId.slice(0, 8)}.pdf`;
+      if(modo==="a1"||modo==="imagem")setDocumentoAssinar({bytes:new Uint8Array(pdf.output("arraybuffer")),nome,modo});else pdf.save(nome);
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Não foi possível gerar o PDF.");
     } finally {
@@ -107,6 +114,7 @@ export function DocumentoPreventivo({ clinicaId, animalId, registroId, tipo, onC
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4">
+      {documentoAssinar&&(documentoAssinar.modo==="a1"?<EscolherEmissaoIcp documento={documentoAssinar} clinicaId={clinicaId} fechar={()=>setDocumentoAssinar(null)}/>:<Dialog open onOpenChange={open=>{if(!open)setDocumentoAssinar(null);}}><DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto"><DialogTitle>Assinar virtualmente</DialogTitle><DialogDescription>PDF carregado. Posicione a assinatura e o carimbo.</DialogDescription><ProtegidoPorSenha area="assinar" titulo="Assinatura protegida"><AssinarDocumento documentoInicial={documentoAssinar}/></ProtegidoPorSenha></DialogContent></Dialog>)}
       <section role="dialog" aria-modal="true" aria-labelledby="titulo-documento-preventivo"
         className="max-h-[calc(100dvh-2rem)] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
@@ -160,8 +168,9 @@ export function DocumentoPreventivo({ clinicaId, animalId, registroId, tipo, onC
             </label>
             <button type="submit" disabled={gerando || contatos.some(([chave]) => !contatosEmissao[chave])}
               className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 font-bold text-primary-foreground disabled:opacity-60">
-              <Download size={16} /> {gerando ? "Gerando…" : "Baixar PDF para assinatura"}
+              <Download size={16} /> {gerando ? "Gerando…" : "Baixar sem assinar"}
             </button>
+            <div className="flex flex-wrap gap-2"><button type="submit" data-emissao="imagem" disabled={gerando} className="min-h-11 rounded-xl border px-4 font-semibold">Assinar virtualmente</button><button type="submit" data-emissao="a1" disabled={gerando} className="min-h-11 rounded-xl border px-4 font-semibold">Assinar com A1</button></div>
           </form>
         )}
       </section>

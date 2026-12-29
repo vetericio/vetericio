@@ -47,3 +47,39 @@ test("cofre autentica o titular, não usa arquivo ou senha no transporte",()=>{
   assert.match(card,/Sem assinatura digital/);assert.match(card,/Com assinatura digital A1/);
   assert.match(card,/Em homologação/);
 });
+
+test("fluxo simples: o certificado cifrado fica isolado na sessão do titular",async()=>{
+  const ts=await import("typescript");
+  const source=read("src/lib/icp-brasil-sessao.ts");
+  assert.doesNotMatch(source,/localStorage|sessionStorage|indexedDB|fetch\(/);
+  const memoria=new Map();globalThis.__a1Fixture={
+    getItem:k=>memoria.get(k)??null,setItem:(k,v)=>memoria.set(k,v),removeItem:k=>memoria.delete(k)
+  };
+  const simulado=source
+    .replace('import { oricseSession } from "@/lib/oricse-storage";','const oricseSession=globalThis.__a1Fixture;')
+    .replace('import { validadeA1Ok, type EnvelopeA1 } from "@/lib/icp-brasil-envelope";','type EnvelopeA1={validade:string;cifrado:string};const validadeA1Ok=(v:string)=>Date.parse(v)>Date.now();');
+  const {outputText}=ts.transpileModule(simulado,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}});
+  const {lerA1Sessao,guardarA1Sessao,removerA1Sessao}=await import('data:text/javascript;base64,'+Buffer.from(outputText).toString('base64'));
+  const antigo=globalThis.window;globalThis.window={};
+  try{
+    const envelope={validade:new Date(Date.now()+86400000).toISOString(),cifrado:"fixture-cifrada"};
+    guardarA1Sessao("titular",envelope);
+    assert.deepEqual(lerA1Sessao("titular")?.envelope,envelope);
+    assert.equal(lerA1Sessao("outro"),null);
+    removerA1Sessao("titular");assert.equal(lerA1Sessao("titular"),null);
+    assert.throws(()=>guardarA1Sessao("titular",{...envelope,validade:"2020-01-01"}));
+    assert.equal(memoria.size,0);
+  }finally{if(antigo===undefined)delete globalThis.window;else globalThis.window=antigo;delete globalThis.__a1Fixture;}
+});
+test("três escolhas de emissão nas fichas com PDF final e proteção",()=>{
+  for(const p of ["src/components/ModelosClinicosAtendimento.tsx","src/components/animal/DocumentoPreventivo.tsx","src/components/Receituario.tsx"]){
+    const s=read(p);for(const rotulo of ["Assinar virtualmente","Assinar com A1","Baixar sem assinar"])assert.ok(s.includes(rotulo),p+" "+rotulo);
+    assert.match(s,/documentoInicial=/);assert.match(s,/ProtegidoPorSenha area="assinar"/);
+  }
+  const receita=read("src/components/Receituario.tsx");
+  assert.match(receita,/if\(semAssinatura\).*Nenhum registro de emissão foi criado/);
+  assert.match(receita,/pdfAssinado \?\? documento\.output/);
+  assert.match(receita,/await registrarReceita\(\{\.\.\.fluxo\.receita,nome:pdf\.nome\},sessao\.session\.access_token,base64\)/);
+  assert.match(read("src/components/EmitirPdfIcp.tsx"),/await onAssinado\?\.\(pdf\)/);
+  assert.match(read("src/components/AssinarDocumento.tsx"),/PREVIA-SEM-VALIDADE/);
+});

@@ -60,7 +60,7 @@ async function pdfParaPaginas(bytes: ArrayBuffer): Promise<Pagina[]> {
   return paginas;
 }
 
-export function AssinarDocumento() {
+export function AssinarDocumento({documentoInicial,aoAssinar}: {documentoInicial?:{nome:string;bytes:Uint8Array};aoAssinar?:(pdf:{nome:string;bytes:Uint8Array})=>void|Promise<void>}={}) {
   const [selos, setSelos] = useState<Record<TipoSelo, string | null>>({
     assinatura: null,
     carimbo: null,
@@ -108,6 +108,7 @@ export function AssinarDocumento() {
 
   const abrirDocumento = async (arquivo: File | undefined) => {
     if (!arquivo) return;
+    if (/^PREVIA-SEM-VALIDADE/i.test(arquivo.name)){toast.error("Prévia demonstrativa não pode ser assinada.");return;}
     setCarregando(true);
     setDoc(null);
     setItens([]);
@@ -137,6 +138,8 @@ export function AssinarDocumento() {
       setCarregando(false);
     }
   };
+
+  useEffect(()=>{if(documentoInicial){void abrirDocumento(new File([Uint8Array.from(documentoInicial.bytes)],documentoInicial.nome,{type:"application/pdf"}));}},[documentoInicial]);
 
   const adicionar = async (tipo: TipoSelo) => {
     const url = selos[tipo];
@@ -246,6 +249,7 @@ export function AssinarDocumento() {
       }
 
       const bytes = await pdf.save();
+      await aoAssinar?.({nome:nomePdfComImagens(doc.nome),bytes});
       const blob = new Blob([bytes as unknown as BlobPart], { type: "application/pdf" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
