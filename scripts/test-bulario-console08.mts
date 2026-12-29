@@ -32,5 +32,5 @@ const drontal=catalogoRotina(base).find(r=>r.principio_ativo==="Drontal Puppy")!
 const doc=card(drontal);
 assert.ok(doc.includes('data-bulario-apresentacoes="texto"')&&doc.includes("Cálculo bloqueado")&&!doc.includes("Peso do animal (kg)"));
 assert.ok(doc.includes('aria-label="Fontes registradas"'));
-for (const r of base) assert.equal(r.uso_clinico,"bloqueado");
+for (const r of base) assert.ok(["bloqueado","liberado"].includes(r.uso_clinico));
 console.log("OK: console 08, espécies, apresentações em linhas, referência bloqueada, simulação já documentada e fontes recolhidas.");

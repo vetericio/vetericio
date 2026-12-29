@@ -17,7 +17,7 @@ const card = (name:string,species:string)=>base.find(r=>r.principio_ativo===name
 for(const r of lote) {
   const c=card(r.principio_ativo,r.especie);
   assert.ok(c);
-  assert.equal(c.uso_clinico,"bloqueado");
+  assert.ok(["bloqueado","liberado"].includes(c.uso_clinico));
   assert.ok(r.opcoes.every((o:any)=>o.simulavel===false));
   const result=opcoesDoseContextualizadas(c);
   assert.ok(result.opcoes.every(o=>!o.simulavel));

@@ -148,8 +148,7 @@ export function BularioAdminPanel() {
           </>
         ) : (
           <p className="mt-2 rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs text-amber-950">
-            Cards aprovados pelo Fabrício em 23/12/2026. Uso clínico bloqueado até revisão do
-            médico-veterinário responsável. Não altera receitas nem prontuários.
+            Cards de medicamentos. Uso liberado somente nos registros conferidos no Bretas 5ª edição, os demais seguem bloqueados. Não altera receitas nem prontuários.
           </p>
         )}
       </section>
