@@ -10,7 +10,7 @@ assert.ok(html.includes("Piloto · Admin Geral"));
 assert.ok(html.includes("Não altera receitas nem prontuários"));
 assert.ok(html.includes("Cards de medicamentos"));
 assert.ok(html.includes("Fichas detalhadas"));
-assert.ok(html.includes("Uso clínico bloqueado"));
+assert.ok(html.includes("Uso liberado somente nos registros conferidos no Bretas"));
 assert.ok(html.includes("Buscar por princípio ou marca"));
 // Visão padrão em cards, aprovada em 23/12/2026. As fichas detalhadas
 // continuam no painel, atrás do botão Fichas detalhadas.
