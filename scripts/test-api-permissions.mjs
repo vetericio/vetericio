@@ -130,7 +130,7 @@ assert.match(autorizacao, /"rt","veterinario"/);
 assert.match(autorizacao, /p\.codigo === "consultorio\.receituario" && p\.permitido === true/);
 const { outputText: authModule } = ts.transpileModule(autorizacao.replace(
   'await import("@/lib/permissao-clinica.server")',
-  'Promise.resolve({ clienteSupabaseUsuario: globalThis.testeIcpCliente })',
+  'await Promise.resolve({ clienteSupabaseUsuario: globalThis.testeIcpCliente })',
 ), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
 const authFixture = 'const exigirEmissaoDisponivel = () => {}; const contaDemoAlvorada = () => false;\n' + authModule + '\nexport { autorizarProfissional };';
 const { autorizarProfissional } = await import(`data:text/javascript;base64,${Buffer.from(authFixture).toString("base64")}`);
