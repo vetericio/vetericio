@@ -2,7 +2,7 @@
 
 ## Etapa 1: Em breve
 
-Atalho clicável na seção Clínica veterinária, junto do editor existente, direcionado ao cartão informativo na página /assinar#icp-brasil-titulo. O atalho preserva a permissão de receituário e a proteção existente. O cartão informativo aparece dentro da página protegida de assinatura. O botão de cadastro está desabilitado, sem input de arquivo, sem API, sem armazenamento e sem alteração dos documentos existentes. O editor de imagens continua distinto do assinador.
+Em Mais opções, abra Assinaturas. Há dois atalhos separados: Assinatura ICP-Brasil (/assinar#icp-brasil-titulo) e Assinatura e carimbo (imagem) (/assinar). Ambos preservam a permissão de receituário e a proteção existente. A tela ICP é exclusivamente informativa; o botão de cadastro está desabilitado, sem input de arquivo, sem API, sem armazenamento e sem alteração dos documentos existentes. A opção de imagem abre o editor existente e não é uma assinatura digital.
 
 ## Etapa 2: piloto individual com certificado A1
 

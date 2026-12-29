@@ -10,6 +10,7 @@ import {
   ChevronDown,
   Clock3,
   FileText,
+  PenLine,
   Lock,
   Instagram,
   LogOut,
@@ -129,14 +130,6 @@ const areas: AreaMenu[] = [
         permissao: "consultorio.atendimentos",
       },
       { to: "/animais", rotulo: "Pesquisar animais", permissao: "consultorio.atendimentos" },
-      { to: "/assinar", rotulo: "Assinar documento", permissao: "consultorio.receituario" },
-      {
-        to: "/assinar",
-        rotulo: "Assinatura ICP-Brasil",
-        permissao: "consultorio.receituario",
-        ancora: "icp-brasil-titulo",
-        descricao: "Cadastro do certificado em preparação",
-      },
       { to: "/receituario", rotulo: "Receituário", permissao: "consultorio.receituario" },
       { to: "/termos", rotulo: "Termos e documentos", permissao: "consultorio.receituario" },
       { to: "/medicacoes", rotulo: "Medicações", permissao: "consultorio.medicacoes" },
@@ -269,6 +262,25 @@ const areas: AreaMenu[] = [
     itens: [{ to: "/documentos-avulsos", rotulo: "Documentos avulsos", permissao: "consultorio.receituario" }],
   },
   {
+    titulo: "Assinaturas",
+    icone: PenLine,
+    itens: [
+      {
+        to: "/assinar",
+        rotulo: "Assinatura ICP-Brasil",
+        permissao: "consultorio.receituario",
+        ancora: "icp-brasil-titulo",
+        descricao: "Cadastro do certificado em preparação",
+      },
+      {
+        to: "/assinar",
+        rotulo: "Assinatura e carimbo (imagem)",
+        permissao: "consultorio.receituario",
+        descricao: "Cadastrar e aplicar imagens",
+      },
+    ],
+  },
+  {
     titulo: "Módulo Fiscal",
     icone: FileText,
     emPreparacao: true,
@@ -390,6 +402,7 @@ export function MenuLateral({
     if (areasOpcionais.some((area) => area.itens.some((item) => item.to === location.pathname))) {
       setMaisOpcoesAberto(true);
     }
+    if (location.pathname === "/assinar") setExpandido("Assinaturas");
   }, [location.pathname]);
 
   useEffect(() => {
@@ -451,7 +464,7 @@ export function MenuLateral({
         : visiveis.includes(item));
     }
     if (area.titulo !== "Clínica veterinária") return visiveis;
-    const rotasConsultorio = new Set(["/consultorio", "/animais", "/assinar", "/receituario", "/medicacoes"]);
+    const rotasConsultorio = new Set(["/consultorio", "/animais", "/receituario", "/medicacoes"]);
     const existeConsultorio = visiveis.some(item => item.to && rotasConsultorio.has(item.to));
     const existeInternacao = visiveis.some(item => item.to && !rotasConsultorio.has(item.to));
     return area.itens.filter(item => item.separador
