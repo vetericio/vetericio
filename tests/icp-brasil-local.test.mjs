@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join,resolve,sep,basename } from "node:path";
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { PDFDocument } from "pdf-lib";
+import { PDFDocument, PDFName, PDFNull, PDFNumber } from "pdf-lib";
 import { validarArquivoA1, validarCpfTitular, conferirA1Local, prepararCadastroA1Local, conferirCofreA1Local, assinarPdfA1Homologacao, assinarPdfComCofreA1 } from "../src/lib/icp-brasil-local.ts";
 import { verificarConfiancaA1, decodificarLcrA1 } from "../src/lib/icp-brasil-confianca.ts";
 import { cifrarA1, abrirA1 } from "../src/lib/icp-brasil-envelope.ts";
@@ -56,7 +56,8 @@ test("PFX e PDF fictícios: senha, CPF, envelope e assinatura criptográfica",as
     const reg=await prepararCadastroA1Local(fixture(),senha,id);
     assert.equal((await conferirCofreA1Local(reg.envelope,senha,id)).identificacaoConferida,true);
     await assert.rejects(()=>conferirCofreA1Local(reg.envelope,senha,other));
-    const doc=await PDFDocument.create();doc.addPage().drawText("HOMOLOGACAO SEM VALIDADE CLINICA");
+    const doc=await PDFDocument.create();const page=doc.addPage();page.drawText("HOMOLOGACAO SEM VALIDADE CLINICA");
+    doc.catalog.set(PDFName.of("OpenAction"),doc.context.obj([page.ref,PDFName.of("XYZ"),PDFNull,PDFNull,PDFNumber.of(0)]));
     const pdf=await doc.save({useObjectStreams:false});
     const wasm=readFileSync(new URL("../node_modules/@signature-kit/pdf-core/dist/pdf-core.wasm",import.meta.url));
     const moduloPdf=await WebAssembly.compile(wasm);
@@ -105,7 +106,9 @@ test("PFX e PDF fictícios: senha, CPF, envelope e assinatura criptográfica",as
       const {testarWorkersBrowser}=await import("./icp-brasil-browser-smoke.mjs");
       await testarWorkersBrowser({pfx:Buffer.from(fixture()).toString("base64"),pdf:Buffer.from(pdf).toString("base64"),senha,identidade:id,material});
     }
-    await assert.rejects(()=>assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha,identidade:id,moduloPdf,material:{...material,lcrs:[]}}));
+    await assert.rejects(()=>assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha:"senha-fixture-errada",identidade:id,moduloPdf,material}),{name:"FalhaEmissaoA1",etapa:"senha"});
+    await assert.rejects(()=>assinarPdfComCofreA1({pdf:Uint8Array.from([1,2,3]),envelope:reg.envelope,senha,identidade:id,moduloPdf,material}),{name:"FalhaEmissaoA1",etapa:"pdf"});
+    await assert.rejects(()=>assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha,identidade:id,moduloPdf,material:{...material,lcrs:[]}}),{name:"FalhaEmissaoA1",etapa:"confianca"});
     await assert.rejects(()=>assinarPdfComCofreA1({pdf,envelope:reg.envelope,senha,identidade:id,moduloPdf,material:{...material,raizes:[]}}));
     run(["ca","-batch","-config","ca.cnf","-revoke","leaf.pem"]);
     run(["ca","-config","ca.cnf","-gencrl","-out","revoked.crl"]);

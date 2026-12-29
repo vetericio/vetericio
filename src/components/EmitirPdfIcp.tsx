@@ -2,12 +2,23 @@ import { useEffect,useRef,useState } from "react";
 import { PaginasArquivoPdf } from "@/components/PaginasArquivoPdf";
 import { tokenConfiguracoesClinica } from "@/lib/configuracoes-clinica-ui";
 import { obterIdentidadeA1, carregarCofreA1, carregarConfiancaA1 } from "@/lib/documento-clinico.functions";
-import type { IdentidadeA1 } from "@/lib/icp-brasil-local";
+import type { IdentidadeA1, EtapaFalhaA1 } from "@/lib/icp-brasil-local";
 import type { EnvelopeA1 } from "@/lib/icp-brasil-envelope";
 import { lerA1Sessao } from "@/lib/icp-brasil-sessao";
 import { supabase } from "@/integrations/supabase/client";
 
 type Pdf={bytes:Uint8Array;nome:string};
+function mensagemFalhaA1(etapa?:EtapaFalhaA1|"motor"){
+  switch(etapa){
+    case "pdf":return "Este PDF não passou na conferência de segurança. Use o PDF original sem assinatura digital e sem conteúdo ativo.";
+    case "senha":return "Não foi possível abrir o certificado com a senha informada. Confira a senha e tente novamente.";
+    case "certificado":return "Não foi possível validar o certificado pessoal A1. Confira a validade e o CPF cadastrado.";
+    case "confianca":return "Não foi possível confirmar a cadeia de confiança ou as listas de revogação. Nenhuma assinatura foi liberada.";
+    case "assinatura":return "Não foi possível incorporar a assinatura a este PDF. O arquivo original permanece intacto.";
+    case "verificacao":return "A assinatura não passou na verificação criptográfica final. Nenhum PDF assinado foi liberado.";
+    default:return "O motor de assinatura não respondeu. Tente novamente em uma nova aba.";
+  }
+}
 export function EmitirPdfIcp({identidade,clinicaId,pronto,documento,arquivoLocal,envelopeLocal,somenteA1=false,fluxoDireto=false,onAssinado}:{identidade:IdentidadeA1|null;clinicaId:string;pronto:boolean;documento?:Pdf;arquivoLocal?:File|null;envelopeLocal?:EnvelopeA1;somenteA1?:boolean;fluxoDireto?:boolean;onAssinado?:(pdf:Pdf)=>void|Promise<void>}){
   const [doc,setDoc]=useState<Pdf|null>(documento??null);
   const [modo,setModo]=useState<"sem"|"com">(somenteA1||fluxoDireto?"com":"sem");
@@ -74,16 +85,16 @@ export function EmitirPdfIcp({identidade,clinicaId,pronto,documento,arquivoLocal
       }else envelope=await carregarCofreA1({data:{accessToken,clinicaId}});
       if(v!==versao.current)return;
       const w=new WorkerAssina();workerRef.current=w;
-      const concluir=async(ok:boolean,saida?:ArrayBuffer)=>{
+      const concluir=async(ok:boolean,saida?:ArrayBuffer,etapa?:EtapaFalhaA1|"motor")=>{
         if(v!==versao.current)return;
         limpar();const geracao=versao.current;setAceite(false);
         try{
           if(ok&&saida){const pdf={bytes:new Uint8Array(saida),nome:doc.nome.replace(/\.pdf$/i,"")+"-assinado-A1.pdf"};await onAssinado?.(pdf);if(geracao===versao.current){baixar(pdf.bytes,pdf.nome);setArquivoAssinado(pdf.nome);}}
-          else setErro("A assinatura não foi confirmada. Confira a senha, o certificado, a cadeia e as listas de revogação.");
+          else setErro(mensagemFalhaA1(etapa));
         }catch(e){if(geracao===versao.current)setErro(e instanceof Error?e.message:"Não foi possível confirmar o registro do PDF assinado.");}
         finally{if(geracao===versao.current)setOcupado(false);}
       };
-      w.onmessage=(e:MessageEvent<{ok:boolean;pdf?:ArrayBuffer}>)=>concluir(e.data.ok,e.data.pdf);
+      w.onmessage=(e:MessageEvent<{ok:boolean;pdf?:ArrayBuffer;etapa?:EtapaFalhaA1|"motor"}>)=>concluir(e.data.ok,e.data.pdf,e.data.etapa);
       w.onerror=()=>concluir(false);timer.current=window.setTimeout(()=>concluir(false),90_000);
       const pdf=Uint8Array.from(doc.bytes).buffer;
       w.postMessage({pdf,envelope,senha,identidade:atual,material},[pdf]);
