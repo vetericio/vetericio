@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { IdentidadeA1, ResumoA1 } from "@/lib/icp-brasil-local";
 import type { EnvelopeA1, DetalhesA1 } from "@/lib/icp-brasil-envelope";
 import { EmitirPdfIcp } from "@/components/EmitirPdfIcp";
+import { SelecionarArquivo } from "@/components/SelecionarArquivo";
 import { guardarA1Sessao, lerA1Sessao, removerA1Sessao } from "@/lib/icp-brasil-sessao";
 
 function PainelDetalhesA1({detalhes}:{detalhes:DetalhesA1|null|undefined}){
@@ -170,7 +171,8 @@ export function CertificadoIcpBrasil({somenteCadastro=false,somenteEmissao=false
       <button type="button" aria-expanded={mostrarDetalhes} className="ml-2 mt-2 rounded border px-3 py-2" onClick={()=>setMostrarDetalhes(v=>!v)}>Detalhes</button>
       {mostrarDetalhes&&<PainelDetalhesA1 detalhes={certSessao.envelope.detalhes}/>}
     </div>:<div className="space-y-3 rounded-lg border p-3">
-      <h3 className="font-semibold">Cadastrar certificado A1</h3><label className="block text-sm font-medium">Certificado pessoal (.pfx ou .p12)<input ref={arquivoRef} type="file" accept=".pfx,.p12" disabled={ocupado} className="mt-2 block w-full text-sm" onChange={e=>{const f=e.target.files?.[0];setErro("");setAceite(false);if(!f||! /\.(pfx|p12)$/i.test(f.name)||!f.size||f.size>LIMITE_ARQUIVO){e.target.value="";setArquivo(null);if(f)setErro("Selecione um certificado A1 de até 2 MB.");}else setArquivo(f);}}/></label>
+      <h3 className="font-semibold">Cadastrar certificado A1</h3><div className="text-sm font-medium">Certificado pessoal (.pfx ou .p12)
+      <SelecionarArquivo inputRef={arquivoRef} accept=".pfx,.p12" rotulo="Selecionar certificado A1" nome={arquivo?.name} disabled={ocupado} onSelecionar={f=>{setErro("");setAceite(false);if(!f||! /\.(pfx|p12)$/i.test(f.name)||!f.size||f.size>LIMITE_ARQUIVO){setArquivo(null);if(f)setErro("Selecione um certificado A1 de até 2 MB.");}else setArquivo(f);}}/></div>
       <label className="block text-sm font-medium">Senha do certificado<input ref={senhaRef} type="password" autoComplete="off" maxLength={512} onChange={e=>setSenhaPreenchida(Boolean(e.currentTarget.value))} disabled={!arquivo||ocupado} className="mt-1 min-h-11 w-full rounded-lg border bg-background px-3"/></label>
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={aceite} disabled={!arquivo||ocupado} onChange={e=>setAceite(e.target.checked)}/>Sou o titular e autorizo guardar a cópia cifrada somente nesta sessão.</label>
       <button type="button" disabled={!arquivo||!aceite||!senhaPreenchida||ocupado} onClick={()=>void conferir()} className="min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground disabled:opacity-50">{ocupado?"Conferindo…":"Salvar certificado"}</button>
@@ -205,14 +207,13 @@ export function CertificadoIcpBrasil({somenteCadastro=false,somenteEmissao=false
         <button type="button" aria-expanded={mostrarDetalhes} className="rounded border px-3 py-2" onClick={()=>setMostrarDetalhes(v=>!v)}>Detalhes</button>
         {mostrarDetalhes&&<div className="basis-full"><PainelDetalhesA1 detalhes={detalhesCofre}/></div>}
       </div>}
-      {(usaArquivo||cofre==="consultando"||cofre==="indisponivel")&&<label className="block text-sm font-medium"><FileKey2 className="mr-1 inline h-4 w-4" /> Selecionar certificado A1
-        <input ref={arquivoRef} type="file" accept=".pfx,.p12" disabled={!identidade||ocupado||!usaArquivo}
-          className="mt-2 block w-full text-sm" onChange={e => {
-            const f=e.target.files?.[0];setResumo(null);setErro("");setAceite(false);
-            if(!f||! /\.(pfx|p12)$/i.test(f.name)||f.size===0||f.size>LIMITE_ARQUIVO){e.target.value="";setArquivo(null);if(f)setErro("Selecione um arquivo .pfx ou .p12 de até 2 MB.");}
+      {(usaArquivo||cofre==="consultando"||cofre==="indisponivel")&&<div className="text-sm font-medium"><FileKey2 className="mr-1 inline h-4 w-4" /> Certificado A1 (.pfx ou .p12)
+        <SelecionarArquivo inputRef={arquivoRef} accept=".pfx,.p12" rotulo="Selecionar certificado A1" nome={arquivo?.name} disabled={!identidade||ocupado||!usaArquivo} onSelecionar={f=>{
+            setResumo(null);setErro("");setAceite(false);
+            if(!f||! /\.(pfx|p12)$/i.test(f.name)||f.size===0||f.size>LIMITE_ARQUIVO){setArquivo(null);if(f)setErro("Selecione um arquivo .pfx ou .p12 de até 2 MB.");}
             else setArquivo(f);
-          }} />
-      </label>}
+          }}/>
+      </div>}
       {usaArquivo&&<><label className="block text-sm font-medium">Senha do certificado (somente para conferir a titularidade)
         <input ref={senhaRef} type="password" autoComplete="off" maxLength={512} onChange={e=>setSenhaPreenchida(Boolean(e.currentTarget.value))} disabled={ocupado||!["cadastrado","vazio"].includes(cofre)||(usaArquivo&&!arquivo)}
           className="mt-1 min-h-11 w-full rounded-lg border bg-background px-3" />
