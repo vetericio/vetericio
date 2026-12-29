@@ -116,3 +116,49 @@ assert.equal(isClinicLogoPreview(preview.replace("image/png", "image/svg+xml")),
 assert.equal(storedClinicLogoPreview(imagemAtual, imagemAtual.origem), preview);
 assert.equal(storedClinicLogoPreview(imagemAtual, "https://logo.example/novo.png"), null);
 console.log("A prévia salva é um PNG e só aparece para a referência de logo correspondente.");
+
+/* Regressão ICP: o RPC deve receber a sessão do titular, não a chave administrativa. */
+const documentoClinico = fs.readFileSync("src/lib/documento-clinico.functions.ts", "utf8");
+const inicioAutorizacao = documentoClinico.indexOf("async function autorizarProfissional(");
+const fimAutorizacao = documentoClinico.indexOf("// Nenhuma chave", inicioAutorizacao);
+assert.ok(inicioAutorizacao >= 0 && fimAutorizacao > inicioAutorizacao);
+const autorizacao = documentoClinico.slice(inicioAutorizacao, fimAutorizacao);
+assert.match(autorizacao, /clienteSupabaseUsuario\(token\)/);
+assert.match(autorizacao, /await usuario\.rpc\("oricse_permissoes_efetivas"/);
+assert.doesNotMatch(autorizacao, /admin(?:\s+as\s+any)?\)?\.rpc\(/);
+assert.match(autorizacao, /"rt","veterinario"/);
+assert.match(autorizacao, /p\.codigo === "consultorio\.receituario" && p\.permitido === true/);
+const { outputText: authModule } = ts.transpileModule(autorizacao.replace(
+  'await import("@/lib/permissao-clinica.server")',
+  'await Promise.resolve({ clienteSupabaseUsuario: globalThis.testeIcpCliente })',
+), { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } });
+const authFixture = 'const exigirEmissaoDisponivel = () => {}; const contaDemoAlvorada = () => false;\n' + authModule + '\nexport { autorizarProfissional };';
+const { autorizarProfissional } = await import(`data:text/javascript;base64,${Buffer.from(authFixture).toString("base64")}`);
+function adminIcp(papel = "rt", ativo = true) {
+  return {
+    auth: { getUser: async token => { assert.equal(token, "jwt-fixture"); return { data: { user: { id: "titular-fixture" } } }; } },
+    from(tabela) {
+      const consulta = { select: () => consulta, eq: () => consulta, maybeSingle: async () => ({
+        data: tabela === "clinicas" ? { status: "ativa", excluido_em: null } : { papel, ativo },
+      }) };
+      return consulta;
+    },
+    rpc: () => { throw Error("Não usar cliente administrativo para o RPC"); }
+  };
+}
+let permitidoIcp = true;
+try {
+  globalThis.testeIcpCliente = token => {
+    assert.equal(token, "jwt-fixture");
+    return { rpc: async (nome, params) => {
+      assert.equal(nome, "oricse_permissoes_efetivas");
+      assert.deepEqual(params, { p_clinica_id: "clinica-fixture", p_user_id: "titular-fixture" });
+      return { data: [{ codigo: "consultorio.receituario", permitido: permitidoIcp }], error: null };
+    }};
+  };
+  assert.equal(await autorizarProfissional(adminIcp(), "jwt-fixture", "clinica-fixture"), "titular-fixture");
+  permitidoIcp = false;
+  await assert.rejects(autorizarProfissional(adminIcp(), "jwt-fixture", "clinica-fixture"), /cargo ou plano/);
+  await assert.rejects(autorizarProfissional(adminIcp("recepcao"), "jwt-fixture", "clinica-fixture"), /Somente veterinários/);
+} finally { delete globalThis.testeIcpCliente; }
+console.log("ICP valida a sessão do titular e recusa cargo ou permissão incompatível.");
