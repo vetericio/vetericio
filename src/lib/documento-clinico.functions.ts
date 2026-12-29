@@ -364,6 +364,7 @@ export const alterarPublicacaoDocumentoClinico = createServerFn({method:"POST"})
 export const registrarVerificacaoA1=createServerFn({method:"POST"})
   .validator((input:unknown)=>autenticacaoSchema.extend({
     id:z.string().uuid().regex(/^[a-f0-9-]+$/),
+    prazoDias:z.literal(180).optional(),
     hashCodigo:z.string().regex(/^[a-f0-9]{64}$/),
     pdfSha256:z.string().regex(/^[a-f0-9]{64}$/),
     tamanho:z.number().int().min(5).max(12*1024*1024),
@@ -375,28 +376,31 @@ export const registrarVerificacaoA1=createServerFn({method:"POST"})
     const {modoA1Piloto,assinaturaA1Disponivel}=await import("@/lib/icp-brasil-confianca.server");
     const modo=modoA1Piloto(userId);
     if(modo==="restrito"||(modo==="cofre"&&!assinaturaA1Disponivel(userId)))throw Error("Assinatura indisponível.");
-    const {A1_VERIFICACAO_CATEGORIA,A1_VERIFICACAO_PRAZO_MS,bytesEnvelopeVerificacaoA1}=await import("@/lib/icp-brasil-verificacao");
+    const {A1_VERIFICACAO_CATEGORIA,prazoVerificacaoA1,bytesEnvelopeVerificacaoA1}=await import("@/lib/icp-brasil-verificacao");
+    const prazoDias=prazoVerificacaoA1(data.prazoDias);
+    if(prazoDias===null)throw Error("Prazo de verificação inválido.");
     const bytes=bytesEnvelopeVerificacaoA1(data.cifrado,data.tamanho);
     const {data:anterior,error:erroAnterior}=await admin.from("drive_arquivos")
       .select("id,clinica_id,enviado_por,categoria,metadata").eq("id",data.id).maybeSingle();
     if(erroAnterior)throw Error("Não foi possível preparar a verificação.");
     if(anterior){
+      const agora=Date.now();
       const m=anterior.metadata as Record<string,unknown>|null;
       if(anterior.clinica_id===data.clinicaId&&anterior.enviado_por===userId&&anterior.categoria===A1_VERIFICACAO_CATEGORIA&&
-        m?.origem==="icp_verificacao_v1"&&m.hashCodigo===data.hashCodigo&&m.pdfSha256===data.pdfSha256&&m.tamanhoOriginal===data.tamanho&&Date.parse(String(m.expiraEm))>Date.now())
+        m?.origem==="icp_verificacao_v1"&&prazoVerificacaoA1(m.prazoDias)===prazoDias&&m.hashCodigo===data.hashCodigo&&m.pdfSha256===data.pdfSha256&&m.tamanhoOriginal===data.tamanho&&Date.parse(String(m.expiraEm))>agora&&Date.parse(String(m.expiraEm))<=agora+prazoDias*86400000)
         return {registrado:true};
       throw Error("Identificador indisponível.");
     }
     const {writeDriveFile,deleteDriveFile}=await import("@/lib/drive-kv.server");
     const token=await driveAccessToken();
-    const expiraEm=new Date(Date.now()+A1_VERIFICACAO_PRAZO_MS).toISOString();
+    const expiraEm=new Date(Date.now()+prazoDias*86400000).toISOString();
     const nome=data.id+"-"+crypto.randomUUID()+".bin";
     const arquivo=await writeDriveFile(token,["Verificacoes ICP-Brasil",data.clinicaId,userId],nome,Buffer.from(bytes),"application/octet-stream",{origem:"icp_verificacao_v1"});
     const {error}=await admin.from("drive_arquivos").insert({
       id:data.id,clinica_id:data.clinicaId,enviado_por:userId,categoria:A1_VERIFICACAO_CATEGORIA,
       nome:data.id+".bin",mime_type:"application/octet-stream",tamanho_bytes:bytes.length,
       drive_file_id:arquivo.id,drive_folder_id:arquivo.folderId,visibilidade:"interno",entidade_tipo:"profissional",entidade_id:userId,
-      metadata:{origem:"icp_verificacao_v1",hashCodigo:data.hashCodigo,pdfSha256:data.pdfSha256,tamanhoOriginal:data.tamanho,expiraEm},
+      metadata:{origem:"icp_verificacao_v1",hashCodigo:data.hashCodigo,pdfSha256:data.pdfSha256,tamanhoOriginal:data.tamanho,prazoDias,expiraEm},
     });
     if(error){await deleteDriveFile(token,arquivo.id).catch(()=>{});throw Error("Não foi possível registrar a cópia de verificação.");}
     return {registrado:true};

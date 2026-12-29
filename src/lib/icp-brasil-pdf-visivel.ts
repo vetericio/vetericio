@@ -8,7 +8,7 @@ import { IcpBrasilPadesPolicy } from "@signature-kit/cms/icp-brasil";
 import { signatures } from "@signature-kit/signatures";
 import type { IdentidadeA1 } from "./icp-brasil-local";
 import QRCode from "qrcode";
-import { formatoCodigoA1, urlVerificacaoA1, type VerificacaoA1 } from "./icp-brasil-verificacao";
+import { formatoCodigoA1, urlVerificacaoA1, prazoVerificacaoA1, type VerificacaoA1 } from "./icp-brasil-verificacao";
 
 type Metadados={emissor:string;serial:string;inicio:Date;fim:Date;hora:Date;identidade:IdentidadeA1;verificacao?:VerificacaoA1};
 const ref=(number:number)=>({number,generation:0});
@@ -45,7 +45,7 @@ async function renderSelo(meta:Metadados,largura:number,normal:string,negrito:st
   if(largura<240||largura>3000)throw Error("Página sem largura suficiente.");
   const tmp=await PDFDocument.create(),fonte=await tmp.embedFont(StandardFonts.Helvetica),bold=await tmp.embedFont(StandardFonts.HelveticaBold);
   const sanitizar=(v:string)=>v.replace(/[\u0000-\u001f\u007f]/g," ").replace(/[^\u0020-\u00ff]/g," ").trim();
-  if(meta.verificacao&&!formatoCodigoA1.test(meta.verificacao.codigo))throw Error("Código de verificação inválido.");
+  if(meta.verificacao&&(!formatoCodigoA1.test(meta.verificacao.codigo)||prazoVerificacaoA1(meta.verificacao.prazoDias)===null))throw Error("Código de verificação inválido.");
   const qrUrl=meta.verificacao?urlVerificacaoA1(meta.verificacao.id):"https://validar.iti.gov.br/";
   const qrDim=largura<360?70:86, qrX=largura-qrDim-10, textoLargura=qrX-22;
   const filas:{texto:string;tamanho:number;bold:boolean}[]=[];
@@ -64,7 +64,7 @@ async function renderSelo(meta:Metadados,largura:number,normal:string,negrito:st
   fila("AC: "+meta.emissor.slice(0,200));
   fila("Série: "+meta.serial.slice(0,128));
   fila("Validade: "+dataBr(meta.inicio)+" a "+dataBr(meta.fim),8);
-  if(meta.verificacao){fila("Verificação: "+qrUrl,8);fila("Código: "+meta.verificacao.codigo,9,true);fila("Acesso protegido por 30 dias.",8);}
+  if(meta.verificacao){fila("Verificação: "+qrUrl,8);fila("Código: "+meta.verificacao.codigo,9,true);fila("Acesso protegido por "+prazoVerificacaoA1(meta.verificacao.prazoDias)+" dias.",8);}
   fila("VALIDAR: https://validar.iti.gov.br/ · PAdES AD-RB",8);
   fila("Visualização ORICSE, não é relatório do ITI nem carimbo de tempo.",7.5);
   const altura=Math.max(qrDim+31,filas.reduce((a,f)=>a+f.tamanho+4,0)+22);
