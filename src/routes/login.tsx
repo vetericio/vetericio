@@ -41,12 +41,13 @@ function Login() {
   if (tenant.loading) {
     return (
       <main
-        className="flex min-h-screen items-center justify-center bg-[#FBF7F2] px-4"
+        className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#FBF7F2] px-4"
         aria-busy="true"
       >
         <p role="status" className="text-sm text-[#786b73]">
           Carregando acesso…
         </p>
+        <a href="/atualizar.html?next=%2Flogin" className="text-sm font-semibold text-primary underline">Se demorar, atualizar o acesso</a>
       </main>
     );
   }
