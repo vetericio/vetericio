@@ -420,7 +420,7 @@ console.log("OK: auditoria individual das 49 fichas, fontes registradas nos card
 // Preferência de 25/12: demais fichas somente finalidade; marcas não herdam dose de componentes.
 const catalogo=catalogoRotina(base);
 // Base atual com 1.689 cards, mais seis fichas documentais de produto.
-assert.equal(catalogo.length,1687);
+assert.equal(catalogo.length,1695);
 let informativos=0,documentais=0;
 for(const a of audit498.registros){
  const r=base.find(z=>z.principio_ativo===a.principio_ativo&&z.especie===a.especie)!;
