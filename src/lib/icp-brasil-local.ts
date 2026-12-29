@@ -7,6 +7,7 @@ import { pdfCoreLayer } from "@signature-kit/pdf-core/pdf-core";
 import { cifrarA1, abrirA1, type EnvelopeA1 } from "./icp-brasil-envelope";
 import { verificarConfiancaA1, type MaterialConfiancaA1 } from "./icp-brasil-confianca";
 import { Certificate } from "pkijs";
+import { prepararEAssinarPdfIti } from "./icp-brasil-pdf-visivel";
 
 export const LIMITE_A1 = 2 * 1024 * 1024;
 export const LIMITE_PDF_A1 = 10 * 1024 * 1024;
@@ -124,7 +125,7 @@ export async function assinarPdfComCofreA1(input:{
   const {pdf,senha,identidade,moduloPdf,material}=input;
   if(pdf.length<=0||pdf.length>LIMITE_PDF_A1||String.fromCharCode(...pdf.subarray(0,5))!=="%PDF-")throw Error("PDF inválido");
   const {carregarPdfSemAssinatura}=await import("./pdf-assinatura-existente");
-  await carregarPdfSemAssinatura(Uint8Array.from(pdf).buffer,true);
+  const documentoOriginal=await carregarPdfSemAssinatura(Uint8Array.from(pdf).buffer,true);
   const pfx=await abrirA1(input.envelope,senha,identidade.userId);
   try{
     const certificado=await certificadoPessoal(pfx,senha,identidade);
@@ -134,10 +135,7 @@ export async function assinarPdfComCofreA1(input:{
     if(!Array.isArray(policies)||!policies.some(p=>/^2\.16\.76\.1\.2\.1\.[1-9]\d*$/.test(String(p.policyIdentifier))))throw Error("Certificado A1 não reconhecido");
     const roots=await verificarConfiancaA1(certificado.certificateDer,certificado.intermediateCertificates,material);
     const layer=pdfCoreLayer(moduloPdf);
-    const assinado=await Effect.runPromise(signPdf({
-      pdf,policy:"pades-icp-brasil",hashAlgorithm:"sha256",reason:"Assinatura digital pelo titular",
-      signingTime:new Date(),name:identidade.nome,appearance:{placement:{kind:"invisible"}},
-    }).pipe(Effect.provide(Layer.merge(layer,a1SignaturesLayer({pfx,password:Redacted.make(senha)})))));
+    const assinado=await prepararEAssinarPdfIti(pdf,documentoOriginal,{identidade,emissor:certificado.issuer.commonName||certificado.issuer.organization||"Autoridade certificadora",serial:certificado.serialNumber,inicio:certificado.validity.notBefore,fim:certificado.validity.notAfter,hora:new Date()},moduloPdf,a1SignaturesLayer({pfx,password:Redacted.make(senha)}));
     if(assinado.length<=pdf.length||!pdf.every((b,i)=>b===assinado[i]))throw Error("PDF original alterado");
     const v=await Effect.runPromise(verifyPdfSignatures({pdf:assinado,trustedRoots:roots}).pipe(Effect.provide(layer)));
     const ultima=v.at(-1);
