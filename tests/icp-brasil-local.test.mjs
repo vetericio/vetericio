@@ -118,8 +118,15 @@ test("cofre Drive simulado: autenticação do envelope, espaços isolados e oper
         return Response.json({files:[...files.values()].filter(x=>x.name===name).map(x=>({id:x.id,size:String(x.data.length)}))});
       }
       if(path==="/upload/drive/v3/files"&&method==="POST"){
-        const meta=JSON.parse(await init.body.get("metadata").text());assert.deepEqual(meta.parents,["appDataFolder"]);
-        const data=await init.body.get("file").text();assert.doesNotMatch(data,/senha-ficticia|12345678909|simulado/);
+        assert.equal(url.searchParams.get("uploadType"),"multipart");
+        const contentType=new Headers(init.headers).get("content-type");
+        assert.match(contentType,/^multipart\/related; boundary=oricse-a1-[a-f0-9-]+$/);
+        const boundary=contentType.split("boundary=")[1],parts=String(init.body).split("--"+boundary);
+        assert.equal(parts.length,4);
+        assert.equal(parts[0],"");assert.equal(parts[3],"--\r\n");
+        const unpack=(part)=>{assert.match(part,/^\r\nContent-Type: application\/json(?:; charset=UTF-8)?\r\n\r\n/);assert.ok(part.endsWith("\r\n"));return part.slice(part.indexOf("\r\n\r\n")+4,-2);};
+        const meta=JSON.parse(unpack(parts[1]));assert.deepEqual(meta.parents,["appDataFolder"]);
+        const data=unpack(parts[2]);assert.doesNotMatch(data,/senha-ficticia|12345678909|simulado/);
         const id="fixture-"+(++seq);files.set(id,{id,name:meta.name,data});return Response.json({id});
       }
       const f=files.get(path.split("/").at(-1));
