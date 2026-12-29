@@ -11,7 +11,7 @@ const names=new Set(["Vasopressina","Sulfato de Magnésio","Noradrenalina","Dobu
 const affected=overlay.registros.filter((r:any)=>names.has(r.principio_ativo)||r.principio_ativo==="Acepromazina"||(r.principio_ativo==="Sarolaner"&&r.especie==="cão")||(r.principio_ativo==="Ondansetrona"&&r.especie==="gato"));
 assert.equal(affected.length,24);
 assert.equal(overlay.registros.length,1593);
-assert.equal(base.length,1681);
+assert.equal(base.length,1689);
 for(const r of affected){
  const registro=base.find(z=>z.principio_ativo===r.principio_ativo&&z.especie===r.especie)!;
  assert.ok(registro);
@@ -419,8 +419,8 @@ console.log("OK: auditoria individual das 49 fichas, fontes registradas nos card
 
 // Preferência de 25/12: demais fichas somente finalidade; marcas não herdam dose de componentes.
 const catalogo=catalogoRotina(base);
-// Base atual com 1.681 cards, mais seis fichas documentais de produto.
-assert.equal(catalogo.length,1687);
+// Base atual com 1.689 cards, mais seis fichas documentais de produto.
+assert.equal(catalogo.length,1695);
 let informativos=0,documentais=0;
 for(const a of audit498.registros){
  const r=base.find(z=>z.principio_ativo===a.principio_ativo&&z.especie===a.especie)!;
