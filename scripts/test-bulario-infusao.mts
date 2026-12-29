@@ -31,9 +31,9 @@ assert.ok(filtrarCards(registros,"infusao","felino").some(r => r.principio_ativo
 const html = readFileSync("docs/banco-medicamentos/cards.html","utf8");
 assert.ok(!html.includes("EM SORO") && !html.includes("dose certa") && !html.includes("Peso do animal (kg)"));
 const data = JSON.parse(html.match(/<script id="dados" type="application\/json">([\s\S]*?)<\/script>/)![1]);
-// Referência estática histórica com 1.593 registros, base atual com 1.681 cards.
+// Referência estática histórica com 1.593 registros, base atual com 1.689 cards.
 assert.equal(data.length, 1593);
-assert.equal(registros.length, 1681);
+assert.equal(registros.length, 1689);
 const staticLid = data.find((r: any[])=>r[0]==="Lidocaína 2%" && r[1]==="gato");
 const staticAlb = data.find((r: any[])=>r[0]==="Albumina Humana" && r[1]==="gato");
 assert.equal(staticLid[3],true);

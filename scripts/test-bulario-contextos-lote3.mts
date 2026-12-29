@@ -11,7 +11,7 @@ const names = new Set(["Insulina Suína Lenta","Alfentanila","Carboplatina","Cis
 const lote = overlay.registros.filter((r:any)=>names.has(r.principio_ativo));
 assert.equal(lote.length,18);
 assert.equal(lote.reduce((n:number,r:any)=>n+r.opcoes.length,0),32);
-assert.equal(base.length,1681);
+assert.equal(base.length,1689);
 assert.equal(new Set(overlay.registros.map((r:any)=>r.principio_ativo+":"+r.especie)).size,overlay.registros.length);
 const card = (name:string,species:string)=>base.find(r=>r.principio_ativo===name&&r.especie===species)!;
 for(const r of lote) {

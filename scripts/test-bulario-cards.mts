@@ -28,11 +28,11 @@ const docs = JSON.parse(
   readFileSync("docs/banco-medicamentos/medicamentos.json", "utf8"),
 ) as MedicamentoCard[];
 
-assert.equal(registros.length, 1681);
+assert.equal(registros.length, 1689);
 assert.deepEqual(registros, docs);
-assert.equal(filtrarCards(registros, "", "canino").length, 914);
-assert.equal(filtrarCards(registros, "", "felino").length, 767);
-assert.equal(filtrarCards(registros, "", "todos").length, 1681);
+assert.equal(filtrarCards(registros, "", "canino").length, 918);
+assert.equal(filtrarCards(registros, "", "felino").length, 771);
+assert.equal(filtrarCards(registros, "", "todos").length, 1689);
 assert.ok(filtrarCards(registros, "meloxicam", "felino").length >= 1);
 assert.ok(filtrarCards(registros, "Flamavet", "todos").length >= 1);
 // Ordem alfabética por princípio ativo, sem acento, em todos os filtros.
@@ -401,7 +401,7 @@ for (const r of registros) {
 assert.ok(semObjetivo > 0);
 assert.ok(autoComCalculadora > 0 && comSeletor > 0);
 console.log({ autoSelecionados, comSeletor, autoComCalculadora, semObjetivo });
-assert.equal(autoSelecionados + comSeletor + semObjetivo, 1681);
+assert.equal(autoSelecionados + comSeletor + semObjetivo, 1689);
 // Objetivo único: sem seletor, calculadora liberada, sem aviso de seleção.
 const dipirona = porNome("Dipirona (Metamizol)", "cão");
 const dipironaHtml = renderToStaticMarkup(createElement(BularioCard, { registro: dipirona }));
@@ -435,7 +435,7 @@ assert.ok(!cardHtml.includes("Selecione uma finalidade"));
 
 
 console.log(
-  `OK: 1681 cards, 914 caninos e 767 felinos, seletor, busca, formato VO - BID / SC - TID, seleção de dose com Bretas em ${comAlternativas.length} registros, liberação Bretas parcial, objetivo único auto selecionado em ${autoSelecionados} seletor em ${comSeletor} e finalidade em revisão em ${semObjetivo}.`,
+  `OK: 1689 cards, 918 caninos e 771 felinos, seletor, busca, formato VO - BID / SC - TID, seleção de dose com Bretas em ${comAlternativas.length} registros, liberação Bretas parcial, objetivo único auto selecionado em ${autoSelecionados} seletor em ${comSeletor} e finalidade em revisão em ${semObjetivo}.`,
 );
 
 // Protocolo dentro da calculadora, pedido do Fabrício em 25/12/2026.
