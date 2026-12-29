@@ -56,7 +56,11 @@ async function autorizarProfissional(admin: SupabaseAdmin, token: string, clinic
   if (vinculoError || !vinculo || !["rt","veterinario"].includes(String(vinculo.papel))) {
     throw new Error("Somente veterinários ou RTs com vínculo ativo podem registrar ou liberar documentos assinados.");
   }
-  const { data: permissoes, error: permissoesError } = await (admin as any).rpc("oricse_permissoes_efetivas", {
+  // O RPC exige auth.uid() do titular; getUser(token) no cliente administrativo não cria sessão.
+  // Usar um cliente por requisição preserva o JWT e as permissões reais do profissional.
+  const { clienteSupabaseUsuario } = await import("@/lib/permissao-clinica.server");
+  const usuario = clienteSupabaseUsuario(token);
+  const { data: permissoes, error: permissoesError } = await usuario.rpc("oricse_permissoes_efetivas", {
     p_clinica_id:clinicaId, p_user_id:userId,
   });
   if (permissoesError || !Array.isArray(permissoes) ||
