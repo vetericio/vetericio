@@ -61,10 +61,20 @@ export function useAdminNavigation(): Contexto {
 export function AdminShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const busca = validarBuscaAdmin(Object.fromEntries(new URLSearchParams(location.searchStr)));
+  const params = new URLSearchParams(location.searchStr);
+  // Preserve the explicit legacy pilot entry point when resolving the URL.
+  const busca = validarBuscaAdmin({
+    ...Object.fromEntries(params),
+    bulario: params.get("bulario") === "teste" ? "teste" : undefined,
+  });
   const aba = abaDaBuscaAdmin(busca);
   function setAba(destino: AdminAba) {
     if (location.pathname === "/admin" && aba === (destino === "paginas" ? "site" : destino)) return;
+    // Keep the established pilot URL instead of moving it to the generic tab parameter.
+    if (destino === "bulario") {
+      void navigate({ to: "/admin", search: { bulario: "teste" } });
+      return;
+    }
     void navigate({ to: "/admin", search: buscaDaAbaAdmin(destino) });
   }
   const [menuAberto, setMenuAberto] = useState(false);

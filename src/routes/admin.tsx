@@ -79,7 +79,10 @@ const ClinicRegistrationData = lazy(async () => ({
 
 export const Route = createFileRoute("/admin")({
   component: Admin,
-  validateSearch: validarBuscaAdmin,
+  validateSearch: (search: Record<string, unknown>) => validarBuscaAdmin({
+    ...search,
+    bulario: search.bulario === "teste" ? "teste" : undefined,
+  }),
 });
 
 type Aba = "dashboard" | "novas" | "lixeira" | "clinicas" | "planos" | "site" | "sistema" | "paginas" | "pagamentos" | "auditoria" | "crm-comercial";
