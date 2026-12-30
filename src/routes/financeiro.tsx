@@ -396,7 +396,7 @@ export function Financeiro() {
         })).filter((tutor: TutorFinanceiro) => tutor.id && tutor.nome);
         setTutoresCadastrados(remotos);
       } catch (error) {
-        console.warn("Não foi possível carregar os tutores da clínica no Financeiro; mantendo os dados locais.", error);
+        console.warn("Não foi possível carregar os responsáveis pelos animais da clínica no Financeiro; mantendo os dados locais.", error);
       }
     }
     void carregarTutoresDaClinica();
@@ -887,7 +887,7 @@ export function Financeiro() {
                     </div>
                     <div>
                       <h3 className="flex items-center gap-2 break-words text-lg font-bold tracking-tight"><PawPrint size={19} className="shrink-0 text-primary" />{comanda.animalNome || "Paciente não informado"}</h3>
-                      <p className="mt-2 break-words text-sm font-medium">{comanda.tutorNome || "Tutor não informado"}</p>
+                      <p className="mt-2 break-words text-sm font-medium">{comanda.tutorNome || "Responsável pelo animal não informado"}</p>
                       <p className="mt-1 text-xs text-muted-foreground">ID: {identificacao || "Não informado"}</p>
                     </div>
                     <div className="space-y-2 border-t pt-3 text-sm text-muted-foreground">
@@ -925,7 +925,7 @@ export function Financeiro() {
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-muted-foreground">
-              Consulte os saldos das comandas e os lançamentos de cada tutor.
+              Consulte os saldos das comandas e os lançamentos de cada responsável pelo animal.
             </p>
             <a
               href="/comandas?origem=Recepção"
@@ -942,7 +942,7 @@ export function Financeiro() {
                 setBuscaTutor(e.target.value);
                 setTutorSelecionadoId(null);
               }}
-              placeholder="Buscar por nome, animal, CPF/CNPJ ou ID do tutor"
+              placeholder="Buscar por nome, animal, CPF/CNPJ ou ID do responsável pelo animal"
               className="w-full rounded-xl border bg-card py-3 pl-10 pr-4 outline-none focus:border-primary"
             />
           </div>
@@ -953,7 +953,7 @@ export function Financeiro() {
                 onClick={() => setTutorSelecionadoId(null)}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"
               >
-                <ArrowLeft size={16} /> Voltar aos tutores
+                <ArrowLeft size={16} /> Voltar aos responsáveis pelos animais
               </button>
               <section className="rounded-2xl border bg-card p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1041,7 +1041,7 @@ export function Financeiro() {
                   ))
                 ) : (
                   <p className="p-4 text-sm text-muted-foreground">
-                    Nenhuma comanda aberta para este tutor.
+                    Nenhuma comanda aberta para este responsável pelo animal.
                   </p>
                 )}
               </section>
@@ -1119,7 +1119,7 @@ export function Financeiro() {
                     ))
                 ) : (
                   <p className="p-4 text-sm text-muted-foreground">
-                    Nenhum lançamento financeiro para este tutor.
+                    Nenhum lançamento financeiro para este responsável pelo animal.
                   </p>
                 )}
               </section>
@@ -1185,8 +1185,8 @@ export function Financeiro() {
               ) : (
                 <div className="col-span-full rounded-2xl border border-dashed p-10 text-center text-muted-foreground">
                   {buscaTutor.trim()
-                    ? "Nenhum tutor corresponde a esta busca."
-                    : "Nenhum tutor cadastrado."}
+                    ? "Nenhum responsável pelo animal corresponde a esta busca."
+                    : "Nenhum responsável pelo animal cadastrado."}
                 </div>
               )}
             </div>
@@ -1205,7 +1205,7 @@ export function Financeiro() {
                 <div>
                   <strong>{l.descricao}</strong>
                   <p className="text-sm text-muted-foreground">
-                    {l.tutor || "Sem tutor"} ·{" "}
+                    {l.tutor || "Sem responsável pelo animal"} ·{" "}
                     {new Date(`${l.data}T12:00:00`).toLocaleDateString("pt-BR")}
                   </p>
                 </div>
@@ -1413,7 +1413,7 @@ export function Financeiro() {
                   <option>Outro</option>
                 </select>
               </Campo>
-              <Campo label="Tutor">
+              <Campo label="Responsável pelo animal">
                 <>
                   <input
                     list="tutores-financeiro"

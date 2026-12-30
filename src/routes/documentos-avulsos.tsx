@@ -133,12 +133,12 @@ function SelecionarPaciente({ clinicaId, modelo }: { clinicaId: string; modelo: 
       </div>
       {estado === "carregando" && <p role="status" className="text-sm text-muted-foreground">Buscando na clínica…</p>}
       {estado === "erro" && <div role="alert" className="text-sm">Não foi possível buscar os animais. <button type="button" className="font-semibold underline" onClick={() => setTentativa(n => n + 1)}>Tentar novamente</button></div>}
-      {estado === "ok" && !lista.length && <p role="status" className="text-sm text-muted-foreground">Nenhum animal com tutor cadastrado foi encontrado.</p>}
+      {estado === "ok" && !lista.length && <p role="status" className="text-sm text-muted-foreground">Nenhum animal com responsável pelo animal cadastrado foi encontrado.</p>}
       {lista.length > 0 && <ul className="grid gap-2 sm:grid-cols-2">
         {lista.map(p => <li key={p.id}><button type="button" onClick={() => setAnimal(p)}
           className="block min-h-12 w-full break-words rounded-lg border bg-background p-3 text-left hover:border-primary">
           <span className="block text-sm font-semibold">{p.nome}</span>
-          <span className="block text-xs text-muted-foreground">{p.especie ? p.especie + " · " : ""}Tutor: {p.tutor}</span>
+          <span className="block text-xs text-muted-foreground">{p.especie ? p.especie + " · " : ""}Responsável pelo animal: {p.tutor}</span>
         </button></li>)}
       </ul>}
       </>}

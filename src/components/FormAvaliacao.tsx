@@ -336,12 +336,12 @@ export function FormAvaliacao({
       <div className="mt-3 grid grid-cols-2 gap-3">
         <label className="block">
           <span className="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-            Tutor
+            Responsável pelo animal
           </span>
           <input
             value={valores.tutor ?? ""}
             onChange={(e) => set("tutor", e.target.value)}
-            placeholder="Nome do tutor"
+            placeholder="Nome do responsável pelo animal"
             className="mt-1 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-ring"
           />
         </label>

@@ -185,7 +185,7 @@ export function ConfiguracaoModelosDocumentos({ podeGerenciar, clinica, clinicaI
   return <section className="mt-5 rounded-xl border bg-background p-4" aria-label="Biblioteca de modelos">
     <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
       <div><h3 className="font-semibold">Editor de modelos clínicos</h3>
-        <p className="mt-1 text-sm text-muted-foreground">Edite somente o corpo do texto. O ORICSE monta automaticamente a logo, o cabeçalho, os dados do paciente e do tutor e o rodapé.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Edite somente o corpo do texto. O ORICSE monta automaticamente a logo, o cabeçalho, os dados do paciente e do responsável pelo animal e o rodapé.</p>
       </div>
       {podeGerenciar && <div className="flex flex-wrap gap-2">
         <label className="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border px-3 text-xs font-semibold"><Upload size={15}/> Importar texto<input type="file" accept=".txt,.md,text/plain,text/markdown" className="sr-only" onChange={(e) => { void importar(e.target.files?.[0]); e.target.value = ""; }}/></label>
@@ -205,7 +205,7 @@ export function ConfiguracaoModelosDocumentos({ podeGerenciar, clinica, clinicaI
         {!selecionado ? <div className="flex min-h-48 items-center justify-center rounded-lg border border-dashed p-5 text-center text-sm text-muted-foreground">Escolha um texto-base do ORICSE ou um modelo salvo. Você editará somente o corpo do documento.</div> : <>
           <div className="rounded-xl border bg-muted/30 px-4 py-3">
             <p className="font-semibold">{selecionado.nome}</p>
-            <p className="mt-1 text-xs text-muted-foreground">{categorias[selecionado.categoria]} · Cabeçalho, identidade, paciente, tutor e assinatura padronizados.</p>
+            <p className="mt-1 text-xs text-muted-foreground">{categorias[selecionado.categoria]} · Cabeçalho, identidade, paciente, responsável pelo animal e assinatura padronizados.</p>
           </div>
           <label className="block text-sm font-semibold">Corpo do documento
             <span className="mt-1 block text-xs font-normal text-muted-foreground">Somente este texto é editável. Os campos com chaves são preenchidos com os dados do atendimento.</span>

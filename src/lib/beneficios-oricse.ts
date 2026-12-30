@@ -14,7 +14,7 @@ const GRUPOS: ReadonlyArray<readonly [string, NivelPlano, readonly string[]]> = 
     0,
     [
       "Painel inicial e resumo do dia",
-      "Cadastro de tutores",
+      "Cadastro de responsáveis pelos animais",
       "Cadastro de animais",
       "Pesquisa e histórico dos animais",
       "Dados completos de identificação e contato"
@@ -98,7 +98,7 @@ const GRUPOS: ReadonlyArray<readonly [string, NivelPlano, readonly string[]]> = 
       "Acomodações",
       "Rotina e cuidados",
       "Itens e serviços extras na estadia",
-      "Atualizações para os tutores"
+      "Atualizações para os responsáveis pelos animais"
     ]
   ],
   [
@@ -152,7 +152,7 @@ const GRUPOS: ReadonlyArray<readonly [string, NivelPlano, readonly string[]]> = 
     ]
   ],
   [
-    "Portal do Tutor",
+    "Portal do Responsável pelo Animal",
     1,
     [
       "Acesso básico ao portal",
@@ -163,10 +163,10 @@ const GRUPOS: ReadonlyArray<readonly [string, NivelPlano, readonly string[]]> = 
     ]
   ],
   [
-    "Portal do Tutor",
+    "Portal do Responsável pelo Animal",
     2,
     [
-      "Agendamento online pelo tutor",
+      "Agendamento online pelo responsável pelo animal",
       "Acesso a cobranças e pagamentos disponíveis",
       "Atualizações das estadias e serviços"
     ]
@@ -178,7 +178,7 @@ const GRUPOS: ReadonlyArray<readonly [string, NivelPlano, readonly string[]]> = 
       "Controle de retornos",
       "Lembretes de vacinas e vermífugos",
       "Aniversários e relacionamento",
-      "Avisos e atualizações aos tutores"
+      "Avisos e atualizações aos responsáveis pelos animais"
     ]
   ],
   [
@@ -206,7 +206,7 @@ const GRUPOS: ReadonlyArray<readonly [string, NivelPlano, readonly string[]]> = 
       "Identidade visual e logo da clínica",
       "Site da clínica",
       "Gestão de usuários e permissões",
-      "Configuração do Portal do Tutor"
+      "Configuração do Portal do Responsável pelo Animal"
     ]
   ],
   [

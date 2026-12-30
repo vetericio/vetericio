@@ -26,7 +26,7 @@ function AliasPagina() {
     const slug = alias === "portaldotutor" ? slugPortalDoTutor(hostDaPagina()) : null;
     setSlugPortal(slug);
     if (alias === "portaldotutor") {
-      if (!slug) setErro("Abra o Portal do Tutor pelo endereço da sua clínica.");
+      if (!slug) setErro("Abra o Portal do Responsável pelo Animal pelo endereço da sua clínica.");
       return;
     }
 

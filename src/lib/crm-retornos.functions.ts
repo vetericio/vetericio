@@ -95,7 +95,7 @@ async function sincronizarReforcos(admin: any, clinicaId: string) {
         clinica_id: clinicaId, animal_id: fonte.animal_id, tutor_id: tutorId,
         origem, origem_id: fonte.id, data_prevista: fonte.data,
         titulo: nome + (fonte.nome || fonte.titulo ? ": " + (fonte.nome || fonte.titulo) : ""),
-        orientacoes: "Confirmar com o tutor a data indicada no registro clínico.",
+        orientacoes: "Confirmar com o responsável pelo animal a data indicada no registro clínico.",
         status: "a_confirmar",
       });
       chaves.add(chave);
@@ -276,14 +276,14 @@ export const prepararMensagemAcompanhamento = createServerFn({ method: "POST" })
     const animal = animalResp.data;
     const tutor = tutorResp.data;
     if (animalResp.error || tutorResp.error || !animal || !tutor || animal.tutor_id !== tutor.id) {
-      throw new Error("Não foi possível conferir o vínculo entre tutor e paciente.");
+      throw new Error("Não foi possível conferir o vínculo entre responsável pelo animal e paciente.");
     }
     const autorizado = tutor.dados?.autorizaLembretes === true && tutor.dados?.autorizaWhatsapp === true;
-    if (!autorizado) throw new Error("O tutor não autorizou lembretes por WhatsApp.");
+    if (!autorizado) throw new Error("O responsável pelo animal não autorizou lembretes por WhatsApp.");
     const telefone = String(tutor.telefone || tutor.outro_telefone || "").replace(/\D/g, "");
     const numero = telefone.length >= 10 && telefone.length <= 11 ? "55" + telefone : telefone;
     if (!/^\d{12,13}$/.test(numero) || !numero.startsWith("55")) {
-      throw new Error("O tutor não possui um WhatsApp válido cadastrado.");
+      throw new Error("O responsável pelo animal não possui um WhatsApp válido cadastrado.");
     }
 
     // Só usa a queixa e o autor da consulta exatamente vinculada ao retorno.

@@ -175,7 +175,7 @@ export function ComandaAtendimento({
       {comanda?.itens && !erro && podeImprimir && (
         <BotaoImprimirOperacional rotulo="Imprimir comanda" montar={() => ({
           titulo: `Comanda #${String(comanda.numero).padStart(5, "0")}`,
-          campos: [["Origem", orcamento ? "Orçamento aprovado" : "Atendimento"], ["Animal", animalNome], ["Tutor", tutorNome]],
+          campos: [["Origem", orcamento ? "Orçamento aprovado" : "Atendimento"], ["Animal", animalNome], ["Responsável pelo animal", tutorNome]],
           colunas: ["Item", "Quantidade", "Valor unitário", "Subtotal"],
           itens: (comanda.itens ?? []).map(item => [item.descricao,
             `${item.quantidade.toLocaleString("pt-BR")}${item.vendaPorPeso ? " kg" : ""}`,
@@ -252,7 +252,7 @@ export function ComandaAtendimento({
                 <li key={pagamento.id} className="flex flex-wrap items-center gap-3 py-2">
                   <span>
                     {pagamento.formaPagamento} · {dinheiro(pagamento.valor)}
-                    {pagamento.registradoPor === "Portal do Tutor" && " · Já recebido pelo Portal do Tutor"}
+                    {pagamento.registradoPor === "Portal do Tutor" && " · Já recebido pelo Portal do Responsável pelo Animal"}
                   </span>
                   {!!pagamento.estornado && (
                     <span>Estorno confirmado de {dinheiro(pagamento.estornado)}</span>

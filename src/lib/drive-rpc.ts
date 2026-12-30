@@ -742,7 +742,7 @@ export function createDriveRpc({ auth, fromDrive, fromIdentity, fromCanonical, g
         }
         case "oricse_portal_atualizar_perfil": {
           const pt = await portalIdentity();
-          if (!pt) throw new Error("Acesso de tutor inválido.");
+          if (!pt) throw new Error("Acesso de responsável pelo animal inválido.");
           const { error } = await fromDrive("tutores")
             .update({
               telefone: String(args.p_telefone || "").trim() || null,
@@ -821,7 +821,7 @@ export function createDriveRpc({ auth, fromDrive, fromIdentity, fromCanonical, g
         }
         case "oricse_portal_criar_agendamento": {
           const pt = await portalIdentity();
-          if (!pt) throw new Error("Acesso de tutor inválido.");
+          if (!pt) throw new Error("Acesso de responsável pelo animal inválido.");
           const slots = await rpc("oricse_portal_horarios_disponiveis", {
             p_agenda_id: args.p_agenda_id,
             p_data: String(args.p_inicio).slice(0, 10),
@@ -837,7 +837,7 @@ export function createDriveRpc({ auth, fromDrive, fromIdentity, fromCanonical, g
             .eq("id", args.p_animal_id)
             .eq("tutor_id", pt.tutor_id)
             .maybeSingle();
-          if (!animal) throw new Error("Animal não pertence a este tutor.");
+          if (!animal) throw new Error("Animal não pertence a este responsável pelo animal.");
           const { data: agenda } = await fromDrive("oricse_agendas_online")
             .select("*")
             .eq("id", args.p_agenda_id)
@@ -871,7 +871,7 @@ export function createDriveRpc({ auth, fromDrive, fromIdentity, fromCanonical, g
           return { data: [{ agendamento_id: id, estado }], error: null };
         }
         case "oricse_portal_emitir_convite":
-          if (!databaseRpc) throw new Error("Não foi possível acessar o cadastro do tutor.");
+          if (!databaseRpc) throw new Error("Não foi possível acessar o cadastro do responsável pelo animal.");
           return await databaseRpc(name, args);
         case "oricse_iniciar_contratacao":
         case "oricse_iniciar_teste_gratis":

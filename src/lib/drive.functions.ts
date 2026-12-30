@@ -265,7 +265,7 @@ const anexoPortalSchema = uploadSchema.pick({ accessToken: true, clinicaId: true
   hashConsulta: z.string().regex(formatoSegredoReceita).optional(),
   tipoReceitaQr: z.enum(["normal", "especial"]).optional(),
   dadosEditaveis: receitaEditavelSchema.optional(),
-}).refine(dados => dados.categoria !== "receitas" || Boolean(dados.tutorId), "Confirme o tutor da receita.")
+}).refine(dados => dados.categoria !== "receitas" || Boolean(dados.tutorId), "Confirme o responsável pelo animal indicado na receita.")
   .refine(dados => !dados.dadosEditaveis || (dados.categoria === "receitas" && dados.tipoReceitaQr !== "especial"), "Somente receitas comuns podem ser editadas.")
   .refine(dados => Boolean(dados.hashConsulta) === Boolean(dados.tipoReceitaQr) &&
     (!dados.hashConsulta || dados.categoria === "receitas"), "QR disponível apenas para emissão de receitas.");
@@ -297,7 +297,7 @@ export const enviarAnexoPortal = createServerFn({ method: "POST" })
       .eq("id", data.animalId).eq("clinica_id", data.clinicaId).maybeSingle();
     if (erroAnimal || !animal) throw new Error("Animal não encontrado nesta clínica.");
     if (data.categoria === "receitas" && animal.tutor_id !== data.tutorId) {
-      throw new Error("O tutor do animal mudou. Reabra a ficha para conferir o cadastro.");
+      throw new Error("O responsável pelo animal mudou. Reabra a ficha para conferir o cadastro.");
     }
 
     const { data: anterior, error: erroAnterior } = await admin.from("drive_arquivos")
@@ -370,7 +370,7 @@ async function receitaComumParaEditar(data: z.infer<typeof editarReceitaSchema>)
   const { data: animal, error: erroAnimal } = await admin.from("oricse_animais").select("tutor_id")
     .eq("id", receita.animal_id).eq("clinica_id", data.clinicaId).maybeSingle();
   if (erroAnimal || !animal || !receita.tutor_id || animal.tutor_id !== receita.tutor_id)
-    throw new Error("O tutor ou o vínculo da ficha mudou. Não é possível editar esta receita.");
+    throw new Error("O responsável pelo animal ou o vínculo da ficha mudou. Não é possível editar esta receita.");
   const { data: arquivo, error: erroArquivo } = await admin.from("drive_arquivos")
     .select("metadata,drive_file_id,nome,enviado_por,tamanho_bytes")
     .eq("id", receita.id).eq("clinica_id", data.clinicaId).eq("entidade_id", receita.animal_id)

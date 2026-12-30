@@ -26,7 +26,7 @@ type Tarefa = { id: string; titulo: string; descricao?: string | null; status: s
 type Base = { tutores: Tutor[]; animais: Animal[]; agenda: Agenda[]; hotel: Estadia[]; banho_tosa: BanhoTosa[]; cobrancas: Cobranca[] };
 
 const filtros: Array<{ id: Filtro; nome: string; detalhe: string }> = [
-  { id: "todos", nome: "Todos que autorizaram", detalhe: "Somente tutores com consentimento de marketing" },
+  { id: "todos", nome: "Todos que autorizaram", detalhe: "Somente responsáveis pelos animais com consentimento de marketing" },
   { id: "marketing", nome: "Consentimento de marketing", detalhe: "Somente quem autorizou campanhas" },
   { id: "whatsapp", nome: "WhatsApp para campanhas", detalhe: "Número cadastrado e autorização de marketing" },
   { id: "email", nome: "Com e-mail", detalhe: "E-mail cadastrado" },
@@ -37,7 +37,7 @@ const filtros: Array<{ id: Filtro; nome: string; detalhe: string }> = [
 
 const objetivos: Array<{ id: Objetivo; nome: string; detalhe: string }> = [
   { id: "relacionamento", nome: "Relacionamento", detalhe: "Fortaleça o vínculo" },
-  { id: "retencao", nome: "Retenção", detalhe: "Traga o tutor de volta" },
+  { id: "retencao", nome: "Retenção", detalhe: "Traga o responsável pelo animal de volta" },
   { id: "reativacao", nome: "Reativação", detalhe: "Recupere clientes inativos" },
   { id: "vendas", nome: "Oportunidade", detalhe: "Divulgue serviços e campanhas" },
 ];
@@ -222,7 +222,7 @@ export function Crm360Panel({ clinicaId, podeCampanhas, podeOperar, onAbrirFila 
     if (!mutacaoPermitida() || !podeCampanhas || publicando) return;
     if (!nome.trim() || !assunto.trim() || !mensagem.trim()) return void toast.error("Dê um nome, assunto e mensagem para a campanha.");
     const elegiveis = selecionados.filter(id => porTutor.get(id)?.autoriza_marketing === true);
-    if (!elegiveis.length) return void toast.error("Selecione ao menos um tutor que autorizou campanhas.");
+    if (!elegiveis.length) return void toast.error("Selecione ao menos um responsável pelo animal que autorizou campanhas.");
     const programacao = agendadaPara ? new Date(agendadaPara) : null;
     if (programacao && Number.isNaN(programacao.getTime())) return void toast.error("Informe uma data e hora válidas para a campanha.");
     const programadaNoFuturo = Boolean(programacao && programacao.getTime() > Date.now());
@@ -231,7 +231,7 @@ export function Crm360Panel({ clinicaId, podeCampanhas, podeOperar, onAbrirFila 
       const tutor = porTutor.get(id);
       return {
         tutor_id: id,
-        nome: tutor?.nome || "Tutor",
+        nome: tutor?.nome || "Responsável pelo animal",
         telefone: tutor?.telefone || tutor?.outro_telefone || "",
         email: tutor?.email || "",
         canal: canal === "manual" ? primeiroCanal(tutor || { id: "", nome: "" }) : canal,
@@ -252,7 +252,7 @@ export function Crm360Panel({ clinicaId, podeCampanhas, podeOperar, onAbrirFila 
     setPublicando(false);
     if (error) return void toast.error(error.message);
     setRevisandoCampanha(false);
-    toast.success(programadaNoFuturo ? "Campanha programada para " + dataHoraCompleta(programacao?.toISOString()) + "." : "Campanha ativada para " + destinatarios.length + " tutor(es). Os envios estão na fila CRM.");
+    toast.success(programadaNoFuturo ? "Campanha programada para " + dataHoraCompleta(programacao?.toISOString()) + "." : "Campanha ativada para " + destinatarios.length + " responsáveis pelos animais. Os envios estão na fila CRM.");
     setNome(""); setAssunto(""); setObjetivo("relacionamento"); setAgendadaPara(""); setMensagem("Olá, {{tutor}}! Temos uma novidade especial para você e seu pet. Fale com a nossa equipe para aproveitar.");
     await carregar();
     if (!programadaNoFuturo && contextoAtual.current === clinicaId) onAbrirFila();
@@ -296,15 +296,15 @@ export function Crm360Panel({ clinicaId, podeCampanhas, podeOperar, onAbrirFila 
         <div>
           <div className="flex items-center gap-2 text-primary"><Sparkles size={19}/><span className="text-xs font-black uppercase tracking-[0.16em]">CRM 360</span></div>
           <h2 className="mt-1 text-2xl font-black tracking-tight">Campanhas, jornada e retenção em uma só operação</h2>
-          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Transforme agenda, Portal do Tutor, hotelzinho, banho e tosa e financeiro em ações de relacionamento rastreáveis.</p>
+          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Transforme agenda, Portal do Responsável pelo Animal, hotelzinho, banho e tosa e financeiro em ações de relacionamento rastreáveis.</p>
         </div>
         <button type="button" onClick={() => void carregar()} className="rounded-xl border px-3 py-2 text-sm font-bold">Atualizar dados</button>
       </div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <Metric icon={<Users size={18}/>} titulo="Base ativa" valor={base.tutores.length} detalhe="tutores no relacionamento" />
+        <Metric icon={<Users size={18}/>} titulo="Base ativa" valor={base.tutores.length} detalhe="responsáveis pelos animais no relacionamento" />
         <Metric icon={<Megaphone size={18}/>} titulo="Em operação" valor={campanhasEmOperacao.length} detalhe={notificacoesPendentes + " contatos na fila"} />
-        <Metric icon={<BellRing size={18}/>} titulo="Portal do Tutor" valor="Links seguros" detalhe="exames e documentos entram na fila" />
+        <Metric icon={<BellRing size={18}/>} titulo="Portal do Responsável pelo Animal" valor="Links seguros" detalhe="exames e documentos entram na fila" />
         <Metric icon={<BarChart3 size={18}/>} titulo="Em aberto" valor={moeda(receitaEmAberto)} detalhe="sinal para cobrança humanizada" />
       </div>
     </div>
@@ -371,17 +371,17 @@ export function Crm360Panel({ clinicaId, podeCampanhas, podeOperar, onAbrirFila 
         </div>
 
         <div className="mt-4 rounded-2xl border bg-muted/20 p-3">
-          <div className="flex items-center justify-between gap-3"><div><p className="text-sm font-black">{selecionados.length} de {alvo.length} tutor(es) selecionado(s)</p><p className="text-xs text-muted-foreground">Apenas estes contatos receberão esta campanha.</p></div><button type="button" onClick={() => setSelecionados(selecionados.length === alvo.length ? [] : alvo.map((tutor) => tutor.id))} className="text-xs font-bold text-primary">{selecionados.length === alvo.length ? "Limpar" : "Selecionar todos"}</button></div>
+          <div className="flex items-center justify-between gap-3"><div><p className="text-sm font-black">{selecionados.length} de {alvo.length} responsáveis pelos animais selecionado(s)</p><p className="text-xs text-muted-foreground">Apenas estes contatos receberão esta campanha.</p></div><button type="button" onClick={() => setSelecionados(selecionados.length === alvo.length ? [] : alvo.map((tutor) => tutor.id))} className="text-xs font-bold text-primary">{selecionados.length === alvo.length ? "Limpar" : "Selecionar todos"}</button></div>
           <div className="mt-3 max-h-44 space-y-1 overflow-y-auto pr-1">
             {alvo.slice(inicioPagina, fimPagina).map((tutor) => <label key={tutor.id} className="flex cursor-pointer items-center justify-between gap-3 rounded-lg px-2 py-2 text-sm hover:bg-background"><span className="min-w-0"><span className="block truncate font-semibold">{tutor.nome}</span><span className="block truncate text-xs text-muted-foreground">{tutor.telefone || tutor.outro_telefone || tutor.email || "Sem contato digital"}</span></span><input type="checkbox" checked={selecionados.includes(tutor.id)} onChange={() => alternarTutor(tutor.id)} /></label>)}
             {!alvo.length && <p className="py-4 text-center text-sm text-muted-foreground">
               {filtro === "whatsapp" && totaisWhatsApp.cadastrados > 0
-                ? `Há ${totaisWhatsApp.cadastrados} tutor(es) com WhatsApp cadastrado, mas nenhum com autorização de marketing para campanhas. Para acompanhamento clínico, use Retornos e cuidados.`
-                : "Nenhum tutor atende a este filtro de campanha. Verifique a autorização de marketing no cadastro do tutor."}
+                ? `Há ${totaisWhatsApp.cadastrados} responsáveis pelos animais com WhatsApp cadastrado, mas nenhum com autorização de marketing para campanhas. Para acompanhamento clínico, use Retornos e cuidados.`
+                : "Nenhum responsável pelo animal atende a este filtro de campanha. Verifique a autorização de marketing no cadastro do responsável pelo animal."}
             </p>}
           </div>
           {alvo.length > quantidadePorPagina && <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span role="status">Tutores {inicioPagina + 1} a {fimPagina} de {alvo.length}</span>
+            <span role="status">Responsáveis pelos animais {inicioPagina + 1} a {fimPagina} de {alvo.length}</span>
             <div className="flex gap-2">
               <button type="button" disabled={paginaExibida === 0} onClick={()=>setPaginaPublico(p=>Math.max(0,p-1))} className="min-h-10 rounded-lg border px-3 disabled:opacity-50">Página anterior</button>
               <button type="button" disabled={fimPagina >= alvo.length} onClick={()=>setPaginaPublico(p=>p+1)} className="min-h-10 rounded-lg border px-3 disabled:opacity-50">Próxima página</button>
@@ -396,7 +396,7 @@ export function Crm360Panel({ clinicaId, podeCampanhas, podeOperar, onAbrirFila 
             setRevisandoCampanha(true);
           }}
           className="mt-2 inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50">
-          <Send size={17}/> Revisar campanha ({selecionados.length} tutor(es))
+          <Send size={17}/> Revisar campanha ({selecionados.length} responsáveis pelos animais)
         </button>
         <Dialog open={revisandoCampanha} onOpenChange={aberto=>{if(!aberto&&!publicando)setRevisandoCampanha(false);}}>
           <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl bg-card p-5"
@@ -407,7 +407,7 @@ export function Crm360Panel({ clinicaId, podeCampanhas, podeOperar, onAbrirFila 
             <DialogDescription>Esta ação cria contatos na fila da equipe. Não envia WhatsApp ou e-mail automaticamente.</DialogDescription>
             <div className="mt-3 rounded-xl border bg-muted/20 p-3">
               <p className="text-xs font-semibold">Prévia da mensagem</p>
-              <p className="mt-2 whitespace-pre-wrap break-words text-sm">{mensagem.replaceAll("{{tutor}}",porTutor.get(selecionados[0])?.nome || "Tutor")}</p>
+              <p className="mt-2 whitespace-pre-wrap break-words text-sm">{mensagem.replaceAll("{{tutor}}",porTutor.get(selecionados[0])?.nome || "Responsável pelo animal")}</p>
             </div>
             <div className="mt-4 flex flex-wrap justify-end gap-2">
               <button type="button" disabled={publicando} onClick={()=>setRevisandoCampanha(false)}

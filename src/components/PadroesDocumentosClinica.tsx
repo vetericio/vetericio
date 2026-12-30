@@ -172,7 +172,7 @@ export function PadroesDocumentosClinica({ clinicaId }: { clinicaId: string }) {
                       </div>
                       <div className="mb-2 h-px" style={{ backgroundColor: tema.acento }} />
                       <div className="grid grid-cols-2 gap-1">
-                        {["PACIENTE", "TUTOR"].map(titulo => <div key={titulo} className="rounded-sm border px-1 py-1 text-left"
+                        {["PACIENTE", "RESPONSÁVEL PELO ANIMAL"].map(titulo => <div key={titulo} className="rounded-sm border px-1 py-1 text-left"
                           style={{ backgroundColor: tema.quadro, borderColor: tema.borda }}>
                           <div className="mb-1 text-[5px] font-bold" style={{ color: tema.acento }}>{titulo}</div>
                           <div className="space-y-1">{[0,1,2].map(n => <div key={n} className="h-px opacity-30" style={{ backgroundColor: tema.texto, width: `${92 - n * 12}%` }} />)}</div>
@@ -190,7 +190,7 @@ export function PadroesDocumentosClinica({ clinicaId }: { clinicaId: string }) {
           </div>
         </fieldset>
         <fieldset>
-          <legend className="mb-2 text-sm font-semibold">Cor dos quadros de Paciente e Tutor</legend>
+          <legend className="mb-2 text-sm font-semibold">Cor dos quadros de Paciente e Responsável pelo animal</legend>
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex flex-wrap gap-2" role="group" aria-label="Cores predefinidas">
               {coresQuadros.map(([nome, cor]) => (
@@ -279,7 +279,7 @@ function PreviaOrcamento({ identidade, modelo, logo }: { identidade: IdentidadeD
       </header>
       <div className="flex items-center justify-between gap-2 py-4 text-[10px] sm:text-xs">
         <div><h4 className="text-sm font-bold tracking-wide sm:text-lg" style={{ color: acento }}>ORÇAMENTO</h4><p>Emissão: {new Date().toLocaleDateString("pt-BR")}</p><p>Validade: 7 dias</p></div>
-        <div className="text-right"><p className="font-bold">TUTOR</p><p>Marina Exemplo</p><p className="mt-2 font-bold">ANIMAL</p><p>Luna · Canina</p></div>
+        <div className="text-right"><p className="font-bold">RESPONSÁVEL PELO ANIMAL</p><p>Marina Exemplo</p><p className="mt-2 font-bold">ANIMAL</p><p>Luna · Canina</p></div>
       </div>
       <div className="grid grid-cols-[1fr_auto_auto] gap-2 px-2 py-2 text-[9px] font-bold sm:text-xs" style={{ backgroundColor: quadro, color: acento }}><span>DESCRIÇÃO</span><span>QTD.</span><span>TOTAL</span></div>
       <div className="grid grid-cols-[1fr_auto_auto] gap-2 border-b px-2 py-3 text-[10px] sm:text-xs"><span>Consulta veterinária</span><span>1</span><span>R$ 180,00</span></div>

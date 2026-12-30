@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowUpRight, FileText, Mail, ShieldCheck } from "lucide-rea
 export const Route = createFileRoute("/politica-de-privacidade")({
   head: () => ({ meta: [
     { title: "Política de Privacidade e Proteção de Dados | Oricse" },
-    { name: "description", content: "Saiba como a Oricse - Vetericio Serviços Veterinários LTDA trata dados pessoais e protege a privacidade de usuários, clínicas e tutores." }
+    { name: "description", content: "Saiba como a Oricse - Vetericio Serviços Veterinários LTDA trata dados pessoais e protege a privacidade de usuários, clínicas e responsáveis pelos animais." }
   ] }),
   component: PoliticaDePrivacidade,
 });
@@ -16,9 +16,9 @@ const SECOES = [
   {
     "id": "apresentacao",
     "title": "01. Apresentação e abrangência",
-    "intro": "Esta Política explica como os dados pessoais são tratados no site e na plataforma Oricse, incluindo a contratação de planos, a operação de estabelecimentos veterinários e pet, o Portal do Tutor e os canais de atendimento.",
+    "intro": "Esta Política explica como os dados pessoais são tratados no site e na plataforma Oricse, incluindo a contratação de planos, a operação de estabelecimentos veterinários e pet, o Portal do Responsável pelo Animal e os canais de atendimento.",
     "items": [
-      "Aplica-se a visitantes, interessados, contratantes, responsáveis técnicos, funcionários e usuários autorizados dos estabelecimentos, tutores e outras pessoas cujos dados sejam registrados no sistema.",
+      "Aplica-se a visitantes, interessados, contratantes, responsáveis técnicos, funcionários e usuários autorizados dos estabelecimentos, responsáveis pelos animais e outras pessoas cujos dados sejam registrados no sistema.",
       "O tratamento varia conforme os módulos efetivamente utilizados pela empresa contratante. Uma funcionalidade disponível no sistema não significa que todos os estabelecimentos a utilizem.",
       "Esta Política complementa os Termos de Uso e deve ser lida em conjunto com os avisos e documentos específicos de cada estabelecimento quando existentes.",
       "Esta Política acompanha operações efetivamente realizadas, não a mera existência de funcionalidades no catálogo. Avisos de recursos opcionais poderão complementar as informações, sem permitir coleta incompatível com a finalidade comunicada ou dispensar identificação dos responsáveis."
@@ -30,9 +30,9 @@ const SECOES = [
     "intro": "A definição de controlador e operador depende de quem decide as finalidades e os meios essenciais do tratamento em cada atividade.",
     "items": [
       "Oricse - Vetericio Serviços Veterinários LTDA atua, em regra, como controladora dos dados necessários ao seu próprio site, contratação de planos, relacionamento comercial, suporte, administração de contas e segurança da plataforma.",
-      "Quando uma clínica, hospital veterinário, profissional domiciliar, hotelzinho ou pet shop registra dados de tutores, clientes, profissionais e atendimentos para sua própria atividade, esse estabelecimento é normalmente o controlador; a Oricse trata tais informações como operadora, de acordo com a contratação e as instruções legítimas recebidas.",
+      "Quando uma clínica, hospital veterinário, profissional domiciliar, hotelzinho ou pet shop registra dados de responsáveis pelos animais, clientes, profissionais e atendimentos para sua própria atividade, esse estabelecimento é normalmente o controlador; a Oricse trata tais informações como operadora, de acordo com a contratação e as instruções legítimas recebidas.",
       "O estabelecimento é responsável por informar seus titulares, definir bases legais, administrar as permissões de sua equipe e avaliar a legitimidade dos dados, documentos e campanhas que cadastra. A classificação dos agentes pode variar conforme a operação concreta.",
-      "Uma entidade pode desempenhar papéis diferentes conforme a operação. A clínica geralmente decide finalidades de atendimento e relacionamento com tutores; a ORICSE determina finalidades próprias de contratação, segurança e suporte. As responsabilidades precisam ser avaliadas concretamente."
+      "Uma entidade pode desempenhar papéis diferentes conforme a operação. A clínica geralmente decide finalidades de atendimento e relacionamento com responsáveis pelos animais; a ORICSE determina finalidades próprias de contratação, segurança e suporte. As responsabilidades precisam ser avaliadas concretamente."
     ]
   },
   {
@@ -42,7 +42,7 @@ const SECOES = [
     "items": [
       "Identificação e contato: nome, nome empresarial, CPF/CNPJ, CRMV e UF, endereço, CEP, telefone, e-mail e informações de representantes e responsáveis.",
       "Contas e segurança: credenciais e identificadores de usuários, perfis e permissões, vínculos a estabelecimentos, eventos de acesso, informações técnicas de sessão, dispositivo, navegador e registros de segurança.",
-      "Dados de tutores e clientes: identificação, contato, endereço, preferências de comunicação e histórico de relacionamento ou de serviços utilizados.",
+      "Dados de responsáveis pelos animais e clientes: identificação, contato, endereço, preferências de comunicação e histórico de relacionamento ou de serviços utilizados.",
       "Dados relativos aos animais: identificação, espécie, raça, idade, histórico veterinário, prontuários, anamneses, receitas, exames, evolução, internação, medicações, vacinas, imagens e documentos, quando inseridos no sistema.",
       "Operações do estabelecimento: agendas, reservas, estadias, cuidados em hotelzinho, creche, banho e tosa, estoque, comanda, caixa, relatórios, equipe, horários e tarefas.",
       "Cobranças e contratações: plano, valores, cupons, situação financeira, identificadores de transações e confirmações de pagamento. Dados de pagamento são processados também pelo prestador responsável pelo checkout.",
@@ -56,7 +56,7 @@ const SECOES = [
     "intro": "O tratamento é limitado às atividades necessárias e compatíveis com as finalidades informadas aos titulares.",
     "items": [
       "Fornecer, administrar e personalizar os módulos contratados e permitir que equipes autorizadas atendam seus clientes e animais.",
-      "Gerenciar contas, autenticação, permissões, agendamentos, Portal do Tutor, documentos, serviços, estoque, caixa e relatórios.",
+      "Gerenciar contas, autenticação, permissões, agendamentos, Portal do Responsável pelo Animal, documentos, serviços, estoque, caixa e relatórios.",
       "Operacionalizar contratação, faturamento, pagamento, confirmação financeira, suporte, cancelamento e prevenção a fraudes.",
       "Manter segurança, prevenir acessos indevidos, diagnosticar falhas, registrar eventos operacionais e assegurar continuidade do serviço.",
       "Permitir comunicações transacionais (por exemplo, informações de agendamento e atendimento) e, quando cabível e legitimamente autorizado, comunicações promocionais de responsabilidade do estabelecimento.",
@@ -74,16 +74,16 @@ const SECOES = [
       "Legítimo interesse, quando cabível e após avaliação dos direitos e expectativas dos titulares, especialmente para segurança e aperfeiçoamento do serviço.",
       "Exercício regular de direitos em processos judiciais, administrativos ou arbitrais.",
       "Consentimento livre, informado e específico quando a legislação exigir, como em determinadas comunicações opcionais. O consentimento pode ser revogado nos termos da LGPD.",
-      "Quando houver dados pessoais sensíveis de pessoas naturais, aplicam-se as hipóteses e salvaguardas específicas previstas na LGPD. Registros veterinários sobre animais não são, por si sós, dados pessoais sensíveis de seres humanos, mas podem conter dados pessoais dos tutores e profissionais.",
+      "Quando houver dados pessoais sensíveis de pessoas naturais, aplicam-se as hipóteses e salvaguardas específicas previstas na LGPD. Registros veterinários sobre animais não são, por si sós, dados pessoais sensíveis de seres humanos, mas podem conter dados pessoais dos responsáveis pelos animais e profissionais.",
       "Bases legais devem corresponder às finalidades concretas, não ser indicadas genericamente para todos os registros. Quando necessário, observar-se-ão as regras específicas de dados pessoais sensíveis, informações de crianças e adolescentes e sigilo profissional."
     ]
   },
   {
     "id": "portal",
-    "title": "06. Portal do Tutor e documentos",
-    "intro": "O Portal do Tutor é uma extensão dos serviços disponibilizados pelo estabelecimento que utiliza a plataforma.",
+    "title": "06. Portal do Responsável pelo Animal e documentos",
+    "intro": "O Portal do Responsável pelo Animal é uma extensão dos serviços disponibilizados pelo estabelecimento que utiliza a plataforma.",
     "items": [
-      "A clínica define os recursos exibidos aos seus tutores, como dados dos animais, agendamentos, documentos, comprovantes, resultados, comunicados e informações de serviços.",
+      "A clínica define os recursos exibidos aos seus responsáveis pelos animais, como dados dos animais, agendamentos, documentos, comprovantes, resultados, comunicados e informações de serviços.",
       "O estabelecimento deve conferir a identidade de quem recebe acesso e verificar se a divulgação de documentos é adequada ao vínculo com o animal e às regras profissionais aplicáveis.",
       "A Oricse fornece os recursos técnicos do portal, sem substituir as decisões do estabelecimento sobre quais informações devem ser registradas ou compartilhadas.",
       "Antes de disponibilizar documentos, o estabelecimento deve verificar vínculo, legitimidade e restrições de acesso. Compartilhar uma identidade entre mais de uma clínica não autoriza circulação de prontuários entre estabelecimentos sem finalidade válida e salvaguardas adequadas."
@@ -196,7 +196,7 @@ const SECOES = [
       "Quando dados pessoais de crianças ou adolescentes forem inseridos, o estabelecimento deverá avaliar o melhor interesse do titular e observar os requisitos legais aplicáveis.",
       "Representantes legais podem exercer direitos conforme a legislação, mediante verificação adequada de legitimidade.",
       "O tratamento de informações de menores deve observar seu melhor interesse e as condições legais aplicáveis. Representação, consentimento quando necessário e limites de divulgação precisam ser analisados segundo a finalidade concreta e a legitimidade do solicitante.",
-      "Caso o estabelecimento registre menores como tutores, acompanhantes ou representantes, deverá limitar a coleta ao necessário e verificar a legitimidade do responsável, evitando exposição indevida de dados por notificações ou documentos compartilhados."
+      "Caso o estabelecimento registre menores como responsáveis pelos animais, acompanhantes ou representantes, deverá limitar a coleta ao necessário e verificar a legitimidade do responsável, evitando exposição indevida de dados por notificações ou documentos compartilhados."
     ]
   },
   {
@@ -207,7 +207,7 @@ const SECOES = [
       "E-mail de contato: atendimento@oricse.com.br. No assunto, informe “Privacidade e proteção de dados — Oricse”.",
       "Para facilitar a análise, descreva sua relação com o ORICSE, o estabelecimento envolvido (se houver) e o direito que deseja exercer. Não envie senhas ou documentos desnecessários no primeiro contato.",
       "A identidade do solicitante poderá ser verificada de forma proporcional para evitar acesso indevido a dados de terceiros.",
-      "Quando a solicitação for relativa a dados de tutores e pacientes administrados por um estabelecimento, orientaremos, quando possível, o encaminhamento ao controlador responsável.",
+      "Quando a solicitação for relativa a dados de responsáveis pelos animais e pacientes administrados por um estabelecimento, orientaremos, quando possível, o encaminhamento ao controlador responsável.",
       "A Oricse - Vetericio Serviços Veterinários LTDA está identificada pelo CNPJ 67.099.538/0001-76, com cadastro localizado em Belo Horizonte/MG, bairro Maria Helena, Rua Tenente Marino Freire, CEP 31680-120. O número do imóvel ainda depende de conferência com o comprovante cadastral oficial.",
       "O canal de privacidade pode solicitar confirmação proporcional de identidade para evitar acesso indevido. Recomenda-se ao titular indicar a clínica relacionada ao pedido, quando pertinente, sem encaminhar senhas ou documentos desnecessários por mensagens eletrônicas."
     ]
@@ -254,12 +254,12 @@ const SECOES = [
   "title": "20. Dados por módulo e finalidade",
   "intro": "Cada módulo trata apenas as categorias de dados necessárias às funcionalidades habilitadas, conforme o papel efetivo de cada agente.",
   "items": [
-    "Consultório, prontuário, internação, receitas, exames e vacinas podem conter dados de identificação e contato de tutores e profissionais, informações sobre animais, histórico clínico, documentos, imagens e registros operacionais.",
+    "Consultório, prontuário, internação, receitas, exames e vacinas podem conter dados de identificação e contato de responsáveis pelos animais e profissionais, informações sobre animais, histórico clínico, documentos, imagens e registros operacionais.",
     "Vendas, orçamento, produtos, estoque e caixa podem tratar identificadores de transações, dados comerciais, informações de pagamento, registros de atendimento, comprovantes e dados necessários à execução contratual, fiscalização ou contabilidade.",
     "Hotelzinho, creche e banho e tosa podem envolver reservas, estadias, informações de contato, cuidados indicados pelos responsáveis e comunicações da rotina do animal.",
     "Gestão de funcionários, perfis, autorizações, escalas, jornadas e comissões podem tratar dados identificadores, profissionais, de acesso e de atividade. O estabelecimento normalmente define as finalidades trabalhistas.",
     "Sites personalizados, CRM, campanhas, atendimento, demonstração e programas beta podem envolver cadastros, contatos, preferências, mensagens, consentimentos quando exigidos e registros de relacionamento.",
-    "Campos clínicos e administrativos podem reunir dados de animais e informações pessoais de seres humanos. A LGPD protege dados de tutores, profissionais e representantes mesmo quando incluídos em documentos voltados ao cuidado veterinário."
+    "Campos clínicos e administrativos podem reunir dados de animais e informações pessoais de seres humanos. A LGPD protege dados de responsáveis pelos animais, profissionais e representantes mesmo quando incluídos em documentos voltados ao cuidado veterinário."
   ]
 },
   {
@@ -281,19 +281,19 @@ const SECOES = [
     "Conforme a integração e as permissões concedidas, podem ser tratados identificadores de contas, credenciais técnicas ou tokens, conteúdos enviados, mídias, agenda de publicações, mensagens, comentários, métricas e registros de auditoria.",
     "Os dados de contas externas serão utilizados para as funções solicitadas, sujeito às permissões e políticas das plataformas; desconexão, expiração de autorização ou alterações externas podem reduzir os recursos disponíveis.",
     "Quando houver recursos de criação assistida ou inteligência artificial, seu uso, os dados enviados, os fornecedores participantes e as opções de configuração deverão ser informados de modo apropriado antes do processamento, observadas as bases legais e restrições aplicáveis.",
-    "Conteúdos clínicos, informações de tutores ou outros dados confidenciais não deverão ser reutilizados para publicidade ou treinamento de ferramentas externas sem fundamento jurídico e salvaguardas apropriadas.",
+    "Conteúdos clínicos, informações de responsáveis pelos animais ou outros dados confidenciais não deverão ser reutilizados para publicidade ou treinamento de ferramentas externas sem fundamento jurídico e salvaguardas apropriadas.",
     "Tokens de contas conectadas exigem proteção técnica e acesso restrito. Métricas, mensagens e comentários fornecidos por redes externas não se tornam automaticamente utilizáveis para qualquer outra finalidade, especialmente publicidade desvinculada da autorização original."
   ]
 },
   {
   "id": "portal-secao-23",
-  "title": "23. Identidade, acesso multiclínica e Portal do Tutor",
+  "title": "23. Identidade, acesso multiclínica e Portal do Responsável pelo Animal",
   "intro": "O vínculo de uma pessoa a mais de um estabelecimento não autoriza o compartilhamento automático de seus registros entre clínicas.",
   "items": [
-    "Identificadores comuns necessários à autenticação e à identificação do tutor podem coexistir com acervos específicos de cada estabelecimento, sujeitos a segregação lógica e controles de acesso apropriados.",
+    "Identificadores comuns necessários à autenticação e à identificação do responsável pelo animal podem coexistir com acervos específicos de cada estabelecimento, sujeitos a segregação lógica e controles de acesso apropriados.",
     "A divulgação de prontuários, exames, receitas, comprovantes e outros documentos pressupõe validação de vínculo e legitimidade do acesso. Os controladores devem orientar correções e reclamações relacionadas aos dados de sua responsabilidade.",
     "Ambientes de demonstração devem utilizar dados fictícios ou devidamente autorizados e permanecer separados de dados reais e credenciais produtivas.",
-    "Quando um tutor possui animais em estabelecimentos diferentes, cada clínica conserva controle de seus registros. Compartilhamentos e exportações devem verificar vínculos entre tutor, animal e estabelecimento, prevenindo exposição de dados de terceiros."
+    "Quando um responsável pelo animal possui animais em estabelecimentos diferentes, cada clínica conserva controle de seus registros. Compartilhamentos e exportações devem verificar vínculos entre responsável pelo animal, animal e estabelecimento, prevenindo exposição de dados de terceiros."
   ]
 },
   {
@@ -327,7 +327,7 @@ const SECOES = [
     "São observados os direitos de confirmação de tratamento, acesso, correção, anonimização, bloqueio, eliminação quando cabível, portabilidade nos termos regulatórios, informação sobre compartilhamento, oposição e revisão de decisões automatizadas quando aplicável.",
     "Pedidos poderão exigir verificação proporcional de identidade e encaminhamento à clínica controladora, quando esta determinar a finalidade da operação; a ORICSE prestará cooperação compatível com seu papel.",
     "Eventos de segurança serão avaliados conforme gravidade e risco, com medidas de contenção, investigação, registros e comunicações à autoridade e aos titulares nos casos legalmente exigidos.",
-    "Os direitos previstos na LGPD não são renunciados por aceite eletrônico, contratação de módulos ou utilização do Portal do Tutor.",
+    "Os direitos previstos na LGPD não são renunciados por aceite eletrônico, contratação de módulos ou utilização do Portal do Responsável pelo Animal.",
     "Quando um incidente puder ocasionar risco ou dano relevante, comunicações à autoridade e aos titulares observarão responsabilidades do controlador e prazos regulatórios. A avaliação deverá ser documentada e as informações fornecidas de modo claro e acessível."
   ]
 }

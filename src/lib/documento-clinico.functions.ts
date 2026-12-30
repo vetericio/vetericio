@@ -154,7 +154,7 @@ export const excluirCofreA1 = createServerFn({method:"POST"})
 async function conferirAnimal(admin: SupabaseAdmin, clinicaId: string, animalId: string, tutorId: string) {
   const { data: animal, error } = await admin.from("oricse_animais")
     .select("id,tutor_id,clinica_id").eq("id",animalId).eq("clinica_id",clinicaId).eq("tutor_id",tutorId).maybeSingle();
-  if (error || !animal) throw new Error("Animal e tutor não estão vinculados a esta clínica.");
+  if (error || !animal) throw new Error("Animal e responsável pelo animal não estão vinculados a esta clínica.");
 }
 async function conferirModelo(admin: SupabaseAdmin, clinicaId: string, modeloId: string, versao: number, categoria: string) {
   const tipoTermo = codigoTermoPorUuid(modeloId);
@@ -255,7 +255,7 @@ async function validarDocumentoTermo(admin: SupabaseAdmin, usuarioId: string, da
       !igual(i.veterinario,profissional.data.nome_completo) || !igual(i.crmv,crmv) ||
       !igual(i.clinica,clinica.data.nome) || !completo || !i.enderecoTutorCompleto ||
       !igual(i.enderecoTutor,enderecoReal)) {
-    throw new Error("Identificação diverge do cadastro clínico. Atualize o tutor, animal e CRMV antes de emitir.");
+    throw new Error("Identificação diverge do cadastro clínico. Atualize o responsável pelo animal, animal e CRMV antes de emitir.");
   }
   if (tipo === "retirada-sem-alta" && formulario.recusaAssinatura) {
     // Não equiparar testemunhas digitadas a assinaturas autenticadas;
@@ -346,7 +346,7 @@ export const alterarPublicacaoDocumentoClinico = createServerFn({method:"POST"})
       .update({visivel_tutor:data.visivel,updated_at:atualizadoEm})
       .eq("id",data.documentoId).eq("clinica_id",data.clinicaId)
       .select("id,visivel_tutor").single();
-    if (erroSalvar || !salvo) throw new Error("Falha ao confirmar a visibilidade no Portal do Tutor.");
+    if (erroSalvar || !salvo) throw new Error("Falha ao confirmar a visibilidade no Portal do Responsável pelo Animal.");
     const eventos = Array.isArray(metadata.eventos) ? metadata.eventos.slice(-29) : [];
     const {error:erroAuditoria} = await admin.from("drive_arquivos").update({
       metadata:{...metadata,eventos:[...eventos,{tipo:data.visivel?"liberacao_portal":"ocultacao_portal",por:userId,em:atualizadoEm}]},

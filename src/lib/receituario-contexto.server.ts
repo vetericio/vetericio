@@ -40,8 +40,8 @@ export async function resolverDadosReceituario(data: { accessToken: string; anim
         .select("id,clinica_id,nome,telefone,cpf,dados")
         .eq("id", data.tutorId).maybeSingle()
     : { data: null, error: null };
-  if (erroTutorBusca) throw new Error("Não foi possível consultar o tutor.");
-  if (data.tutorId && !animal && !tutorBusca) throw new Error("Tutor não encontrado.");
+  if (erroTutorBusca) throw new Error("Não foi possível consultar o responsável pelo animal.");
+  if (data.tutorId && !animal && !tutorBusca) throw new Error("Responsável pelo animal não encontrado.");
 
   let clinicaId = animal?.clinica_id || tutorBusca?.clinica_id || null;
   if (!clinicaId) {
@@ -76,7 +76,7 @@ export async function resolverDadosReceituario(data: { accessToken: string; anim
 
   const tutorId = animal?.tutor_id || tutorBusca?.id || null;
   if (data.tutorId && tutorId && data.tutorId !== tutorId)
-    throw new Error("O tutor informado não pertence ao animal deste atendimento.");
+    throw new Error("O responsável pelo animal informado não pertence ao animal deste atendimento.");
 
   const { data: tutor, error: erroTutor } = tutorId
     ? await supabaseAdmin.from("tutores")
@@ -84,7 +84,7 @@ export async function resolverDadosReceituario(data: { accessToken: string; anim
         .eq("id", tutorId).eq("clinica_id", clinicaId).maybeSingle()
     : { data: null, error: null };
   if (erroTutor || (tutorId && !tutor))
-    throw new Error("Não foi possível confirmar o vínculo do tutor com a clínica.");
+    throw new Error("Não foi possível confirmar o vínculo do responsável pelo animal com a clínica.");
 
   const [contratacoes, site] = await Promise.all([
     supabaseAdmin.from("oricse_contratacoes")

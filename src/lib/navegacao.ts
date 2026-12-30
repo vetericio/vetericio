@@ -34,7 +34,7 @@ export const GRUPOS_MENU = [
     itens: [
       { to: "/consultorio", rotulo: "Consultas" },
       { to: "/animais", rotulo: "Pesquisar animais" },
-      { to: "/tutores", rotulo: "Pesquisar tutores" },
+      { to: "/tutores", rotulo: "Pesquisar responsáveis pelos animais" },
       { to: "/consultorio", rotulo: "Termos e documentos" },
       { to: "/assinar", rotulo: "Assinar um documento" },
       { to: "/receituario", rotulo: "Receituário avulso" },
@@ -43,7 +43,7 @@ export const GRUPOS_MENU = [
   {
     titulo: "Recepção",
     itens: [
-      { to: "/tutores", rotulo: "Adicionar / consultar tutor" },
+      { to: "/tutores", rotulo: "Adicionar / consultar responsável pelo animal" },
       { to: "/animais", rotulo: "Adicionar / consultar animal" },
       { to: "/recepcao", rotulo: "Fila de espera" },
       { to: "/recepcao", rotulo: "Novo agendamento" },
@@ -58,7 +58,7 @@ export const GRUPOS_MENU = [
       { to: "/financeiro", rotulo: "Caixa do dia" },
       { to: "/financeiro", rotulo: "Caixa do mês" },
       { to: "/financeiro", rotulo: "Caixa total" },
-      { to: "/financeiro", rotulo: "Financeiro dos tutores" },
+      { to: "/financeiro", rotulo: "Financeiro dos responsáveis pelos animais" },
       { to: "/financeiro", rotulo: "Contas a receber" },
       { to: "/financeiro", rotulo: "Despesas" },
       { to: "/financeiro", rotulo: "Lançamentos" },
@@ -84,7 +84,7 @@ export const GRUPOS_MENU = [
     itens: [
       { to: "/perfil-clinica", rotulo: "Configurações" },
       { to: "/precos-portal", rotulo: "Cobranças: Quero receber / Quero cobrar" },
-      { to: "/configuracao-site", rotulo: "Personalizar Portal do Tutor" },
+      { to: "/configuracao-site", rotulo: "Personalizar Portal do Responsável pelo Animal" },
       { to: "/temas", rotulo: "Temas" },
       { to: "/sincronizacao", rotulo: "Sincronização" },
       { to: "/admin-planos", rotulo: "Editar planos" },

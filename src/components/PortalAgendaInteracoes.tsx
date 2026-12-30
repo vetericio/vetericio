@@ -276,7 +276,7 @@ export function AgendaPortalDaEquipe({ clinicaId, versao }: { clinicaId: string;
       });
       setAbrir("");
       setMensagem("");
-      setAviso("Resposta salva. Ela aparece no Portal do Tutor.");
+      setAviso("Resposta salva. Ela aparece no Portal do Responsável pelo Animal.");
       await consultar();
     } catch (error) {
       setFalha(error instanceof Error ? error.message : "Falha ao salvar a resposta.");
@@ -288,10 +288,10 @@ export function AgendaPortalDaEquipe({ clinicaId, versao }: { clinicaId: string;
   return (
     <section
       className="space-y-3 rounded-2xl border bg-card p-4"
-      aria-label="Pedidos e confirmações do Portal do Tutor"
+      aria-label="Pedidos e confirmações do Portal do Responsável pelo Animal"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-bold">Respostas do Portal do Tutor</h2>
+        <h2 className="font-bold">Respostas do Portal do Responsável pelo Animal</h2>
         <button
           type="button"
           className={botao}
@@ -353,7 +353,7 @@ export function AgendaPortalDaEquipe({ clinicaId, versao }: { clinicaId: string;
                       setMensagem("");
                     }}
                   >
-                    Responder ao tutor
+                    Responder ao responsável pelo animal
                   </button>
                 ) : (
                   <form
@@ -364,7 +364,7 @@ export function AgendaPortalDaEquipe({ clinicaId, versao }: { clinicaId: string;
                     }}
                   >
                     <label className="block font-semibold">
-                      Resposta visível para o tutor
+                      Resposta visível para o responsável pelo animal
                       <textarea
                         className={campo}
                         required

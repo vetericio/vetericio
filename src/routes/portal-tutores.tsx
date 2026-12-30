@@ -22,9 +22,9 @@ function PortalTutoresComPrevia() {
   if (new URLSearchParams(location.searchStr).has("portal_login_preview")) {
     return <PortalTutorLoginPreview />;
   }
-  if (carregando) return <main className="mx-auto max-w-6xl px-5 py-10 text-sm text-muted-foreground">Carregando Portal do Tutor…</main>;
+  if (carregando) return <main className="mx-auto max-w-6xl px-5 py-10 text-sm text-muted-foreground">Carregando Portal do Responsável pelo Animal…</main>;
   if (!clinicaId || !pode("portal_tutor.gerenciar")) {
-    return <main className="mx-auto max-w-xl px-5 py-12 text-center"><ShieldCheck className="mx-auto text-muted-foreground" /><h1 className="mt-3 text-2xl font-bold">Portal não disponível</h1><p className="mt-2 text-sm text-muted-foreground">Selecione uma clínica com acesso à gestão do Portal do Tutor.</p><Link to="/inicio" className="mt-5 inline-block font-semibold text-primary">Voltar ao início</Link></main>;
+    return <main className="mx-auto max-w-xl px-5 py-12 text-center"><ShieldCheck className="mx-auto text-muted-foreground" /><h1 className="mt-3 text-2xl font-bold">Portal não disponível</h1><p className="mt-2 text-sm text-muted-foreground">Selecione uma clínica com acesso à gestão do Portal do Responsável pelo Animal.</p><Link to="/inicio" className="mt-5 inline-block font-semibold text-primary">Voltar ao início</Link></main>;
   }
   return <PortalTutores key={clinicaId} clinicaId={clinicaId} tutorIdInicial={new URLSearchParams(location.searchStr).get("tutorId") || ""} />;
 }
@@ -100,7 +100,7 @@ function PortalTutores({ clinicaId, tutorIdInicial }: { clinicaId: string; tutor
       setSlug(clinicaResp.data.slug || "");
       setClinicaNome(clinicaResp.data.nome);
     } catch {
-      setErroPainel("Não foi possível carregar os tutores e animais desta clínica.");
+      setErroPainel("Não foi possível carregar os animais e responsáveis pelos animais desta clínica.");
     } finally {
       setCarregando(false);
     }
@@ -142,7 +142,7 @@ function PortalTutores({ clinicaId, tutorIdInicial }: { clinicaId: string; tutor
 
   async function sincronizarDadosLocais(){
     if(!clinicaId)return;
-    const resumo=`${locaisValidos.length} tutor(es), ${animaisImportaveis.length} animal(is) e ${comandasImportaveis.length} comanda(s)`;
+    const resumo=`${locaisValidos.length} responsáveis pelos animais, ${animaisImportaveis.length} animal(is) e ${comandasImportaveis.length} comanda(s)`;
     if(!window.confirm(`Sincronizar ${resumo} deste navegador para ESTA clínica? Nada será apagado do banco; serão criados/atualizados apenas registros compatíveis.`))return;
     setSincronizando(true);
     try{
@@ -202,30 +202,30 @@ function PortalTutores({ clinicaId, tutorIdInicial }: { clinicaId: string; tutor
         comandasSincronizadas++;
       }
 
-      toast.success(`${tutoresSincronizados} tutor(es), ${animaisSincronizados} animal(is) e ${comandasSincronizadas} comanda(s) sincronizados.${ignorados?` ${ignorados} registro(s) incompatível(is) ignorado(s).`:""}`);
+      toast.success(`${tutoresSincronizados} responsáveis pelos animais, ${animaisSincronizados} animal(is) e ${comandasSincronizadas} comanda(s) sincronizados.${ignorados?` ${ignorados} registro(s) incompatível(is) ignorado(s).`:""}`);
       await carregar();
     }catch(error){toast.error(error instanceof Error?error.message:"Não foi possível sincronizar os dados locais.");}
     finally{setSincronizando(false);}
   }
 
-  if (carregando && !slug) return <main className="mx-auto max-w-6xl px-5 py-10 text-sm text-muted-foreground">Carregando Portal do Tutor…</main>;
+  if (carregando && !slug) return <main className="mx-auto max-w-6xl px-5 py-10 text-sm text-muted-foreground">Carregando Portal do Responsável pelo Animal…</main>;
 
   const temDadosLocais=locaisValidos.length>0;
   return <main className="mx-auto min-h-screen w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6">
-    <div className="flex flex-wrap items-start justify-between gap-3"><div><Link to="/tutores" className="text-sm font-semibold text-muted-foreground hover:text-primary">← Tutores</Link><h1 className="mt-3 text-3xl font-black tracking-tight">Acesso ao Portal do Tutor</h1><p className="mt-1 max-w-2xl text-sm text-muted-foreground">Gerencie os acessos e convites dos tutores desta clínica.</p></div>{slug&&<a href={urlPortalDoTutor(slug)} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-xl border bg-card px-3 text-sm font-bold"><ExternalLink size={16}/> Abrir portal</a>}</div>
+    <div className="flex flex-wrap items-start justify-between gap-3"><div><Link to="/tutores" className="text-sm font-semibold text-muted-foreground hover:text-primary">← Responsáveis pelos animais</Link><h1 className="mt-3 text-3xl font-black tracking-tight">Acesso ao Portal do Responsável pelo Animal</h1><p className="mt-1 max-w-2xl text-sm text-muted-foreground">Gerencie os acessos e convites dos responsáveis pelos animais desta clínica.</p></div>{slug&&<a href={urlPortalDoTutor(slug)} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-xl border bg-card px-3 text-sm font-bold"><ExternalLink size={16}/> Abrir portal</a>}</div>
 
     {modelo && slug && <EditorConvitePortalTutor clinicaId={clinicaId} clinicaNome={clinicaNome} slug={slug} salvo={modelo} aoSalvar={setModelo} />}
     {erroModelo && <div role="alert" className="mt-5 rounded-xl border bg-card p-4 text-sm">
       {erroModelo} <button type="button" className="ml-2 font-semibold text-primary" onClick={() => void carregarModelo()}>Tentar novamente</button>
     </div>}
     {erroPainel && <p role="alert" className="mt-5 rounded-xl border bg-card p-4 text-sm">{erroPainel} <button type="button" className="ml-2 font-semibold text-primary" onClick={() => void carregar()}>Tentar novamente</button></p>}
-    {temDadosLocais&&<section className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5"><div className="flex items-start gap-3"><Upload className="mt-0.5 text-amber-800"/><div className="flex-1"><h2 className="font-black text-amber-950">Sincronização dos dados deste navegador</h2><p className="mt-1 text-sm text-amber-900">Localizei {locais.length} tutor(es), {animaisLocais.length} animal(is) e {comandasLocais.length} comanda(s). A sincronização só ocorre após sua confirmação e sempre para a clínica atual.</p><p className="mt-1 text-xs text-amber-800">Compatíveis agora: {locaisValidos.length} tutor(es), {animaisImportaveis.length} animal(is) e {comandasImportaveis.length} comanda(s).</p><button disabled={sincronizando||!locaisValidos.length} onClick={sincronizarDadosLocais} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-amber-900 px-4 text-sm font-bold text-white disabled:opacity-40">{sincronizando?<RefreshCw size={16} className="animate-spin"/>:<Upload size={16}/>} Sincronizar para esta clínica</button></div></div></section>}
+    {temDadosLocais&&<section className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-5"><div className="flex items-start gap-3"><Upload className="mt-0.5 text-amber-800"/><div className="flex-1"><h2 className="font-black text-amber-950">Sincronização dos dados deste navegador</h2><p className="mt-1 text-sm text-amber-900">Localizei {locais.length} responsáveis pelos animais, {animaisLocais.length} animal(is) e {comandasLocais.length} comanda(s). A sincronização só ocorre após sua confirmação e sempre para a clínica atual.</p><p className="mt-1 text-xs text-amber-800">Compatíveis agora: {locaisValidos.length} responsáveis pelos animais, {animaisImportaveis.length} animal(is) e {comandasImportaveis.length} comanda(s).</p><button disabled={sincronizando||!locaisValidos.length} onClick={sincronizarDadosLocais} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-xl bg-amber-900 px-4 text-sm font-bold text-white disabled:opacity-40">{sincronizando?<RefreshCw size={16} className="animate-spin"/>:<Upload size={16}/>} Sincronizar para esta clínica</button></div></div></section>}
 
     <section className="mt-6 rounded-2xl border bg-card p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 text-lg font-black"><Users size={19} /> Tutores cadastrados</h2>
+        <h2 className="flex items-center gap-2 text-lg font-black"><Users size={19} /> Responsáveis pelos animais cadastrados</h2>
         <button type="button" onClick={() => void carregar()} disabled={carregando}
-          className="rounded-lg border p-2 text-muted-foreground" aria-label="Atualizar tutores">
+          className="rounded-lg border p-2 text-muted-foreground" aria-label="Atualizar responsáveis pelos animais">
           <RefreshCw size={16} className={carregando ? "animate-spin" : ""} />
         </button>
       </div>
@@ -286,18 +286,18 @@ function PortalTutores({ clinicaId, tutorIdInicial }: { clinicaId: string; tutor
           );
         })}
       </ul>
-      {!tutores.length && !erroPainel && <p className="mt-4 rounded-xl bg-secondary/40 p-4 text-sm text-muted-foreground">Nenhum tutor cadastrado nesta clínica.</p>}
+      {!tutores.length && !erroPainel && <p className="mt-4 rounded-xl bg-secondary/40 p-4 text-sm text-muted-foreground">Nenhum responsável pelo animal cadastrado nesta clínica.</p>}
     </section>
     <section className="mt-6 rounded-2xl border bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-wider text-primary">Conteúdos do Portal do Tutor</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-primary">Conteúdos do Portal do Responsável pelo Animal</p>
           <h2 className="mt-2 text-xl font-black">Documentos e cuidados de cada animal</h2>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">Receitas, exames, laudos, atestados, cartões de vacinação, vermífugos e outros documentos são vinculados ao animal na ficha da clínica. Cada registro possui controle individual de liberação para o tutor, e os PDFs ficam disponíveis quando anexados.</p>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">Receitas, exames, laudos, atestados, cartões de vacinação, vermífugos e outros documentos são vinculados ao animal na ficha da clínica. Cada registro possui controle individual de liberação para o responsável pelo animal, e os PDFs ficam disponíveis quando anexados.</p>
         </div>
         <Link to="/animais" className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Gerenciar por animal <ExternalLink size={16}/></Link>
       </div>
-      <p className="mt-4 rounded-xl bg-secondary/40 px-4 py-3 text-xs text-muted-foreground">Cada clínica administra exclusivamente seus registros. Conteúdos internos não são exibidos ao tutor sem liberação.</p>
+      <p className="mt-4 rounded-xl bg-secondary/40 px-4 py-3 text-xs text-muted-foreground">Cada clínica administra exclusivamente seus registros. Conteúdos internos não são exibidos ao responsável pelo animal sem liberação.</p>
     </section>
   </main>;
 }

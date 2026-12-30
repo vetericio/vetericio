@@ -678,7 +678,7 @@ function Contratar() {
     <p><strong className="block">Telefone</strong>{dados.clinica_telefone || "Não informado"}</p>
     <p><strong className="block">E-mail</strong>{dados.clinica_email || "Não informado"}</p>
     <p><strong className="block">Responsável</strong>{dados.responsavel_nome || "Não informado"}</p>
-    <p><strong className="block">Portal do Tutor</strong>Configurado após a aprovação da contratação</p>
+    <p><strong className="block">Portal do Responsável pelo Animal</strong>Configurado após a aprovação da contratação</p>
   </div>
       <label className="mt-5 block text-sm font-semibold">{texto.observacoes_rotulo}<textarea value={dados.observacoes} onChange={e=>salvarLocal({...dados,observacoes:e.target.value})} rows={3} className="mt-1 w-full rounded-xl border bg-background px-3 py-2 font-normal"/></label>
       {plano === "master-2026" && <div className="mt-5 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">

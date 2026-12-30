@@ -52,7 +52,7 @@ const MOTIVOS_OCULTACAO = [
   ["aguardando_assinatura", "Aguardando assinatura/carimbo"],
   ["uso_interno", "Uso interno da clínica"],
   ["orientacao_veterinario", "Orientação do veterinário"],
-  ["solicitacao_tutor", "Solicitação do tutor"],
+  ["solicitacao_tutor", "Solicitação do responsável pelo animal"],
   ["duplicidade", "Duplicidade"],
   ["necessita_orientacao_presencial", "Necessita orientação presencial"],
   ["outro", "Outro"],
@@ -402,15 +402,15 @@ export function Receituario({
     if (originalEdicao && !viOriginal) return void informarErroReceita("Confira o PDF original antes de salvar a alteração.");
     if (!paciente.trim()) return void informarErroReceita("Informe o nome do paciente.");
     if (!endereco.trim()) return void informarErroReceita("Preencha o endereço em Configurações → Clínica e reabra o receituário.");
-    if (!telefoneTutor.trim()) return void informarErroReceita("Informe o telefone do tutor.");
+    if (!telefoneTutor.trim()) return void informarErroReceita("Informe o telefone do responsável pelo animal.");
     if (!itens.some((item) => item.medicamento.trim())) return void informarErroReceita("Informe ao menos um medicamento.");
     if (itens.some((item) => item.medicamento.trim() && item.intervalo === "outro" && !item.intervaloOutro?.trim())) {
       return void informarErroReceita("Digite o intervalo dos medicamentos marcados como Outro.");
     }
     if (!especie) return void informarErroReceita("Selecione a espécie.");
     if (especie === "Outro" && !outraEspecie.trim()) return void informarErroReceita("Informe a outra espécie.");
-    if (tipoReceita === "especial" && (!tutor.trim() || !enderecoTutor.trim() || !cpfTutor.trim())) return void informarErroReceita("Receita de controle especial exige tutor, CPF/CNPJ e endereço do tutor.");
-    if (!enviarPortal && !motivoOcultacao) return void informarErroReceita("Selecione o motivo para não enviar a receita ao Portal do Tutor.");
+    if (tipoReceita === "especial" && (!tutor.trim() || !enderecoTutor.trim() || !cpfTutor.trim())) return void informarErroReceita("Receita de controle especial exige responsável pelo animal, CPF/CNPJ e endereço do responsável pelo animal.");
+    if (!enviarPortal && !motivoOcultacao) return void informarErroReceita("Selecione o motivo para não enviar a receita ao Portal do Responsável pelo Animal.");
     if (!enviarPortal && motivoOcultacao === "outro" && motivoOutro.trim().length < 3) return void informarErroReceita("Explique o motivo em pelo menos 3 caracteres.");
     if (!padraoReceita) return void informarErroReceita("Não foi possível carregar o padrão da clínica. Reabra a receita antes de emitir.");
     const textoPadraoSelecionado = orientacoesPadrao;
@@ -507,7 +507,7 @@ export function Receituario({
           ? edicao.qrNovo ? "Receita atualizada com QR no mesmo registro."
             : edicao.comQr ? "Receita atualizada. O QR já entregue abre o PDF novo." : "Receita atualizada."
           : receita.registro.visivel_tutor
-          ? "Receita salva no prontuário e disponível no Portal do Tutor."
+          ? "Receita salva no prontuário e disponível no Portal do Responsável pelo Animal."
           : "Receita salva no prontuário com acesso interno.");
       }
       if (acao === "salvar") {
@@ -602,20 +602,20 @@ export function Receituario({
               <label key={valor} className={escolha}><input type="radio" name="tipo-receita" className="sr-only" disabled={Boolean(edicao)} checked={tipoReceita === valor} onChange={() => setTipoReceita(valor)} />{nome}</label>
             ))}
           </div>
-          {tipoReceita === "especial" && <p className="mt-2 text-xs text-muted-foreground">Sai com número sequencial (ano) e exige tutor, CPF/CNPJ e endereço do tutor.</p>}
+          {tipoReceita === "especial" && <p className="mt-2 text-xs text-muted-foreground">Sai com número sequencial (ano) e exige responsável pelo animal, CPF/CNPJ e endereço do responsável pelo animal.</p>}
         </section>
 
         {vinculo ? (
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div className="flex items-center justify-between gap-3">
-            <div><h2 className="font-display font-semibold text-foreground">Portal do Tutor</h2><p className="mt-1 text-sm text-muted-foreground">Toda receita é salva no prontuário. Marque para liberar o PDF ao tutor deste animal.</p></div>
-            <input type="checkbox" disabled={Boolean(edicao)} checked={enviarPortal} onChange={(e) => { setEnviarPortal(e.target.checked); if (e.target.checked) { setMotivoOcultacao(""); setMotivoOutro(""); } }} className="h-5 w-5 accent-primary" aria-label="Enviar para o Portal do Tutor" />
+            <div><h2 className="font-display font-semibold text-foreground">Portal do Responsável pelo Animal</h2><p className="mt-1 text-sm text-muted-foreground">Toda receita é salva no prontuário. Marque para liberar o PDF ao responsável pelo animal deste animal.</p></div>
+            <input type="checkbox" disabled={Boolean(edicao)} checked={enviarPortal} onChange={(e) => { setEnviarPortal(e.target.checked); if (e.target.checked) { setMotivoOcultacao(""); setMotivoOutro(""); } }} className="h-5 w-5 accent-primary" aria-label="Enviar para o Portal do Responsável pelo Animal" />
           </div>
           {comQrNaEmissao && <p className="mt-3 rounded-xl border p-3 text-sm">
             <strong>QR automático por 30 dias a partir da emissão original.</strong> Quem tiver o QR pode abrir o PDF inteiro, sem login. Não serve para venda ou dispensação.
           </p>}
           <div className={`mt-3 rounded-xl border p-3 ${enviarPortal ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}`}>
-            <strong className="text-sm">Enviar para o Portal do Tutor: {enviarPortal ? "Sim" : "Não"}</strong>
+            <strong className="text-sm">Enviar para o Portal do Responsável pelo Animal: {enviarPortal ? "Sim" : "Não"}</strong>
             {!enviarPortal && <div className="mt-3 space-y-3"><label className="block"><span className={rotulo}>Motivo obrigatório</span><select value={motivoOcultacao} onChange={(e) => { setMotivoOcultacao(e.target.value); if (e.target.value !== "outro") setMotivoOutro(""); }} className={campo}><option value="">Selecione o motivo</option>{MOTIVOS_OCULTACAO.map(([valor,nome]) => <option key={valor} value={valor}>{nome}</option>)}</select></label>{motivoOcultacao === "outro" && <label className="block"><span className={rotulo}>Explique o motivo</span><textarea value={motivoOutro} onChange={(e) => setMotivoOutro(e.target.value)} rows={3} className={campo} placeholder="Descreva por que esta receita não deve aparecer no portal" /></label>}</div>}
           </div>
         </section>
@@ -631,8 +631,8 @@ export function Receituario({
           {!vinculo && anamneses.length > 0 && <label className="mt-3 block"><span className={rotulo}>Puxar da Anamnese</span><select defaultValue="" onChange={(e) => escolherPaciente(e.target.value)} className={campo}><option value="">Preencher manualmente</option>{anamneses.map((item) => <option key={item.id} value={item.id}>{item.animal} {item.especie ? "· " + item.especie : ""}</option>)}</select></label>}
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
             <label><span className={rotulo}>Paciente</span><input readOnly={Boolean(vinculo)} value={paciente} onChange={(e) => setPaciente(e.target.value)} className={campo} placeholder="Nome do animal" /></label>
-            <label><span className={rotulo}>Tutor</span><input readOnly={Boolean(vinculo)} value={tutor} onChange={(e) => { setTutor(e.target.value); setNascimentoTutor(""); }} className={campo} placeholder="Nome do responsável" /></label>
-            <label><span className={rotulo}>Telefone do tutor</span><input type="tel" inputMode="tel" required value={telefoneTutor} onChange={(e) => setTelefoneTutor(e.target.value)} className={campo} placeholder="(31) 99999-9999" /></label>
+            <label><span className={rotulo}>Responsável pelo animal</span><input readOnly={Boolean(vinculo)} value={tutor} onChange={(e) => { setTutor(e.target.value); setNascimentoTutor(""); }} className={campo} placeholder="Nome do responsável" /></label>
+            <label><span className={rotulo}>Telefone do responsável pelo animal</span><input type="tel" inputMode="tel" required value={telefoneTutor} onChange={(e) => setTelefoneTutor(e.target.value)} className={campo} placeholder="(31) 99999-9999" /></label>
           </div>
           <fieldset className="mt-4"><legend className={rotulo}>Espécie</legend><div className="mt-2 grid grid-cols-3 gap-2">{(["Canina", "Felina", "Outro"] as const).map((opcao) => <label key={opcao} className={escolha}><input type="radio" name="especie-receituario" checked={especie === opcao} onChange={() => mudarEspecie(opcao)} className="accent-primary" />{opcao}</label>)}</div></fieldset>
           {especie === "Outro" && <label className="mt-3 block"><span className={rotulo}>Qual espécie?</span><input value={outraEspecie} onChange={(e) => setOutraEspecie(e.target.value)} className={campo} placeholder="Ex.: Equina" /></label>}
@@ -641,7 +641,7 @@ export function Receituario({
             <fieldset><legend className={rotulo}>Sexo</legend><div className="mt-1 flex gap-2">{["Macho", "Fêmea"].map((opcao) => <label key={opcao} className={escolha}><input type="radio" name="sexo-receituario" checked={sexo === opcao} onChange={() => setSexo(opcao)} className="accent-primary" />{opcao}</label>)}</div></fieldset>
             <label><span className={rotulo}>Peso</span><input value={peso} onChange={(e) => setPeso(e.target.value.replace(".", ","))} inputMode="decimal" className={campo} placeholder="kg" /></label>
           </div>
-          <div className="mt-3 grid gap-3 sm:grid-cols-3"><label><span className={rotulo}>CPF/CNPJ do tutor</span><input value={cpfTutor} onChange={(e) => setCpfTutor(e.target.value)} className={campo} placeholder="Documento" /></label><label><span className={rotulo}>Idade do paciente</span><input value={idade} onChange={(e) => setIdade(e.target.value)} className={campo} placeholder="Ex.: 8 meses ou 5 anos" /></label><label><span className={rotulo}>Endereço do tutor</span><input value={enderecoTutor} onChange={(e) => setEnderecoTutor(e.target.value)} className={campo} placeholder="Endereço completo" /></label></div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-3"><label><span className={rotulo}>CPF/CNPJ do responsável pelo animal</span><input value={cpfTutor} onChange={(e) => setCpfTutor(e.target.value)} className={campo} placeholder="Documento" /></label><label><span className={rotulo}>Idade do paciente</span><input value={idade} onChange={(e) => setIdade(e.target.value)} className={campo} placeholder="Ex.: 8 meses ou 5 anos" /></label><label><span className={rotulo}>Endereço do responsável pelo animal</span><input value={enderecoTutor} onChange={(e) => setEnderecoTutor(e.target.value)} className={campo} placeholder="Endereço completo" /></label></div>
           {tipoReceita === "normal" && <div className="mt-3 grid gap-3 sm:grid-cols-3">
             <label><span className={rotulo}>Pelagem ou plumagem</span><input value={pelagem} onChange={e => setPelagem(e.target.value)} className={campo} maxLength={100} /></label>
             <label><span className={rotulo}>Castrado</span><select value={castrado} onChange={e => setCastrado(e.target.value)} className={campo}><option>Não informado</option><option>Sim</option><option>Não</option></select></label>
@@ -718,7 +718,7 @@ export function Receituario({
             className="mt-3 inline-flex min-h-10 items-center gap-1 rounded-xl bg-secondary px-3 text-sm font-semibold text-secondary-foreground hover:bg-secondary/70">
             <Plus className="h-4 w-4" /> Adicionar medicamento
           </button>
-          <label className="mt-4 block"><span className={rotulo}>Orientações gerais</span><textarea value={observacoes} onChange={(e) => setObservacoes(e.target.value)} rows={3} className={campo} placeholder="Orientações adicionais para o tutor (opcional)" /></label>
+          <label className="mt-4 block"><span className={rotulo}>Orientações gerais</span><textarea value={observacoes} onChange={(e) => setObservacoes(e.target.value)} rows={3} className={campo} placeholder="Orientações adicionais para o responsável pelo animal (opcional)" /></label>
           {orientacoesPadrao && <div className="mt-4 rounded-lg border p-3">
             <p className="text-sm font-semibold">Texto final da receita</p>
             <p className="mt-1 text-xs text-muted-foreground">Incluído automaticamente antes da data e da assinatura. Para alterar, use as configurações da clínica.</p>
@@ -764,10 +764,10 @@ export function Receituario({
           </DialogDescription>
           <div className="grid gap-2">
             <button type="button" className="rounded-xl border p-3 text-left hover:bg-muted" onClick={() => confirmarVias(1)}>
-              <strong className="block">1 via</strong><span className="text-sm">Via única - Tutor</span>
+              <strong className="block">1 via</strong><span className="text-sm">Via única - Responsável pelo animal</span>
             </button>
             <button type="button" className="rounded-xl border p-3 text-left hover:bg-muted" onClick={() => confirmarVias(2)}>
-              <strong className="block">2 vias</strong><span className="text-sm">1ª via - Farmácia · 2ª via - Tutor</span>
+              <strong className="block">2 vias</strong><span className="text-sm">1ª via - Farmácia · 2ª via - Responsável pelo animal</span>
             </button>
           </div>
         </DialogContent>

@@ -149,7 +149,7 @@ test("cadastros e recorrência usam somente agenda finalizada e agregados sem PI
     r.indicadores.map((i) => i.valor),
     [1, 1, 1, 0],
   );
-  assert.deepEqual(r.tabelas[1].linhas[0], ["Tutores", 3, 1, 1, 0]);
+  assert.deepEqual(r.tabelas[1].linhas[0], ["Responsáveis pelos animais", 3, 1, 1, 0]);
   assert.deepEqual(r.tabelas[1].linhas[1], ["Pacientes", 3, 1, 1, 0]);
   assert.doesNotMatch(JSON.stringify(r), /tutor1|pet1|texto livre privado/);
   assert.match(r.notas.join(" "), /Consultas avulsas/);

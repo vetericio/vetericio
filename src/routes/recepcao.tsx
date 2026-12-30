@@ -387,8 +387,8 @@ export function Recepcao() {
   }
 
   const itens = [
-    ["Cadastrar tutor", "Cadastre tutores e animais da clínica", UserRound, "/tutores"],
-    ["Adicionar / consultar animal", "Pesquise o animal e veja tutor, contatos e ficha completa", PawPrint, "/animais"],
+    ["Cadastrar responsável pelo animal", "Cadastre animais e responsáveis pelos animais da clínica", UserRound, "/tutores"],
+    ["Adicionar / consultar animal", "Pesquise o animal e veja responsável pelo animal, contatos e ficha completa", PawPrint, "/animais"],
     ["Fila de espera", "Pacientes sem horário aguardando atendimento", ClipboardList, "/fila-espera"],
     ["Caixa", "Acesse o caixa e os lançamentos financeiros", CircleDollarSign, "/financeiro"],
     ["Aniversariantes do dia", aniversariantesHoje.length ? `${aniversariantesHoje.length} aniversariante${aniversariantesHoje.length > 1 ? "s" : ""} hoje` : "Datas importantes", CalendarDays, "aniversarios"],
@@ -425,7 +425,7 @@ export function Recepcao() {
                       <span className="mt-0.5 text-xs font-black text-primary">#{index + 1}</span>
                       <div className="min-w-0 flex-1">
                         <div className="truncate font-bold">{emojiEspecie(item.especie)} {item.animalNome || item.animal || "Paciente"}</div>
-                        <div className="truncate text-xs text-muted-foreground">{item.tutorNome || item.tutor || "Tutor"}</div>
+                        <div className="truncate text-xs text-muted-foreground">{item.tutorNome || item.tutor || "Responsável pelo animal"}</div>
                         <div className="mt-1 flex items-center justify-between gap-2 text-[11px]"><span>Chegada {hora(chegada)}</span><strong className="text-primary">{tempoEspera(chegada)}</strong></div>
                         {item.motivo && <div className="mt-1 truncate text-xs text-muted-foreground">{item.motivo}</div>}
                       </div>
@@ -464,11 +464,11 @@ export function Recepcao() {
       {aniversariosAbertos && <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 p-3" onMouseDown={(e) => { if (e.currentTarget === e.target) setAniversariosAbertos(false); }}>
         <section className="flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
           <header className="flex items-start justify-between gap-3 border-b px-5 py-4">
-            <div><div className="flex items-center gap-2"><CalendarDays className="text-primary" size={21}/><h2 className="text-xl font-black">Aniversários dos tutores</h2></div><p className="mt-1 text-sm text-muted-foreground">Próximos aniversários primeiro. Selecione um tutor para enviar os parabéns.</p></div>
+            <div><div className="flex items-center gap-2"><CalendarDays className="text-primary" size={21}/><h2 className="text-xl font-black">Aniversários dos responsáveis pelos animais</h2></div><p className="mt-1 text-sm text-muted-foreground">Próximos aniversários primeiro. Selecione um responsável pelo animal para enviar os parabéns.</p></div>
             <button type="button" onClick={() => setAniversariosAbertos(false)} className="rounded-xl p-2 hover:bg-muted" aria-label="Fechar"><X size={20}/></button>
           </header>
           <div className="overflow-y-auto p-4">
-            {aniversariantes.length === 0 ? <div className="py-12 text-center text-muted-foreground">Nenhum tutor cadastrado.</div> : <div className="space-y-2">{aniversariantes.map((tutor) => {
+            {aniversariantes.length === 0 ? <div className="py-12 text-center text-muted-foreground">Nenhum responsável pelo animal cadastrado.</div> : <div className="space-y-2">{aniversariantes.map((tutor) => {
               const faltam = distanciaAniversario(tutor.nascimento);
               const hoje = faltam === 0;
               return <button key={tutor.id} type="button" onClick={() => abrirMensagem(tutor)} className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-3 text-left transition hover:border-primary ${hoje ? "border-primary bg-primary/[0.05]" : "bg-white"}`}>
@@ -498,7 +498,7 @@ export function Recepcao() {
                     <div className="mt-0.5 text-sm"><strong>{item.categoria}</strong> · {item.nome}</div>
                   </div>
                   <div className="flex flex-wrap items-center justify-end gap-2">
-                    <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-xl border px-3 text-xs font-bold"><input type="checkbox" checked={lembrar} onChange={() => alternarLembrete(item.id)} className="accent-primary"/> Lembrar tutor?</label>
+                    <label className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-xl border px-3 text-xs font-bold"><input type="checkbox" checked={lembrar} onChange={() => alternarLembrete(item.id)} className="accent-primary"/> Lembrar responsável pelo animal?</label>
                     <Link to="/animal" search={{ animalId: item.animalId } as never} className="inline-flex min-h-9 items-center rounded-xl border px-3 text-xs font-bold">Abrir ficha</Link>
                     <button type="button" onClick={() => abrirMensagemReforco(item)} className="inline-flex min-h-9 items-center rounded-xl bg-primary px-3 text-xs font-black text-primary-foreground">Enviar lembrete</button>
                   </div>
@@ -523,7 +523,7 @@ export function Recepcao() {
 
       {reforcoMensagem && <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-3" onMouseDown={(e) => { if (e.currentTarget === e.target) setReforcoMensagem(null); }}>
         <section className="w-full max-w-xl rounded-3xl bg-white p-5 shadow-2xl">
-          <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-wide text-primary">Lembrete de reforço</p><h2 className="mt-1 text-xl font-black">{reforcoMensagem.animalNome} · {reforcoMensagem.nome}</h2><p className="mt-1 text-sm text-muted-foreground">Tutor: {reforcoMensagem.tutor.nome} · {dataBR(reforcoMensagem.data)}</p></div><button type="button" onClick={() => setReforcoMensagem(null)} className="rounded-xl p-2 hover:bg-muted"><X size={20}/></button></div>
+          <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-wide text-primary">Lembrete de reforço</p><h2 className="mt-1 text-xl font-black">{reforcoMensagem.animalNome} · {reforcoMensagem.nome}</h2><p className="mt-1 text-sm text-muted-foreground">Responsável pelo animal: {reforcoMensagem.tutor.nome} · {dataBR(reforcoMensagem.data)}</p></div><button type="button" onClick={() => setReforcoMensagem(null)} className="rounded-xl p-2 hover:bg-muted"><X size={20}/></button></div>
           <label className="mt-4 block text-sm font-bold">Mensagem<textarea value={mensagemReforcoEditavel} onChange={(e) => setMensagemReforcoEditavel(e.target.value)} rows={6} className="mt-1 w-full rounded-2xl border p-3 font-normal outline-none focus:border-primary"/></label>
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             <button type="button" onClick={enviarReforcoWhatsApp} disabled={!telefoneWhatsApp(reforcoMensagem.tutor)} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 font-black text-white disabled:cursor-not-allowed disabled:opacity-35"><MessageCircle size={18}/> Enviar pelo WhatsApp</button>

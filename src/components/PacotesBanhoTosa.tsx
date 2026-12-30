@@ -324,7 +324,7 @@ function PainelPacotes({ clinicaId, podeVender, animais, tutores, servicos }: Pa
           <option value="">Selecione o pet</option>
           {animais.map((pet) => (
             <option key={pet.id} value={pet.id}>
-              {pet.nome} · {mapaTutores.get(pet.tutor_id) ?? "Tutor"}
+              {pet.nome} · {mapaTutores.get(pet.tutor_id) ?? "Responsável pelo animal"}
             </option>
           ))}
         </select>

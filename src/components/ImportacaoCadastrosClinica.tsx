@@ -58,13 +58,13 @@ function conferir(tipo:Tipo,rows:RegistroCsv[],base:Base):Linha[]{
       if((doc&&docs.has(doc))||chaves.has(chave))return duplicado("Repetido neste arquivo.");
       if(doc)docs.add(doc);
       chaves.add(chave);
-      if((doc&&tutoresPorDocumento.has(doc))||base.tutores.some(t=>normalizar(t.nome)===normalizar(nome)&&soDigitos(t.telefone||"")===telefone))return duplicado("Tutor já cadastrado.");
+      if((doc&&tutoresPorDocumento.has(doc))||base.tutores.some(t=>normalizar(t.nome)===normalizar(nome)&&soDigitos(t.telefone||"")===telefone))return duplicado("Responsável pelo animal já cadastrado.");
       return {...row,status:"novo",motivo:"Pronto para cadastrar."};
     }
     const doc=soDigitos(d.tutor_cpf_cnpj||""),especie=(d.especie||"").trim(),microchip=(d.microchip||"").trim();
-    if(![11,14].includes(doc.length))return erro("Informe CPF/CNPJ do tutor existente.");
+    if(![11,14].includes(doc.length))return erro("Informe CPF/CNPJ do responsável pelo animal existente.");
     const correspondentes=tutoresPorDocumento.get(doc)||[];
-    if(correspondentes.length!==1)return erro(correspondentes.length?"Tutor ambíguo: documento repetido.":"Tutor não encontrado nesta clínica.");
+    if(correspondentes.length!==1)return erro(correspondentes.length?"Responsável pelo animal ambíguo: documento repetido.":"Responsável pelo animal não encontrado nesta clínica.");
     if(especie.length<2||especie.length>80)return erro("Espécie inválida.");
     if((d.raca||"").length>100||microchip.length>35)return erro("Raça ou microchip excede limite.");
     if(!validoData(d.nascimento||""))return erro("Nascimento inválido ou futuro. Use AAAA-MM-DD.");
@@ -72,7 +72,7 @@ function conferir(tipo:Tipo,rows:RegistroCsv[],base:Base):Linha[]{
     const chave=tutorId+"|"+normalizar(nome);
     if(chaves.has(chave))return duplicado("Mesmo animal repetido neste arquivo.");
     chaves.add(chave);
-    if(base.animais.some(a=>(a.tutorId||a.tutor_id)===tutorId&&normalizar(a.nome)===normalizar(nome)))return duplicado("Animal já cadastrado para este tutor.");
+    if(base.animais.some(a=>(a.tutorId||a.tutor_id)===tutorId&&normalizar(a.nome)===normalizar(nome)))return duplicado("Animal já cadastrado para este responsável pelo animal.");
     if(microchip&&(microchips.has(microchip)||base.animais.some(a=>(a.microchip||a.dados?.microchip||"").trim()===microchip)))return duplicado("Microchip repetido ou já cadastrado.");
     if(microchip)microchips.add(microchip);
     return {...row,status:"novo",motivo:"Pronto para cadastrar.",tutorId};
@@ -93,9 +93,9 @@ export function ImportacaoCadastrosClinica({podeGerenciar}:{podeGerenciar:boolea
     const {data:cid,error:erroClinica}=await(supabaseBanco as any).rpc("oricse_clinica_ativa_obter");
     if(erroClinica||!cid)throw new Error("Selecione uma clínica ativa.");
     const {data:pessoas,error:erroPessoas}=await(supabaseBanco as any).rpc("oricse_tutores_tela",{p_clinica:cid});
-    if(erroPessoas||!Array.isArray(pessoas?.tutores))throw new Error("Não foi possível conferir os tutores existentes.");
+    if(erroPessoas||!Array.isArray(pessoas?.tutores))throw new Error("Não foi possível conferir os responsáveis pelos animais existentes.");
     const tutores=(pessoas.tutores||[]) as Tutor[];
-    if(tutores.length>=1000)throw new Error("Há muitos tutores para validar com segurança nesta tela. Solicite importação supervisionada.");
+    if(tutores.length>=1000)throw new Error("Há muitos responsáveis pelos animais para validar com segurança nesta tela. Solicite importação supervisionada.");
     let animais:Animal[]=[];
     if(tipoAtual==="animais"){
       const {data,error}=await(supabaseBanco as any).from("oricse_animais")
@@ -165,7 +165,7 @@ export function ImportacaoCadastrosClinica({podeGerenciar}:{podeGerenciar:boolea
           const {error}=await(supabaseBanco as any).rpc("oricse_tutor_salvar_tela",{p_clinica:base.clinicaId,p_dados:payload,p_id:null});
           if(error)throw new Error("Linha "+linha.indice+": "+error.message);
         }else{
-          if(!linha.tutorId)throw new Error("Linha "+linha.indice+": tutor não identificado.");
+          if(!linha.tutorId)throw new Error("Linha "+linha.indice+": responsável pelo animal não identificado.");
           const payload={
             nome:d.nome,especie:d.especie,
             raca:d.raca||"SRD (Sem Raça Definida)",nascimento:d.nascimento||"",
@@ -189,11 +189,11 @@ export function ImportacaoCadastrosClinica({podeGerenciar}:{podeGerenciar:boolea
       setExecutando(false);
     }
   }
-  return <section className="mt-5 rounded-xl border bg-background p-4 sm:p-5" aria-label="Importação de tutores e animais">
-    <h3 className="text-base font-semibold">Importar tutores e animais</h3>
-    <p className="mt-1 text-xs text-muted-foreground">Importação controlada pelo Supabase, até 100 linhas por vez. Não altera cadastros existentes. Comece pelos tutores; os animais precisam de tutor já cadastrado com CPF/CNPJ.</p>
+  return <section className="mt-5 rounded-xl border bg-background p-4 sm:p-5" aria-label="Importação de animais e responsáveis pelos animais">
+    <h3 className="text-base font-semibold">Importar animais e responsáveis pelos animais</h3>
+    <p className="mt-1 text-xs text-muted-foreground">Importação controlada pelo Supabase, até 100 linhas por vez. Não altera cadastros existentes. Comece pelos responsáveis pelos animais; os animais precisam de responsável pelo animal já cadastrado com CPF/CNPJ.</p>
     <div className="mt-3 grid grid-cols-2 gap-2">
-      <button type="button" disabled={executando} onClick={()=>void selecionarTipo("tutores")} className={"flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-semibold "+(tipo==="tutores"?"bg-primary text-primary-foreground":"")}><Users size={16}/> Tutores</button>
+      <button type="button" disabled={executando} onClick={()=>void selecionarTipo("tutores")} className={"flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-semibold "+(tipo==="tutores"?"bg-primary text-primary-foreground":"")}><Users size={16}/> Responsáveis pelos animais</button>
       <button type="button" disabled={executando} onClick={()=>void selecionarTipo("animais")} className={"flex min-h-11 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-semibold "+(tipo==="animais"?"bg-primary text-primary-foreground":"")}><PawPrint size={16}/> Animais</button>
     </div>
     <div className="mt-3 flex flex-wrap gap-2">
@@ -205,7 +205,7 @@ export function ImportacaoCadastrosClinica({podeGerenciar}:{podeGerenciar:boolea
     {carregando&&<p className="mt-3 text-xs text-muted-foreground">Conferindo cadastros existentes...</p>}
     {erro&&<p role="alert" className="mt-3 flex items-start gap-2 rounded-lg border border-destructive/30 p-3 text-xs text-destructive"><AlertCircle size={15}/>{erro}</p>}
     {resultado&&<p className="mt-3 rounded-lg border p-3 text-xs">{resultado}</p>}
-    {base&&<p className="mt-3 text-xs text-muted-foreground">Clínica selecionada confirmada. {base.tutores.length} tutores existentes{tipo==="animais"?" · "+base.animais.length+" animais verificados":""}.</p>}
+    {base&&<p className="mt-3 text-xs text-muted-foreground">Clínica selecionada confirmada. {base.tutores.length} responsáveis pelos animais existentes{tipo==="animais"?" · "+base.animais.length+" animais verificados":""}.</p>}
     {linhas.length>0&&<div className="mt-4 space-y-3">
       <h4 className="text-sm font-semibold">Prévia: {nomeArquivo}</h4>
       <div className="flex flex-wrap gap-3 text-xs"><span className="flex items-center gap-1 text-emerald-700"><CheckCircle2 size={14}/>{novos} novos</span><span>{duplicados} duplicados ignorados</span><span className="text-destructive">{invalidos} inválidos</span></div>

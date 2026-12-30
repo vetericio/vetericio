@@ -14,23 +14,23 @@ function ConfiguracaoSite() {
       </Link>
       <header className="mb-5 mt-5">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Configurações</p>
-        <h1 className="mt-1 text-2xl font-bold">Portal do Tutor</h1>
+        <h1 className="mt-1 text-2xl font-bold">Portal do Responsável pelo Animal</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Personalize as informações e os recursos disponíveis para os tutores da clínica.
+          Personalize as informações e os recursos disponíveis para os responsáveis pelos animais da clínica.
         </p>
       </header>
 
       <section className="rounded-2xl border bg-card p-5 shadow-sm">
-        <h2 className="text-lg font-bold text-foreground">Personalização do Portal do Tutor</h2>
+        <h2 className="text-lg font-bold text-foreground">Personalização do Portal do Responsável pelo Animal</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Configure a mensagem de boas-vindas, os contatos, as orientações de agendamento e as
-          seções exibidas aos tutores.
+          seções exibidas aos responsáveis pelos animais.
         </p>
         <Link
           to="/configurar-portal-tutor"
           className="mt-3 inline-flex min-h-11 items-center rounded-xl bg-primary px-4 font-semibold text-primary-foreground"
         >
-          Configurar Portal do Tutor
+          Configurar Portal do Responsável pelo Animal
         </Link>
       </section>
       <section className="mt-4 rounded-2xl border bg-card p-5 shadow-sm">

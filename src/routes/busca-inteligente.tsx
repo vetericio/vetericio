@@ -251,7 +251,7 @@ function BuscaInteligente() {
         <span className="rounded-xl bg-primary/10 p-3 text-primary"><Search size={25} /></span>
         <div>
           <h1 className="font-display text-2xl font-bold sm:text-3xl">Busca Inteligente</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Encontre tutores e animais e resolva tudo a partir do perfil.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Encontre animais e responsáveis pelos animais e resolva tudo a partir do perfil.</p>
         </div>
       </div>
     </header>
@@ -264,7 +264,7 @@ function BuscaInteligente() {
       clinicaId, onSalvar: concluirCadastro, onCancelar: () => setCadastro(null),
     }} /> : cadastroAtual?.tipo === "animal" && cadastroAtual.tutorId && tutor?.id === cadastroAtual.tutorId
       ? <section className="mt-6 rounded-2xl border bg-card p-4 sm:p-6">
-          <button type="button" onClick={() => setCadastro(null)} className="inline-flex items-center gap-2 text-sm font-semibold text-primary"><ArrowLeft size={17}/> Voltar ao tutor</button>
+          <button type="button" onClick={() => setCadastro(null)} className="inline-flex items-center gap-2 text-sm font-semibold text-primary"><ArrowLeft size={17}/> Voltar ao responsável pelo animal</button>
           <CadastroAnimal key={cadastroAtual.tutorId} dentroDaBusca={{
             clinicaId, tutorId: cadastroAtual.tutorId, onSalvar: () => concluirCadastro(tutor.id), onCancelar: () => setCadastro(null),
           }} />
@@ -272,7 +272,7 @@ function BuscaInteligente() {
       <section className="mt-6 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label htmlFor="busca-oricse" className="block text-sm font-semibold">Quem você procura?</label>
-          {podeCadastrar && <button type="button" onClick={() => setCadastro({ tipo: "tutor", clinicaId })} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"><UserPlus size={18}/> Novo tutor</button>}
+          {podeCadastrar && <button type="button" onClick={() => setCadastro({ tipo: "tutor", clinicaId })} className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground"><UserPlus size={18}/> Novo responsável pelo animal</button>}
         </div>
         <div className="mt-2 flex min-h-13 items-center gap-3 rounded-xl border bg-background px-4 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15">
           <Search className="shrink-0 text-muted-foreground" size={20} />
@@ -282,7 +282,7 @@ function BuscaInteligente() {
         </div>
         <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Filtrar os resultados">
           {([
-            ["todos", "Todos"], ["tutores", "Tutores"], ["animais", "Animais"],
+            ["todos", "Todos"], ["tutores", "Responsáveis pelos animais"], ["animais", "Animais"],
           ] as const).map(([valor, rotulo]) => (
             <button type="button" key={valor} onClick={() => setFiltro(valor)}
               aria-pressed={filtro === valor}
@@ -299,8 +299,8 @@ function BuscaInteligente() {
         <Search className="mx-auto mb-3" size={26} /> Digite para pesquisar em todos os cadastros da clínica.
       </div>
       : <div className="mt-6 grid gap-5 lg:grid-cols-2">
-        {(filtro === "todos" || filtro === "tutores") && <section aria-label="Tutores encontrados">
-          <h2 className="mb-3 flex items-center gap-2 font-bold"><Users size={19} className="text-primary" /> Tutores ({tutoresEncontrados.length}{tutoresEncontrados.length === 50 ? "+" : ""})</h2>
+        {(filtro === "todos" || filtro === "tutores") && <section aria-label="Responsáveis pelos animais encontrados">
+          <h2 className="mb-3 flex items-center gap-2 font-bold"><Users size={19} className="text-primary" /> Responsáveis pelos animais ({tutoresEncontrados.length}{tutoresEncontrados.length === 50 ? "+" : ""})</h2>
           <div className="space-y-2">
             {tutoresEncontrados.map(t => (
               <button key={t.id} type="button" onClick={() => setTutorSelecionado(t.id)}
@@ -313,7 +313,7 @@ function BuscaInteligente() {
                 <ChevronRight className="shrink-0 text-muted-foreground" size={18} />
               </button>
             ))}
-            {!tutoresEncontrados.length && <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">Nenhum tutor encontrado.</p>}
+            {!tutoresEncontrados.length && <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">Nenhum responsável pelo animal encontrado.</p>}
           </div>
         </section>}
         {(filtro === "todos" || filtro === "animais") && <section aria-label="Animais encontrados">
@@ -337,7 +337,7 @@ function BuscaInteligente() {
                   <PawPrint className="shrink-0 text-primary" size={22} />
                   <span className="min-w-0 flex-1">
                     <strong className="block truncate">{a.nome}</strong>
-                    <span className="block truncate text-sm text-muted-foreground">{a.especie || "Espécie não informada"} · {tutorPorId.get(a.tutorId)?.nome || "Tutor não informado"}</span>
+                    <span className="block truncate text-sm text-muted-foreground">{a.especie || "Espécie não informada"} · {tutorPorId.get(a.tutorId)?.nome || "Responsável pelo animal não informado"}</span>
                   </span>
                   <ChevronRight className="shrink-0 text-muted-foreground" size={18} />
                 </Link>
@@ -355,7 +355,7 @@ function BuscaInteligente() {
       <section className="mt-2 rounded-2xl border bg-card p-5 shadow-sm sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2 text-sm font-semibold text-primary"><UserRound size={17} /> Perfil do tutor</div>
+            <div className="flex items-center gap-2 text-sm font-semibold text-primary"><UserRound size={17} /> Perfil do responsável pelo animal</div>
             <h2 className="mt-2 text-2xl font-bold">{tutor.nome}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{[tutor.telefone, tutor.email].filter(Boolean).join(" · ") || "Sem contato cadastrado"}</p>
           </div>

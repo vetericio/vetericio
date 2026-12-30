@@ -278,7 +278,7 @@ function rotuloMotivo(codigo?: string | null) {
     aguardando_assinatura: "Aguardando assinatura/carimbo",
     uso_interno: "Uso interno da clínica",
     orientacao_veterinario: "Orientação do veterinário",
-    solicitacao_tutor: "Solicitação do tutor",
+    solicitacao_tutor: "Solicitação do responsável pelo animal",
     duplicidade: "Duplicidade",
     necessita_orientacao_presencial: "Necessita orientação presencial",
     outro: "Outro",
@@ -616,7 +616,7 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
             r.numero ? `Número: ${r.numero}` : "",
             !r.visivel_tutor
               ? `Oculta do portal: ${rotuloMotivo(r.motivo_ocultacao)}${r.motivo_outro ? ` — ${r.motivo_outro}` : ""}`
-              : "Disponível no Portal do Tutor",
+              : "Disponível no Portal do Responsável pelo Animal",
           ]
             .filter(Boolean)
             .join("\n"),
@@ -990,7 +990,7 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
           const { error } = exame
             ? await (supabaseBanco as any).from("oricse_portal_exames").upsert({
                 ...registro, realizado_em: data || null, resultado_resumo: detalhe.trim() || null,
-                retorno_em: retornoExameEm || null, orientacoes_retorno: retornoExameEm ? "Confirmar reavaliação ou resultado com o tutor." : null,
+                retorno_em: retornoExameEm || null, orientacoes_retorno: retornoExameEm ? "Confirmar reavaliação ou resultado com o responsável pelo animal." : null,
               }, { onConflict: "id", ignoreDuplicates: true })
             : await supabaseBanco.from("oricse_portal_documentos").upsert({
                 ...registro, data_documento: data || null, observacoes: detalhe.trim() || null,
@@ -1072,7 +1072,7 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
 
   async function alternarVisibilidade(registro: Registro, valor: boolean) {
     if (registro.subtipo === "Termo - Prévia demonstrativa") {
-      toast.error("Prévia demonstrativa não pode ser publicada no Portal do Tutor.");
+      toast.error("Prévia demonstrativa não pode ser publicada no Portal do Responsável pelo Animal.");
       return;
     }
     if (!registro.fontePortal || !clinicaId || registro.fontePortal === "receita") return;
@@ -1103,8 +1103,8 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
       valor
         ? registro.fontePortal === "exame" || registro.fontePortal === "documento"
           ? "Registro liberado no Portal. O CRM criou o aviso com link seguro."
-          : "Registro liberado no Portal do Tutor."
-        : "Registro ocultado do Portal do Tutor.",
+          : "Registro liberado no Portal do Responsável pelo Animal."
+        : "Registro ocultado do Portal do Responsável pelo Animal.",
     );
   }
 
@@ -1239,10 +1239,10 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
               </div>
               <div className="rounded-2xl border bg-muted/20 p-4">
                 <div className="flex items-center gap-2 text-sm font-black">
-                  <UserRound size={17} className="text-primary" /> Tutor
+                  <UserRound size={17} className="text-primary" /> Responsável pelo animal
                 </div>
                 <div className="mt-2 text-lg font-black">
-                  {tutor?.nome || "Tutor não encontrado"}{" "}
+                  {tutor?.nome || "Responsável pelo animal não encontrado"}{" "}
                   {codigoTutor && (
                     <span className="ml-1 font-mono text-sm text-primary">{codigoTutor}</span>
                   )}
@@ -1259,7 +1259,7 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
                     to="/tutores"
                     className="mt-3 inline-flex rounded-lg border bg-white px-3 py-2 text-xs font-bold"
                   >
-                    Ver cadastro do tutor
+                    Ver cadastro do responsável pelo animal
                   </Link>
                 )}
               </div>
@@ -1330,7 +1330,7 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
                     horário.
                   </div>
                 </Painel>
-                <Painel titulo="Acesso do Portal do Tutor">
+                <Painel titulo="Acesso do Portal do Responsável pelo Animal">
                   <PortalTutorAcessoFicha animalId={animal.id} />
                 </Painel>
               </aside>
@@ -1454,7 +1454,7 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
                 </div>
                 <p className="mt-4 text-sm font-semibold">{registroParaExcluir.titulo}</p>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  O documento sairá da ficha ativa e do Portal do Tutor. O PDF original
+                  O documento sairá da ficha ativa e do Portal do Responsável pelo Animal. O PDF original
                   e os dados de autoria, data e motivo ficarão preservados na auditoria da clínica.
                 </p>
                 <label className="mt-4 block text-sm font-semibold">
@@ -1604,7 +1604,7 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
                       <input type="date" value={retornoExameEm} onChange={(e) => setRetornoExameEm(e.target.value)}
                         className="mt-2 min-h-11 w-full rounded-xl border bg-background px-3 font-normal"/>
                       <span className="mt-1 block text-xs font-normal text-muted-foreground">
-                        Se preencher, a Central de Relacionamento lembrará a equipe de confirmar a data com o tutor.
+                        Se preencher, a Central de Relacionamento lembrará a equipe de confirmar a data com o responsável pelo animal.
                       </span>
                     </label>
                   )}
@@ -1695,11 +1695,11 @@ function AnimalFicha({ clinicaConfirmada }: { clinicaConfirmada?: string }) {
                   {["Vacinas", "Vermífugos", "Exames", "Documentos", "Termos"].includes(modalTipo) && (
                     <label className="flex cursor-pointer items-center justify-between gap-3 rounded-xl border bg-muted/20 p-3">
                       <div>
-                        <div className="text-sm font-black">Visível no Portal do Tutor</div>
+                        <div className="text-sm font-black">Visível no Portal do Responsável pelo Animal</div>
                         <div className="text-xs text-muted-foreground">
                           {modalTipo === "Exames" || modalTipo === "Documentos" || modalTipo === "Termos"
-                            ? "Ao publicar, o CRM prepara um aviso com link seguro para o Portal do Tutor."
-                            : "O tutor só verá este registro se esta opção estiver ativada."}
+                            ? "Ao publicar, o CRM prepara um aviso com link seguro para o Portal do Responsável pelo Animal."
+                            : "O responsável pelo animal só verá este registro se esta opção estiver ativada."}
                         </div>
                       </div>
                       <input
@@ -1938,7 +1938,7 @@ function PortalTutorAcessoFicha({ animalId }: { animalId: string }) {
     return (
       <div className="space-y-3">
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
-          Este tutor ainda não concluiu o primeiro acesso ao Portal.
+          Este responsável pelo animal ainda não concluiu o primeiro acesso ao Portal.
         </div>
         <a href="/portal-tutores" className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 text-sm font-bold">
           Gerenciar ativação <ExternalLink size={15} />
@@ -2211,7 +2211,7 @@ function SecaoCompleta({
                             onChange={(e) => void onTogglePortal(r, e.target.checked)}
                             className="accent-primary"
                           />{" "}
-                          Visível no Portal do Tutor
+                          Visível no Portal do Responsável pelo Animal
                         </label>
                       )
                     )}

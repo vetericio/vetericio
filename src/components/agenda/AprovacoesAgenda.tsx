@@ -103,7 +103,7 @@ export function AprovacoesAgenda({ clinicaId, aoAprovar }: {
       }
       setPedidos(lista => lista?.filter(item => item.id !== pedido.id) ?? null);
       aoAprovar();
-      toast.success("Agendamento confirmado no Portal do Tutor.");
+      toast.success("Agendamento confirmado no Portal do Responsável pelo Animal.");
     } catch (falha) {
       const codigo = falha && typeof falha === "object" && "code" in falha ? falha.code : "";
       toast.error(codigo === "23P01" ? "Este horário já está ocupado." : "Não foi possível aprovar o agendamento.");

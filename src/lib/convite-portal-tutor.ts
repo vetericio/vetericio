@@ -1,8 +1,8 @@
 export const CAMPOS_CONVITE = [
-  { chave: "nome_tutor", rotulo: "Nome do tutor" },
+  { chave: "nome_tutor", rotulo: "Nome do responsável pelo animal" },
   { chave: "nome_clinica", rotulo: "Nome da clínica" },
-  { chave: "link_portal", rotulo: "Link do Portal do Tutor" },
-  { chave: "usuario_tutor", rotulo: "@ do tutor" },
+  { chave: "link_portal", rotulo: "Link do Portal do Responsável pelo Animal" },
+  { chave: "usuario_tutor", rotulo: "@ do responsável pelo animal" },
   { chave: "codigo_ativacao", rotulo: "Código de ativação" },
   { chave: "recuperar_senha", rotulo: "Como recuperar a senha" },
 ] as const;
@@ -17,7 +17,7 @@ export const MODELO_CONVITE_PADRAO = `Olá, {{nome_tutor}}!
 
 É um prazer ter você com a gente na {{nome_clinica}}. Preparamos um espaço para você acompanhar os cuidados com seus animais.
 
-Acesse o Portal do Tutor em {{link_portal}} e selecione “Ativar primeiro acesso”.
+Acesse o Portal do Responsável pelo Animal em {{link_portal}} e selecione “Ativar primeiro acesso”.
 Seu usuário é {{usuario_tutor}} e seu código de ativação é {{codigo_ativacao}}.
 
 {{recuperar_senha}}

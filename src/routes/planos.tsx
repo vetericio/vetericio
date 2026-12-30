@@ -65,8 +65,8 @@ const PERGUNTAS_FREQUENTES = [
     resposta: "A quantidade de agendas é igual à quantidade de usuários contratados: 1 usuário = 1 agenda. Para solicitar agendas adicionais, entre em contato com atendimento@oricse.com.br ou com seu consultor.",
   },
   {
-    pergunta: "O Portal do Tutor está incluído?",
-    resposta: "O Portal do Tutor aparece entre os recursos de planos compatíveis, como Essencial e superiores. Confira a tabela comparativa para ver o que está disponível no plano escolhido.",
+    pergunta: "O Portal do Responsável pelo Animal está incluído?",
+    resposta: "O Portal do Responsável pelo Animal aparece entre os recursos de planos compatíveis, como Essencial e superiores. Confira a tabela comparativa para ver o que está disponível no plano escolhido.",
   },
   {
     pergunta: "Consigo acompanhar internações e medicações?",
@@ -147,17 +147,17 @@ function Planos() {
     "solo-2026": {
       ideal: "Veterinário autônomo",
       chamada: "O essencial para atender com segurança e organização.",
-      destaques: ["Prontuários e consultas", "Receitas, exames e documentos", "Painel com resumo do dia", "Cadastro de tutores e animais", "Histórico completo dos animais", "Receituário veterinário em PDF", "Assinatura de documentos clínicos", "Dados completos de identificação e contato", "Documentos e encaminhamentos clínicos", "Temas e aparência básica"],
+      destaques: ["Prontuários e consultas", "Receitas, exames e documentos", "Painel com resumo do dia", "Cadastro de animais e responsáveis pelos animais", "Histórico completo dos animais", "Receituário veterinário em PDF", "Assinatura de documentos clínicos", "Dados completos de identificação e contato", "Documentos e encaminhamentos clínicos", "Temas e aparência básica"],
     },
     "essencial-2026": {
       ideal: "Consultórios e pequenos negócios",
-      chamada: "A rotina clínica conectada, do agendamento ao tutor.",
-      destaques: ["Agenda e prontuário completo", "Financeiro e caixa básicos", "Portal do Tutor", "Anamnese completa", "Calculadora de medicações", "Cartão de vacinas e vermífugos", "Histórico clínico completo", "Receituário veterinário em PDF", "Assinatura de documentos clínicos", "Consulta de exames e laudos pelo portal"],
+      chamada: "A rotina clínica conectada, do agendamento ao responsável pelo animal.",
+      destaques: ["Agenda e prontuário completo", "Financeiro e caixa básicos", "Portal do Responsável pelo Animal", "Anamnese completa", "Calculadora de medicações", "Cartão de vacinas e vermífugos", "Histórico clínico completo", "Receituário veterinário em PDF", "Assinatura de documentos clínicos", "Consulta de exames e laudos pelo portal"],
     },
     "profissional-2026": {
       ideal: "Clínicas e operações pet",
       chamada: "Quando a sua equipe precisa operar tudo no mesmo lugar.",
-      destaques: ["Internação e medicações", "Banho e Tosa e Hotelzinho", "Estoque, financeiro e comandas", "Agendamento online pelo tutor", "Painel completo da recepção", "Controle de medicações na internação", "Indicadores financeiros operacionais", "Fila de espera e controle de atendimento", "Cobranças e pagamentos online"],
+      destaques: ["Internação e medicações", "Banho e Tosa e Hotelzinho", "Estoque, financeiro e comandas", "Agendamento online pelo responsável pelo animal", "Painel completo da recepção", "Controle de medicações na internação", "Indicadores financeiros operacionais", "Fila de espera e controle de atendimento", "Cobranças e pagamentos online"],
     },
     "master-2026": {
       ideal: "Negócios em expansão",
@@ -197,7 +197,7 @@ function Planos() {
           </div>
 
           <div className="mx-auto mt-12 grid max-w-5xl gap-3 rounded-[24px] border border-white/70 bg-white/45 p-3 backdrop-blur-sm sm:grid-cols-4 sm:p-4">
-            {["Agenda e prontuário", "Financeiro e caixa", "Portal do Tutor", "Gestão que acompanha"].map((item) => (
+            {["Agenda e prontuário", "Financeiro e caixa", "Portal do Responsável pelo Animal", "Gestão que acompanha"].map((item) => (
               <div key={item} className="rounded-2xl bg-white/75 px-4 py-3 text-center text-sm font-bold text-[#5c2a3b]">{item}</div>
             ))}
           </div>

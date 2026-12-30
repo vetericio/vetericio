@@ -61,7 +61,7 @@ async function carregarFontes(
     const { data: tutores, error: erroTutores } = await supabaseAdmin
       .from("tutores").select("id,nome,telefone,outro_telefone,email,dados")
       .eq("clinica_id", data.clinicaId).in("id", tutoresIds).limit(5000);
-    if (erroTutores) throw new Error("Não foi possível conferir o vínculo dos tutores.");
+    if (erroTutores) throw new Error("Não foi possível conferir o vínculo dos responsáveis pelos animais.");
 
     const tutorPorId = new Map((tutores || []).map(t => [t.id, t]));
     return registros.flatMap((registro): FontePosCirurgica[] => {
@@ -82,7 +82,7 @@ async function carregarFontes(
         animalId: animal.id,
         tutorId: tutor.id,
         animalNome: animal.nome || "Paciente",
-        tutorNome: tutor.nome || "Tutor",
+        tutorNome: tutor.nome || "Responsável pelo animal",
         dataProcedimento: String(registro.data),
         dataAlta: typeof opcoes.dataAlta === "string" ? opcoes.dataAlta : null,
         autorNome: typeof registro.autorNome === "string" ? registro.autorNome : "",
@@ -195,7 +195,7 @@ export const obterWhatsappPosCirurgico = createServerFn({ method: "POST" })
       .eq("clinica_id", data.clinicaId)
       .maybeSingle();
     if (erroTutor || !tutor)
-      throw new Error("Não foi possível confirmar o cadastro do tutor.");
+      throw new Error("Não foi possível confirmar o cadastro do responsável pelo animal.");
     const autorizacoes = tutor.dados && typeof tutor.dados === "object" ? tutor.dados : {};
     if (autorizacoes.autorizaWhatsapp !== true || autorizacoes.autorizaLembretes !== true)
       throw new Error("Contato clínico por WhatsApp não autorizado no cadastro atual.");

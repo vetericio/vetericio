@@ -77,7 +77,7 @@ const ABAS: { id: Aba; nome: string; icone: typeof BedDouble }[] = [
   { id: "hospedes", nome: "Hóspedes ativos", icone: Dog },
   { id: "cuidados", nome: "Rotina e cuidados", icone: Utensils },
   { id: "extras", nome: "Acrescentar item à estadia", icone: Plus },
-  { id: "tutores", nome: "Atualizações para tutores", icone: MessageCircle },
+  { id: "tutores", nome: "Atualizações para responsáveis pelos animais", icone: MessageCircle },
   { id: "checkout", nome: "Check-out", icone: Clock3 },
   { id: "acomodacoes", nome: "Acomodações", icone: BedDouble },
 ];
@@ -277,7 +277,7 @@ function Hotelzinho() {
   }
 
   function tutorNome(estadia: Estadia) {
-    return tutoresPorId.get(estadia.tutor_id)?.nome || "Tutor";
+    return tutoresPorId.get(estadia.tutor_id)?.nome || "Responsável pelo animal";
   }
 
   function nomeAcomodacaoDaEstadia(estadia: Estadia) {
@@ -444,7 +444,7 @@ function Hotelzinho() {
     const tutor = tutoresPorId.get(estadia.tutor_id);
     const telefone = (tutor?.telefone || "").replace(/\D/g, "");
     if (!telefone)
-      return toast.error("Cadastre um telefone para este tutor antes de abrir o WhatsApp.");
+      return toast.error("Cadastre um telefone para este responsável pelo animal antes de abrir o WhatsApp.");
     const mensagem = textoAtualizacao.trim();
     const numero = telefone.startsWith("55") ? telefone : `55${telefone}`;
     window.open(
@@ -527,7 +527,7 @@ function Hotelzinho() {
             </span>
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Tutor: {tutorNome(estadia)} · {nomeAcomodacaoDaEstadia(estadia)}
+            Responsável pelo animal: {tutorNome(estadia)} · {nomeAcomodacaoDaEstadia(estadia)}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             Entrada: {mostrarData(estadia.checkin_em || estadia.chegada_prevista)} · Saída:{" "}
@@ -688,7 +688,7 @@ function Hotelzinho() {
                       <option value="">Selecione um pet cadastrado</option>
                       {animais.map((animal) => (
                         <option key={animal.id} value={animal.id}>
-                          {animal.nome} — {tutoresPorId.get(animal.tutor_id)?.nome || "Tutor"}
+                          {animal.nome} — {tutoresPorId.get(animal.tutor_id)?.nome || "Responsável pelo animal"}
                         </option>
                       ))}
                     </select>
@@ -1033,7 +1033,7 @@ function Hotelzinho() {
 
           {aba === "tutores" && (
             <section className="space-y-4">
-              <h2 className="text-lg font-semibold">Atualizações para tutores</h2>
+              <h2 className="text-lg font-semibold">Atualizações para responsáveis pelos animais</h2>
               <form onSubmit={abrirWhatsApp} className={`${painel} space-y-3`}>
                 <label className="block space-y-1 text-sm font-medium">
                   Hóspede
@@ -1081,7 +1081,7 @@ function Hotelzinho() {
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-sm font-semibold">
                           {estadia ? petNome(estadia) : "Estadia"} ·{" "}
-                          {estadia ? tutorNome(estadia) : "Tutor"}
+                          {estadia ? tutorNome(estadia) : "Responsável pelo animal"}
                         </p>
                         <time className="text-xs text-muted-foreground">
                           {mostrarData(item.created_at)}

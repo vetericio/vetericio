@@ -96,7 +96,7 @@ export function OrcamentosPortal({
   const filtrados = lista.filter((o) => !animalId || o.animal_id === animalId);
   const titulo = tutorId
     ? "Orçamentos compartilhados pela clínica"
-    : "Orçamentos do Portal do Tutor";
+    : "Orçamentos do Portal do Responsável pelo Animal";
 
   return (
     <section className="space-y-3 rounded-2xl border bg-card p-4" aria-label={titulo}>
@@ -113,7 +113,7 @@ export function OrcamentosPortal({
       </div>
       {!tutorId && (
         <p className="text-sm text-muted-foreground">
-          Compartilhe pelo editor de orçamento. Depois da aprovação do tutor, abra uma comanda com
+          Compartilhe pelo editor de orçamento. Depois da aprovação do responsável pelo animal, abra uma comanda com
           os itens e valores aprovados.
         </p>
       )}

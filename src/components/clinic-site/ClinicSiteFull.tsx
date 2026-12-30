@@ -237,7 +237,7 @@ export function ClinicSiteFull({
   const actionLabel =
     publishedSlug === "alvorada" || publishedSlug === "vetericio"
       ? "Agendar atendimento"
-      : "Portal do Tutor";
+      : "Portal do Responsável pelo Animal";
   // Fotos exclusivas da demonstração da Alvorada. Os outros temas e clínicas não mudam.
   const classAlvorada = friendly && publishedSlug === "alvorada";
   const elanAlvorada = luxe && publishedSlug === "alvorada";
@@ -1262,8 +1262,8 @@ export function ClinicSiteFull({
                 (bold ? " bg-[var(--site-secondary)]" : " bg-[var(--site-primary)] text-white")
               }
             >
-              <CalendarDays size={16} /> <span className="hidden sm:inline">Portal do Tutor</span>
-              <span className="sm:hidden">Portal do Tutor</span>
+              <CalendarDays size={16} /> <span className="hidden sm:inline">Portal do Responsável pelo Animal</span>
+              <span className="sm:hidden">Portal do Responsável pelo Animal</span>
             </a>
           </div>
         </header>

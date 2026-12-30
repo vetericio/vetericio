@@ -211,21 +211,21 @@ export async function executarDriveDbInterno(q: z.infer<typeof querySchema>, coo
     }
   }
 
-  if (q.operation !== "select" && !ctx.admin && !ctx.clinicas.length && ctx.portal.length && !PORTAL_DIRECT_WRITE.has(q.table)) throw new Error("O Portal do Tutor não pode alterar esta tabela diretamente.");
+  if (q.operation !== "select" && !ctx.admin && !ctx.clinicas.length && ctx.portal.length && !PORTAL_DIRECT_WRITE.has(q.table)) throw new Error("O Portal do Responsável pelo Animal não pode alterar esta tabela diretamente.");
   if (q.operation !== "select" && !ctx.admin && !ctx.clinicas.length && ctx.portal.length) {
-    if (q.table === "tutores" && q.operation !== "update") throw new Error("O Portal do Tutor pode apenas atualizar o próprio cadastro.");
-    if (q.table === "oricse_agendamentos_online" && q.operation !== "insert") throw new Error("O Portal do Tutor pode apenas criar agendamentos pelo fluxo autorizado.");
+    if (q.table === "tutores" && q.operation !== "update") throw new Error("O Portal do Responsável pelo Animal pode apenas atualizar o próprio cadastro.");
+    if (q.table === "oricse_agendamentos_online" && q.operation !== "insert") throw new Error("O Portal do Responsável pelo Animal pode apenas criar agendamentos pelo fluxo autorizado.");
     if (q.table === "tutores") {
       const permitidos = new Set(ctx.portal.map((x) => x.tutorId));
       const alvo = q.filters.find((f) => f.kind === "eq" && f.column === "id")?.value;
-      if (!alvo || !permitidos.has(String(alvo))) throw new Error("Tutor fora do escopo desta sessão.");
+      if (!alvo || !permitidos.has(String(alvo))) throw new Error("Responsável pelo animal fora do escopo desta sessão.");
     }
     if (q.table === "oricse_agendamentos_online") {
       const lista = Array.isArray(q.payload) ? q.payload : [q.payload];
       const animais = await animalIdsPortal(await driveToken(), ctx);
       for (const item of lista.filter(Boolean) as any[]) {
         const identidade = ctx.portal.find((x) => x.clinicaId === String(item.clinica_id) && x.tutorId === String(item.tutor_id));
-        if (!identidade || !animais.has(String(item.animal_id)) || String(item.tutor_auth_id || "") !== String(ctx.userId || "") || String(item.origem || "") !== "portal_tutor") throw new Error("Agendamento fora do escopo autorizado do tutor.");
+        if (!identidade || !animais.has(String(item.animal_id)) || String(item.tutor_auth_id || "") !== String(ctx.userId || "") || String(item.origem || "") !== "portal_tutor") throw new Error("Agendamento fora do escopo autorizado do responsável pelo animal.");
       }
     }
   }
@@ -374,7 +374,7 @@ export async function executarDriveDbInterno(q: z.infer<typeof querySchema>, coo
     if (!ctx.clinicas.length && ctx.portal.length && q.table === "tutores") {
       const camposPermitidos = new Set(["nome", "telefone", "outro_telefone", "email", "endereco", "nascimento"]);
       if (Object.keys(mudancas).some((campo) => !camposPermitidos.has(campo))) {
-        throw new Error("O tutor só pode atualizar seus dados de contato e cadastro.");
+        throw new Error("O responsável pelo animal só pode atualizar seus dados de contato e cadastro.");
       }
     }
   }

@@ -180,7 +180,7 @@ test("27: integra CRM/Drive por ID, usa datas de envio e não confunde entregas 
   const r = await consultarRelatorioGestao(mocks, { ...intervalo, codigo: "27" });
   assert.equal(indicador(r, "Contatos marcados"), 2);
   assert.equal(indicador(r, "Envios de campanhas"), 1);
-  assert.equal(indicador(r, "Tutores cadastrados"), 4);
+  assert.equal(indicador(r, "Responsáveis pelos animais cadastrados"), 4);
   assert.equal(indicador(r, "Cadastros com origem"), 3);
   assert.equal(indicador(r, "Publicações do OricStudio"), 1);
   assert.deepEqual(r.tabelas.find((t) => t.titulo.startsWith("Captação"))?.linhas, [
@@ -208,7 +208,7 @@ test("27: sem permissões de fonte, não consulta site, OricStudio ou tutores", 
     "oricse_crm_eventos",
     "oricse_crm_eventos",
   ]);
-  assert.equal(indicador(r, "Tutores cadastrados"), undefined);
+  assert.equal(indicador(r, "Responsáveis pelos animais cadastrados"), undefined);
   assert.equal(indicador(r, "Publicações do OricStudio"), undefined);
   assert.match(r.notas.join(" "), /Não há série de visitas/);
 });

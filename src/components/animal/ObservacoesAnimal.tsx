@@ -215,7 +215,7 @@ export function ObservacoesAnimal({
           <button type="button" onClick={() => setModal(null)} className="rounded-lg p-2 hover:bg-muted"><X/></button>
         </div>
         <div className="mt-5 space-y-4">
-          <label className="block text-sm font-bold">Título<input autoFocus value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Ex.: Orientação ao tutor" className="mt-1 min-h-11 w-full rounded-xl border px-3 font-normal"/></label>
+          <label className="block text-sm font-bold">Título<input autoFocus value={titulo} onChange={(e) => setTitulo(e.target.value)} placeholder="Ex.: Orientação ao responsável pelo animal" className="mt-1 min-h-11 w-full rounded-xl border px-3 font-normal"/></label>
           <label className="block text-sm font-bold">Observação<textarea value={detalhe} onChange={(e) => setDetalhe(e.target.value)} rows={8} placeholder="Escreva a observação completa..." className="mt-1 w-full rounded-xl border p-3 font-normal leading-6"/></label>
         </div>
         <div className="mt-5 flex justify-end gap-2"><button type="button" onClick={() => setModal(null)} className="rounded-xl border px-4 py-2.5 font-bold">Cancelar</button><button type="button" onClick={salvar} className="rounded-xl bg-primary px-5 py-2.5 font-bold text-primary-foreground">{modal === "editar" ? "Salvar alterações" : "Salvar observação"}</button></div>

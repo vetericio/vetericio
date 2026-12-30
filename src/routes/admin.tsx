@@ -226,7 +226,7 @@ const PERFIS: Record<PapelClinica, { nome: string; resumo: string; acessos: stri
   recepcao: {
     nome: "Recepção",
     resumo: "Acesso à recepção e ao caixa, sem acesso às áreas clínicas do veterinário.",
-    acessos: ["Recepção", "Fila de espera", "Agendamentos", "Cadastro de tutores e animais", "Financeiro e caixa"],
+    acessos: ["Recepção", "Fila de espera", "Agendamentos", "Cadastro de animais e responsáveis pelos animais", "Financeiro e caixa"],
     bloqueios: ["Prontuários clínicos", "Prescrições", "Exames clínicos", "Internação clínica", "Ferramentas veterinárias"],
   },
 };
@@ -1465,7 +1465,7 @@ function Admin() {
     </fieldset>
      <div className="mt-8 rounded-xl border border-red-300 bg-red-50 p-4"><h3 className="font-bold text-red-700">Zona de perigo</h3><p className="mt-1 text-sm text-red-700">Excluir esta clínica remove definitivamente seus dados e acessos.</p><button type="button" disabled={cadastroOcupado} onClick={() => { setConfirmacaoExclusao(""); setExcluindoClinica(true); }} className="mt-3 inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 font-semibold text-white"><Trash2 size={17}/> Excluir clínica</button></div>
      <Dialog open={excluindoClinica} onOpenChange={(aberto) => { if (!ocupado) { setExcluindoClinica(aberto); if (!aberto) setConfirmacaoExclusao(""); } }}><DialogContent><DialogHeader><DialogTitle className="text-red-700">Excluir "{selecionada.nome}"?</DialogTitle><DialogDescription>Leia os avisos antes de continuar.</DialogDescription></DialogHeader>
-       <ol className="list-decimal space-y-2 pl-5 text-sm"><li><strong>Exclusão recuperável.</strong> A clínica ficará bloqueada e disponível na Lixeira por até 360 dias.</li><li><strong>Dados preservados:</strong> usuários, tutores, catálogo e configurações serão mantidos apenas para eventual restauração.</li><li><strong>Arquivos e vínculos preservados.</strong> Restaurar não reativa o funcionamento automaticamente.</li></ol>
+       <ol className="list-decimal space-y-2 pl-5 text-sm"><li><strong>Exclusão recuperável.</strong> A clínica ficará bloqueada e disponível na Lixeira por até 360 dias.</li><li><strong>Dados preservados:</strong> usuários, responsáveis pelos animais, catálogo e configurações serão mantidos apenas para eventual restauração.</li><li><strong>Arquivos e vínculos preservados.</strong> Restaurar não reativa o funcionamento automaticamente.</li></ol>
        <label className="text-sm font-semibold">Digite <span className="font-mono text-red-700">APAGAR</span> para confirmar<input value={confirmacaoExclusao} onChange={(e) => setConfirmacaoExclusao(e.target.value)} autoComplete="off" className="mt-1 min-h-11 w-full rounded-xl border px-3 font-normal"/></label>
        <div className="flex justify-end gap-2"><button type="button" disabled={ocupado} onClick={() => { setExcluindoClinica(false); setConfirmacaoExclusao(""); }} className="rounded-xl border px-4 py-2.5 font-semibold">Cancelar</button><button type="button" disabled={ocupado || confirmacaoExclusao !== "APAGAR"} onClick={() => void confirmarExclusaoClinica()} className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 font-semibold text-white disabled:opacity-40"><Trash2 size={17}/> Enviar à Lixeira</button></div>
      </DialogContent></Dialog></Card>;
@@ -1695,7 +1695,7 @@ function Admin() {
       return;
     }
     if (dominio.tipo === "oricse" && !confirmarInterrupcao) {
-      toast.error("Confirme que o site e o Portal do Tutor poderão ficar indisponíveis.");
+      toast.error("Confirme que o site e o Portal do Responsável pelo Animal poderão ficar indisponíveis.");
       return;
     }
     setExcluindoDominio(dominio.id);
@@ -1850,7 +1850,7 @@ function Admin() {
             <DialogTitle>Excluir endereço {exclusaoDominio?.hostname}?</DialogTitle>
             <DialogDescription>O endereço será desvinculado desta clínica. Outros endereços permanecem cadastrados.</DialogDescription>
           </DialogHeader>
-          {exclusaoDominio?.tipo === "oricse" && <label className="flex items-start gap-2 text-sm text-red-700"><input type="checkbox" checked={confirmarInterrupcao} onChange={(e) => setConfirmarInterrupcao(e.target.checked)}/> Entendo que o site e o Portal do Tutor deste endereço podem ficar indisponíveis.</label>}
+          {exclusaoDominio?.tipo === "oricse" && <label className="flex items-start gap-2 text-sm text-red-700"><input type="checkbox" checked={confirmarInterrupcao} onChange={(e) => setConfirmarInterrupcao(e.target.checked)}/> Entendo que o site e o Portal do Responsável pelo Animal deste endereço podem ficar indisponíveis.</label>}
           <label className="text-sm font-semibold">Digite o endereço completo para confirmar
             <input type="text" value={confirmarHostname} onChange={(e) => setConfirmarHostname(e.target.value)} className="mt-2 min-h-11 w-full rounded-xl border px-3" autoComplete="off"/>
           </label>
@@ -2690,7 +2690,7 @@ type TaxaComissao = {
   oricse_percentual: number; ativo: boolean; updated_at?: string;
 };
 const SEGMENTOS_TAXAS: Record<TaxaSegmento["segmento"], string> = {
-  clinica: "Clínica veterinária", banho_tosa: "Banho e tosa", hotelzinho: "Hotelzinho", pet_shop: "Pet shop", portal_tutor: "Portal do Tutor",
+  clinica: "Clínica veterinária", banho_tosa: "Banho e tosa", hotelzinho: "Hotelzinho", pet_shop: "Pet shop", portal_tutor: "Portal do Responsável pelo Animal",
 };
 const PRAZOS_TAXAS: Record<number, string> = { 0: "Na hora", 3: "Até 3 dias", 7: "Em 7 dias", 14: "Em 14 dias", 30: "Em 30 dias" };
 const SEGMENTOS_DISPONIVEIS = Object.keys(SEGMENTOS_TAXAS) as TaxaSegmento["segmento"][];
@@ -2953,17 +2953,17 @@ function PainelTaxasPagamento({ clinicas, grade, salvando, carregando, erro, onR
           <h3 className="mt-1 text-xl font-black">Defina quem absorve as taxas</h3>
           <p className="mt-1 text-sm text-muted-foreground">Simule a cobrança final e o líquido da clínica antes de salvar a regra.</p>
         </div>
-        <span className="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-black text-primary">{modoTaxasSimulacao === "reter" ? "Clínica absorve taxas" : "Tutor paga o repasse"}</span>
+        <span className="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-black text-primary">{modoTaxasSimulacao === "reter" ? "Clínica absorve taxas" : "Responsável pelo animal paga o repasse"}</span>
       </div>
 
       <div className="mt-5 grid gap-3 lg:grid-cols-2" role="radiogroup" aria-label="Responsável pelas taxas">
         <button type="button" role="radio" aria-checked={modoTaxasSimulacao === "reter"} onClick={() => setModoTaxasSimulacao("reter")} className={`rounded-2xl border p-4 text-left transition ${modoTaxasSimulacao === "reter" ? "border-primary bg-primary text-primary-foreground shadow-sm" : "bg-white hover:border-primary/40"}`}>
           <span className="block text-sm font-black">Reter as taxas</span>
-          <span className={`mt-1 block text-sm ${modoTaxasSimulacao === "reter" ? "text-primary-foreground/85" : "text-muted-foreground"}`}>O tutor paga o valor informado. Mercado Pago e ORICSE são descontados do repasse da clínica.</span>
+          <span className={`mt-1 block text-sm ${modoTaxasSimulacao === "reter" ? "text-primary-foreground/85" : "text-muted-foreground"}`}>O responsável pelo animal paga o valor informado. Mercado Pago e ORICSE são descontados do repasse da clínica.</span>
         </button>
         <button type="button" role="radio" aria-checked={modoTaxasSimulacao === "repassar"} onClick={() => setModoTaxasSimulacao("repassar")} className={`rounded-2xl border p-4 text-left transition ${modoTaxasSimulacao === "repassar" ? "border-primary bg-primary text-primary-foreground shadow-sm" : "bg-white hover:border-primary/40"}`}>
           <span className="block text-sm font-black">Repassar as taxas</span>
-          <span className={`mt-1 block text-sm ${modoTaxasSimulacao === "repassar" ? "text-primary-foreground/85" : "text-muted-foreground"}`}>A clínica define quanto quer receber; o sistema calcula o total que o tutor pagará.</span>
+          <span className={`mt-1 block text-sm ${modoTaxasSimulacao === "repassar" ? "text-primary-foreground/85" : "text-muted-foreground"}`}>A clínica define quanto quer receber; o sistema calcula o total que o responsável pelo animal pagará.</span>
         </button>
       </div>
 
@@ -2975,10 +2975,10 @@ function PainelTaxasPagamento({ clinicas, grade, salvando, carregando, erro, onR
         </div>
         <dl className="space-y-3 rounded-2xl bg-white p-5 text-sm shadow-sm">
           <div className="rounded-xl bg-primary px-4 py-5 text-primary-foreground sm:px-5">
-            <dt className="text-sm font-bold">{modoTaxasSimulacao === "reter" ? "Líquido da clínica" : "Tutor pagará"}</dt>
+            <dt className="text-sm font-bold">{modoTaxasSimulacao === "reter" ? "Líquido da clínica" : "Responsável pelo animal pagará"}</dt>
             <dd className="mt-1 break-words text-4xl font-black leading-tight tracking-tight tabular-nums sm:text-5xl" aria-live="polite">{moedaCentavos(modoTaxasSimulacao === "reter" ? liquido : valorCobradoTutor)}</dd>
           </div>
-          <div className="flex justify-between gap-3"><dt>{modoTaxasSimulacao === "reter" ? "Valor final para o tutor" : "Líquido desejado pela clínica"}</dt><dd className="font-bold">{moedaCentavos(valorInformado)}</dd></div>
+          <div className="flex justify-between gap-3"><dt>{modoTaxasSimulacao === "reter" ? "Valor final para o responsável pelo animal" : "Líquido desejado pela clínica"}</dt><dd className="font-bold">{moedaCentavos(valorInformado)}</dd></div>
           {modoTaxasSimulacao === "repassar" && <div className="flex justify-between gap-3 rounded-lg bg-amber-50 px-2 py-1 text-amber-900"><dt>Repasse das taxas</dt><dd className="font-black">+ {moedaCentavos(taxaRepassada)}</dd></div>}
           <div className="flex justify-between gap-3"><dt>Mercado Pago ({percentual(linhaSimulada?.mp_percentual || 0)})</dt><dd className="font-bold text-rose-700">− {moedaCentavos(descontoMp)}</dd></div>
           <div className="flex justify-between gap-3"><dt>ORICSE ({percentual(comissaoSimulada?.oricse_percentual || 0)})</dt><dd className="font-bold text-rose-700">− {moedaCentavos(comissaoOricse)}</dd></div>

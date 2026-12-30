@@ -28,7 +28,7 @@ const canaisCrm: Record<string, string> = {
   whatsapp: "WhatsApp",
   email: "E-mail",
   manual: "Manual",
-  portal: "Portal do Tutor",
+  portal: "Portal do Responsável pelo Animal",
 };
 const statusCampanhas: Record<string, string> = {
   rascunho: "Rascunho",
@@ -49,8 +49,8 @@ const origemTutor: Record<string, string> = {
   "redes sociais": "Redes sociais",
   site: "Site",
   "site da clinica": "Site",
-  "portal do tutor": "Portal do Tutor",
-  portal_tutor: "Portal do Tutor",
+  "portal do tutor": "Portal do Responsável pelo Animal",
+  portal_tutor: "Portal do Responsável pelo Animal",
   "passou em frente": "Presencial",
   presencial: "Presencial",
   convenio: "Convênio",
@@ -158,7 +158,7 @@ export function montarRelatorioRelacionamento(info: {
     notas: [
       "O CRM conta os registros marcados como enviados pela equipe, não entregas confirmadas, cliques ou conversões. O canal é o do envio; não é a origem de captação.",
       "O detalhamento de campanhas mostra o estado atual das campanhas criadas no período, por canal configurado.",
-      "A origem registrada no cadastro do tutor, quando registrada, não atribui conversão ao site, à campanha nem ao OricStudio. Não há série de visitas, cliques ou leads do site nesta fonte.",
+      "A origem registrada no cadastro do responsável pelo animal, quando registrada, não atribui conversão ao site, à campanha nem ao OricStudio. Não há série de visitas, cliques ou leads do site nesta fonte.",
     ],
     tabelas: [
       agrupar(envios, "Envios do CRM por canal", ["Canal", "Tipo"], (e) => [
@@ -175,7 +175,7 @@ export function montarRelatorioRelacionamento(info: {
     resultado.notas.push("A origem de captação exige acesso aos cadastros da clínica.");
   } else {
     resultado.indicadores.push(
-      { rotulo: "Tutores cadastrados no período", valor: captacao.length },
+      { rotulo: "Responsáveis pelos animais cadastrados no período", valor: captacao.length },
       {
         rotulo: "Cadastros com origem informada",
         valor: captacao.filter((o) => canalCaptacao(o) !== "Não informado").length,

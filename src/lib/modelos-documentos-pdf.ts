@@ -360,7 +360,7 @@ export function desenharIdentificacaoDocumento(
   ];
   const colunas: { titulo: string; linhas: Campo[][] }[] = [
     { titulo: "PACIENTE", linhas: linhasPaciente },
-    { titulo: "TUTOR", linhas: [
+    { titulo: "RESPONSÁVEL PELO ANIMAL", linhas: [
       [["Nome", tutor.nome]], [[receita ? "CPF/CNPJ" : "CPF", tutor.cpf]], [["Data de nascimento", tutor.nascimento]],
       [["Telefone", tutor.telefone]], [["Endereço", tutor.endereco]],
     ] },

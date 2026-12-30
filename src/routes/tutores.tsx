@@ -126,7 +126,7 @@ function salvarLista(lista: Tutor[]) {
       registrosInvalidos = valor.filter((item) => !item || typeof item !== "object" || !("id" in item) || typeof item.id !== "string" || !("nome" in item) || typeof item.nome !== "string");
     }
   } catch (error) {
-    console.error("Não foi possível preservar registros locais inválidos de tutores:", error);
+    console.error("Não foi possível preservar registros locais inválidos de responsáveis pelos animais:", error);
   }
   oricseStorage.setItem(CHAVE, JSON.stringify([...lista, ...registrosInvalidos]));
 }
@@ -183,7 +183,7 @@ export function CadastroTutor({ dentroDaBusca }: {
       supabaseBanco.from("oricse_portal_tutores").select("tutor_id,usuario").eq("clinica_id", id),
     ]);
     if (error) throw error;
-    if (portais.error) toast.error("Não foi possível consultar os usuários do Portal do Tutor.");
+    if (portais.error) toast.error("Não foi possível consultar os usuários do Portal do Responsável pelo Animal.");
     const usuarios = new Map(portais.data?.map(({ tutor_id, usuario }) => [tutor_id, usuario]));
     setTutores((data?.tutores || []).map((tutor: Tutor) => ({ ...tutor, usuarioPortal: usuarios.get(tutor.id) })));
     setAnimais(data?.animais || []);
@@ -191,14 +191,14 @@ export function CadastroTutor({ dentroDaBusca }: {
   }
   useEffect(()=>{if(dentroDaBusca)return;let ativo=true;(async()=>{try{
     const {data:{user}}=await supabaseBanco.auth.getUser();
-    if(!user)throw Error("Faça login para acessar os tutores.");
+    if(!user)throw Error("Faça login para acessar os responsáveis pelos animais.");
     const {data:cidAtiva,error}=await (supabaseBanco as any).rpc("oricse_clinica_ativa_obter");
     const id=cidAtiva;
     if(error||!id)throw Error("Clínica ativa não identificada. Entre novamente pela clínica correta.");
     if(!ativo)return;
     setClinicaId(id);
     await atualizarBanco(id);
-   }catch(e){if(ativo)toast.error(e instanceof Error?e.message:"Erro ao carregar tutores do banco");}
+   }catch(e){if(ativo)toast.error(e instanceof Error?e.message:"Erro ao carregar responsáveis pelos animais do banco");}
    finally{if(ativo)setCarregando(false);}})();return()=>{ativo=false};},[]);
 
   const tutoresOrdenados = useMemo(() => [...tutores].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" })), [tutores]);
@@ -382,21 +382,21 @@ export function CadastroTutor({ dentroDaBusca }: {
       if(error)return toast.error(error.message);
       if (dentroDaBusca) {
         if (typeof data !== "string" || !data) {
-          toast.error("Tutor salvo, mas não foi possível identificar o cadastro. Atualize a busca.");
+          toast.error("Responsável pelo animal salvo, mas não foi possível identificar o cadastro. Atualize a busca.");
           dentroDaBusca.onCancelar();
           return;
         }
-        toast.success("Tutor cadastrado no ORICSE.");
+        toast.success("Responsável pelo animal cadastrado no ORICSE.");
         dentroDaBusca.onSalvar(data);
         return;
       }
       await atualizarBanco(clinicaId);
-      toast.success(editandoId?"Tutor atualizado no Supabase.":"Tutor cadastrado no Supabase.");
+      toast.success(editandoId?"Responsável pelo animal atualizado no Supabase.":"Responsável pelo animal cadastrado no Supabase.");
       salvamentoEmCurso.current = false;
       cancelarEdicao();
       setLetra("TODOS");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Não foi possível concluir o cadastro do tutor.");
+      toast.error(error instanceof Error ? error.message : "Não foi possível concluir o cadastro do responsável pelo animal.");
     } finally {
       salvamentoEmCurso.current = false;
       setSalvando(false);
@@ -408,23 +408,23 @@ export function CadastroTutor({ dentroDaBusca }: {
   return <div className={dentroDaBusca ? "w-full" : "mx-auto min-h-screen w-full max-w-[1200px] px-4 pb-28 pt-6 sm:px-6"}>
     {!dentroDaBusca && <><div className="mb-6">
       <Link to="/recepcao" className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft size={18}/> Voltar para Recepção</Link>
-      <div className="mt-4 flex items-center gap-2"><Users size={23} className="text-primary"/><h1 className="text-3xl font-black">Tutores</h1><span className="ml-auto text-xs text-muted-foreground">{carregando?"Carregando banco…":"Clínica ativa · Supabase"}</span></div>
+      <div className="mt-4 flex items-center gap-2"><Users size={23} className="text-primary"/><h1 className="text-3xl font-black">Responsáveis pelos animais</h1><span className="ml-auto text-xs text-muted-foreground">{carregando?"Carregando banco…":"Clínica ativa · Supabase"}</span></div>
     </div>
 
     <div className="inline-flex w-full rounded-2xl border bg-white p-1 shadow-sm sm:w-auto">
-      <button type="button" onClick={cancelarEdicao} className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold sm:flex-none ${modo === "procurar" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}><Search size={17}/> Buscar tutor</button>
-      <button type="button" onClick={abrirNovo} className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold sm:flex-none ${modo === "novo" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}><UserPlus size={17}/> Novo tutor</button>
+      <button type="button" onClick={cancelarEdicao} className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold sm:flex-none ${modo === "procurar" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}><Search size={17}/> Buscar responsável pelo animal</button>
+      <button type="button" onClick={abrirNovo} className={`flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl px-5 text-sm font-bold sm:flex-none ${modo === "novo" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}><UserPlus size={17}/> Novo responsável pelo animal</button>
     </div></>}
 
     {modo === "procurar" ? (
       <section className="mt-5 rounded-2xl border bg-white p-4 shadow-sm sm:p-5">
         <div className="relative"><Search size={19} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"/><input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nome, ID, telefone, CPF/CNPJ ou e-mail" className="min-h-12 w-full rounded-xl border bg-white pl-11 pr-4 outline-none focus:border-primary"/></div>
-        {busca.trim() && <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{resultados.length ? resultados.map((t) => <TutorCard key={t.id} tutor={t} animais={animais} onEdit={abrirEdicao} clinicaId={clinicaId}/>) : <div className="rounded-xl border border-dashed bg-slate-50 p-5 text-sm text-muted-foreground md:col-span-2 xl:col-span-3">Nenhum tutor encontrado.</div>}</div>}
+        {busca.trim() && <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">{resultados.length ? resultados.map((t) => <TutorCard key={t.id} tutor={t} animais={animais} onEdit={abrirEdicao} clinicaId={clinicaId}/>) : <div className="rounded-xl border border-dashed bg-slate-50 p-5 text-sm text-muted-foreground md:col-span-2 xl:col-span-3">Nenhum responsável pelo animal encontrado.</div>}</div>}
       </section>
     ) : (
       <section className="mt-5 overflow-hidden rounded-2xl border bg-white shadow-sm">
         <div className="space-y-5 p-4 sm:p-5">
-          <div><p className="text-xs font-bold uppercase tracking-wide text-primary">{modo === "editar" ? "Editar cadastro" : "Novo cadastro"}</p><h2 className="text-xl font-black">{modo === "editar" ? form.nome || "Tutor" : "Cadastrar tutor"}</h2></div>
+          <div><p className="text-xs font-bold uppercase tracking-wide text-primary">{modo === "editar" ? "Editar cadastro" : "Novo cadastro"}</p><h2 className="text-xl font-black">{modo === "editar" ? form.nome || "Responsável pelo animal" : "Cadastrar responsável pelo animal"}</h2></div>
           <Bloco titulo="Dados principais">
             <label className="sm:col-span-2 text-sm font-semibold">Nome completo *<input value={form.nome} onChange={(e) => set("nome", e.target.value)} className={campo}/></label>
             <label className="text-sm font-semibold">Nome social<input value={form.nomeSocial} onChange={(e) => set("nomeSocial", e.target.value)} className={campo}/></label>
@@ -435,7 +435,7 @@ export function CadastroTutor({ dentroDaBusca }: {
           </Bloco>
 
           {modo === "editar" && form.usuarioPortal && (
-            <Bloco titulo="Portal do Tutor">
+            <Bloco titulo="Portal do Responsável pelo Animal">
               <label className="min-w-0 text-sm font-semibold">
                 Usuário do portal
                 <input readOnly value={form.usuarioPortal} className={campo} />
@@ -466,7 +466,7 @@ export function CadastroTutor({ dentroDaBusca }: {
                 className="h-4 w-4 shrink-0 accent-primary" />
               <span>
                 <span className="block font-semibold">Receber novidades e campanhas pelo WhatsApp</span>
-                <span className="block text-xs text-muted-foreground">Marque somente se o tutor autorizou receber campanhas pelo WhatsApp. Desmarcar não altera avisos clínicos autorizados.</span>
+                <span className="block text-xs text-muted-foreground">Marque somente se o responsável pelo animal autorizou receber campanhas pelo WhatsApp. Desmarcar não altera avisos clínicos autorizados.</span>
               </span>
             </label>
             <label className="text-sm font-semibold">Contato preferencial<select value={form.contatoPreferencial} onChange={(e) => set("contatoPreferencial", e.target.value)} className={campo}><option>WhatsApp</option><option>Ligação</option><option>E-mail</option></select></label>
@@ -515,15 +515,15 @@ export function CadastroTutor({ dentroDaBusca }: {
                 if (existente) abrirEdicao(existente);
               }} />
           }
-          <div className="flex justify-end gap-2"><button type="button" onClick={cancelarEdicao} disabled={salvando} className="rounded-xl border px-4 py-3 font-semibold disabled:opacity-60">Cancelar</button><button type="button" onClick={() => void salvarTutor()} disabled={salvando || carregando || checandoDuplicidade || !!revisaoTutor} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-60">{salvando ? "Salvando..." : checandoDuplicidade ? "Conferindo cadastros…" : modo === "editar" ? "Salvar alterações" : dentroDaBusca ? "Salvar tutor e continuar" : "Salvar tutor"}</button></div>
+          <div className="flex justify-end gap-2"><button type="button" onClick={cancelarEdicao} disabled={salvando} className="rounded-xl border px-4 py-3 font-semibold disabled:opacity-60">Cancelar</button><button type="button" onClick={() => void salvarTutor()} disabled={salvando || carregando || checandoDuplicidade || !!revisaoTutor} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-60">{salvando ? "Salvando..." : checandoDuplicidade ? "Conferindo cadastros…" : modo === "editar" ? "Salvar alterações" : dentroDaBusca ? "Salvar responsável pelo animal e continuar" : "Salvar responsável pelo animal"}</button></div>
         </div>
       </section>
     )}
 
     {!dentroDaBusca && <section className="mt-6 rounded-2xl border bg-white p-4 shadow-sm sm:p-5">
-      <h2 className="flex items-center gap-2 text-lg font-black"><Users size={20} className="text-primary"/> Tutores cadastrados <span className="text-sm text-muted-foreground">({tutores.length})</span></h2>
+      <h2 className="flex items-center gap-2 text-lg font-black"><Users size={20} className="text-primary"/> Responsáveis pelos animais cadastrados <span className="text-sm text-muted-foreground">({tutores.length})</span></h2>
       <div className="mt-4 flex flex-wrap gap-1.5"><button type="button" onClick={() => setLetra("TODOS")} className={`rounded-lg border px-3 py-1.5 text-sm font-bold ${letra === "TODOS" ? "bg-primary text-primary-foreground" : "bg-white"}`}>Todos</button>{ALFABETO.map((l) => <button key={l} type="button" disabled={!letrasDisponiveis.has(l)} onClick={() => setLetra(l)} className={`h-8 min-w-8 rounded-lg border text-sm font-bold ${letra === l ? "bg-primary text-primary-foreground" : "bg-white"} disabled:opacity-25`}>{l}</button>)}</div>
-      {tutores.length === 0 ? <div className="mt-4 rounded-xl border border-dashed bg-slate-50 p-7 text-center"><p className="text-sm text-muted-foreground">Nenhum tutor cadastrado ainda.</p><button type="button" onClick={abrirNovo} className="mt-3 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">Cadastrar tutor</button></div> : <div className="mt-5 space-y-5">{gruposAlfabeticos.map(([i, lista]) => <div key={i}><div className="mb-2 text-xl font-black text-primary">{i}</div><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{lista.map((t) => <TutorCard key={t.id} tutor={t} animais={animais} onEdit={abrirEdicao} clinicaId={clinicaId}/>)}</div></div>)}</div>}
+      {tutores.length === 0 ? <div className="mt-4 rounded-xl border border-dashed bg-slate-50 p-7 text-center"><p className="text-sm text-muted-foreground">Nenhum responsável pelo animal cadastrado ainda.</p><button type="button" onClick={abrirNovo} className="mt-3 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground">Cadastrar responsável pelo animal</button></div> : <div className="mt-5 space-y-5">{gruposAlfabeticos.map(([i, lista]) => <div key={i}><div className="mb-2 text-xl font-black text-primary">{i}</div><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">{lista.map((t) => <TutorCard key={t.id} tutor={t} animais={animais} onEdit={abrirEdicao} clinicaId={clinicaId}/>)}</div></div>)}</div>}
     </section>}
   </div>;
 }
@@ -541,7 +541,7 @@ function TutorCard({ tutor, animais, onEdit, clinicaId }: { tutor: Tutor; animai
         {tutor.email && <><span className="text-muted-foreground">·</span><span className="min-w-0 truncate text-muted-foreground">{tutor.email}</span></>}
       </div>
 
-      {tutor.usuarioPortal && <p className="mt-1 break-all text-xs text-muted-foreground">Portal do Tutor · <strong className="text-primary">{tutor.usuarioPortal}</strong></p>}
+      {tutor.usuarioPortal && <p className="mt-1 break-all text-xs text-muted-foreground">Portal do Responsável pelo Animal · <strong className="text-primary">{tutor.usuarioPortal}</strong></p>}
       <div className="mt-2 border-t pt-2">
         {pets.length ? <div className="space-y-1.5">{pets.map((pet) => <div key={pet.id} className="flex min-w-0 items-center gap-1.5">
           <PawPrint size={14} className="shrink-0 text-primary"/>

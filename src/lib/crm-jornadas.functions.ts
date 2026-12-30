@@ -47,7 +47,7 @@ function animalAtivo(a: Animal) {
   const dados = a.dados || {};
   return dados.obito !== true && dados.falecido !== true && !["obito", "falecido", "falecida"].includes(String(dados.status || "").toLowerCase());
 }
-function nomeTutor(t: Tutor) { return t.nome?.trim().split(/\s+/)[0] || "tutor"; }
+function nomeTutor(t: Tutor) { return t.nome?.trim().split(/\s+/)[0] || "responsável pelo animal"; }
 function telefone(t: Tutor) {
   const bruto = String(t.telefone || t.outro_telefone || "").replace(/\D/g, "");
   const numero = bruto.length === 10 || bruto.length === 11 ? "55" + bruto : bruto;
@@ -213,21 +213,21 @@ export const prepararOportunidadeRelacionamento = createServerFn({method:"POST"}
     let elegivel:Candidato|undefined;
     if(data.manual) {
       const tutorEscolhido=dados.tutores.find(t=>t.id===data.origemId);
-      if(!tutorEscolhido)throw new Error("Tutor não cadastrado nesta clínica.");
+      if(!tutorEscolhido)throw new Error("Responsável pelo animal não cadastrado nesta clínica.");
       if(!autorizacao(tutorEscolhido,"satisfacao") || !telefone(tutorEscolhido))
-        throw new Error("Tutor sem autorização ou WhatsApp válido no cadastro.");
+        throw new Error("Responsável pelo animal sem autorização ou WhatsApp válido no cadastro.");
       const ultimaPesquisa=dados.eventos.some(e=>
         e.tipo==="pesquisa_satisfacao" && e.tutor_id===tutorEscolhido.id &&
         dataValida(String(e.agendado_para||"").slice(0,10)) &&
         diasDesde(String(e.agendado_para).slice(0,10))<30
       );
-      if(ultimaPesquisa)throw new Error("Já existe uma pesquisa para este tutor nos últimos 30 dias.");
+      if(ultimaPesquisa)throw new Error("Já existe uma pesquisa para este responsável pelo animal nos últimos 30 dias.");
       const vinculados=dados.animais.filter(a=>a.tutor_id===tutorEscolhido.id && animalAtivo(a));
       const animalSelecionado=data.animalId
         ? vinculados.find(a=>a.id===data.animalId)
         : undefined;
       if(data.animalId && !animalSelecionado)
-        throw new Error("O animal escolhido não pertence ao tutor nesta clínica.");
+        throw new Error("O animal escolhido não pertence ao responsável pelo animal nesta clínica.");
       elegivel={
         id:tutorEscolhido.id,tutorId:tutorEscolhido.id,tutorNome:tutorEscolhido.nome,
         animalNome:animalSelecionado?.nome || "",
@@ -283,11 +283,11 @@ export const obterWhatsAppJornada = createServerFn({method:"POST"})
       throw new Error("Contato não encontrado nesta clínica.");
     const {data:tutor,error:e}=await admin.from("tutores")
       .select("id,telefone,outro_telefone,dados").eq("id",evento.tutor_id).eq("clinica_id",data.clinicaId).maybeSingle();
-    if(e||!tutor)throw new Error("Tutor não encontrado nesta clínica.");
+    if(e||!tutor)throw new Error("Responsável pelo animal não encontrado nesta clínica.");
     const dados=tutor.dados||{};
     if(dados.autorizaWhatsapp!==true || dados.autorizaLembretes!==true ||
       (evento.tipo==="inativo" && dados.autorizaMarketing!==true))
-      throw new Error("O tutor não autorizou este tipo de contato.");
+      throw new Error("O responsável pelo animal não autorizou este tipo de contato.");
     const numero=telefone(tutor as Tutor);
     if(!numero)throw new Error("Telefone WhatsApp inválido ou ausente.");
     return {numero};

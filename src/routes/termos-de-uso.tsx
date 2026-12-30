@@ -31,7 +31,7 @@ const SECOES = [
     "items": [
       "Plataforma: sistema ORICSE disponibilizado pela internet, com módulos, funcionalidades e integrações pertinentes ao plano contratado.",
       "Ambiente do estabelecimento: espaço lógico separado para organização dos cadastros, usuários, arquivos e serviços de cada contratante.",
-      "Administrador: usuário autorizado a organizar acessos e configurações do estabelecimento. Tutor: pessoa que utiliza os serviços oferecidos pelo estabelecimento em relação aos animais sob sua responsabilidade.",
+      "Administrador: usuário autorizado a organizar acessos e configurações do estabelecimento. Responsável pelo animal: pessoa que utiliza os serviços oferecidos pelo estabelecimento em relação aos animais sob sua responsabilidade.",
       "Plano: conjunto de funcionalidades, limites, periodicidade de cobrança e condições comerciais informadas no processo de contratação.",
       "Para interpretar estas condições, estabelecimento inclui profissionais autônomos e pessoas jurídicas autorizadas, quando cabível. Prestadores externos são entidades independentes contratadas para funções determinadas. O acesso de um funcionário à plataforma não lhe concede automaticamente poderes de representação ou contratação."
     ]
@@ -41,8 +41,8 @@ const SECOES = [
     "title": "03. Objeto e âmbito dos serviços",
     "intro": "O ORICSE é uma solução de software como serviço (SaaS) para clínicas e hospitais veterinários, atendimento veterinário domiciliar, hotelzinho e operações de pet shop, banho e tosa.",
     "items": [
-      "De acordo com o plano e a configuração habilitada, a plataforma pode disponibilizar agendas, recepção, cadastro de tutores e animais, prontuários, receitas, exames, internação, acompanhamento de medicações, hotelzinho, banho e tosa, estoque, caixa, relatórios e controle de equipe.",
-      "Recursos opcionais podem incluir Portal do Tutor, campanhas, relacionamento com clientes, documentos, notificações, integrações e canais de cobrança.",
+      "De acordo com o plano e a configuração habilitada, a plataforma pode disponibilizar agendas, recepção, cadastro de animais e responsáveis pelos animais, prontuários, receitas, exames, internação, acompanhamento de medicações, hotelzinho, banho e tosa, estoque, caixa, relatórios e controle de equipe.",
+      "Recursos opcionais podem incluir Portal do Responsável pelo Animal, campanhas, relacionamento com clientes, documentos, notificações, integrações e canais de cobrança.",
       "A existência de um módulo no catálogo não implica sua disponibilidade irrestrita em todos os planos. O escopo efetivamente contratado é aquele mostrado na oferta e confirmado pela Oricse.",
       "O contratante é responsável pelos equipamentos, navegadores, conexão e demais recursos necessários ao uso da plataforma.",
       "A descrição geral de funções não substitui a disponibilidade efetiva no plano contratado. Serviços dependentes de integrações, câmera, internet, navegadores ou equipamentos específicos poderão exigir requisitos adicionais, a serem informados quando relevantes, sem autorizar cobrança por recurso não disponibilizado conforme a oferta."
@@ -78,7 +78,7 @@ const SECOES = [
     "items": [
       "A escolha do identificador depende de disponibilidade técnica, confirmação administrativa e respeito a nomes, marcas e direitos de terceiros.",
       "A Oricse poderá exigir ajuste em identificadores impróprios, conflitantes ou fraudulentos, com comunicação adequada.",
-      "O contratante é responsável pela exatidão e atualização do conteúdo comercial, identidade da clínica e informações disponibilizadas aos seus tutores.",
+      "O contratante é responsável pela exatidão e atualização do conteúdo comercial, identidade da clínica e informações disponibilizadas aos seus responsáveis pelos animais.",
       "A disponibilização de domínio, subdomínio ou identificador não representa registro de marca nem garante titularidade exclusiva perante terceiros. Reclamações fundamentadas de violação de direitos poderão ocasionar análise e, quando legalmente cabível, suspensão ou alteração do identificador em questão."
     ]
   },
@@ -155,13 +155,13 @@ const SECOES = [
   },
   {
     "id": "tutores",
-    "title": "13. Portal do Tutor, hotelzinho e serviços pet",
-    "intro": "O estabelecimento determina quais conteúdos e serviços serão disponibilizados aos seus tutores por meio de suas configurações.",
+    "title": "13. Portal do Responsável pelo Animal, hotelzinho e serviços pet",
+    "intro": "O estabelecimento determina quais conteúdos e serviços serão disponibilizados aos seus responsáveis pelos animais por meio de suas configurações.",
     "items": [
       "É sua responsabilidade confirmar os direitos de acesso, a legitimidade dos representantes e a adequação de documentos e informações compartilhadas.",
-      "Regras de hospedagem, banho e tosa, vacinação, transporte, reservas, cancelamento de serviços e condições assistenciais pertencem à relação entre estabelecimento e tutor e não são automaticamente definidas pela Oricse.",
+      "Regras de hospedagem, banho e tosa, vacinação, transporte, reservas, cancelamento de serviços e condições assistenciais pertencem à relação entre estabelecimento e responsável pelo animal e não são automaticamente definidas pela Oricse.",
       "Informações públicas do estabelecimento e campanhas devem ser completas, corretas e compatíveis com as leis e normas profissionais aplicáveis.",
-      "As condições comerciais e assistenciais dos serviços aos animais são definidas pelo profissional ou estabelecimento responsável e devem ser comunicadas ao tutor. Formulários eletrônicos não substituem esclarecimentos necessários, consentimento informado ou cumprimento das normas profissionais e sanitárias aplicáveis."
+      "As condições comerciais e assistenciais dos serviços aos animais são definidas pelo profissional ou estabelecimento responsável e devem ser comunicadas ao responsável pelo animal. Formulários eletrônicos não substituem esclarecimentos necessários, consentimento informado ou cumprimento das normas profissionais e sanitárias aplicáveis."
     ]
   },
   {
@@ -184,7 +184,7 @@ const SECOES = [
       "O estabelecimento define o público, o conteúdo, a base legal e a frequência de seus envios, além de respeitar recusas, revogação de consentimentos e mecanismos de descadastro quando aplicáveis.",
       "É proibido utilizar a plataforma para spam ilícito, assédio, comunicações fraudulentas ou divulgação não autorizada de informações pessoais e clínicas.",
       "Fornecedores de comunicação podem estabelecer limites técnicos, políticas e condições próprias.",
-      "O uso de campanhas exige atenção às regras de envio, identificação do remetente e descadastramento. O fornecimento da ferramenta não autoriza reutilização indiscriminada de informações clínicas ou de tutores para publicidade sem fundamento jurídico, necessidade demonstrável e salvaguardas apropriadas."
+      "O uso de campanhas exige atenção às regras de envio, identificação do remetente e descadastramento. O fornecimento da ferramenta não autoriza reutilização indiscriminada de informações clínicas ou de responsáveis pelos animais para publicidade sem fundamento jurídico, necessidade demonstrável e salvaguardas apropriadas."
     ]
   },
   {
@@ -274,7 +274,7 @@ const SECOES = [
   "title": "23. Abrangência dos módulos e configurações",
   "intro": "O ORICSE disponibiliza um catálogo modular, sem garantia de que todos os recursos estejam incluídos em todos os planos ou ativados em todos os estabelecimentos.",
   "items": [
-    "Conforme contratação e configuração, os módulos podem abranger recepção, consultório, internação, exames, vacinas, documentos, prescrições, agenda, Portal do Tutor, hospitalidade pet, banho e tosa, vendas, orçamentos, estoque, caixa, gestão de equipes, ponto, CRM, sites de clínicas, OricStudio, OricsePay e outros recursos divulgados na oferta.",
+    "Conforme contratação e configuração, os módulos podem abranger recepção, consultório, internação, exames, vacinas, documentos, prescrições, agenda, Portal do Responsável pelo Animal, hospitalidade pet, banho e tosa, vendas, orçamentos, estoque, caixa, gestão de equipes, ponto, CRM, sites de clínicas, OricStudio, OricsePay e outros recursos divulgados na oferta.",
     "Os módulos, limites de usuários, cargos, integrações, funcionalidades experimentais e serviços adicionais dependerão do plano, da oferta vinculante, das autorizações e da situação da contratação.",
     "Funcionalidades em demonstração e informações fictícias devem estar segregadas dos ambientes produtivos. A demonstração não representa compromisso de disponibilidade, precisão ou identidade com cada plano comercial.",
     "A contratação de um módulo não dispensa análise de limitações, especialmente em funções beta ou dependentes de dispositivos externos. Modificações substanciais de escopo devem respeitar as condições comerciais aceitas e assegurar comunicação adequada ao contratante."
@@ -311,7 +311,7 @@ const SECOES = [
   "title": "26. Venda Expressa, orçamentos, estoque, caixa e fiscalidade",
   "intro": "As funcionalidades comerciais oferecem apoio ao registro e ao controle operacional do estabelecimento.",
   "items": [
-    "Vendas expressas podem ocorrer sem cadastro de tutor quando permitido pela legislação e pelo fluxo contratado; o estabelecimento permanece responsável pelos registros obrigatórios, fornecimento de informações e comprovação da transação.",
+    "Vendas expressas podem ocorrer sem cadastro de responsável pelo animal quando permitido pela legislação e pelo fluxo contratado; o estabelecimento permanece responsável pelos registros obrigatórios, fornecimento de informações e comprovação da transação.",
     "Orçamentos são documentos comerciais sujeitos à conferência de itens, validade, quantidades, preços, tributos, condições e aceite pelo estabelecimento e pelo cliente. A geração de PDF ou imagem não substitui documento fiscal exigido em lei.",
     "Estoque, movimentações, entradas, saídas, validade de produtos, inventários, favoritos e históricos dependem de alimentação e conferência pelos usuários autorizados; divergências devem ser registradas e investigadas.",
     "Recebimentos, fechamentos de caixa, ajustes, cancelamentos, estornos e devoluções devem manter trilhas adequadas de autorização e justificativa conforme a funcionalidade disponibilizada. O contratante responde pela gestão fiscal e contábil de seu negócio, sem excluir responsabilidade da ORICSE por erros próprios do software.",
@@ -334,15 +334,15 @@ const SECOES = [
 },
   {
   "id": "portal",
-  "title": "28. Portal do Tutor, agendamentos e serviços aos animais",
-  "intro": "O estabelecimento é responsável pelo atendimento e pela legitimidade do vínculo entre tutor, animal e documentos acessados.",
+  "title": "28. Portal do Responsável pelo Animal, agendamentos e serviços aos animais",
+  "intro": "O estabelecimento é responsável pelo atendimento e pela legitimidade do vínculo entre responsável pelo animal, animal e documentos acessados.",
   "items": [
     "Os recursos de agendamento, cobrança antecipada e reserva de horários obedecem às condições visíveis no momento da solicitação e às regras do prestador de pagamento; disponibilidade apresentada não garante confirmação definitiva antes dos controles aplicáveis.",
     "É responsabilidade do estabelecimento conferir a identidade e os poderes do solicitante antes de liberar prontuários, prescrições, exames, documentos e demais informações do animal, respeitados os direitos de titulares e de terceiros.",
-    "Quando um tutor possui vínculos com mais de um estabelecimento, os dados de cada clínica deverão ser segregados conforme autorização e finalidade; o vínculo a uma clínica não autoriza, por si só, acesso a acervos de outras.",
+    "Quando um responsável pelo animal possui vínculos com mais de um estabelecimento, os dados de cada clínica deverão ser segregados conforme autorização e finalidade; o vínculo a uma clínica não autoriza, por si só, acesso a acervos de outras.",
     "Serviços de hotelzinho, creche, hospedagem, alimentação, medicações de rotina, banho e tosa podem exigir condições particulares, restrições de saúde e consentimentos específicos definidos entre estabelecimento e cliente.",
     "Confirmações, atrasos, faltas, cancelamentos e devoluções de serviços prestados pelo estabelecimento são regidos pelas condições específicas e pela legislação aplicável; a ORICSE responde apenas por suas obrigações próprias como fornecedora da plataforma.",
-    "O agendamento online pode depender de agenda disponível, profissional, confirmação de pagamento e regras de prazo informadas ao tutor. Cancelamentos e alterações devem ser comunicados conforme a operação, sem ocultar valores, condições ou direitos de restituição aplicáveis."
+    "O agendamento online pode depender de agenda disponível, profissional, confirmação de pagamento e regras de prazo informadas ao responsável pelo animal. Cancelamentos e alterações devem ser comunicados conforme a operação, sem ocultar valores, condições ou direitos de restituição aplicáveis."
   ]
 },
   {

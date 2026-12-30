@@ -40,7 +40,7 @@ function AvaliacaoAtendimento() {
         <p className="mt-3 text-sm text-muted-foreground">Sua opinião ajuda a equipe veterinária a melhorar o atendimento.</p>
       </div>:<>
         <h1 className="mt-7 text-2xl font-black">Como foi sua experiência?</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Sua avaliação é importante para aprimorarmos o cuidado com os animais e seus tutores.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Sua avaliação é importante para aprimorarmos o cuidado com os animais e seus responsáveis pelos animais.</p>
         {!codigo?<div role="alert" className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           Este link de avaliação está incompleto. Solicite um novo à clínica.
         </div>:<>

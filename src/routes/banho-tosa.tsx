@@ -23,7 +23,7 @@ type Atendimento = {id:string;clinica_id:string;animal_id:string;tutor_id:string
 type Pagamento = {id:string;agendamento_banho_tosa_id:string;valor_centavos:number;forma_pagamento:string;registrado_em:string};
 type Extra = {id:string;agendamento_id:string;descricao:string;quantidade:number;valor_unitario_centavos:number};
 const etapas = ["agendado","recebido","em_execucao","pronto","entregue"];
-const verificacoes = ["Conferência da pele e pelagem","Conferência de olhos e ouvidos","Banho realizado","Secagem concluída","Escovação final","Perfume/acessórios autorizados","Tutor avisado","Conferência antes da entrega"];
+const verificacoes = ["Conferência da pele e pelagem","Conferência de olhos e ouvidos","Banho realizado","Secagem concluída","Escovação final","Perfume/acessórios autorizados","Responsável pelo animal avisado","Conferência antes da entrega"];
 const abas = [{id:"painel",nome:"Painel"},{id:"agenda",nome:"Agenda"},{id:"fila",nome:"Fila de serviços"},{id:"historico",nome:"Histórico"},{id:"pacotes",nome:"Pacotes"}] as const;
 type Aba = typeof abas[number]["id"];
 const dinheiro=(c:number)=> (c/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
@@ -250,7 +250,7 @@ function BanhoTosa(){
    return {
      titulo:"Ficha de serviço · Banho e Tosa",
      campos:[["Serviço",a.servico_nome],["Animal",nomesAnimais.get(a.animal_id)?.nome],
-       ["Tutor",nomesTutores.get(a.tutor_id)],["Início (Brasília)",dataLocal(a.inicio)],
+       ["Responsável pelo animal",nomesTutores.get(a.tutor_id)],["Início (Brasília)",dataLocal(a.inicio)],
        ["Fim previsto (Brasília)",dataLocal(a.fim)],["Profissional",a.profissional],
        ["Status",a.status.replaceAll("_"," ")],["Pacote",a.pacote_id?"Serviço coberto por pacote":undefined]],
      colunas:["Extra","Quantidade","Subtotal"],
@@ -264,7 +264,7 @@ function BanhoTosa(){
   const pet=nomesAnimais.get(a.animal_id);
   const totalExtras=extras.filter(x=>x.agendamento_id===a.id).reduce((t,x)=>t+Math.round(x.quantidade*x.valor_unitario_centavos),0);
   return <article key={a.id} className={card}>
-   <div className="flex flex-wrap justify-between gap-2"><div><h3 className="font-semibold">{pet?.nome||"Animal"} · {a.servico_nome}</h3><p className="text-sm text-muted-foreground">{nomesTutores.get(a.tutor_id)||"Tutor"} · {dataLocal(a.inicio)} · {a.profissional||"Sem profissional definido"}</p></div><div className="text-right"><strong>{dinheiro(a.valor_centavos+totalExtras)}</strong><p className="text-sm">{a.status.replaceAll("_"," ")}</p></div></div>
+   <div className="flex flex-wrap justify-between gap-2"><div><h3 className="font-semibold">{pet?.nome||"Animal"} · {a.servico_nome}</h3><p className="text-sm text-muted-foreground">{nomesTutores.get(a.tutor_id)||"Responsável pelo animal"} · {dataLocal(a.inicio)} · {a.profissional||"Sem profissional definido"}</p></div><div className="text-right"><strong>{dinheiro(a.valor_centavos+totalExtras)}</strong><p className="text-sm">{a.status.replaceAll("_"," ")}</p></div></div>
    {a.observacoes&&<p className="mt-2 text-sm">{a.observacoes}</p>}
    {a.serie_id&&<p className="mt-1 text-xs font-semibold text-primary">{a.serie_excecao?"Exceção da série":"Série de horários"}</p>}
    {podeEditarHorarioBanho(a)&&<button type="button" className="mr-2 mt-2 rounded-lg border px-3 py-2 text-sm font-semibold" onClick={e=>{retornoFocoEdicao.current=e.currentTarget;abrirEdicaoBanho(a);}}>Editar horário</button>}
@@ -336,7 +336,7 @@ function BanhoTosa(){
         <button disabled={demoAlvorada||salvando||!pode("caixa.comandas")&&!pode("caixa.financeiro.gerenciar")&&!adminGlobal} className="rounded-xl bg-primary px-4 py-3 text-primary-foreground disabled:opacity-50">Registrar recebimento</button>
       </form>
     </div>
-    <label className="block text-sm font-semibold">Observações da entrega<textarea className={campo} value={saida} onChange={e=>setSaida(e.target.value)} placeholder="Orientações ao tutor e observações finais…"/></label>
+    <label className="block text-sm font-semibold">Observações da entrega<textarea className={campo} value={saida} onChange={e=>setSaida(e.target.value)} placeholder="Orientações ao responsável pelo animal e observações finais…"/></label>
     <button type="button" disabled={!podeOperar} onClick={()=>void salvarFicha(detalhe,{observacoes_saida:saida})} className="rounded-xl border px-4 py-2">Salvar observações de saída</button>
   </section>}
   {erro&&<div role="alert" className="rounded-xl border border-destructive p-4 text-destructive">{erro}</div>}
@@ -348,10 +348,10 @@ function BanhoTosa(){
    {aba==="painel"&&<section className="space-y-4"><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{[["Agendados hoje",doDia.length],["Em atendimento",ativos.filter(x=>x.status==="em_execucao").length],["Prontos",ativos.filter(x=>x.status==="pronto").length],["Serviços cadastrados",servicos.filter(x=>x.ativo).length]].map(([nome,valor])=><div key={String(nome)} className={card}><p className="text-sm text-muted-foreground">{nome}</p><p className="text-3xl font-bold">{valor}</p></div>)}</div><h2 className="font-bold text-xl">Próximos serviços</h2>{ativos.slice(0,10).map(registro)}</section>}
    {aba==="agenda" && mostrarNovoAgendamento &&<form onSubmit={agendar} className={card+" grid gap-4 sm:grid-cols-2"}>
     {veioDoAnimal?<div className="sm:col-span-2">
-      {animalDoAgendamento?<p className="text-sm">Animal: <strong>{animalFicha?.nome}</strong> · Tutor: <strong>{nomesTutores.get(idTutorFicha)||"Tutor vinculado"}</strong></p>
-      :<p role="alert" className="text-sm text-destructive">O animal e o tutor da ficha não foram encontrados nesta clínica. Volte à ficha e confirme a clínica ativa.</p>}
+      {animalDoAgendamento?<p className="text-sm">Animal: <strong>{animalFicha?.nome}</strong> · Responsável pelo animal: <strong>{nomesTutores.get(idTutorFicha)||"Responsável pelo animal vinculado"}</strong></p>
+      :<p role="alert" className="text-sm text-destructive">O animal e o responsável pelo animal da ficha não foram encontrados nesta clínica. Volte à ficha e confirme a clínica ativa.</p>}
       {voltaAoAnimal&&animalDoAgendamento&&<a href={`/animal?animalId=${encodeURIComponent(idAnimalFicha)}`} className="text-sm font-semibold text-primary underline">Voltar à ficha do animal</a>}
-    </div>:<label>Animal<select required className={campo} value={animalId} onChange={e=>{setAnimalId(e.target.value);setPacoteId("");}}><option value="">Selecione</option>{animais.map(a=><option key={a.id} value={a.id}>{a.nome} — {nomesTutores.get(a.tutor_id)||"Tutor"}</option>)}</select></label>}
+    </div>:<label>Animal<select required className={campo} value={animalId} onChange={e=>{setAnimalId(e.target.value);setPacoteId("");}}><option value="">Selecione</option>{animais.map(a=><option key={a.id} value={a.id}>{a.nome} — {nomesTutores.get(a.tutor_id)||"Responsável pelo animal"}</option>)}</select></label>}
     <label>Serviço<select required disabled={!servicosAtivos.length&&!opcoesClinicas.length} className={campo} value={selecionandoClinico?servicoId:selecionado?.id??""} onChange={e=>{setServicoId(e.target.value);setPacoteId("");}}><option value="">{servicosAtivos.length||opcoesClinicas.length?"Selecione":podeAgendarClinico&&!catalogoAtual?"Carregando serviços…":"Nenhum serviço disponível"}</option>
       {servicosAtivos.length>0&&<optgroup label="Banho e Tosa">{servicosAtivos.map(x=><option key={x.id} value={x.id}>{x.nome} · {dinheiro(x.preco_centavos)}</option>)}</optgroup>}
       {opcoesClinicas.length>0&&<optgroup label="Serviços clínicos">{opcoesClinicas.map(x=><option key={x.id} value={`clinico:${x.id}`}>{x.nome}</option>)}</optgroup>}

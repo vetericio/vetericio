@@ -87,9 +87,9 @@ export function PedirNicoPesquisa({sessao,onRascunho,onFechar,estilos}:Props){
       <button type="button" className={estilos.botao} onClick={()=>{setAtiva(null);setRevisao(x=>x+1);}}>Conferir conexão</button></div>:null}
     {ativa&&<><label className="block space-y-1 text-sm font-semibold">O que você quer pesquisar?
       <textarea className={estilos.campo} rows={3} value={texto} maxLength={LIMITE_PEDIDO_NICO} disabled={ocupado}
-        onChange={e=>setTexto(e.target.value)} placeholder="Ex.: Quero entender o que os assinantes acham do Portal do Tutor."/>
+        onChange={e=>setTexto(e.target.value)} placeholder="Ex.: Quero entender o que os assinantes acham do Portal do Responsável pelo Animal."/>
     </label>
-    <p className="text-xs text-muted-foreground">Não inclua dados de pacientes, tutores ou senhas.</p>
+    <p className="text-xs text-muted-foreground">Não inclua dados de pacientes, responsáveis pelos animais ou senhas.</p>
     <button type="button" className={estilos.principal} disabled={ocupado||texto.trim().length<10} onClick={()=>void enviar()}>Enviar ao Nico</button></>}
     {erro&&<p className={estilos.aviso} role="alert">{erro}</p>}
     {pedido?.estado==="aguardando"&&<div className="space-y-2" role="status">

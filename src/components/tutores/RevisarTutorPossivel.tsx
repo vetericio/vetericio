@@ -84,7 +84,7 @@ export function RevisarTutorPossivel({
           onClick={continuar}
           className="min-h-10 rounded-lg border border-amber-800 bg-white px-3 text-xs font-semibold"
         >
-          {antesDoFormulario ? "Continuar para novo cadastro" : "Cadastrar outro tutor mesmo assim"}
+          {antesDoFormulario ? "Continuar para novo cadastro" : "Cadastrar outro responsável pelo animal mesmo assim"}
         </button>
       </div>
     </section>
