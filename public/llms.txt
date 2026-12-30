@@ -1,10 +1,10 @@
 # ORICSE
 
-> O ORICSE é um sistema de gestão em nuvem (SaaS) para clínicas veterinárias, hospitais veterinários, pet shops, casas de ração e outros negócios do mercado pet no Brasil. Integra agenda, prontuário, internação, financeiro, estoque, banho e tosa, hotelzinho, relacionamento com tutores e Portal do Tutor personalizado.
+> O ORICSE é um sistema de gestão em nuvem (SaaS) para clínicas veterinárias, hospitais veterinários, pet shops, casas de ração e outros negócios do mercado pet no Brasil. Integra agenda, prontuário, internação, financeiro, estoque, banho e tosa, hotelzinho, relacionamento com responsáveis pelos animais e Portal do Tutor personalizado.
 
 O ORICSE é desenvolvido por Veterício Serviços Veterinários LTDA (CNPJ 67.099.538/0001-76). O site e o sistema estão em português do Brasil (pt-BR). Atende veterinários autônomos, profissionais que atendem em domicílio, consultórios, clínicas e hospitais de diferentes portes, pet shops, casas de ração, hotelzinhos, creches, banho e tosa, ONGs, protetores, laboratórios e serviços de diagnóstico. Permite cadastrar animais de diferentes espécies.
 
-Os módulos e limites disponíveis dependem do plano contratado, das configurações, das permissões dos usuários e da disponibilidade dos recursos. Para preços, condições comerciais e promoções vigentes, consulte a página oficial de planos. Para informações sobre o tratamento de dados pessoais, consulte a política de privacidade. Este arquivo contém apenas informações institucionais públicas, não dados de clínicas, tutores ou pacientes.
+Os módulos e limites disponíveis dependem do plano contratado, das configurações, das permissões dos usuários e da disponibilidade dos recursos. Para preços, condições comerciais e promoções vigentes, consulte a página oficial de planos. Para informações sobre o tratamento de dados pessoais, consulte a política de privacidade. Este arquivo contém apenas informações institucionais públicas, não dados de clínicas, responsáveis pelos animais ou pacientes.
 
 ## Páginas principais
 
@@ -18,7 +18,7 @@ Os módulos e limites disponíveis dependem do plano contratado, das configuraç
 
 ## Soluções e módulos
 
-- [Recepção](https://oricse.com.br/solucoes#recepcao): agenda diária, semanal e mensal, atendimentos, retornos, fila de espera e cadastro de tutores e animais.
+- [Recepção](https://oricse.com.br/solucoes#recepcao): agenda diária, semanal e mensal, atendimentos, retornos, fila de espera e cadastro de animais e responsáveis pelos animais.
 - [Clínica veterinária](https://oricse.com.br/solucoes#clinica-veterinaria): prontuários, receitas, vacinas, vermífugos, exames, laudos, documentos, consultório, evolução e internação com parâmetros e medicações.
 - [Banho e tosa](https://oricse.com.br/solucoes#banho-e-tosa): serviços, pacotes, profissionais, agenda, histórico e observações por animal.
 - [Hotelzinho](https://oricse.com.br/solucoes#hotelzinho): reservas, ocupação, check-in, check-out, estadias e rotinas de cuidados.

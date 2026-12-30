@@ -83,7 +83,7 @@ function OrcamentoVendaExpressa() {
     if (demoAlvorada) return void toast.info(AVISO_DEMO_DOCUMENTOS);
     if (!podeCompartilharPortal || !clinicaId || !tutorId || !animalId || !orcamentoCompleto ||
         emCursoPortal.current || compartilhadoPortal === chavePortal) return;
-    if (!window.confirm("Compartilhar este orçamento com o tutor vinculado ao animal? Não será enviada mensagem nem feita cobrança.")) return;
+    if (!window.confirm("Compartilhar este orçamento com o responsável pelo animal vinculado ao animal? Não será enviada mensagem nem feita cobrança.")) return;
     emCursoPortal.current = true; setCompartilhandoPortal(true);
     try {
       if (tentativaPortal.current?.chave !== chavePortal) tentativaPortal.current = { chave: chavePortal, id: crypto.randomUUID() };
@@ -285,7 +285,7 @@ function OrcamentoVendaExpressa() {
     ctx.font = "21px Arial"; ctx.fillStyle = "#374151";
     ctx.fillText("Emissão: " + new Date().toLocaleDateString("pt-BR"), 74, 372);
     ctx.fillText("Validade: " + Math.max(1, Math.min(365, Math.floor(Number(validade)||7))) + " dia(s)", 430, 372);
-    ctx.fillText("TUTOR", 74, 425);
+    ctx.fillText("RESPONSÁVEL PELO ANIMAL", 74, 425);
     ctx.font = "bold 22px Arial"; ctx.fillStyle = "#182239";
     ctx.fillText(nomeTutor.trim() || "Não informado", 74, 456);
     if (contatoTutor.trim()) { ctx.font = "20px Arial"; ctx.fillStyle = "#4b5563"; ctx.fillText(contatoTutor.trim().slice(0, 70), 74, 484); }
@@ -351,7 +351,7 @@ function OrcamentoVendaExpressa() {
     if (navigator.share && navigator.canShare?.({ files: [arquivo] })) {
       try { await navigator.share({ title: "Orçamento ORICSE", files: [arquivo] }); }
       catch (e) { if ((e as Error).name !== "AbortError") toast.error("Não foi possível compartilhar."); }
-    } else { exportar("jpeg"); toast.info("Imagem salva. Anexe-a ao WhatsApp ou e-mail do tutor."); }
+    } else { exportar("jpeg"); toast.info("Imagem salva. Anexe-a ao WhatsApp ou e-mail do responsável pelo animal."); }
   }
   if (verificando) return <main className="p-8">Verificando acesso…</main>;
   if (!autorizado) return <main className="p-8" role="alert">Sem permissão para acessar a Venda Expressa.</main>;
@@ -359,15 +359,15 @@ function OrcamentoVendaExpressa() {
     <Link to="/venda-expressa" className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft size={18}/> Venda Expressa</Link>
     <header><h1 className="text-3xl font-bold">Orçamento</h1><p className="text-muted-foreground">Crie uma proposta profissional sem registrar venda nem alterar o estoque.</p></header>
     <section className="grid gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-2">
-      {tutores.length > 0 && <label className="text-sm font-semibold sm:col-span-2">Selecionar tutor cadastrado (opcional)
-        <select aria-label="Selecionar tutor cadastrado" className="mt-2 w-full rounded-xl border bg-background p-3" value={tutorId} onChange={e => {
+      {tutores.length > 0 && <label className="text-sm font-semibold sm:col-span-2">Selecionar responsável pelo animal cadastrado (opcional)
+        <select aria-label="Selecionar responsável pelo animal cadastrado" className="mt-2 w-full rounded-xl border bg-background p-3" value={tutorId} onChange={e => {
           const tutor = tutores.find(t => t.id === e.target.value);
           setTutorId(tutor?.id ?? "");
           setAnimalId("");
           if (tutor) { setNomeTutor(tutor.nome); setContatoTutor(tutor.telefone || tutor.email || ""); }
         }}><option value="">Sem seleção — orçamento avulso</option>{tutores.map(t => <option key={t.id} value={t.id}>{t.nome}</option>)}</select>
       </label>}
-      <label className="text-sm font-semibold">Tutor/cliente (opcional)<input className="mt-2 w-full rounded-xl border bg-background p-3" value={nomeTutor} onChange={e=>setNomeTutor(e.target.value)} placeholder="Nome do tutor ou cliente"/></label>
+      <label className="text-sm font-semibold">Responsável pelo animal/cliente (opcional)<input className="mt-2 w-full rounded-xl border bg-background p-3" value={nomeTutor} onChange={e=>setNomeTutor(e.target.value)} placeholder="Nome do responsável pelo animal ou cliente"/></label>
       <label className="text-sm font-semibold">Contato (opcional)<input className="mt-2 w-full rounded-xl border bg-background p-3" value={contatoTutor} onChange={e=>setContatoTutor(e.target.value)} placeholder="WhatsApp ou e-mail"/></label>
       {animais.length > 0 && <label className="text-sm font-semibold sm:col-span-2">Animal (opcional)
         <select aria-label="Selecionar animal" className="mt-2 w-full rounded-xl border bg-background p-3" value={animalId}
@@ -415,8 +415,8 @@ function OrcamentoVendaExpressa() {
       <button type="button" onClick={()=>exportar("pdf")} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground"><FileDown size={18}/> PDF</button>
       <button type="button" onClick={()=>exportar("jpeg")} className="inline-flex items-center gap-2 rounded-xl border px-4 py-3 font-semibold"><ImageDown size={18}/> JPEG</button>
       <button type="button" onClick={()=>{const canvas=gerarCanvas();if(canvas){const win=window.open("","_blank");if(!win){toast.error("Permita pop-ups para imprimir.");return;}const imagem=win.document.createElement("img");imagem.alt="Orçamento";imagem.style.width="100%";imagem.onload=()=>{win.focus();win.print();};win.document.body.style.margin="0";win.document.body.appendChild(imagem);imagem.src=canvas.toDataURL("image/jpeg",.94);}}} className="inline-flex items-center gap-2 rounded-xl border px-4 py-3 font-semibold"><Printer size={18}/> Imprimir</button>
-      <button type="button" onClick={()=>void compartilhar()} className="inline-flex items-center gap-2 rounded-xl border px-4 py-3 font-semibold"><Send size={18}/> Enviar ao tutor</button>
+      <button type="button" onClick={()=>void compartilhar()} className="inline-flex items-center gap-2 rounded-xl border px-4 py-3 font-semibold"><Send size={18}/> Enviar ao responsável pelo animal</button>
     </div>
-    {podeCompartilharPortal && !demoAlvorada && (!tutorId || !animalId) && <p className="text-sm text-muted-foreground">Para compartilhar no Portal, selecione o animal e seu tutor cadastrado.</p>}
+    {podeCompartilharPortal && !demoAlvorada && (!tutorId || !animalId) && <p className="text-sm text-muted-foreground">Para compartilhar no Portal, selecione o animal e seu responsável pelo animal cadastrado.</p>}
   </main>;
 }

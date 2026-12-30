@@ -35,13 +35,13 @@ const TITULOS: Record<Servico, { nome: string; descricao: string; vazio: string 
   },
   ausentes: {
     nome: "Clientes ausentes",
-    descricao: "Localize tutores sem atendimento concluído, respeitando preferências de contato e agendamentos futuros.",
-    vazio: "Nenhum tutor elegível para reativação neste intervalo.",
+    descricao: "Localize responsáveis pelos animais sem atendimento concluído, respeitando preferências de contato e agendamentos futuros.",
+    vazio: "Nenhum responsável pelo animal elegível para reativação neste intervalo.",
   },
   satisfacao: {
     nome: "Pesquisa de satisfação",
-    descricao: "Prepare uma pesquisa curta para atendimentos concluídos. O tutor responde de 1 a 5 estrelas por um link individual.",
-    vazio: "Nenhuma consulta recente elegível para sugestão. Você pode escolher qualquer tutor cadastrado na área acima.",
+    descricao: "Prepare uma pesquisa curta para atendimentos concluídos. O responsável pelo animal responde de 1 a 5 estrelas por um link individual.",
+    vazio: "Nenhuma consulta recente elegível para sugestão. Você pode escolher qualquer responsável pelo animal cadastrado na área acima.",
   },
 };
 
@@ -189,24 +189,24 @@ export function CrmJornadaPanel({ clinicaId, tipo, podeOperar }: {
     </div>
 
     {tipo==="satisfacao" && <div className="rounded-3xl border bg-card p-5">
-      <h3 className="text-lg font-black">Enviar pesquisa para qualquer tutor</h3>
+      <h3 className="text-lg font-black">Enviar pesquisa para qualquer responsável pelo animal</h3>
       <p className="mt-2 text-sm text-muted-foreground">
-        Escolha um tutor cadastrado, mesmo sem consulta recente. A pesquisa será preparada,
+        Escolha um responsável pelo animal cadastrado, mesmo sem consulta recente. A pesquisa será preparada,
         e você poderá editar a mensagem antes de abrir o WhatsApp.
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <label className="block text-sm font-semibold">
-          Buscar tutor ou animal
+          Buscar animal ou responsável pelo animal
           <input type="search" value={buscaTutor} onChange={e=>setBuscaTutor(e.target.value)}
-            placeholder="Digite o nome do tutor ou do pet"
+            placeholder="Digite o nome do responsável pelo animal ou do pet"
             className="mt-2 min-h-11 w-full rounded-xl border bg-background px-3 text-sm font-normal"/>
         </label>
         <label className="block text-sm font-semibold">
-          Selecionar tutor
+          Selecionar responsável pelo animal
           <select value={filtrados.some(d=>d.tutorId===tutorSelecionado)?tutorSelecionado:""}
             onChange={e=>{setTutorSelecionado(e.target.value);setAnimalSelecionado("");}}
             className="mt-2 min-h-11 w-full rounded-xl border bg-background px-3 text-sm font-normal">
-            <option value="">Escolha um tutor...</option>
+            <option value="">Escolha um responsável pelo animal...</option>
             {filtrados.slice(0,150).map(d=><option key={d.tutorId} value={d.tutorId}>
               {d.tutorNome}{d.disponivel?"":" (contato indisponível)"}
             </option>)}
@@ -214,7 +214,7 @@ export function CrmJornadaPanel({ clinicaId, tipo, podeOperar }: {
         </label>
       </div>
       {!carregando && destinatarios.length===0 && !erro&&
-        <p className="mt-3 text-sm text-muted-foreground">Nenhum tutor cadastrado nesta clínica.</p>}
+        <p className="mt-3 text-sm text-muted-foreground">Nenhum responsável pelo animal cadastrado nesta clínica.</p>}
       {escolhido && <div className="mt-4 flex flex-wrap items-end gap-3">
         <label className="min-w-[220px] flex-1 text-sm font-semibold">
           Animal (opcional)
@@ -227,14 +227,14 @@ export function CrmJornadaPanel({ clinicaId, tipo, podeOperar }: {
         <button type="button" disabled={!podeOperar||!escolhido.disponivel||!!processando||carregando}
           onClick={()=>void preparar(escolhido.tutorId,true)}
           className="min-h-11 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50">
-          {processando===escolhido.tutorId?"Preparando...":"Preparar pesquisa para este tutor"}
+          {processando===escolhido.tutorId?"Preparando...":"Preparar pesquisa para este responsável pelo animal"}
         </button>
       </div>}
       {escolhido && !escolhido.disponivel &&
         <p role="status" className="mt-3 text-sm text-amber-700">
-          {escolhido.motivo} Atualize o cadastro do tutor antes de tentar enviar.
+          {escolhido.motivo} Atualize o cadastro do responsável pelo animal antes de tentar enviar.
         </p>}
-      <p className="mt-3 text-xs text-muted-foreground">O ORICSE não envia automaticamente. É necessário respeitar a autorização atual do tutor.</p>
+      <p className="mt-3 text-xs text-muted-foreground">O ORICSE não envia automaticamente. É necessário respeitar a autorização atual do responsável pelo animal.</p>
     </div>}
     {erro&&<div role="alert" className="rounded-xl border border-amber-400/50 bg-amber-50 p-4 text-sm text-amber-950">{erro}</div>}
     {carregando?<div role="status" className="rounded-2xl border bg-card p-7 text-sm text-muted-foreground">Carregando {config.nome.toLowerCase()}...</div>:<>
@@ -245,7 +245,7 @@ export function CrmJornadaPanel({ clinicaId, tipo, podeOperar }: {
           :<div className="grid gap-3 md:grid-cols-2">
             {(tipo==="pos-cirurgico"?fontes:candidatos).map(c=><article key={c.id} className="rounded-2xl border bg-card p-4">
               <p className="text-lg font-bold">{c.animalNome}</p>
-              <p className="mt-1 text-sm text-muted-foreground">Tutor: {c.tutorNome}</p>
+              <p className="mt-1 text-sm text-muted-foreground">Responsável pelo animal: {c.tutorNome}</p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {tipo==="pos-cirurgico"
                   ?"Cirurgia: "+dataBr((c as Fonte).dataProcedimento)+" · Alta: "+((c as Fonte).dataAlta?dataBr((c as Fonte).dataAlta!):"não registrada")
@@ -270,7 +270,7 @@ export function CrmJornadaPanel({ clinicaId, tipo, podeOperar }: {
             {destacarResposta(e)!==null&&<p className="mt-3 rounded-xl border bg-muted/40 p-3 text-sm font-semibold">
               Avaliação recebida: {"★".repeat(destacarResposta(e)!)}{"☆".repeat(5-destacarResposta(e)!)}
               {Boolean(e.metadados?.pesquisa_comentario)&&<span className="mt-1 block font-normal">Comentário: {String(e.metadados?.pesquisa_comentario)}</span>}
-              {destacarResposta(e)!<=2&&<span className="mt-1 block text-amber-700">Atenção: conversar com o tutor sobre a experiência.</span>}
+              {destacarResposta(e)!<=2&&<span className="mt-1 block text-amber-700">Atenção: conversar com o responsável pelo animal sobre a experiência.</span>}
             </p>}
             {e.canal==="whatsapp"&&e.status==="enviado"&&<HistoricoWhatsAppManual clinicaId={clinicaId} eventoId={e.id} fonte="banco" podeRegistrar={podeOperar}/>}
             {podeOperar&&e.status==="pendente"&&<div className="mt-4 flex flex-wrap gap-2">
@@ -297,8 +297,8 @@ export function CrmJornadaPanel({ clinicaId, tipo, podeOperar }: {
         </div>
         <p className="mt-2 text-sm text-muted-foreground">Edite livremente. O ORICSE não envia mensagens automaticamente.</p>
         <textarea value={editor.texto} maxLength={3000} rows={8} onChange={e=>setEditor(a=>a?{...a,texto:e.target.value}:a)}
-          className="mt-3 w-full rounded-xl border bg-background p-3 text-sm leading-relaxed" aria-label="Mensagem para o tutor"/>
-        {editor.verificando&&<p role="status" className="mt-2 text-xs">Conferindo a autorização de WhatsApp do tutor...</p>}
+          className="mt-3 w-full rounded-xl border bg-background p-3 text-sm leading-relaxed" aria-label="Mensagem para o responsável pelo animal"/>
+        {editor.verificando&&<p role="status" className="mt-2 text-xs">Conferindo a autorização de WhatsApp do responsável pelo animal...</p>}
         {editor.erro&&<p role="alert" className="mt-2 text-xs text-amber-700">{editor.erro}</p>}
         <div className="mt-4 flex flex-wrap justify-end gap-2">
           <button type="button" onClick={()=>{

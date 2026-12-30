@@ -192,23 +192,23 @@ export function relatorioCadastros(
 
   return {
     indicadores: [
-      { rotulo: "Novos tutores", valor: [...dias.values()].reduce((s, v) => s + v[0], 0) },
+      { rotulo: "Novos responsáveis pelos animais", valor: [...dias.values()].reduce((s, v) => s + v[0], 0) },
       { rotulo: "Novos pacientes", valor: [...dias.values()].reduce((s, v) => s + v[1], 0) },
-      { rotulo: "Tutores recorrentes", valor: recorrentes(frequenciaTutor) },
+      { rotulo: "Responsáveis pelos animais recorrentes", valor: recorrentes(frequenciaTutor) },
       {
-        rotulo: "Tutores sem atendimento na agenda há 180 dias",
+        rotulo: "Responsáveis pelos animais sem atendimento na agenda há 180 dias",
         valor: inativos(tutores, ativos180),
       },
     ],
     notas: [
       "Recorrência significa dois ou mais agendamentos finalizados e vinculados no período, pela data marcada. Consultas avulsas sem vínculo com a agenda não entram.",
-      `Inatividade significa cadastro anterior aos 180 dias encerrados em ${dataBR(referencia)}, sem agenda finalizada nesse intervalo. Não presume ausência de atendimentos fora dessa fonte nem é uma lista para contatar tutores.`,
+      `Inatividade significa cadastro anterior aos 180 dias encerrados em ${dataBR(referencia)}, sem agenda finalizada nesse intervalo. Não presume ausência de atendimentos fora dessa fonte nem é uma lista para contatar responsáveis pelos animais.`,
       "Totais e espécies consideram cadastros existentes até o fechamento, sem reconstruir registros já excluídos.",
     ],
     tabelas: [
       {
         titulo: "Novos cadastros por dia",
-        colunas: ["Data", "Tutores", "Pacientes"],
+        colunas: ["Data", "Responsáveis pelos animais", "Pacientes"],
         linhas: [...dias.entries()]
           .sort(([a], [b]) => a.localeCompare(b))
           .map(([d, v]) => [dataBR(d), ...v]),
@@ -224,7 +224,7 @@ export function relatorioCadastros(
         ],
         linhas: [
           [
-            "Tutores",
+            "Responsáveis pelos animais",
             tutores.length,
             frequenciaTutor.size,
             recorrentes(frequenciaTutor),
@@ -283,7 +283,7 @@ export function relatorioPortal(
     ],
     notas: [
       "Agendamentos consideram a data marcada, a origem Portal do Tutor e o estado atual. Não representam necessariamente comparecimento.",
-      "A cobertura compara contas habilitadas (com usuário de autenticação vinculado) ao total de tutores atuais; reservas de nome de usuário sem ativação não contam.",
+      "A cobertura compara contas habilitadas (com usuário de autenticação vinculado) ao total de responsáveis pelos animais atuais; reservas de nome de usuário sem ativação não contam.",
       "Só o acesso mais recente é armazenado. A métrica não mede sessões, visitas anteriores sobrescritas ou novos acessos ao longo do tempo. Não há avaliações registradas no Portal para este relatório.",
     ],
     tabelas: [

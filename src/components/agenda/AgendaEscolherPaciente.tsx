@@ -139,9 +139,9 @@ export function AgendaEscolherPaciente({
     else aoNovoTutor();
   }
   return (
-    <section className="mt-4 rounded-xl border bg-secondary/20 p-3" aria-label="Tutor e paciente">
+    <section className="mt-4 rounded-xl border bg-secondary/20 p-3" aria-label="Responsável pelo animal e paciente">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-bold">Tutor e paciente</p>
+        <p className="text-sm font-bold">Responsável pelo animal e paciente</p>
         {!bloqueado && (
           <div className="flex flex-wrap gap-2">
             {!tutorId && aoNovoTutor && !revisao && (
@@ -151,7 +151,7 @@ export function AgendaEscolherPaciente({
                 disabled={checandoNovo}
                 className="inline-flex items-center gap-1 rounded-lg border bg-card px-2 py-1 text-xs font-semibold"
               >
-                <UserPlus size={14} /> {checandoNovo ? "Conferindo…" : "Novo tutor"}
+                <UserPlus size={14} /> {checandoNovo ? "Conferindo…" : "Novo responsável pelo animal"}
               </button>
             )}
             {tutor && aoNovoPet && (
@@ -170,7 +170,7 @@ export function AgendaEscolherPaciente({
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-card px-3 py-2 text-sm">
           <span>
             <strong>{pet?.nome || "Selecione o animal"}</strong> ·{" "}
-            {tutor?.nome || "Tutor vinculado"}
+            {tutor?.nome || "Responsável pelo animal vinculado"}
           </span>
           {!bloqueado && (
             <button
@@ -183,7 +183,7 @@ export function AgendaEscolherPaciente({
                 setAberta(true);
               }}
             >
-              <X size={14} /> Trocar tutor ou animal
+              <X size={14} /> Trocar responsável pelo animal ou animal
             </button>
           )}
         </div>
@@ -213,7 +213,7 @@ export function AgendaEscolherPaciente({
       {!bloqueado && !revisao && (!animalId || aberta) && (
         <>
           <label className="mt-3 block text-xs font-semibold">
-            Buscar tutor ou animal
+            Buscar animal ou responsável pelo animal
             <span className="relative mt-1 block">
               <Search
                 size={15}
@@ -226,7 +226,7 @@ export function AgendaEscolherPaciente({
                   setBusca(e.target.value);
                   setAberta(true);
                 }}
-                placeholder={tutorId ? "Nome do animal deste tutor" : "Nome, telefone ou código"}
+                placeholder={tutorId ? "Nome do animal deste responsável pelo animal" : "Nome, telefone ou código"}
                 className="min-h-10 w-full rounded-lg border bg-card pl-9 pr-3 text-sm"
               />
             </span>
@@ -246,7 +246,7 @@ export function AgendaEscolherPaciente({
                 >
                   <strong>{a?.nome || t.nome}</strong>
                   {a && <span> · {t.nome}</span>}
-                  {!a && <span> · Tutor</span>}
+                  {!a && <span> · Responsável pelo animal</span>}
                 </button>
               </li>
             ))}

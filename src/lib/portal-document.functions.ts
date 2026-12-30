@@ -66,7 +66,7 @@ export const baixarDocumentoPortal=createServerFn({method:"POST"})
     }
     if (canonico && !data.clinicaEquipeId && canonico.tipo === "Termo - Prévia demonstrativa")
       throw new Error("Prévia demonstrativa interna não está disponível no Portal do Tutor.");
-    if(canonico && !data.clinicaEquipeId && canonico.visivel_tutor !== true) throw new Error("Documento não liberado ao tutor.");
+    if(canonico && !data.clinicaEquipeId && canonico.visivel_tutor !== true) throw new Error("Documento não liberado ao responsável pelo animal.");
     let registro: any=canonico;
     if(!registro && !data.clinicaEquipeId){
       const resposta=await driveQuery(data.accessToken,tabela,[{kind:"eq",column:"id",value:data.documentoId},{kind:"eq",column:"visivel_tutor",value:true}]);

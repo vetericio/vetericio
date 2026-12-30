@@ -50,6 +50,8 @@ jobs:
         run: node scripts/test-drive-state-cas.mjs
       - name: Complete ORICSE plan catalog regression
         run: node scripts/test-planos-2026.mjs
+      - name: Animal guardian terminology regression
+        run: node --experimental-strip-types --test tests/terminologia-responsavel.test.mjs
       - name: Clinical consent validation regression
         run: node scripts/test-termos-clinicos.mjs
       - name: Vaccination document regression

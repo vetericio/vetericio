@@ -16,7 +16,8 @@ function ConfiguracaoSite() {
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Configurações</p>
         <h1 className="mt-1 text-2xl font-bold">Portal do Tutor</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Personalize as informações e os recursos disponíveis para os tutores da clínica.
+          Personalize as informações e os recursos disponíveis para os responsáveis pelos animais da
+          clínica.
         </p>
       </header>
 
@@ -24,7 +25,7 @@ function ConfiguracaoSite() {
         <h2 className="text-lg font-bold text-foreground">Personalização do Portal do Tutor</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Configure a mensagem de boas-vindas, os contatos, as orientações de agendamento e as
-          seções exibidas aos tutores.
+          seções exibidas aos responsáveis pelos animais.
         </p>
         <Link
           to="/configurar-portal-tutor"

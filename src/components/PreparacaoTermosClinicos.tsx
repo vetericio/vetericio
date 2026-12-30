@@ -207,7 +207,7 @@ export function PreparacaoTermosClinicos() {
       <ShieldAlert className="mt-0.5 shrink-0" size={19} />
       Biblioteca aguardando homologação. Este formulário gera somente prévias demonstrativas, com marcação de ausência de validade. Não habilita emissão ou assinatura oficial.
     </p>}
-    {carregando && <p className="mt-4 text-sm text-muted-foreground">Carregando os dados da clínica, do tutor e do paciente…</p>}
+    {carregando && <p className="mt-4 text-sm text-muted-foreground">Carregando os dados da clínica, do responsável pelo animal e do paciente…</p>}
     {erro && <p role="alert" className="mt-4 rounded-xl border border-destructive/30 p-3 text-sm text-destructive">{erro}</p>}
     {dados && autor && papel && <>
       <p className="mt-4 text-sm">Paciente: <strong>{dados.animal?.nome}</strong> · Responsável: <strong>{dados.tutor?.nome}</strong> · Veterinário: <strong>{autor.nome || "Não informado"}</strong></p>
@@ -280,7 +280,7 @@ export function PreparacaoTermosClinicos() {
           className="ml-2 font-bold underline">Ver nos termos do animal</Link>
       </div>}
       <p className="mt-2 text-xs text-muted-foreground">
-        Os dados informados não alteram o cadastro. Salvar cria um registro interno de prévia, sem emissão oficial ou liberação ao tutor.
+        Os dados informados não alteram o cadastro. Salvar cria um registro interno de prévia, sem emissão oficial ou liberação ao responsável pelo animal.
       </p>
     </>}
     {preview && <div role="dialog" aria-modal="true" aria-label="Visualização do termo demonstrativo"

@@ -51,7 +51,7 @@ export function montarPesquisaGuiada(assunto:string,objetivo:ObjetivoNico,quanti
         texto("O que deixaria esse fluxo mais simples?"),
       ];break;
   }
-  return {id:"",estado:"rascunho",titulo,descricao:`Queremos entender sua experiência com ${tema}. Não inclua dados pessoais, de tutores ou de pacientes.`,perguntas:perguntas.slice(0,quantidade)};
+  return {id:"",estado:"rascunho",titulo,descricao:`Queremos entender sua experiência com ${tema}. Não inclua dados pessoais, de responsáveis pelos animais ou de pacientes.`,perguntas:perguntas.slice(0,quantidade)};
 }
 
 export function dicaDeRevisao(pesquisa:Pesquisa){

@@ -116,7 +116,7 @@ const areas: AreaMenu[] = [
     titulo: "Busca Inteligente",
     icone: Search,
     itens: [
-      { to: "/busca-inteligente", rotulo: "Buscar tutor ou animal", permissao: "recepcao.cadastros.visualizar" },
+      { to: "/busca-inteligente", rotulo: "Buscar animal ou responsável pelo animal", permissao: "recepcao.cadastros.visualizar" },
     ],
   },
   {
@@ -162,7 +162,7 @@ const areas: AreaMenu[] = [
       { to: "/hotelzinho", abaHotel: "hospedes", rotulo: "Hóspedes ativos", permissao: "hotelzinho.visualizar" },
       { to: "/hotelzinho", abaHotel: "cuidados", rotulo: "Rotina e cuidados", permissao: "hotelzinho.visualizar" },
       { to: "/hotelzinho", abaHotel: "extras", rotulo: "Acrescentar item à estadia", permissao: "hotelzinho.visualizar" },
-      { to: "/hotelzinho", abaHotel: "tutores", rotulo: "Atualizações para tutores", permissao: "hotelzinho.visualizar" },
+      { to: "/hotelzinho", abaHotel: "tutores", rotulo: "Atualizações para responsáveis pelos animais", permissao: "hotelzinho.visualizar" },
       { to: "/hotelzinho", abaHotel: "checkout", rotulo: "Check-out", permissao: "hotelzinho.visualizar" },
       { to: "/hotelzinho", abaHotel: "acomodacoes", rotulo: "Acomodações", permissao: "hotelzinho.visualizar" },
     ],
@@ -572,7 +572,7 @@ export function MenuLateral({
                           onClick={() => { setAberto(false); navigate({ to: "/planos" }); toast.info("Faça um upgrade do plano ORICSE para liberar este recurso."); }}
                           className="oricse-menu-item flex w-full cursor-pointer items-center gap-2 rounded-lg border border-dashed px-3 py-2.5 text-left text-sm text-muted-foreground"
                         >
-                          <span className="flex-1">{item.rotulo}</span>
+                          <span className="min-w-0 flex-1 whitespace-normal break-words">{item.rotulo}</span>
                           <Lock className="h-4 w-4 shrink-0" aria-label="Recurso não incluído no plano" />
                         </button>
                       );
@@ -643,7 +643,7 @@ export function MenuLateral({
                           ? "oricse-menu-item flex min-h-10 items-center px-5 py-2 pl-12 text-sm transition-colors"
                           : "oricse-menu-item block min-h-10 rounded-lg px-3 py-2.5 text-sm transition-colors"}
                       >
-                        <span className="block font-semibold">{item.rotulo}</span>
+                        <span className="block whitespace-normal break-words font-semibold">{item.rotulo}</span>
                         {item.descricao && <span className="mt-0.5 block text-xs leading-4 text-muted-foreground">{item.descricao}</span>}
                       </Link>
                     );

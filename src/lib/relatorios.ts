@@ -92,7 +92,7 @@ export const RELATORIOS = [
   "Aquisição e movimentação de controlados",
   "Termos, atestados e laudos",
   "Estoque, consumo e reposição",
-  "Tutores e pacientes",
+  "Responsáveis pelos animais e pacientes",
   "CRM, campanhas, site e OricStudio",
   "Portal do Tutor",
   "Contratos, planos e assinaturas",

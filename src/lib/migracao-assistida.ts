@@ -29,7 +29,7 @@ export const plataformasMigracao = {
   vetus: {
     nome: "Vetus",
     instrucao:
-      "Solicite ao suporte a exportação da base clínica, com tutores, animais, históricos, vacinas e arquivos vinculados por identificador.",
+      "Solicite ao suporte a exportação da base clínica, com responsáveis pelos animais, animais, históricos, vacinas e arquivos vinculados por identificador.",
   },
   nuvemvet: {
     nome: "Nuvem Vet",
@@ -39,7 +39,7 @@ export const plataformasMigracao = {
   outra: {
     nome: "Outra plataforma",
     instrucao:
-      "Peça ao fornecedor arquivos CSV ou XLSX e os PDFs originais. Solicite identificadores estáveis para tutores, animais e registros.",
+      "Peça ao fornecedor arquivos CSV ou XLSX e os PDFs originais. Solicite identificadores estáveis para responsáveis pelos animais, animais e registros.",
   },
 };
 

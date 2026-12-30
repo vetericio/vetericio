@@ -11,7 +11,7 @@ export const PLANOS_PADRAO = [
 ];
 
 export const FUNCIONALIDADES_PADRAO = [
-  ["atividade.ponto","Registro de atividade e ponto","Atividade",10],["recepcao.agenda","Agenda e fila de espera","Recepção",20],["recepcao.cadastros","Cadastro de tutores e animais","Recepção",21],["consultorio.atendimentos","Consultas e prontuários","Consultório",30],["consultorio.medicacoes","Calculadora de medicações","Consultório",31],["consultorio.receituario","Receituário","Consultório",32],["internacao.painel","Painel de internação","Internação",40],["internacao.medicacoes","Medicações na internação","Internação",41],["internacao.plantoes","Plantões e histórico","Internação",42],["caixa.financeiro","Financeiro e caixa","Caixa",50],["caixa.comandas","Comandas","Caixa",51],["estoque.catalogo","Catálogo de produtos e serviços","Estoque",60],["estoque.movimentar","Movimentações de estoque","Estoque",61],["equipe.pagamentos","Pagamento da equipe","Equipe",70],["crm.inteligente","Central de Relacionamento","Relacionamento",75],["administracao.site","Site da clínica","Administração",80],["administracao.temas","Temas","Administração",81],["hotelzinho.modulo","Hotelzinho","Hotelzinho",85],["portal_tutor.acesso","Portal do tutor","Portal do tutor",89],["portal_tutor.agendamento_online","Agendamento online do tutor","Portal do tutor",90],
+  ["atividade.ponto","Registro de atividade e ponto","Atividade",10],["recepcao.agenda","Agenda e fila de espera","Recepção",20],["recepcao.cadastros","Cadastro de animais e responsáveis pelos animais","Recepção",21],["consultorio.atendimentos","Consultas e prontuários","Consultório",30],["consultorio.medicacoes","Calculadora de medicações","Consultório",31],["consultorio.receituario","Receituário","Consultório",32],["internacao.painel","Painel de internação","Internação",40],["internacao.medicacoes","Medicações na internação","Internação",41],["internacao.plantoes","Plantões e histórico","Internação",42],["caixa.financeiro","Financeiro e caixa","Caixa",50],["caixa.comandas","Comandas","Caixa",51],["estoque.catalogo","Catálogo de produtos e serviços","Estoque",60],["estoque.movimentar","Movimentações de estoque","Estoque",61],["equipe.pagamentos","Pagamento da equipe","Equipe",70],["crm.inteligente","Central de Relacionamento","Relacionamento",75],["administracao.site","Site da clínica","Administração",80],["administracao.temas","Temas","Administração",81],["hotelzinho.modulo","Hotelzinho","Hotelzinho",85],["portal_tutor.acesso","Portal do Tutor","Portal do Tutor",89],["portal_tutor.agendamento_online","Agendamento online do responsável pelo animal","Portal do Tutor",90],
 ].map(([codigo,nome,grupo,ordem])=>({codigo,nome,grupo,ordem,ativo:true}));
 
 export const BENEFICIOS_CATALOGO = BENEFICIOS_ORICSE.map(b => ({ codigo:b.codigo, nome:b.nome, grupo:b.grupo, ordem:b.ordem, ativo:true }));
@@ -19,10 +19,10 @@ export const BENEFICIOS_CATALOGO = BENEFICIOS_ORICSE.map(b => ({ codigo:b.codigo
 const PERMISSOES = [
   ["atividade.ponto","Ponto e atividade","Atividade","Registrar e consultar a própria jornada.","atividade.ponto",10],
   ["recepcao.agenda","Agenda e fila","Recepção","Visualizar e operar agenda e fila de espera.","recepcao.agenda",20],
-  ["recepcao.cadastros.visualizar","Ver tutores e animais","Recepção","Consultar cadastros de tutores e animais.","recepcao.cadastros",21],
-  ["recepcao.cadastros.criar","Cadastrar tutores e animais","Recepção","Criar novos tutores e animais.","recepcao.cadastros",22],
-  ["recepcao.cadastros.editar","Editar tutores e animais","Recepção","Alterar cadastros existentes.","recepcao.cadastros",23],
-  ["recepcao.cadastros.excluir","Excluir tutores e animais","Recepção","Excluir cadastros da clínica.","recepcao.cadastros",24],
+  ["recepcao.cadastros.visualizar","Ver animais e responsáveis pelos animais","Recepção","Consultar cadastros de animais e responsáveis pelos animais.","recepcao.cadastros",21],
+  ["recepcao.cadastros.criar","Cadastrar animais e responsáveis pelos animais","Recepção","Criar novos animais e responsáveis pelos animais.","recepcao.cadastros",22],
+  ["recepcao.cadastros.editar","Editar animais e responsáveis pelos animais","Recepção","Alterar cadastros existentes.","recepcao.cadastros",23],
+  ["recepcao.cadastros.excluir","Excluir animais e responsáveis pelos animais","Recepção","Excluir cadastros da clínica.","recepcao.cadastros",24],
   ["consultorio.atendimentos","Consultas e prontuários","Consultório","Acessar consultas e prontuários.","consultorio.atendimentos",30],
   ["consultorio.medicacoes","Calculadora de medicações","Consultório","Acessar ferramentas de cálculo de medicações.","consultorio.medicacoes",31],
   ["consultorio.receituario","Receituário e assinatura","Consultório","Emitir receitas e assinar documentos.","consultorio.receituario",32],
@@ -49,7 +49,7 @@ const PERMISSOES = [
   ["hotelzinho.visualizar","Visualizar hotelzinho","Hotelzinho","Consultar reservas e ocupação.","hotelzinho.modulo",85],
   ["hotelzinho.operar","Operar hospedagens","Hotelzinho","Realizar check-in, check-out e registrar cuidados.","hotelzinho.modulo",86],
   ["hotelzinho.gerenciar","Gerenciar hotelzinho","Hotelzinho","Administrar reservas e configurações do hotelzinho.","hotelzinho.modulo",87],
-  ["portal_tutor.gerenciar","Gerenciar portal do tutor","Portal do tutor","Ativar acessos, emitir convites e administrar o portal dos tutores da clínica.","portal_tutor.acesso",89],
+  ["portal_tutor.gerenciar","Gerenciar Portal do Tutor","Portal do Tutor","Ativar acessos, emitir convites e administrar o Portal do Tutor da clínica.","portal_tutor.acesso",89],
 ] as const;
 export const PERMISSOES_PADRAO=PERMISSOES.map(([codigo,nome,grupo,descricao,funcionalidade_codigo,ordem])=>({codigo,nome,grupo,descricao,funcionalidade_codigo,ordem,ativo:true}));
 // Apenas estas 33 permissões anteriores à central preservam herança histórica.

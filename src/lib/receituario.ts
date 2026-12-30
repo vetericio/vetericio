@@ -281,7 +281,7 @@ function sexoPacienteNoDocumento(sexo: string) {
 
 class ReceitaNaoCabeEmUmaPagina extends Error {}
 
-const ROTULOS_VIAS = ["Via única - Tutor", "1ª via - Farmácia", "2ª via - Tutor"] as const;
+const ROTULOS_VIAS = ["Via única - Responsável pelo animal", "1ª via - Farmácia", "2ª via - Responsável pelo animal"] as const;
 type RotuloVia = typeof ROTULOS_VIAS[number];
 
 export async function criarViasReceituario(dados: DadosReceituario, vias: 1 | 2) {

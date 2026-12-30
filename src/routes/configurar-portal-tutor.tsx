@@ -257,7 +257,7 @@ function ConfigurarPortalTutor() {
     ["destaque_servico", "Serviço em destaque"],
     ["chamada_promocional", "Chamada de marketing"],
     ["horario_atendimento", "Horário de atendimento"],
-    ["endereco_publico", "Endereço para o tutor"],
+    ["endereco_publico", "Endereço para o responsável pelo animal"],
     ["instagram", "Instagram"],
     ["facebook", "Facebook"],
     ["politica_cancelamento", "Política de cancelamento"],
@@ -288,7 +288,7 @@ function ConfigurarPortalTutor() {
           <h1 className="text-2xl font-extrabold">Portal do Tutor protegido</h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
             A configuração do Portal do Tutor está bloqueada para evitar alterações acidentais.
-            O acesso dos tutores e os dados já publicados continuam disponíveis.
+            O acesso dos responsáveis pelos animais e os dados já publicados continuam disponíveis.
           </p>
           {slug && <a href={urlPortalDoTutor(slug)} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">Abrir portal oficial ↗</a>}
         </section>
@@ -321,7 +321,7 @@ function ConfigurarPortalTutor() {
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           <Link to="/configurar-agenda-online" className="rounded-xl border p-3 text-sm font-semibold hover:bg-secondary">Profissionais, disponibilidade e regras de pagamento ↗</Link>
           <Link to="/precos-portal" className="rounded-xl border p-3 text-sm font-semibold hover:bg-secondary">Serviços, preços e cobranças ↗</Link>
-          <Link to="/portal-tutores" className="rounded-xl border p-3 text-sm font-semibold hover:bg-secondary">Tutores, convites e acessos ↗</Link>
+          <Link to="/portal-tutores" className="rounded-xl border p-3 text-sm font-semibold hover:bg-secondary">Responsáveis pelos animais, convites e acessos ↗</Link>
           <Link to="/configuracao-site" className="rounded-xl border p-3 text-sm font-semibold hover:bg-secondary">Outras configurações do portal ↗</Link>
         </div>
       </section>
@@ -333,7 +333,7 @@ function ConfigurarPortalTutor() {
         <button disabled={salvandoMarca} onClick={()=>void salvarMarca()} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{salvandoMarca?"Salvando…":"Salvar identidade do portal"}</button>
       </section>}
       {!busy&&!erro&&marcaAdmin&&<section id="contatos-portal" className="space-y-4 rounded-2xl border bg-card p-5">
-        <div><h2 className="text-lg font-bold">Fale com a Clínica</h2><p className="text-sm text-muted-foreground">Somente o administrador altera os canais publicados no Portal do Tutor. O WhatsApp fica em destaque; campos vazios ficam ocultos para o tutor.</p></div>
+        <div><h2 className="text-lg font-bold">Fale com a Clínica</h2><p className="text-sm text-muted-foreground">Somente o administrador altera os canais publicados no Portal do Tutor. O WhatsApp fica em destaque; campos vazios ficam ocultos para o responsável pelo animal.</p></div>
         <div className="grid gap-3 sm:grid-cols-2">
          {([
           ["whatsapp","WhatsApp (com DDD)"],["instagram","Instagram — URL HTTPS"],["facebook","Facebook — URL HTTPS"],
@@ -343,7 +343,7 @@ function ConfigurarPortalTutor() {
          ] as Array<[keyof CanaisClinica,string]>).map(([k,rotulo])=><label key={k} className="text-sm font-semibold">{rotulo}<input className="mt-1 w-full rounded-xl border bg-background p-3 font-normal" maxLength={400} value={canais[k]||""} onChange={e=>setCanais(v=>({...v,[k]:e.target.value}))} placeholder={["instagram","facebook","x","tiktok","youtube","linkedin","site"].includes(k)?"https://":undefined}/></label>)}
         </div>
         <button disabled={salvandoCanais} type="button" onClick={()=>void salvarCanais()} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{salvandoCanais?"Salvando…":"Salvar canais de contato"}</button>
-        <div><h3 className="mb-3 font-bold">Prévia do tutor</h3><PortalClinicContact canais={canais} demonstracao/></div>
+        <div><h3 className="mb-3 font-bold">Prévia do responsável pelo animal</h3><PortalClinicContact canais={canais} demonstracao/></div>
       </section>}
       {busy ? (
         <p>Carregando configurações…</p>
@@ -353,7 +353,7 @@ function ConfigurarPortalTutor() {
         </p>
       ) : (
         <section id="conteudo-portal" className="space-y-4 rounded-2xl border bg-card p-5">
-          <h2 className="text-lg font-bold">Informações e recursos do tutor</h2>
+          <h2 className="text-lg font-bold">Informações e recursos do responsável pelo animal</h2>
           {fields.map(([key, label, max]) => (
             <label key={key} className="block text-sm font-semibold">
               {label}
@@ -405,7 +405,7 @@ function ConfigurarPortalTutor() {
         </section>
       )}
       <section id="agendas-portal" className="rounded-2xl border bg-card p-5 space-y-4">
-        <h2 className="text-lg font-bold">Agendas publicadas para o tutor</h2>
+        <h2 className="text-lg font-bold">Agendas publicadas para o responsável pelo animal</h2>
         <p className="text-sm text-muted-foreground">
           Escolha individualmente quais agendas estão disponíveis no portal. Desligar não exclui
           agendamentos.

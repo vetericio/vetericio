@@ -76,9 +76,9 @@ function Animais() {
       <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <div className="flex items-center gap-2"><PawPrint className="text-primary"/><h1 className="text-3xl font-black">Animais</h1></div>
-          <p className="mt-1 text-muted-foreground">Procure primeiro pelo paciente. O tutor e os contatos aparecem junto para diferenciar animais com o mesmo nome.</p>
+          <p className="mt-1 text-muted-foreground">Procure primeiro pelo paciente. O responsável pelo animal e os contatos aparecem junto para diferenciar animais com o mesmo nome.</p>
         </div>
-        <Link to="/tutores" className="inline-flex min-h-11 items-center gap-2 rounded-xl border bg-white px-4 font-bold"><UserRound size={17}/> Localizar tutor para cadastrar animal</Link>
+        <Link to="/tutores" className="inline-flex min-h-11 items-center gap-2 rounded-xl border bg-white px-4 font-bold"><UserRound size={17}/> Localizar responsável pelo animal para cadastrar animal</Link>
       </div>
 
       <section className="mt-6 rounded-2xl border bg-white p-4 shadow-sm sm:p-5">
@@ -88,7 +88,7 @@ function Animais() {
             autoFocus
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            placeholder="Buscar animal por nome, tutor, telefone, CPF ou ID do tutor"
+            placeholder="Buscar animal por nome, responsável pelo animal, telefone, CPF ou ID do responsável pelo animal"
             className="min-h-13 w-full rounded-xl border bg-white pl-12 pr-4 text-base outline-none focus:border-primary focus:ring-2 focus:ring-primary/10"
           />
         </div>
@@ -112,7 +112,7 @@ function Animais() {
                   </div>
                 </div>
                 <div className="mt-3 border-t pt-3 text-sm">
-                  <div className="font-bold">{tutor?.nome || "Tutor não encontrado"} {codigoTutor && <span className="ml-1 font-mono text-xs text-primary">{codigoTutor}</span>}</div>
+                  <div className="font-bold">{tutor?.nome || "Responsável pelo animal não encontrado"} {codigoTutor && <span className="ml-1 font-mono text-xs text-primary">{codigoTutor}</span>}</div>
                   <div className="mt-1 text-muted-foreground">{[tutor?.telefone, tutor?.outroTelefone].filter(Boolean).join(" · ") || "Sem telefone"}</div>
                   {tutor?.email && <div className="mt-0.5 truncate text-muted-foreground">{tutor.email}</div>}
                 </div>

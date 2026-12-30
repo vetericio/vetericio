@@ -60,7 +60,7 @@ function proximoCodigoTutor(codigos: ReadonlySet<string>, inicial: string): stri
     if (!codigos.has(codigo)) return codigo;
   }
 
-  throw new Error("A sequência de IDs de tutores atingiu o limite de 999999.");
+  throw new Error("A sequência de IDs de responsáveis pelos animais atingiu o limite de 999999.");
 }
 
 export function migrarCodigosPublicosTutores<T extends TutorComCodigo>(
@@ -124,6 +124,6 @@ export function migrarCodigosTutoresLocais(nomeClinica: string): void {
     });
     oricseStorage.setItem(TUTORES_LOCAL_KEY, JSON.stringify(resultado));
   } catch (error) {
-    console.error("Não foi possível atualizar os IDs públicos dos tutores:", error);
+    console.error("Não foi possível atualizar os IDs públicos dos responsáveis pelos animais:", error);
   }
 }

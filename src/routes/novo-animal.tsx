@@ -152,15 +152,15 @@ export function CadastroAnimal({ dentroDaBusca }: {
    if(!user)throw Error("Faça login novamente.");
    // O vínculo do tutor define a clínica; não depender do contexto temporário do admin.
    const {data:clinicaSelecionada,error:erroClinica}=await (supabaseBanco as any).rpc("oricse_resolver_clinica_cadastro_animal",{p_tutor:tutorIdParam||null,p_animal:animalId||null});
-   if(erroClinica||!clinicaSelecionada)throw Error(erroClinica?.message||"Clínica do tutor não identificada.");
-   if(dentroDaBusca && clinicaSelecionada !== dentroDaBusca.clinicaId)throw Error("Tutor de outra clínica.");
+   if(erroClinica||!clinicaSelecionada)throw Error(erroClinica?.message||"Clínica do responsável pelo animal não identificada.");
+   if(dentroDaBusca && clinicaSelecionada !== dentroDaBusca.clinicaId)throw Error("Responsável pelo animal de outra clínica.");
    const {data,error:rpcError}=await (supabaseBanco as any).rpc("oricse_animal_cadastro_tela",{p_clinica:clinicaSelecionada,p_tutor:tutorIdParam||null,p_animal:animalId||null});
    if(rpcError)throw rpcError;
    if(!ativo)return;
    setClinicaId(clinicaSelecionada);
    setTutor(data?.tutor||null);
    if(data?.animal){setAnimalExistente(data.animal);setForm({...FORM_VAZIO,...data.animal,peso:data.animal.peso==null?"":String(data.animal.peso),temperamentos:data.animal.temperamentos||[]});}
-  }catch(e){if(ativo)toast.error(e instanceof Error?e.message:"Não foi possível consultar o tutor no Supabase");}
+  }catch(e){if(ativo)toast.error(e instanceof Error?e.message:"Não foi possível consultar o responsável pelo animal no Supabase");}
   finally{if(ativo)setCarregando(false)}})();return()=>{ativo=false};},[tutorIdParam,animalId,dentroDaBusca?.clinicaId]);
 
   const racasInternacionais = RACAS_COMPLETAS[form.especie] || [SRD, "Outra raça / variedade", "Não informado"];
@@ -183,10 +183,10 @@ export function CadastroAnimal({ dentroDaBusca }: {
   }
 
   async function salvar() {
-    if(!tutor||!clinicaId)return toast.error("Tutor não identificado no Supabase.");
+    if(!tutor||!clinicaId)return toast.error("Responsável pelo animal não identificado no Supabase.");
     if(!form.nome.trim()||!form.especie)return toast.error("Nome e espécie são obrigatórios.");
     if (form.nascimento && form.nascimento > new Date().toISOString().slice(0, 10)) return toast.error("A data de nascimento não pode estar no futuro.");
-    if (form.chegadaTutor && form.nascimento && form.chegadaTutor < form.nascimento) return toast.error("A chegada ao tutor não pode ser anterior ao nascimento.");
+    if (form.chegadaTutor && form.nascimento && form.chegadaTutor < form.nascimento) return toast.error("A chegada ao responsável pelo animal não pode ser anterior ao nascimento.");
     if (form.status === "Falecido" && !form.dataObito) return toast.error("Informe a data do óbito.");
     if (form.status !== "Falecido" && form.dataObito) return toast.error("A data do óbito só pode ser preenchida para animal falecido.");
     if (salvando) return;
@@ -196,13 +196,13 @@ export function CadastroAnimal({ dentroDaBusca }: {
     const { data: animaisDoTutor, error: erroDuplicidade } = await (supabaseBanco as any).from("oricse_animais").select("id,nome,dados").eq("clinica_id",clinicaId).eq("tutor_id",tutor.id);
     if (erroDuplicidade) {
       console.error("Falha ao verificar cadastro duplicado:", erroDuplicidade);
-      return toast.error("Não foi possível consultar os animais deste tutor: " + erroDuplicidade.message);
+      return toast.error("Não foi possível consultar os animais deste responsável pelo animal: " + erroDuplicidade.message);
     }
     const nomeNormalizado = form.nome.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
     const homonimos = (animaisDoTutor || []).filter((item: any) => item.id !== animalId && String(item.nome || "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() === nomeNormalizado);
-    if (homonimos.length && !window.confirm("Este tutor já possui um animal com o mesmo nome. Deseja continuar?")) return;
+    if (homonimos.length && !window.confirm("Este responsável pelo animal já possui um animal com o mesmo nome. Deseja continuar?")) return;
     const microchip = (form.microchip || "").trim();
-    if (microchip && (animaisDoTutor || []).some((item: any) => item.id !== animalId && String(item.dados?.microchip || "").trim() === microchip)) return toast.error("Este microchip já está cadastrado para outro animal deste tutor.");
+    if (microchip && (animaisDoTutor || []).some((item: any) => item.id !== animalId && String(item.dados?.microchip || "").trim() === microchip)) return toast.error("Este microchip já está cadastrado para outro animal deste responsável pelo animal.");
     const {data: idSalvo,error}=await (supabaseBanco as any).rpc("oricse_animal_salvar_tela",{p_clinica:clinicaId,p_tutor:tutor.id,p_animal:animalId||null,p_dados:form});
     if(error)return toast.error(error.message);
     toast.success(editando?"Animal atualizado no Supabase.":"Animal cadastrado no ORICSE.");
@@ -217,16 +217,16 @@ export function CadastroAnimal({ dentroDaBusca }: {
   }
   return (
     <div className={dentroDaBusca ? "w-full" : "mx-auto min-h-screen w-full max-w-[1200px] px-4 pb-28 pt-6 sm:px-6"}>
-      {!dentroDaBusca && <Link to="/tutores" className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft size={18}/> Voltar para Tutores</Link>}
+      {!dentroDaBusca && <Link to="/tutores" className="inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft size={18}/> Voltar para Responsáveis pelos animais</Link>}
 
       <div className="mt-4 flex items-start justify-between gap-4">
         <div>
           <div className="flex items-center gap-2"><PawPrint className="text-primary"/><h1 className="text-3xl font-black">{editando ? "Editar animal" : "Cadastrar animal"}</h1></div>
-          {tutor && <p className="mt-1 text-sm text-muted-foreground">Tutor: <strong className="text-foreground">{tutor.nome}</strong>{codigoPublicoTutor(tutor) && <span className="ml-2 font-mono font-semibold text-primary">{codigoPublicoTutor(tutor)}</span>}</p>}
+          {tutor && <p className="mt-1 text-sm text-muted-foreground">Responsável pelo animal: <strong className="text-foreground">{tutor.nome}</strong>{codigoPublicoTutor(tutor) && <span className="ml-2 font-mono font-semibold text-primary">{codigoPublicoTutor(tutor)}</span>}</p>}
         </div>
       </div>
 
-      {carregando ? <div className="mt-5 rounded-xl border p-5">Carregando tutor do Supabase…</div> : !tutor || (animalId && !animalExistente) ? <div className="mt-5 rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm">{animalId && !animalExistente ? "Animal não encontrado." : <>Tutor não encontrado. Volte à tela de tutores e use o botão <strong>Cadastrar animal</strong>.</>}</div> : (
+      {carregando ? <div className="mt-5 rounded-xl border p-5">Carregando responsável pelo animal do Supabase…</div> : !tutor || (animalId && !animalExistente) ? <div className="mt-5 rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm">{animalId && !animalExistente ? "Animal não encontrado." : <>Responsável pelo animal não encontrado. Volte à tela de responsáveis pelos animais e use o botão <strong>Cadastrar animal</strong>.</>}</div> : (
         <div className="mt-5 space-y-5">
           <Bloco titulo="Identificação">
             <label className="sm:col-span-2 text-sm font-semibold">Nome do animal *<input autoFocus value={form.nome} onChange={(e) => set("nome", e.target.value)} className={campo}/></label>
@@ -257,8 +257,8 @@ export function CadastroAnimal({ dentroDaBusca }: {
             <label className="text-sm font-semibold">Peso atual (kg)<input inputMode="numeric" value={pesoExibicao(form.peso)} onChange={(e) => set("peso", pesoPorDigitacao(e.target.value))} placeholder="0,000" className={campo}/><span className="mt-1 block text-[11px] text-muted-foreground">Digite apenas os números. O peso é preenchido da direita para a esquerda e sempre fica com 3 casas decimais. Ex.: 13500 → 13,500 kg.</span></label>
             <label className="text-sm font-semibold">Escore corporal<select value={form.escoreCorporal} onChange={(e) => set("escoreCorporal", e.target.value)} className={campo}><option value="">Não informado</option><option value="1/5 — Muito magro">1/5 — Muito magro</option><option value="2/5 — Magro">2/5 — Magro</option><option value="3/5 — Ideal">3/5 — Ideal</option><option value="4/5 — Sobrepeso">4/5 — Sobrepeso</option><option value="5/5 — Obeso">5/5 — Obeso</option></select></label>
             <label className="text-sm font-semibold">Castrado?<select value={form.castrado} onChange={(e) => set("castrado", e.target.value)} className={campo}><option>Não informado</option><option>Sim</option><option>Não</option></select></label>
-            <label className="text-sm font-semibold">Origem<select value={form.origem} onChange={(e) => set("origem", e.target.value)} className={campo}><option value="">Não informado</option><option>Adoção</option><option>Criador</option><option>Resgate</option><option>Compra</option><option>Nascido com o tutor</option><option>Outro</option></select></label>
-            <label className="text-sm font-semibold">Data em que chegou ao tutor<input type="date" value={form.chegadaTutor} onChange={(e) => set("chegadaTutor", e.target.value)} className={campo}/></label>
+            <label className="text-sm font-semibold">Origem<select value={form.origem} onChange={(e) => set("origem", e.target.value)} className={campo}><option value="">Não informado</option><option>Adoção</option><option>Criador</option><option>Resgate</option><option>Compra</option><option>Nascido com o responsável pelo animal</option><option>Outro</option></select></label>
+            <label className="text-sm font-semibold">Data em que chegou ao responsável pelo animal<input type="date" value={form.chegadaTutor} onChange={(e) => set("chegadaTutor", e.target.value)} className={campo}/></label>
           </Bloco>
 
           <section className="rounded-2xl border bg-white p-4 shadow-sm sm:p-5"><h2 className="text-sm font-black uppercase tracking-wide text-primary">Temperamento</h2><div className="mt-3 flex flex-wrap gap-2">{TEMPERAMENTOS.map((t) => <button type="button" key={t} onClick={() => toggleTemperamento(t)} className={`rounded-full border px-3 py-2 text-sm font-semibold ${form.temperamentos.includes(t) ? "border-primary bg-primary text-primary-foreground" : "bg-white hover:bg-slate-50"}`}>{t}</button>)}</div><label className="mt-4 block text-sm font-semibold">Observação comportamental<textarea rows={3} value={form.comportamento} onChange={(e) => set("comportamento", e.target.value)} className={`${campo} py-3`}/></label></section>

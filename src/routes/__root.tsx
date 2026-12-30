@@ -609,8 +609,8 @@ function RootComponent() {
         .trim();
       const tutorTexto =
         Array.from(aside.querySelectorAll("p"))
-          .find((p) => (p.textContent || "").trim().startsWith("Tutor:"))
-          ?.textContent?.replace(/^Tutor:\s*/i, "") || "";
+          .find((p) => (p.textContent || "").trim() && /^(?:Responsável pelo animal|Tutor):/i.test((p.textContent || "").trim()))
+          ?.textContent?.replace(/^(?:Responsável pelo animal|Tutor):\s*/i, "") || "";
       const tutorNormalizado = normalizar(tutorTexto);
 
       try {
@@ -685,8 +685,8 @@ function RootComponent() {
         const nomeAnimal = normalizar(aside.querySelector("h3")?.textContent);
         const tutorTexto =
           Array.from(aside.querySelectorAll("p"))
-            .find((p) => (p.textContent || "").trim().startsWith("Tutor:"))
-            ?.textContent?.replace(/^Tutor:\s*/i, "") || "";
+            .find((p) => (p.textContent || "").trim() && /^(?:Responsável pelo animal|Tutor):/i.test((p.textContent || "").trim()))
+            ?.textContent?.replace(/^(?:Responsável pelo animal|Tutor):\s*/i, "") || "";
         const tutor = normalizar(tutorTexto);
         const candidatos = Array.from(document.querySelectorAll("button")).filter(
           (botao) =>

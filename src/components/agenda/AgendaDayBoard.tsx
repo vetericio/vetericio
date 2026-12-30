@@ -369,7 +369,7 @@ function pagamentoEvento(evento: AgendamentoDb): Pagamento {
   ) as Pagamento;
 }
 function origemEvento(evento: AgendamentoDb) {
-  return evento.origem === "portal_tutor" ? "Tutor APP" : "Recepção";
+  return evento.origem === "portal_tutor" ? "Responsável pelo animal APP" : "Recepção";
 }
 function corValida(valor?: string | null): CorAgenda {
   return CORES.includes(valor as CorAgenda) ? (valor as CorAgenda) : "verde";
@@ -1078,7 +1078,7 @@ export function AgendaDayBoard({
       .eq("id", id)
       .maybeSingle();
     if (versao === versaoEditor.current)
-      selecionarPaciente(reg || { id, nome: "Tutor cadastrado" }, null);
+      selecionarPaciente(reg || { id, nome: "Responsável pelo animal cadastrado" }, null);
   }
   async function concluirAnimal(id?: string) {
     const versao = versaoEditor.current;
@@ -1170,13 +1170,13 @@ export function AgendaDayBoard({
       (!evento ||
         !podeAntecipar ||
         !window.confirm(
-          "O tutor confirmou o novo horário? Esta mudança altera apenas o atendimento do pet selecionado.",
+          "O responsável pelo animal confirmou o novo horário? Esta mudança altera apenas o atendimento do pet selecionado.",
         ))
     )
       return;
     const bloqueio = form.tipo === TIPO_BLOQUEIO;
     if (!bloqueio && (!form.tutorId || !form.animalId))
-      return void toast.error("Selecione um tutor e um animal vinculados.");
+      return void toast.error("Selecione um responsável pelo animal e um animal vinculados.");
     const multiplos = form.outrosPets.length > 0;
     const horarios = [form, ...form.outrosPets];
     if (multiplos) {
@@ -2005,7 +2005,7 @@ export function AgendaDayBoard({
                               {!bloqueio && (
                                 <p className="mt-0.5 truncate text-[10px] text-slate-600">
                                   {nomeServicoAgendado(evento.dados) || evento.tipo} ·{" "}
-                                  {tutor?.nome || String(evento.dados?.tutor_nome || "Tutor")} ·{" "}
+                                  {tutor?.nome || String(evento.dados?.tutor_nome || "Responsável pelo animal")} ·{" "}
                                   {origemEvento(evento)}
                                 </p>
                               )}
@@ -2398,7 +2398,7 @@ export function AgendaDayBoard({
                       Novo horário: {eventoModal.form.data} às {eventoModal.form.hora}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
-                      Só este atendimento será alterado. Confirme com o tutor antes de salvar.
+                      Só este atendimento será alterado. Confirme com o responsável pelo animal antes de salvar.
                       Nenhum aviso será enviado.
                     </p>
                   </div>

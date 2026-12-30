@@ -147,7 +147,7 @@ const ROTAS_CADASTRADAS: readonly PaginaOricse[] = [
   },
   {
     "original": "/tutores",
-    "nome": "Tutores",
+    "nome": "Responsáveis pelos animais",
     "grupo": "Painel e recepção",
     "editavel": true,
     "dinamica": false

@@ -71,7 +71,7 @@ export function mesmoHorarioPortal(a: string, b: string) {
 }
 export function estadoOrcamentoTextual(o: OrcamentoPortal) {
   if (o.estado === "convertido") return "Convertido em comanda";
-  if (o.estado === "aprovado") return "Aprovado pelo tutor";
+  if (o.estado === "aprovado") return "Aprovado pelo responsável pelo animal";
   return o.vencido ? "Vencido" : "Aguardando aprovação";
 }
 export const reaisPortal = (centavos: number) =>

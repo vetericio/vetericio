@@ -353,7 +353,7 @@ export function AgendaPortalDaEquipe({ clinicaId, versao }: { clinicaId: string;
                       setMensagem("");
                     }}
                   >
-                    Responder ao tutor
+                    Responder ao responsável pelo animal
                   </button>
                 ) : (
                   <form
@@ -364,7 +364,7 @@ export function AgendaPortalDaEquipe({ clinicaId, versao }: { clinicaId: string;
                     }}
                   >
                     <label className="block font-semibold">
-                      Resposta visível para o tutor
+                      Resposta visível para o responsável pelo animal
                       <textarea
                         className={campo}
                         required

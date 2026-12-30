@@ -341,7 +341,7 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
       if (!resultado.registrado) throw new Error("A emissão não foi confirmada.");
       setRegistro({id:resultado.documentoId,visivel:resultado.visivelTutor});
       setUploadPendente(null);
-      toast.success("Documento registrado. Acesso do tutor continua bloqueado.");
+      toast.success("Documento registrado. Acesso do responsável pelo animal continua bloqueado.");
     } catch(e) { toast.error(e instanceof Error?e.message:"Não foi possível registrar o documento."); }
     finally { setEmitindo(false); }
   }
@@ -350,7 +350,7 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
     if (!registro || !dados?.clinicaId) return;
     const proximo = !registro.visivel;
     if (!window.confirm(proximo
-      ? "Liberar este documento ao tutor? Confirme que ele é destinado ao responsável deste animal."
+      ? "Liberar este documento ao responsável pelo animal? Confirme que ele é destinado ao responsável deste animal."
       : "Ocultar este documento do Portal do Tutor?")) return;
     setPublicando(true);
     try {
@@ -361,7 +361,7 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
         documentoId:registro.id,visivel:proximo,
       }});
       setRegistro({id:registro.id,visivel:resposta.visivelTutor});
-      toast.success(proximo?"Documento liberado ao tutor.":"Documento ocultado do tutor.");
+      toast.success(proximo?"Documento liberado ao responsável pelo animal.":"Documento ocultado do responsável pelo animal.");
     } catch(e) { toast.error(e instanceof Error?e.message:"Não foi possível atualizar a visibilidade."); }
     finally{setPublicando(false);}
   }
@@ -374,7 +374,7 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
     <div className="mb-4 flex items-start gap-2">
       <FileText size={20} className="mt-0.5 text-primary"/>
       <div><h2 className="text-lg font-semibold">{modeloAvulso?.nome ?? "Modelos da clínica"}</h2>
-        <p className="text-sm text-muted-foreground">Paciente: <strong>{dados?.animal?.nome}</strong> · Tutor: <strong>{dados?.tutor?.nome || "Não informado"}</strong>. Confira os dados antes de gerar.</p>
+        <p className="text-sm text-muted-foreground">Paciente: <strong>{dados?.animal?.nome}</strong> · Responsável pelo animal: <strong>{dados?.tutor?.nome || "Não informado"}</strong>. Confira os dados antes de gerar.</p>
       </div>
     </div>
     {!modeloAvulso && <label className="block text-sm font-medium">Escolher modelo
@@ -477,7 +477,7 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
         </>}
         {registro && <div className="space-y-3 rounded-lg border p-3">
           <div className="flex items-center gap-2 text-sm font-semibold"><FileCheck2 size={17} className="text-primary"/> Documento registrado</div>
-          <p className="text-xs text-muted-foreground">Registro: {registro.id} · {registro.visivel?"Disponível no Portal do Tutor":"Privado — não aparece ao tutor"}.</p>
+          <p className="text-xs text-muted-foreground">Registro: {registro.id} · {registro.visivel?"Disponível no Portal do Tutor":"Privado — não aparece ao responsável pelo animal"}.</p>
           <button type="button" disabled={publicando} onClick={()=>void alterarVisibilidade()}
             className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-semibold disabled:opacity-50">
             {registro.visivel?<EyeOff size={16}/>:<Eye size={16}/>}

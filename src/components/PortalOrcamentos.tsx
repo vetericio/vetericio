@@ -113,7 +113,7 @@ export function OrcamentosPortal({
       </div>
       {!tutorId && (
         <p className="text-sm text-muted-foreground">
-          Compartilhe pelo editor de orçamento. Depois da aprovação do tutor, abra uma comanda com
+          Compartilhe pelo editor de orçamento. Depois da aprovação do responsável pelo animal, abra uma comanda com
           os itens e valores aprovados.
         </p>
       )}

@@ -44,7 +44,7 @@ function SimuladorPagamentos(){
           <p className="mt-1 text-sm text-muted-foreground">Informe o valor e as taxas da operação.</p>
         </div>
         <label className="block text-sm font-semibold">
-          {modo==="receber"?"Quanto a clínica quer receber líquido (R$)":"Quanto deseja cobrar do tutor (R$)"}
+          {modo==="receber"?"Quanto a clínica quer receber líquido (R$)":"Quanto deseja cobrar do responsável pelo animal (R$)"}
           <input className="mt-2 min-h-12 w-full rounded-xl border bg-background px-4 py-3 text-lg font-bold text-foreground"
             inputMode="decimal" value={valor} onChange={e=>setValor(e.target.value)}/>
         </label>
@@ -65,7 +65,7 @@ function SimuladorPagamentos(){
         <section aria-live="polite" className="min-w-0 space-y-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
           <h2 className="text-lg font-bold">Prévia do repasse</h2>
           <div className="rounded-xl bg-secondary p-5">
-            <div className="text-sm text-muted-foreground">Tutor pagará</div>
+            <div className="text-sm text-muted-foreground">Responsável pelo animal pagará</div>
             <div className="mt-1 break-words text-3xl font-black text-foreground sm:text-4xl">
               {formatarCentavos(resultado.valor.cobradoTutorCentavos)}
             </div>

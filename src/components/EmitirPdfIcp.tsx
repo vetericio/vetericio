@@ -140,7 +140,7 @@ export function EmitirPdfIcp({identidade,clinicaId,pronto,documento,arquivoLocal
   </section>;
   return <section className="space-y-3 rounded-xl border bg-card p-4">
     <h3 className="font-semibold">{somenteA1?"Assinar com certificado A1":"Emitir PDF com ou sem assinatura digital"}</h3>
-    <p className="text-sm text-muted-foreground">Escolha o modo de emissão. A assinatura A1 é pessoal e não substitui a assinatura do tutor quando exigida.</p>
+    <p className="text-sm text-muted-foreground">Escolha o modo de emissão. A assinatura A1 é pessoal e não substitui a assinatura do responsável pelo animal quando exigida.</p>
     {!documento&&<div className="text-sm font-medium">PDF final do documento<SelecionarArquivo accept=".pdf,application/pdf" rotulo="Selecionar arquivo PDF" nome={doc?.nome} disabled={ocupado} onSelecionar={f=>void escolher(f)}/></div>}
     {!somenteA1&&<div className="grid gap-2 sm:grid-cols-2">
       <button type="button" disabled={ocupado} aria-pressed={modo==="sem"} className={"rounded-lg border p-3 text-left text-sm "+(modo==="sem"?"border-primary bg-primary/10":"")} onClick={()=>setModo("sem")}>Sem nova assinatura digital</button>

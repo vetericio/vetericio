@@ -1,11 +1,11 @@
 export const MOTIVOS_NAO_ENVIAR_RECEITA = [
-  "Tutor solicitou não receber no portal",
+  "Responsável pelo animal solicitou não receber no portal",
   "Receita será entregue apenas presencialmente",
   "Prescrição destinada somente ao uso durante internação",
   "Documento ainda está em revisão",
   "Receita será substituída ou corrigida",
   "Receita duplicada",
-  "Dados do tutor ou paciente precisam de conferência",
+  "Dados do responsável pelo animal ou paciente precisam de conferência",
   "Prescrição de uso interno da clínica",
   "Receita cancelada pelo médico-veterinário",
   "Restrição administrativa ou documental",

@@ -51,7 +51,7 @@ export function resultadoLegivel(valor:RespostaPesquisa|undefined,anexos:AnexoPe
 export function modeloFeedbackOricse():Pesquisa {
   return {
     id:"",estado:"rascunho",titulo:"Como está sua experiência com o ORICSE?",
-    descricao:"Conte o que funciona bem e o que podemos melhorar. Não inclua dados pessoais, de tutores ou de pacientes.",
+    descricao:"Conte o que funciona bem e o que podemos melhorar. Não inclua dados pessoais, de responsáveis pelos animais ou de pacientes.",
     perguntas:[
       {...novaPergunta(),titulo:"De 0 a 10, que nota você dá para sua experiência com o ORICSE?",tipo:"escala",min:0,max:10,obrigatoria:true},
       {...novaPergunta(),titulo:"Quais áreas você mais usa?",tipo:"multipla",opcoes:["Agenda e recepção","Consultório e prontuários","Portal do Tutor","Financeiro e estoque","Banho e tosa ou hotelzinho","Ainda estou conhecendo"]},

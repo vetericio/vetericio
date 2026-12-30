@@ -331,7 +331,7 @@ function AnamneseConteudo() {
             value={form.relato}
             onChange={(e) => set("relato", e.target.value)}
             rows={3}
-            placeholder="O que o tutor contou"
+            placeholder="O que o responsável pelo animal contou"
             className={campo}
           />
         </label>

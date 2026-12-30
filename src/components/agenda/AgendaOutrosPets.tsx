@@ -103,7 +103,7 @@ export function AgendaOutrosPets({
   }
 
   return (
-    <section aria-label="Mais pets do mesmo tutor" className="mt-4 space-y-3">
+    <section aria-label="Mais pets do mesmo responsável pelo animal" className="mt-4 space-y-3">
       {outros.length > 0 && (
         <p className="text-xs text-muted-foreground">
           Cada pet tem seu próprio horário na mesma data e agenda. Você pode editar ou cancelar cada
@@ -203,7 +203,7 @@ export function AgendaOutrosPets({
           onClick={() => void abrir()}
         >
           <Plus size={16} aria-hidden="true" />
-          {estado === "buscando" ? "Buscando pets…" : "Adicionar outro pet deste tutor"}
+          {estado === "buscando" ? "Buscando pets…" : "Adicionar outro pet deste responsável pelo animal"}
         </button>
       )}
       {estado === "erro" && (
@@ -216,7 +216,7 @@ export function AgendaOutrosPets({
           {disponiveis.length > 0 ? (
             <div className="flex flex-wrap items-end gap-2">
               <label className="min-w-36 flex-1 text-sm font-bold">
-                Outro pet deste tutor
+                Outro pet deste responsável pelo animal
                 <select
                   className={campo}
                   value={selecionado?.id || ""}
@@ -242,7 +242,7 @@ export function AgendaOutrosPets({
             </div>
           ) : (
             <p role="status" className="text-sm text-muted-foreground">
-              Não há outros pets disponíveis deste tutor.
+              Não há outros pets disponíveis deste responsável pelo animal.
             </p>
           )}
           <button

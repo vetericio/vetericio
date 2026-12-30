@@ -93,9 +93,9 @@ export const obterDocumentoPreventivo = createServerFn({ method: "POST" })
     const dadosObrigatorios: [string, string][] = [
       ["nome do animal", paciente.nome], ["espécie do animal", paciente.especie], ["raça do animal", paciente.raca],
       ["sexo do animal", paciente.sexo], ["nascimento ou idade do animal", paciente.nascimento || paciente.idade],
-      ["pelagem ou plumagem", paciente.pelagem], ["nome do tutor", ficha.tutor.nome],
-      ["CPF do tutor", /^\d{11}$/.test(ficha.tutor.cpf.replace(/\D/g, "")) ? ficha.tutor.cpf : ""],
-      ["endereço completo do tutor", ficha.tutor.enderecoCompleto ? ficha.tutor.endereco : ""],
+      ["pelagem ou plumagem", paciente.pelagem], ["nome do responsável pelo animal", ficha.tutor.nome],
+      ["CPF do responsável pelo animal", /^\d{11}$/.test(ficha.tutor.cpf.replace(/\D/g, "")) ? ficha.tutor.cpf : ""],
+      ["endereço completo do responsável pelo animal", ficha.tutor.enderecoCompleto ? ficha.tutor.endereco : ""],
       ["nome no cadastro profissional", profissional.nome],
     ];
     pendencias.push(...dadosObrigatorios.filter(([, valor]) => !valor).map(([rotulo]) => rotulo));

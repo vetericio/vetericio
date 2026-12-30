@@ -1,3 +1,4 @@
+import { rotuloResponsavel } from "@/lib/terminologia-responsavel";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Check, LockKeyhole, Save, ShieldCheck, Users, Search, RotateCcw, GitCompare, Plus, Eye, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -632,7 +633,7 @@ function AdminPlanos() {
           <select aria-label="Filtrar grupo" value={grupoFiltro} onChange={(e) => setGrupoFiltro(e.target.value)}
             className="min-h-11 max-w-full rounded-xl border bg-background px-3 text-sm">
             <option value="todos">Todos os grupos</option>
-            {[...new Set(catalogo.filter((f)=>(f.tipo==="beneficio")===(areaCatalogo==="beneficios")).map((f) => f.grupo))].map((grupo) => <option key={grupo} value={grupo}>{grupo}</option>)}
+            {[...new Set(catalogo.filter((f)=>(f.tipo==="beneficio")===(areaCatalogo==="beneficios")).map((f) => f.grupo))].map((grupo) => <option key={grupo} value={grupo}>{rotuloResponsavel(grupo)}</option>)}
           </select>
           <label className="inline-flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold">
             <input type="checkbox" checked={apenasDiferencas} onChange={(e)=>setApenasDiferencas(e.target.checked)}/>
@@ -694,7 +695,7 @@ function AdminPlanos() {
               {planosVisiveis.map((p)=><option key={p.id} value={p.id}>{p.nome}</option>)}
             </select>
             {planoSimulado && <div className="mt-3 max-h-36 overflow-y-auto text-xs">
-              {catalogo.filter((f)=>valorPlano(planoSimulado,f)).map((f)=><div key={f.codigo} className="py-1">✓ {f.grupo} · {f.nome}</div>)}
+              {catalogo.filter((f)=>valorPlano(planoSimulado,f)).map((f)=><div key={f.codigo} className="py-1">✓ {rotuloResponsavel(f.grupo)} · {rotuloResponsavel(f.nome)}</div>)}
             </div>}
           </div>
           <div className="rounded-xl border p-4">
@@ -824,7 +825,7 @@ function AdminPlanos() {
             <select aria-label="Filtrar grupo da clínica" value={grupoFiltroClinica} onChange={(e)=>setGrupoFiltroClinica(e.target.value)}
               className="min-h-11 max-w-full rounded-xl border bg-background px-3 text-sm">
               <option value="todos">Todos os grupos</option>
-              {[...new Set(todosBeneficiosClinica.map((item) => item.grupo))].map((grupo) => <option key={grupo} value={grupo}>{grupo}</option>)}
+              {[...new Set(todosBeneficiosClinica.map((item) => item.grupo))].map((grupo) => <option key={grupo} value={grupo}>{rotuloResponsavel(grupo)}</option>)}
             </select>
             <label className="inline-flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold">
               <input type="checkbox" checked={apenasExcecoesClinica} onChange={(e)=>setApenasExcecoesClinica(e.target.checked)}/>
@@ -894,7 +895,7 @@ function FragmentoGrupo({
     <tr className="bg-secondary/50">
       <th className="sticky left-0 bg-secondary/90 px-3 py-2">
         <button type="button" onClick={onToggle} className="w-full text-left font-black">
-          {fechado ? "▸" : "▾"} {grupo} <span className="text-xs font-normal">({itens.length})</span>
+          {fechado ? "▸" : "▾"} {rotuloResponsavel(grupo)} <span className="text-xs font-normal">({itens.length})</span>
         </button>
       </th>
       {planos.map((p) => <td key={p.id} className="px-2 py-1.5 text-center">
@@ -910,9 +911,9 @@ function FragmentoGrupo({
     </tr>
     {!fechado && itens.map((item) => <tr key={item.codigo} className="border-t">
       <th scope="row" className="sticky left-0 bg-card px-3 py-2 font-normal">
-        <div className="font-semibold">{item.nome}</div>
+        <div className="font-semibold">{rotuloResponsavel(item.nome)}</div>
         <div className="mt-0.5 text-[10px] text-muted-foreground">{item.codigo}</div>
-        <div className="mt-0.5 text-[11px] text-muted-foreground">{item.descricao}</div>
+        <div className="mt-0.5 text-[11px] text-muted-foreground">{rotuloResponsavel(item.descricao)}</div>
         <div className="mt-1 text-[10px] font-semibold text-primary">
           {item.tipo==="acao" ? "AÇÃO INDIVIDUAL" : item.tipo==="beneficio" ? "BENEFÍCIO" : "MÓDULO"}
           {!item.catalogada ? " · PENDENTE DE CLASSIFICAÇÃO" : ""}
@@ -924,7 +925,7 @@ function FragmentoGrupo({
         const checked = valorPlano(plano.id,item);
         return <td key={plano.id} className="px-3 py-2 text-center">
           <label className="inline-flex cursor-pointer flex-col items-center gap-1">
-            <input type="checkbox" aria-label={item.nome+" — "+plano.nome}
+            <input type="checkbox" aria-label={rotuloResponsavel(item.nome)+" — "+plano.nome}
               checked={checked}
               onChange={(e)=>alterarFuncionalidade(plano.id,item.codigo,e.target.checked)}
               className="h-5 w-5 accent-primary"/>
@@ -956,7 +957,7 @@ function FragmentoGrupoClinica({
     <tr className="bg-secondary/50">
       <th className="sticky left-0 bg-secondary/90 px-3 py-2">
         <button type="button" onClick={onToggle} className="w-full text-left font-black">
-          {fechado ? "▸" : "▾"} {grupo} <span className="text-xs font-normal">({itens.length})</span>
+          {fechado ? "▸" : "▾"} {rotuloResponsavel(grupo)} <span className="text-xs font-normal">({itens.length})</span>
         </button>
       </th>
       <td className="px-2 py-1.5 text-center">
@@ -974,9 +975,9 @@ function FragmentoGrupoClinica({
       const modo = modoExcecao(item.codigo);
       return <tr key={item.codigo} className="border-t">
         <th scope="row" className="sticky left-0 bg-card px-3 py-2 font-normal">
-          <div className="font-semibold">{item.nome}</div>
+          <div className="font-semibold">{rotuloResponsavel(item.nome)}</div>
           <div className="mt-0.5 text-[10px] text-muted-foreground">{item.codigo}</div>
-          <div className="mt-0.5 text-[11px] text-muted-foreground">{item.descricao}</div>
+          <div className="mt-0.5 text-[11px] text-muted-foreground">{rotuloResponsavel(item.descricao)}</div>
           <div className="mt-1 text-[10px] font-semibold text-primary">BENEFÍCIO</div>
         </th>
         <td className="px-3 py-2 text-center">

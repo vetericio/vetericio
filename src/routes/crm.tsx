@@ -18,8 +18,8 @@ type SecaoCrm = "retornos" | "pos-cirurgico" | "ausentes" | "satisfacao" | "camp
 const SECOES_CRM = [
   { id: "retornos", nome: "Retornos e cuidados", resumo: "Consultas de retorno, vacinas, vermífugos e exames.", icone: CalendarClock, grupo: "rotina" },
   { id: "pos-cirurgico", nome: "Pós-cirúrgico", resumo: "Revisões D+1, D+3, D+7 e D+10 após cirurgias concluídas.", icone: HeartPulse, grupo: "rotina" },
-  { id: "ausentes", nome: "Clientes ausentes", resumo: "Recupere o contato com tutores que não retornam há algum tempo.", icone: Users, grupo: "rotina" },
-  { id: "satisfacao", nome: "Pesquisa de satisfação", resumo: "Convide tutores a avaliar a experiência com a clínica.", icone: Star, grupo: "rotina" },
+  { id: "ausentes", nome: "Clientes ausentes", resumo: "Recupere o contato com responsáveis pelos animais que não retornam há algum tempo.", icone: Users, grupo: "rotina" },
+  { id: "satisfacao", nome: "Pesquisa de satisfação", resumo: "Convide responsáveis pelos animais a avaliar a experiência com a clínica.", icone: Star, grupo: "rotina" },
   { id: "campanhas", nome: "Campanhas", resumo: "Comunique novidades e organize ações de relacionamento.", icone: Megaphone, grupo: "rotina" },
   { id: "fila", nome: "Fila de mensagens", resumo: "Acompanhe os contatos que precisam de atenção.", icone: MessageCircle, grupo: "rotina" },
   { id: "historico", nome: "Histórico de contatos", resumo: "Consulte mensagens concluídas e ações anteriores.", icone: History, grupo: "gestao" },
@@ -633,7 +633,7 @@ function Crm() {
       <div>
         <div className="flex items-center gap-2 text-primary"><Sparkles size={20}/><span className="text-xs font-black uppercase tracking-[0.16em]">Acompanhamento e relacionamento</span></div>
         <h1 className="mt-1 text-3xl font-black tracking-tight">Central de Relacionamento</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Organize retornos, confirme com o tutor, acompanhe cuidados preventivos e crie campanhas de forma simples.</p>
+        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Organize retornos, confirme com o responsável pelo animal, acompanhe cuidados preventivos e crie campanhas de forma simples.</p>
       </div>
       {visao === "fila" && podeOperar && <button type="button" disabled={sincronizando || carregando} onClick={() => void sincronizarComDados()} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50"><RefreshCw size={17} className={sincronizando ? "animate-spin" : ""}/>{sincronizando ? "Sincronizando..." : "Sincronizar agora"}</button>}
     </header>
@@ -757,7 +757,7 @@ function EventoCard({ evento, podeOperar, salvando, onContato, onStatus }: { eve
   const quando = new Date(evento.agendado_para);
   return <article className="rounded-2xl border bg-card p-4 shadow-sm">
     <div className="flex flex-wrap items-start justify-between gap-3">
-      <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary">{ROTULOS[evento.tipo]}</span><span className="text-xs text-muted-foreground"><CalendarClock size={13} className="mr-1 inline"/>{quando.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span></div><h2 className="mt-2 truncate text-lg font-black">{evento.destinatario_nome || "Tutor"}{evento.animal_nome ? ` · ${evento.animal_nome}` : ""}</h2><p className="mt-1 text-sm text-muted-foreground">{evento.mensagem}</p></div>
+      <div className="min-w-0"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary">{ROTULOS[evento.tipo]}</span><span className="text-xs text-muted-foreground"><CalendarClock size={13} className="mr-1 inline"/>{quando.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</span></div><h2 className="mt-2 truncate text-lg font-black">{evento.destinatario_nome || "Responsável pelo animal"}{evento.animal_nome ? ` · ${evento.animal_nome}` : ""}</h2><p className="mt-1 text-sm text-muted-foreground">{evento.mensagem}</p></div>
       <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${evento.status === "enviado" ? "bg-emerald-100 text-emerald-800" : evento.status === "pendente" ? "bg-amber-100 text-amber-800" : "bg-muted text-muted-foreground"}`}>{evento.status}</span>
     </div>
     {evento.canal === "whatsapp" && evento.status === "enviado" && <HistoricoWhatsAppManual clinicaId={evento.clinica_id} eventoId={evento.id} fonte={evento.fonteDados} podeRegistrar={podeOperar}/>}

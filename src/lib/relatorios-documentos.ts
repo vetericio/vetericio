@@ -100,7 +100,7 @@ export function montarRelatorioReceitas({
     ];
   });
   const tabela: TabelaRelatorio & { pdfReceitas: typeof pdfReceitas } = {
-    titulo: "Receitas por paciente, tutor e prescritor",
+    titulo: "Receitas por paciente, responsável pelo animal e prescritor",
     colunas: [
       "Emissão",
       "Número",
@@ -108,7 +108,7 @@ export function montarRelatorioReceitas({
       "Receita",
       "Medicamentos registrados",
       "Paciente",
-      "Tutor",
+      "Responsável pelo animal",
       "Prescritor",
       "CRMV",
       "Clínica",
@@ -258,7 +258,7 @@ export function montarRelatorioDocumentos(
       d.tipo,
       d.titulo,
       animais.get(d.animal_id) || "Não identificado",
-      d.visivel_tutor ? "Visível ao tutor" : "Interno",
+      d.visivel_tutor ? "Visível ao responsável pelo animal" : "Interno",
       d.drive_arquivo_id && pdfs.get(d.drive_arquivo_id) === d.animal_id
         ? "PDF vinculado"
         : "Sem PDF vinculado",

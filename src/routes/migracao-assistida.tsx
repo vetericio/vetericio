@@ -19,7 +19,7 @@ import {
 export const Route = createFileRoute("/migracao-assistida")({ component: MigracaoAssistida });
 
 const etapas: Record<TipoMigracao, string> = {
-  tutores: "Tutores",
+  tutores: "Responsáveis pelos animais",
   animais: "Animais",
   prontuarios: "Prontuários",
   vacinas: "Vacinas",
@@ -511,7 +511,7 @@ function PainelMigracao({ clinicaId, podeAnexar }: { clinicaId: string; podeAnex
         onToggle={(e) => setAnterior(e.currentTarget.open)}
       >
         <summary className="cursor-pointer text-sm font-semibold">
-          Importador anterior de tutores e animais
+          Importador anterior de animais e responsáveis pelos animais
         </summary>
         {anterior && (
           <Suspense fallback={<p role="status">Carregando…</p>}>

@@ -242,11 +242,11 @@ function ConsultaSalva() {
             <dd className="mt-1 text-base font-semibold text-slate-950">{animal.nome}</dd>
           </div>
           {tutor?.nome && <div>
-            <dt className="text-sm font-semibold text-slate-600">Tutor</dt>
+            <dt className="text-sm font-semibold text-slate-600">Responsável pelo animal</dt>
             <dd className="mt-1 text-base font-semibold text-slate-950">{tutor.nome}</dd>
           </div>}
           {tutor && codigoPublicoTutor(tutor) && <div>
-            <dt className="text-sm font-semibold text-slate-600">Identificação do tutor</dt>
+            <dt className="text-sm font-semibold text-slate-600">Identificação do responsável pelo animal</dt>
             <dd className="mt-1 text-base font-medium text-slate-950">{codigoPublicoTutor(tutor)}</dd>
           </div>}
           {(tutor?.telefone || tutor?.outroTelefone) && <div>

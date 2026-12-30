@@ -175,7 +175,7 @@ export function ComandaAtendimento({
       {comanda?.itens && !erro && podeImprimir && (
         <BotaoImprimirOperacional rotulo="Imprimir comanda" montar={() => ({
           titulo: `Comanda #${String(comanda.numero).padStart(5, "0")}`,
-          campos: [["Origem", orcamento ? "Orçamento aprovado" : "Atendimento"], ["Animal", animalNome], ["Tutor", tutorNome]],
+          campos: [["Origem", orcamento ? "Orçamento aprovado" : "Atendimento"], ["Animal", animalNome], ["Responsável pelo animal", tutorNome]],
           colunas: ["Item", "Quantidade", "Valor unitário", "Subtotal"],
           itens: (comanda.itens ?? []).map(item => [item.descricao,
             `${item.quantidade.toLocaleString("pt-BR")}${item.vendaPorPeso ? " kg" : ""}`,

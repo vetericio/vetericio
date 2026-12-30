@@ -121,12 +121,12 @@ function PaginaInicial() {
 
 
 const modulos = [
-  { icon: CalendarDays, titulo: "Recepção", descricao: "Organize a agenda, confirme atendimentos, acompanhe a fila de espera e tenha o cadastro do tutor e do pet sempre à mão." },
+  { icon: CalendarDays, titulo: "Recepção", descricao: "Organize a agenda, confirme atendimentos, acompanhe a fila de espera e tenha o cadastro do responsável pelo animal e do pet sempre à mão." },
   { icon: Stethoscope, titulo: "Clínica veterinária", descricao: "Prontuário, receitas, vacinas, exames, documentos e acompanhamento clínico completo em um só fluxo." },
   { icon: Scissors, titulo: "Banho e tosa", descricao: "Controle serviços, pacotes, profissionais, horários e observações importantes para cada pet." },
   { icon: Hotel, titulo: "Hotelzinho", descricao: "Cuide de reservas, hospedagens, check-in, estadias, diárias e rotinas de cuidado com clareza." },
   { icon: Sparkles, titulo: "Meu OricStúdio", descricao: "Crie e organize a presença digital do seu negócio, planeje conteúdos e fortaleça sua marca." },
-  { icon: Users, titulo: "Central de Relacionamento", descricao: "Histórico completo de tutores e pets, relacionamento, lembretes e campanhas segmentadas." },
+  { icon: Users, titulo: "Central de Relacionamento", descricao: "Histórico completo de responsáveis pelos animais e pets, relacionamento, lembretes e campanhas segmentadas." },
   { icon: CreditCard, titulo: "Financeiro", descricao: "Caixa, comandas, cobranças, repasses e uma visão clara da saúde financeira da operação." },
   { icon: CalendarCheck, titulo: "OricsePay", descricao: "Disponibilize a agenda no Portal do Tutor e confirme o agendamento somente após o pagamento." },
   { icon: Package, titulo: "Estoque e produtos", descricao: "Catálogo, movimentações, vendas, alertas e produtos conectados à rotina da clínica e do pet shop." },
@@ -138,7 +138,7 @@ const modulos = [
 const joias = [
   ["Portal do Tutor", "Documentos, vacinas e pagamentos em um só lugar.", UserRound],
   ["Fluxo integrado", "Agenda, atendimento e caixa sem retrabalho.", CalendarCheck],
-  ["Agendamento mediante pagamento", "O tutor confirma o horário após pagar online.", CalendarDays],
+  ["Agendamento mediante pagamento", "O responsável pelo animal confirma o horário após pagar online.", CalendarDays],
 ] as const;
 
 const perfisAtendidos = [
@@ -165,7 +165,7 @@ function OrixHero() {
       <div className="relative z-10 flex h-[310px] items-center justify-center">
         <img src={ORICSTUDIO_LOGO} alt="Órix" className="h-[310px] w-auto max-w-full object-contain object-bottom drop-shadow-[0_18px_18px_rgba(74,24,38,.18)]" />
       </div>
-      <div className="absolute inset-x-8 bottom-6 rounded-2xl border border-white/70 bg-white/80 px-4 py-3 text-center backdrop-blur-sm"><p className="font-display text-xl font-semibold text-[#4A1826]">Tudo conectado, sem complicar.</p><p className="mt-1 text-xs text-[#795a65]">Uma operação pet mais fácil para a equipe e para o tutor.</p></div>
+      <div className="absolute inset-x-8 bottom-6 rounded-2xl border border-white/70 bg-white/80 px-4 py-3 text-center backdrop-blur-sm"><p className="font-display text-xl font-semibold text-[#4A1826]">Tudo conectado, sem complicar.</p><p className="mt-1 text-xs text-[#795a65]">Uma operação pet mais fácil para a equipe e para o responsável pelo animal.</p></div>
     </div>
   );
 }
@@ -514,7 +514,7 @@ function PaginaInicialPlataforma({ natalAtivo }: { natalAtivo: boolean }) {
 
             <p data-visual-id="home-selo" data-visual-label="Selo plataforma completa" className="inline-flex items-center gap-2 rounded-full border border-[#e8d1d2] bg-white/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.16em] text-[#8a4e61] lg:absolute lg:left-[5%] lg:top-[28%] lg:z-10"><Sparkles size={13}/> Plataforma completa para o mercado pet</p>
             <h1 data-visual-id="home-titulo-principal" data-visual-label="Título principal" className="mt-6 max-w-[12ch] font-display text-[clamp(48px,6vw,84px)] font-semibold leading-[.91] tracking-[-.065em] text-[#4A1826] lg:absolute lg:left-[5%] lg:top-[31%] lg:z-10 lg:mt-0 lg:w-[46%] lg:max-w-none lg:text-[clamp(56px,5.3vw,98px)]">Cuidar de pets é a sua <span className="text-[#a56a78]">missão.</span> Organizar tudo é a nossa.</h1>
-            <p data-visual-id="home-texto-apoio" data-visual-label="Texto de apoio" className="mt-6 max-w-xl text-[17px] leading-7 text-[#785867] lg:absolute lg:left-[5%] lg:top-[72%] lg:z-10 lg:mt-0 lg:max-w-[42%] lg:text-[clamp(14px,1.05vw,18px)]">Uma plataforma completa para manter a rotina organizada, o time alinhado e os tutores por perto.</p>
+            <p data-visual-id="home-texto-apoio" data-visual-label="Texto de apoio" className="mt-6 max-w-xl text-[17px] leading-7 text-[#785867] lg:absolute lg:left-[5%] lg:top-[72%] lg:z-10 lg:mt-0 lg:max-w-[42%] lg:text-[clamp(14px,1.05vw,18px)]">Uma plataforma completa para manter a rotina organizada, o time alinhado e os responsáveis pelos animais por perto.</p>
             <div data-home-hero-actions className="mt-8 flex flex-wrap gap-3 lg:absolute lg:left-[6%] lg:top-[85%] lg:z-10 lg:mt-0"><a data-visual-id="home-botao-conhecer" data-visual-label="Botão Quem atendemos" href="#quem-atendemos-titulo" onClick={(event) => { event.preventDefault(); const target = document.getElementById("quem-atendemos-titulo"); if (target) { window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - 16, behavior: "smooth" }); } window.history.replaceState(null, "", "#quem-atendemos-titulo"); }} className="inline-flex items-center gap-2 rounded-full bg-[#4A1826] px-6 py-3.5 font-bold text-white">Quem atendemos? <ArrowRight size={17}/></a><a data-visual-id="home-botao-cliente" data-visual-label="Botão Veja todas as soluções" href="#solucoes" className="inline-flex items-center rounded-full border border-[#ceb3bb] bg-white px-6 py-3.5 font-bold text-[#5d293c]">Veja todas as soluções <ArrowRight size={17}/></a></div>
             <p data-visual-id="home-legenda-inferior" data-visual-label="Legenda inferior do banner" className="mt-6 flex items-center gap-2 text-sm text-[#876570] lg:absolute lg:bottom-[1%] lg:left-[58%] lg:z-10 lg:mt-0 lg:text-[clamp(10px,.72vw,13px)] lg:text-white"><PawPrint size={16} className="text-[#8d4359]"/> Uma plataforma para sua operação inteira, com a sua identidade.</p>
 
@@ -539,7 +539,7 @@ function PaginaInicialPlataforma({ natalAtivo }: { natalAtivo: boolean }) {
 
             <p className="inline-flex items-center gap-2 rounded-full border border-[#e8d1d2] bg-white/80 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.16em] text-[#8a4e61]"><Sparkles size={13}/> Plataforma completa para o mercado pet</p>
             <h1 className="mt-6 max-w-[12ch] font-display text-[clamp(48px,6vw,84px)] font-semibold leading-[.91] tracking-[-.065em] text-[#4A1826]">Cuidar de pets é a sua <span className="text-[#a56a78]">missão.</span> Organizar tudo é a nossa.</h1>
-            <p className="mt-6 max-w-xl text-[17px] leading-7 text-[#785867]">Uma plataforma completa para manter a rotina organizada, o time alinhado e os tutores por perto.</p>
+            <p className="mt-6 max-w-xl text-[17px] leading-7 text-[#785867]">Uma plataforma completa para manter a rotina organizada, o time alinhado e os responsáveis pelos animais por perto.</p>
             <div className="mt-8 flex flex-wrap gap-3"><a href="#quem-atendemos-titulo" className="inline-flex items-center gap-2 rounded-full bg-[#4A1826] px-6 py-3.5 font-bold text-white">Quem atendemos? <ArrowRight size={17}/></a><a href="#solucoes" className="inline-flex items-center rounded-full border border-[#ceb3bb] bg-white px-6 py-3.5 font-bold text-[#5d293c]">Veja todas as soluções <ArrowRight size={17}/></a></div>
             <p className="mt-6 flex items-center gap-2 text-sm text-[#876570]"><PawPrint size={16} className="text-[#8d4359]"/> Uma plataforma para sua operação inteira, com a sua identidade.</p>
           </div>
@@ -597,7 +597,7 @@ function PaginaInicialPlataforma({ natalAtivo }: { natalAtivo: boolean }) {
 
       <section id="solucoes" className="border-y border-[#eee0da] bg-[#fbf6f2] px-5 py-20 sm:px-8 sm:py-24 lg:px-10">
         <div className="mx-auto max-w-7xl">
-          <div className="max-w-2xl"><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#9c6574]">Soluções para a rotina de verdade</p><Titulo>Cada parte do seu negócio, no mesmo sistema.</Titulo><p className="mt-5 text-[17px] leading-7 text-[#765c66]">Da chegada do tutor ao pagamento, a Oricse organiza a operação e deixa sua equipe livre para cuidar melhor.</p></div>
+          <div className="max-w-2xl"><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#9c6574]">Soluções para a rotina de verdade</p><Titulo>Cada parte do seu negócio, no mesmo sistema.</Titulo><p className="mt-5 text-[17px] leading-7 text-[#765c66]">Da chegada do responsável pelo animal ao pagamento, a Oricse organiza a operação e deixa sua equipe livre para cuidar melhor.</p></div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {modulos.map(({icon:Icon,titulo,descricao})=><article key={titulo} className="group flex min-h-[230px] flex-col rounded-2xl border border-[#eaded8] bg-white p-5 text-[#4A1826] transition duration-300 hover:-translate-y-1 hover:border-[#c79ca6] hover:shadow-[0_16px_32px_rgba(74,24,38,.10)]"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7ebea] text-[#7a344c] transition group-hover:bg-[#4A1826] group-hover:text-[#fff9f4]"><Icon size={19}/></div><h3 className="mt-4 text-base font-bold">{titulo}</h3><p className="mt-2 text-sm leading-6 text-[#765c66]">{descricao}</p><a href="/solucoes" className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-full border border-[#e5cfd2] bg-[#fffaf9] px-3 py-1.5 text-xs font-bold text-[#7a344c] transition hover:border-[#7a344c] hover:bg-[#4A1826] hover:text-white">Saiba mais <ArrowRight size={14}/></a></article>)}
           </div>
@@ -734,10 +734,10 @@ function PaginaInicialPlataforma({ natalAtivo }: { natalAtivo: boolean }) {
           <div className="grid items-center gap-12 lg:grid-cols-[.9fr_1.1fr] xl:gap-20">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#9c6574]">Portal do Tutor ORICSE</p>
-              <h2 id="portal-tutor-titulo" className="mt-4 max-w-[12ch] font-display text-5xl font-semibold leading-[.94] tracking-[-.06em] text-[#4A1826] sm:text-7xl">Sua clínica na palma da mão do tutor.</h2>
-              <p className="mt-6 max-w-xl text-[17px] leading-7 text-[#765c66]">Um espaço exclusivo, com a identidade da sua clínica, para o tutor acompanhar o pet, encontrar documentos e resolver o que precisa sem depender da recepção.</p>
+              <h2 id="portal-tutor-titulo" className="mt-4 max-w-[12ch] font-display text-5xl font-semibold leading-[.94] tracking-[-.06em] text-[#4A1826] sm:text-7xl">Sua clínica na palma da mão do responsável pelo animal.</h2>
+              <p className="mt-6 max-w-xl text-[17px] leading-7 text-[#765c66]">Um espaço exclusivo, com a identidade da sua clínica, para o responsável pelo animal acompanhar o pet, encontrar documentos e resolver o que precisa sem depender da recepção.</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link to="/planos" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#4A1826] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_14px_30px_rgba(74,24,38,.18)] transition hover:-translate-y-0.5 hover:bg-[#651f38]">Quero oferecer aos meus tutores <ArrowRight size={17}/></Link>
+                <Link to="/planos" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-[#4A1826] px-6 py-3.5 text-sm font-extrabold text-white shadow-[0_14px_30px_rgba(74,24,38,.18)] transition hover:-translate-y-0.5 hover:bg-[#651f38]">Quero oferecer aos meus responsáveis pelos animais <ArrowRight size={17}/></Link>
                 <Link to="/demonstracao" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-[#d9b5bf] bg-white px-6 py-3.5 text-sm font-bold text-[#6e3045] transition hover:border-[#6e3045]">Quero uma demonstração <ArrowRight size={16}/></Link>
               </div>
               <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs font-semibold text-[#80606c]">
@@ -759,7 +759,7 @@ function PaginaInicialPlataforma({ natalAtivo }: { natalAtivo: boolean }) {
                 </div>
                 <div className="mt-6 rounded-2xl bg-[#fbf4ef] p-4 sm:p-5">
                   <p className="text-[10px] font-bold uppercase tracking-[.18em] text-[#9c6574]">Tudo organizado por pet</p>
-                  <h3 className="mt-2 text-2xl font-extrabold tracking-[-.03em] text-[#4A1826]">O tutor resolve. Sua equipe respira.</h3>
+                  <h3 className="mt-2 text-2xl font-extrabold tracking-[-.03em] text-[#4A1826]">O responsável pelo animal resolve. Sua equipe respira.</h3>
                   <p className="mt-2 text-sm leading-6 text-[#765c66]">Um acesso simples, seguro e com os canais oficiais da clínica.</p>
                 </div>
                 <div className="mt-5 grid gap-3 sm:grid-cols-2">
@@ -767,7 +767,7 @@ function PaginaInicialPlataforma({ natalAtivo }: { natalAtivo: boolean }) {
                     [FileText, "Documentos por animal", "Receitas, exames, laudos e arquivos sempre disponíveis."],
                     [HeartPulse, "Vacinas organizadas", "Carteira e cuidados importantes para o próximo retorno."],
                     [CalendarDays, "Agenda online", "Horários definidos pela clínica, com confirmação após pagamento quando habilitado."],
-                    [CreditCard, "Comandas e pagamentos", "Mais praticidade para o tutor e menos retrabalho para a equipe."],
+                    [CreditCard, "Comandas e pagamentos", "Mais praticidade para o responsável pelo animal e menos retrabalho para a equipe."],
                   ].map(([Icone, titulo, texto]) => <div key={titulo as string} className="rounded-2xl border border-[#f0e4e1] bg-white p-4"><div className="flex items-center gap-2 text-sm font-extrabold text-[#6e3045]"><Icone size={17} className="text-[#b4693e]"/>{titulo as string}</div><p className="mt-2 text-xs leading-5 text-[#806b72]">{texto as string}</p></div>)}
                 </div>
               </div>
@@ -776,7 +776,7 @@ function PaginaInicialPlataforma({ natalAtivo }: { natalAtivo: boolean }) {
 
           <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              ["Menos mensagens repetidas", "O tutor encontra documentos, receitas e informações sem procurar conversas antigas."],
+              ["Menos mensagens repetidas", "O responsável pelo animal encontra documentos, receitas e informações sem procurar conversas antigas."],
               ["Mais confiança para voltar", "Uma experiência organizada e profissional mantém sua clínica presente depois da consulta."],
               ["Sua marca em cada acesso", "Não é um aplicativo genérico: é o portal da sua clínica, com seu nome, sua logo e seus canais."],
             ].map(([titulo, texto]) => <article key={titulo} className="rounded-2xl border border-[#eaded8] bg-white p-5"><h3 className="text-base font-extrabold text-[#4A1826]">{titulo}</h3><p className="mt-2 text-sm leading-6 text-[#765c66]">{texto}</p></article>)}

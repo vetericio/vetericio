@@ -1,3 +1,4 @@
+import { rotuloResponsavel } from "@/lib/terminologia-responsavel";
 import { useDemoAlvorada } from "@/lib/demo-alvorada-context";
 import { AVISO_DEMO_COBRANCA } from "@/lib/demo-alvorada";
 import { oricseStorage } from "@/lib/oricse-storage";
@@ -261,7 +262,7 @@ export function Comandas() {
     setCarregandoCadastros(true);
     setErroCadastros("");
     if (!clinicaId) {
-      setErroCadastros("Selecione uma clínica para consultar tutores e animais.");
+      setErroCadastros("Selecione uma clínica para consultar animais e responsáveis pelos animais.");
       setCarregandoCadastros(false);
       return;
     }
@@ -282,7 +283,7 @@ export function Comandas() {
           if (animaisResp.error) throw animaisResp.error;
           const animalDaFicha = animaisResp.data?.[0];
           if (!animalDaFicha?.tutor_id) {
-            if (ativo) setErroCadastros("O animal da ficha precisa estar cadastrado com um tutor nesta clínica.");
+            if (ativo) setErroCadastros("O animal da ficha precisa estar cadastrado com um responsável pelo animal nesta clínica.");
             return;
           }
           if (!ativo) return;
@@ -290,7 +291,7 @@ export function Comandas() {
           if (tutoresResp.error) throw tutoresResp.error;
           if (!ativo) return;
           if (!tutoresResp.data?.length) {
-            setErroCadastros("O tutor vinculado não foi encontrado nesta clínica.");
+            setErroCadastros("O responsável pelo animal vinculado não foi encontrado nesta clínica.");
             return;
           }
           setTutorIdNovo(animalDaFicha.tutor_id);
@@ -305,7 +306,7 @@ export function Comandas() {
         if (animaisResp.error) throw animaisResp.error;
         if (!ativo) return;
         setTutores((tutoresResp.data || []).map((t: any) => ({
-          id: String(t.id), nome: String(t.nome || t.dados?.nome || "Tutor"),
+          id: String(t.id), nome: String(t.nome || t.dados?.nome || "Responsável pelo animal"),
           codigoPublico: t.codigo_publico || t.dados?.codigoPublico,
           telefone: t.telefone || t.dados?.telefone || "",
           outroTelefone: t.dados?.outroTelefone || "",
@@ -321,7 +322,7 @@ export function Comandas() {
         setErroCadastros("");
       } catch (error) {
         if (!ativo) return;
-        console.error("Falha ao carregar tutores e animais para comandas:", error);
+        console.error("Falha ao carregar animais e responsáveis pelos animais para comandas:", error);
         setErroCadastros("Não foi possível carregar os cadastros da clínica. Atualize a página.");
       } finally {
         if (ativo) setCarregandoCadastros(false);
@@ -370,7 +371,7 @@ export function Comandas() {
     setEscopoCanonico(escopoAtualCanonico);
     setComandasCanonicas((data || []).map(c => ({
       id:c.id,numero:c.numero,status:c.status==="Finalizada"?"Finalizada":"Aberta",origem:c.orcamento_portal_id?"Orçamento do Portal":"Consultório",
-      tutorId:c.tutor_id,tutorNome:tutores.find(t=>t.id===c.tutor_id)?.nome || "Tutor",
+      tutorId:c.tutor_id,tutorNome:tutores.find(t=>t.id===c.tutor_id)?.nome || "Responsável pelo animal",
       animalId:c.animal_id,animalNome:animais.find(a=>a.id===c.animal_id)?.nome || "Animal",
       abertaEm:c.aberta_em,finalizadaEm:c.finalizada_em||undefined,abertaPor:"Equipe clínica",abertaPorId:"",
       itens:c.itens as unknown as Comanda["itens"],pagamentos:c.pagamentos as unknown as Comanda["pagamentos"],
@@ -449,7 +450,7 @@ export function Comandas() {
       carregandoCadastros || erroCadastros) return;
     const tutor = tutores.find((item) => item.id === tutorIdNovo);
     const animal = animaisDoTutor.find((item) => item.id === animalIdNovo);
-    if (!tutor) return void toast.error("Selecione o tutor.");
+    if (!tutor) return void toast.error("Selecione o responsável pelo animal.");
     if (!animal || (animalDaFichaId && animal.id !== idAnimalValido)) {
       return void toast.error("Confirme o animal da comanda.");
     }
@@ -845,12 +846,12 @@ export function Comandas() {
                 className={`${inputClass} mt-1`}
               >
                 {ORIGENS.map((origem) => (
-                  <option key={origem}>{origem}</option>
+                  <option key={origem} value={origem}>{rotuloResponsavel(origem)}</option>
                 ))}
               </select>
             </label>
             <label className="block text-sm font-semibold">
-              Tutor
+              Responsável pelo animal
               <select
                 value={tutorIdNovo}
                 disabled={Boolean(animalDaFichaId)}
@@ -860,7 +861,7 @@ export function Comandas() {
                 }}
                 className={`${inputClass} mt-1`}
               >
-                <option value="">Selecione o tutor</option>
+                <option value="">Selecione o responsável pelo animal</option>
                 {[...tutores]
                   .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"))
                   .map((tutor) => (
@@ -882,7 +883,7 @@ export function Comandas() {
                 className={`${inputClass} mt-1 disabled:bg-muted/40`}
               >
                 <option value="">
-                  {tutorIdNovo ? "Selecione o animal" : "Escolha primeiro o tutor"}
+                  {tutorIdNovo ? "Selecione o animal" : "Escolha primeiro o responsável pelo animal"}
                 </option>
                 {animaisDoTutor.map((animal) => (
                   <option key={animal.id} value={animal.id}>
@@ -901,7 +902,7 @@ export function Comandas() {
               <ReceiptText size={17} /> Criar comanda
             </button>
           </form>
-          {carregandoCadastros ? <p className="mt-3 text-xs text-muted-foreground">Carregando tutores e animais…</p> : erroCadastros ? <p role="alert" className="mt-3 text-xs text-destructive">{erroCadastros}</p> : tutores.length === 0 ? <p className="mt-3 text-xs text-muted-foreground">Nenhum tutor cadastrado nesta clínica.</p> : null}
+          {carregandoCadastros ? <p className="mt-3 text-xs text-muted-foreground">Carregando animais e responsáveis pelos animais…</p> : erroCadastros ? <p role="alert" className="mt-3 text-xs text-destructive">{erroCadastros}</p> : tutores.length === 0 ? <p className="mt-3 text-xs text-muted-foreground">Nenhum responsável pelo animal cadastrado nesta clínica.</p> : null}
         </section>}
 
         <section className="min-w-0">
@@ -938,7 +939,7 @@ export function Comandas() {
               <input
                 value={busca}
                 onChange={(evento) => setBusca(evento.target.value)}
-                placeholder="Tutor, animal ou comanda"
+                placeholder="Responsável pelo animal, animal ou comanda"
                 className={`${inputClass} pl-9`}
               />
             </div>
@@ -990,7 +991,7 @@ export function Comandas() {
                     </span>
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    {comandaSelecionada.origem} · Aberta {dataHora(comandaSelecionada.abertaEm)} por{" "}
+                    {rotuloResponsavel(comandaSelecionada.origem)} · Aberta {dataHora(comandaSelecionada.abertaEm)} por{" "}
                     {comandaSelecionada.abertaPor}
                   </p>
                 </div>
@@ -1001,7 +1002,7 @@ export function Comandas() {
                     if (!atual) throw new Error("A comanda não está disponível na clínica ativa. Atualize a lista.");
                     return {
                       titulo: `Comanda #${numeroFormatado(atual.numero)}`,
-                      campos: [["Animal", atual.animalNome], ["Tutor", atual.tutorNome], ["Abertura", dataHora(atual.abertaEm)], ["Status", atual.status]],
+                      campos: [["Animal", atual.animalNome], ["Responsável pelo animal", atual.tutorNome], ["Abertura", dataHora(atual.abertaEm)], ["Status", atual.status]],
                       colunas: ["Item", "Quantidade", "Valor unitário", "Subtotal"],
                       itens: atual.itens.map(item => [item.descricao,
                         `${item.quantidade.toLocaleString("pt-BR")}${item.vendaPorPeso ? " kg" : ""}`,
@@ -1372,13 +1373,13 @@ export function Comandas() {
                         </div>
                         <div>
                           <h3 className="flex items-center gap-2 break-words text-lg font-bold tracking-tight"><PawPrint size={19} className="shrink-0 text-primary" />{comanda.animalNome || "Paciente não informado"}</h3>
-                          <p className="mt-2 break-words text-sm font-medium">{comanda.tutorNome || "Tutor não informado"}</p>
+                          <p className="mt-2 break-words text-sm font-medium">{comanda.tutorNome || "Responsável pelo animal não informado"}</p>
                           <p className="mt-1 break-all text-xs text-muted-foreground">ID: {comanda.tutorId || "Não informado"}</p>
                         </div>
                         <div className="space-y-2 border-t pt-3 text-sm text-muted-foreground">
                           <p className="flex items-center gap-2"><Phone size={15} className="shrink-0" />{telefoneTutor(comanda.tutorId)}</p>
                           <p className="flex items-center gap-2"><Clock3 size={15} className="shrink-0" />Criada em {dataHora(comanda.abertaEm)}</p>
-                          <p className="text-xs">Origem: {comanda.origem}</p>
+                          <p className="text-xs">Origem: {rotuloResponsavel(comanda.origem)}</p>
                         </div>
                       </div>
                       <div className="flex items-end justify-between gap-2 border-t pt-4">

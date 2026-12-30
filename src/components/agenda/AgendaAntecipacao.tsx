@@ -65,10 +65,10 @@ export function PreferenciaAntecipacao({
           onChange={(e) => void alterar(e.target.checked)}
           aria-describedby="agenda-frase-antecipacao"
         />
-        Tutor aceita antecipar este atendimento
+        Responsável pelo animal aceita antecipar este atendimento
       </label>
       <p id="agenda-frase-antecipacao" className="mt-1 text-xs text-muted-foreground">
-        Marque só se o tutor pediu ou aceitou. O horário atual não muda e nenhuma mensagem é
+        Marque só se o responsável pelo animal pediu ou aceitou. O horário atual não muda e nenhuma mensagem é
         enviada.
       </p>
       {esperando && (
@@ -168,7 +168,7 @@ export function ListaAntecipacao({
         </h3>
         <p className="mt-1 text-sm font-semibold">Horário liberado: {titulo}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          São atendimentos futuros de tutores que aceitaram antecipar. Escolha um para revisar. Nada
+          São atendimentos futuros de responsáveis pelos animais que aceitaram antecipar. Escolha um para revisar. Nada
           é movido e nenhum aviso é enviado automaticamente.
         </p>
         {estado === null && (

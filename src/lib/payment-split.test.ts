@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { simularSplit } from "./payment-split";
 const taxas = { mercadoPagoPercentual: 5, mercadoPagoFixoCentavos: 0, oricsePercentual: 10 };
-test("cálculo de repasse: cobrar fixa valor do tutor e deduz taxas", () => {
+test("cálculo de repasse: cobrar fixa valor do responsável pelo animal e deduz taxas", () => {
    const r = simularSplit("cobrar",5000,taxas);
    assert.equal(r.cobradoTutorCentavos, 5000);
    assert.equal(r.taxaMercadoPagoCentavos, 250);

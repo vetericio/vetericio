@@ -1,3 +1,4 @@
+import { rotuloResponsavel } from "@/lib/terminologia-responsavel";
 import { RotateCcw, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
@@ -114,15 +115,15 @@ export function UserPermissionsPanel({ clinicaId, userId, nomeUsuario }: Props) 
 
         {carregando && permissoes.length === 0 ? <div className="py-10 text-center text-sm text-muted-foreground">Carregando permissões...</div> : <div className="space-y-5">
           {grupos.map(([grupo, itens]) => <section key={grupo} className="rounded-xl border p-4">
-            <h3 className="font-bold">{grupo}</h3>
+            <h3 className="font-bold">{rotuloResponsavel(grupo)}</h3>
             <div className="mt-3 divide-y">
               {itens.map((permissao) => {
                 const bloqueadoPlano = permissao.origem === "plano";
                 const personalizado = permissao.origem === "usuario";
                 return <div key={permissao.codigo} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0 flex-1">
-                    <div className="font-semibold">{permissao.nome}</div>
-                    <div className="mt-0.5 text-xs text-muted-foreground">{permissao.descricao}</div>
+                    <div className="font-semibold">{rotuloResponsavel(permissao.nome)}</div>
+                    <div className="mt-0.5 text-xs text-muted-foreground">{rotuloResponsavel(permissao.descricao)}</div>
                     <div className="mt-1 text-[11px] font-medium text-muted-foreground">
                       {bloqueadoPlano ? "Bloqueado pelo plano" : personalizado ? "Personalizado para este usuário" : "Padrão do cargo"}
                     </div>

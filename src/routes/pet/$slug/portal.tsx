@@ -1,3 +1,4 @@
+import { rotuloResponsavel } from "@/lib/terminologia-responsavel";
 import { PortalPacotesBanhoTosa } from "@/components/PacotesBanhoTosa";
 import { VetericioPortalLogin, VetericioPortalLogo } from "@/components/VetericioPortalLogin";
 import { vetericioBrand } from "@/lib/vetericio-brand";
@@ -926,7 +927,7 @@ export function PortalTutorClinica({slugDaClinica}:{slugDaClinica:string}){
     ))}
   </Lista><Lista titulo="Vermífugos e próximas doses" vazio="Nenhuma vermifugação liberada pela clínica.">{vermifugosAnimal.map(v=><div key={v.id} className="rounded-xl border p-4"><div className="flex flex-wrap items-center justify-between gap-2"><strong>{v.nome}</strong>{v.proxima_dose_em&&<span className="rounded-full bg-[#702a43]/10 px-2 py-1 text-xs font-bold text-[#702a43]">Próxima dose: {dataBr(v.proxima_dose_em)}</span>}</div><p className="mt-1 text-xs text-slate-500">Administrado: {dataBr(v.administrado_em)}{v.lote?` · Lote ${v.lote}`:""}</p><DadosDoAto dados={v} />{v.observacoes&&<p className="mt-2 whitespace-pre-wrap text-sm">{v.observacoes}</p>}</div>)}</Lista></>}
   {secaoAtual.id==="comanda" && !modoDemoAlvorada && <OrcamentosPortal key={contexto.clinica_id+contexto.tutor_id} clinicaId={contexto.clinica_id} tutorId={contexto.tutor_id} animalId={animal?.id} />}
-  {secaoAtual.id==="comanda"&&<Lista titulo="Comandas abertas e finalizadas" vazio="Nenhuma comanda disponível.">{comandasAnimal.map(c=><article key={c.id} className="rounded-xl border p-4"><div className="flex flex-wrap justify-between gap-3"><div><strong>Comanda #{String(c.numero).padStart(5,"0")}</strong><p className="text-xs text-slate-500">{c.origem} · aberta em {dataHora(c.aberta_em)}{c.finalizada_em?` · finalizada em ${dataHora(c.finalizada_em)}`:""}</p></div><span className={`rounded-full px-2 py-1 text-xs font-bold ${c.status==="Aberta"?"bg-amber-100 text-amber-900":"bg-emerald-100 text-emerald-800"}`}>{c.status}</span></div><div className="mt-3 space-y-1">{(c.itens||[]).map(i=><div key={i.id} className="flex justify-between gap-3 text-sm"><span>{i.quantidade}× {i.descricao}</span><strong>{dinheiro(i.quantidade*i.valorUnitario)}</strong></div>)}</div><div className="mt-4 grid grid-cols-3 gap-2 border-t pt-3 text-center"><div><small className="text-slate-500">Total</small><strong className="block">{dinheiro(c.total)}</strong></div><div><small className="text-slate-500">Pago</small><strong className="block">{dinheiro(c.total_pago)}</strong></div><div><small className="text-slate-500">Saldo</small><strong className="block">{dinheiro(c.saldo)}</strong></div></div>{Number(c.saldo)>0&&<div className="mt-4 rounded-xl bg-slate-50 p-3"><p className="text-sm font-bold">Pagar pelo Portal do Tutor</p><p className="mt-1 text-xs text-slate-600">Você pode quitar o saldo ou informar um adiantamento.</p><div className="mt-2 flex flex-col gap-2 sm:flex-row"><input value={adiantamentos[c.id]||""} onChange={e=>setAdiantamentos(atual=>({...atual,[c.id]:e.target.value}))} inputMode="decimal" placeholder={"Valor livre · saldo "+dinheiro(c.saldo)} className="min-h-10 flex-1 rounded-lg border bg-white px-3 text-sm"/><button disabled={slug==="alvorada"||pagando===c.id} onClick={()=>void pagarComanda(c)} className="min-h-10 rounded-lg bg-[#702a43] px-4 text-sm font-bold text-white disabled:opacity-50">{pagando===c.id?"Abrindo...":"Pagar online"}</button></div></div>}</article>)}</Lista>}
+  {secaoAtual.id==="comanda"&&<Lista titulo="Comandas abertas e finalizadas" vazio="Nenhuma comanda disponível.">{comandasAnimal.map(c=><article key={c.id} className="rounded-xl border p-4"><div className="flex flex-wrap justify-between gap-3"><div><strong>Comanda #{String(c.numero).padStart(5,"0")}</strong><p className="text-xs text-slate-500">{rotuloResponsavel(c.origem)} · aberta em {dataHora(c.aberta_em)}{c.finalizada_em?` · finalizada em ${dataHora(c.finalizada_em)}`:""}</p></div><span className={`rounded-full px-2 py-1 text-xs font-bold ${c.status==="Aberta"?"bg-amber-100 text-amber-900":"bg-emerald-100 text-emerald-800"}`}>{c.status}</span></div><div className="mt-3 space-y-1">{(c.itens||[]).map(i=><div key={i.id} className="flex justify-between gap-3 text-sm"><span>{i.quantidade}× {i.descricao}</span><strong>{dinheiro(i.quantidade*i.valorUnitario)}</strong></div>)}</div><div className="mt-4 grid grid-cols-3 gap-2 border-t pt-3 text-center"><div><small className="text-slate-500">Total</small><strong className="block">{dinheiro(c.total)}</strong></div><div><small className="text-slate-500">Pago</small><strong className="block">{dinheiro(c.total_pago)}</strong></div><div><small className="text-slate-500">Saldo</small><strong className="block">{dinheiro(c.saldo)}</strong></div></div>{Number(c.saldo)>0&&<div className="mt-4 rounded-xl bg-slate-50 p-3"><p className="text-sm font-bold">Pagar pelo Portal do Tutor</p><p className="mt-1 text-xs text-slate-600">Você pode quitar o saldo ou informar um adiantamento.</p><div className="mt-2 flex flex-col gap-2 sm:flex-row"><input value={adiantamentos[c.id]||""} onChange={e=>setAdiantamentos(atual=>({...atual,[c.id]:e.target.value}))} inputMode="decimal" placeholder={"Valor livre · saldo "+dinheiro(c.saldo)} className="min-h-10 flex-1 rounded-lg border bg-white px-3 text-sm"/><button disabled={slug==="alvorada"||pagando===c.id} onClick={()=>void pagarComanda(c)} className="min-h-10 rounded-lg bg-[#702a43] px-4 text-sm font-bold text-white disabled:opacity-50">{pagando===c.id?"Abrindo...":"Pagar online"}</button></div></div>}</article>)}</Lista>}
             </div>
           )}
         </div>
@@ -1090,7 +1091,7 @@ function Login(props:{
     data-portal-auth-mode={acessoEstendido?"extended":"login"} style={estiloTemaPortal(p.tema)}>
     <div className="portal-login-topbar">
       <a className="portal-login-back-link" href={clinicSite}><ArrowLeft size={17}/> Retornar para o site da clínica</a>
-      <span className="portal-login-top-caption"><span className="portal-premium-live-dot"/> ÁREA EXCLUSIVA PARA TUTORES</span>
+      <span className="portal-login-top-caption"><span className="portal-premium-live-dot"/> ÁREA EXCLUSIVA PARA RESPONSÁVEIS PELOS ANIMAIS</span>
     </div>
     <div data-visual-id="portal-tutor-login-grid" className="portal-one-screen-grid">
       <div className="portal-one-screen-left">
@@ -1105,14 +1106,14 @@ function Login(props:{
               <h1 className="sr-only">Portal do Tutor</h1>
               <img
                 data-visual-id="portal-tutor-login-logo"
-                src="/portal-do-tutor-marca-limpa-cortada.png"
+                src="/portal-do-tutor.svg"
                 alt="Portal do Tutor — tudo do seu pet em um só lugar, e bem organizado."
                 className="portal-one-screen-product-logo"
               />
             </div>
           </div>
         </section>
-        <p data-visual-id="portal-tutor-login-welcome" className="portal-one-screen-welcome"><PawPrint size={17}/> {p.portalConfig.mensagem_boas_vindas||"Bem-vindo ao Portal do Tutor!"}</p>
+        <p data-visual-id="portal-tutor-login-welcome" className="portal-one-screen-welcome"><PawPrint size={17}/> {rotuloResponsavel(p.portalConfig.mensagem_boas_vindas||"Bem-vindo ao Portal do Tutor!")}</p>
         <section data-visual-id="portal-tutor-login-about" className="portal-one-screen-about" aria-label="O que você encontra aqui">
           <div className="portal-one-screen-about-overline"><HeartPulse size={16}/> CUIDADO EM CADA DETALHE</div>
           <h2>O cuidado com seu pet, <em>sempre por perto.</em></h2>
@@ -1131,7 +1132,7 @@ function Login(props:{
           <span className="portal-one-screen-auth-mark"><LockKeyhole size={22}/></span>
           <div>
             <span className="portal-one-screen-auth-eyebrow">ACESSO PRIVATIVO</span>
-            <h2>{p.modoRecuperar?"Recuperar acesso":p.modoAtivar?"Ativar primeiro acesso":"Acesso do tutor"}</h2>
+            <h2>{p.modoRecuperar?"Recuperar acesso":p.modoAtivar?"Ativar primeiro acesso":"Acesso do responsável pelo animal"}</h2>
           </div>
         </div>
         <p data-visual-id="portal-tutor-login-description" className="portal-one-screen-login-lead">Suas informações e os cuidados com seu pet, em segurança.</p>

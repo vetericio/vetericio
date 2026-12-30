@@ -1,8 +1,8 @@
 export const CAMPOS_CONVITE = [
-  { chave: "nome_tutor", rotulo: "Nome do tutor" },
+  { chave: "nome_tutor", rotulo: "Nome do responsável pelo animal" },
   { chave: "nome_clinica", rotulo: "Nome da clínica" },
   { chave: "link_portal", rotulo: "Link do Portal do Tutor" },
-  { chave: "usuario_tutor", rotulo: "@ do tutor" },
+  { chave: "usuario_tutor", rotulo: "@ do responsável pelo animal" },
   { chave: "codigo_ativacao", rotulo: "Código de ativação" },
   { chave: "recuperar_senha", rotulo: "Como recuperar a senha" },
 ] as const;

@@ -201,7 +201,7 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
       setReagendarId(null);
       setNovaData("");
       setObservacao("");
-      toast.success(status === "reagendar" ? "Nova data registrada. Falta confirmar com o tutor." :
+      toast.success(status === "reagendar" ? "Nova data registrada. Falta confirmar com o responsável pelo animal." :
         "Retorno atualizado: " + statusNome[status] + ".");
       await recarregar();
     } catch (e) {
@@ -240,7 +240,7 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
           <h2 className="flex items-center gap-2 text-xl font-black"><CalendarClock size={22} className="text-primary"/> {diaConfirmar ? "Retornos a confirmar hoje" : "Retornos e cuidados"}</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             {diaConfirmar ? "Mostra só os retornos previstos para hoje com o status A confirmar."
-              : "A consulta pode indicar a data do retorno. Reforços de vacinas, vermífugos e exames com data registrada entram automaticamente aqui. A equipe confirma com o tutor, sem envio automático de mensagens."}
+              : "A consulta pode indicar a data do retorno. Reforços de vacinas, vermífugos e exames com data registrada entram automaticamente aqui. A equipe confirma com o responsável pelo animal, sem envio automático de mensagens."}
           </p>
         </div>
         <div className="flex gap-2">
@@ -277,10 +277,10 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
     {novoAberto && podeOperar && <div className="rounded-2xl border border-primary/30 bg-card p-5 shadow-sm">
       <h3 className="font-bold">Novo retorno em três passos</h3>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
-        <label className="text-sm font-semibold">1. Animal e tutor *
+        <label className="text-sm font-semibold">1. Animal e responsável pelo animal *
           <select value={animalId} onChange={e=>setAnimalId(e.target.value)} className="mt-1 min-h-12 w-full rounded-xl border bg-background px-3 font-normal">
             <option value="">Selecione o paciente</option>
-            {pacientes.map(p => <option key={p.id} value={p.id}>{p.nome} · {tutoresPorId.get(p.tutor_id) || "Tutor"}</option>)}
+            {pacientes.map(p => <option key={p.id} value={p.id}>{p.nome} · {tutoresPorId.get(p.tutor_id) || "Responsável pelo animal"}</option>)}
           </select>
         </label>
         <div className="text-sm font-semibold">
@@ -319,7 +319,7 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
     <div className="flex flex-wrap items-center gap-2">
       <label className="flex min-h-11 min-w-[220px] flex-1 items-center gap-2 rounded-xl border bg-card px-3">
         <Search size={17} className="text-muted-foreground" />
-        <input value={busca} onChange={e=>setBusca(e.target.value)} placeholder="Buscar tutor, animal ou retorno" className="min-w-0 flex-1 bg-transparent text-sm outline-none"/>
+        <input value={busca} onChange={e=>setBusca(e.target.value)} placeholder="Buscar responsável pelo animal, animal ou retorno" className="min-w-0 flex-1 bg-transparent text-sm outline-none"/>
       </label>
       {diaConfirmar && (
         <button type="button" onClick={() => setFiltro("confirmar_hoje")} aria-pressed={filtro === "confirmar_hoje"}
@@ -376,7 +376,7 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
               <span className="inline-flex min-h-10 items-center rounded-lg border px-3 text-xs text-muted-foreground">WhatsApp não autorizado</span>}
             {podeOperar && !["realizado","cancelado"].includes(item.status) && <>
               <button type="button" disabled={Boolean(salvando)} onClick={() => void atualizar(item,"contatado")}
-                className="min-h-10 rounded-lg border px-3 py-2 text-xs font-semibold disabled:opacity-40">Contatei o tutor</button>
+                className="min-h-10 rounded-lg border px-3 py-2 text-xs font-semibold disabled:opacity-40">Contatei o responsável pelo animal</button>
               <button type="button" disabled={Boolean(salvando)} onClick={() => void atualizar(item,"confirmado")}
                 className="min-h-10 rounded-lg border border-primary/40 px-3 py-2 text-xs font-semibold text-primary disabled:opacity-40">Confirmado</button>
               <button type="button" disabled={Boolean(salvando)} onClick={() => void atualizar(item,"realizado")}
@@ -396,7 +396,7 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
               onChange={e => setEditorMensagem(anterior => anterior?.retornoId === item.id ? { ...anterior, mensagem: e.target.value } : anterior)}
               className="mt-3 w-full resize-y rounded-lg border bg-background p-3 text-sm leading-relaxed outline-none focus:border-primary"
               aria-label={"Editar mensagem para " + item.tutor_nome}/>
-            <label htmlFor={"crm-whatsapp-" + item.id} className="mt-3 block text-sm font-bold">Confirme o WhatsApp do tutor</label>
+            <label htmlFor={"crm-whatsapp-" + item.id} className="mt-3 block text-sm font-bold">Confirme o WhatsApp do responsável pelo animal</label>
             <input id={"crm-whatsapp-" + item.id} type="tel" inputMode="tel" value={editorMensagem.telefone}
               onChange={e => setEditorMensagem(anterior => anterior?.retornoId === item.id ? { ...anterior, telefone: e.target.value, numeroConfirmado: false } : anterior)}
               className="mt-1 min-h-11 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:border-primary"
@@ -407,7 +407,7 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
               <input type="checkbox" checked={editorMensagem.numeroConfirmado}
                 onChange={e => setEditorMensagem(anterior => anterior?.retornoId === item.id ? { ...anterior, numeroConfirmado: e.target.checked } : anterior)}
                 className="mt-0.5" />
-              Confirmo que este WhatsApp pertence ao tutor e que ele autorizou o contato neste número.
+              Confirmo que este WhatsApp pertence ao responsável pelo animal e que ele autorizou o contato neste número.
             </label>
             <div className="mt-3 flex flex-wrap gap-2">
               <a href={urlWhatsApp(editorMensagem.telefone.replace(/\D/g, ""), editorMensagem.mensagem)} target="_blank" rel="noopener noreferrer"
@@ -431,7 +431,7 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
             </label>
             <label className="block text-xs font-semibold">Observação da equipe
               <input value={observacao} onChange={e=>setObservacao(e.target.value)}
-                placeholder="Ex.: tutor pediu outra semana" className="mt-1 min-h-11 w-full rounded-lg border bg-background px-3"/>
+                placeholder="Ex.: responsável pelo animal pediu outra semana" className="mt-1 min-h-11 w-full rounded-lg border bg-background px-3"/>
             </label>
             <button type="button" disabled={!novaData || Boolean(salvando)} onClick={() => void atualizar(item,"reagendar")}
               className="min-h-11 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-40">Salvar nova data</button>
@@ -439,7 +439,7 @@ export function CrmRetornosPanel({ clinicaId, podeOperar, animalPreselecionadoId
         </article>)}
       </div>}
     <p className="text-xs text-muted-foreground">
-      Abrir o WhatsApp não significa que a mensagem foi enviada nem que o tutor confirmou. Registre a situação nos botões acima após o contato real.
+      Abrir o WhatsApp não significa que a mensagem foi enviada nem que o responsável pelo animal confirmou. Registre a situação nos botões acima após o contato real.
     </p>
   </section>;
 }
