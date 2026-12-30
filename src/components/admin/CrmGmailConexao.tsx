@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "@tanstack/react-router";
 import { AdminProgress } from "@/components/admin/AdminProgress";
 import { supabaseBanco } from "@/integrations/supabase/client";
 import { atualizarStatusGmailCrm, consultarStatusGmailCrm } from "@/lib/oricse-crm-gmail.functions";
@@ -26,6 +27,7 @@ async function tokenAdmin() {
 }
 
 export function CrmGmailConexao({aoAtualizar}:{aoAtualizar:()=>void}) {
+  const searchStr=useLocation({select:location=>location.searchStr});
   const [status,setStatus]=useState<"carregando"|"indisponivel"|"pronto"|"autorizado"|"erro">("carregando");
   const [agenda,setAgenda]=useState(false);
   const [campanhas,setCampanhas]=useState(false);
@@ -41,7 +43,7 @@ export function CrmGmailConexao({aoAtualizar}:{aoAtualizar:()=>void}) {
   useEffect(()=>{
     let ativo=true;
     setForaDaOrigem(location.origin!=="https://oricse.com.br");
-    const retorno=new URLSearchParams(location.search);
+    const retorno=new URLSearchParams(searchStr);
     const etapa=retorno.get("gmail-etapa") ?? "";
     setFalha(retorno.get("gmail-crm")==="erro"
       ? (Object.hasOwn(mensagensRetorno,etapa) ? mensagensRetorno[etapa] : "Não foi possível autorizar.")
@@ -59,7 +61,7 @@ export function CrmGmailConexao({aoAtualizar}:{aoAtualizar:()=>void}) {
       } catch { if(ativo) setStatus("erro"); }
     })();
     return ()=>{ativo=false;};
-  },[rever]);
+  },[rever,searchStr]);
 
   async function conectar(modo: "leitura" | "campanhas" | "campanhas_agenda" = "leitura") {
     if (abrindo || sincronizando || !["pronto","autorizado"].includes(status) || foraDaOrigem) return;

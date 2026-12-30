@@ -1,14 +1,15 @@
+import * as Dialog from "@radix-ui/react-dialog";
+import { Trigger as DialogTrigger, Close as DialogClose } from "@radix-ui/react-dialog";
 import { useLocation, useNavigate } from "@tanstack/react-router";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   BadgeDollarSign, Building2, ClipboardCheck, CreditCard, Gauge, Globe2,
   ImageUp, LayoutDashboard, Menu, PanelsTopLeft, Settings, ShieldCheck,
   BarChart3, Presentation, Trash2, X, FileText, BriefcaseBusiness, MessageSquare, ClipboardList, BookOpen,
 } from "lucide-react";
 
-export type AdminAba =
-  | "dashboard" | "novas" | "lixeira" | "clinicas" | "planos"
-  | "site" | "sistema" | "paginas" | "pagamentos" | "auditoria" | "crm-comercial" | "visualizacao-site" | "acessos-calculadoras" | "mensagens" | "pesquisas" | "bulario";
+import { abaDaBuscaAdmin, buscaDaAbaAdmin, validarBuscaAdmin, type AdminAba } from "@/lib/admin-navigation";
+export type { AdminAba } from "@/lib/admin-navigation";
 
 type Grupo = "Operação" | "Produto e conteúdo" | "Controle";
 type Item = {
@@ -60,8 +61,15 @@ export function useAdminNavigation(): Contexto {
 export function AdminShell({ children }: { children: ReactNode }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [aba, setAba] = useState<AdminAba>("dashboard");
+  const busca = validarBuscaAdmin(Object.fromEntries(new URLSearchParams(location.searchStr)));
+  const aba = abaDaBuscaAdmin(busca);
+  function setAba(destino: AdminAba) {
+    if (location.pathname === "/admin" && aba === (destino === "paginas" ? "site" : destino)) return;
+    void navigate({ to: "/admin", search: buscaDaAbaAdmin(destino) });
+  }
   const [menuAberto, setMenuAberto] = useState(false);
+  const menuDesktop = useRef<HTMLElement>(null);
+  const conteudoAdmin = useRef<HTMLDivElement>(null);
   // Somente o Canva administrativo usa a versão expandida da área de trabalho.
   const [adminMenuRecolhido, setAdminMenuRecolhido] = useState(true);
   const noCanvasAdmin = location.pathname === "/admin-canvas";
@@ -72,27 +80,18 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }, [location.pathname]);
 
   useEffect(() => {
-    if (location.pathname!=="/admin") return;
-    const params = new URLSearchParams(location.searchStr);
-    if (params.get("bulario") === "teste") { setAba("bulario"); return; }
-    const comunicacao=params.get("comunicacao");
-    if (comunicacao==="mensagens" || comunicacao==="pesquisas") {setAba(comunicacao);return;}
-    if (params.get("visualizacao") === "site") { setAba("visualizacao-site"); return; }
-    if (params.get("visualizacao") === "calculadoras") { setAba("acessos-calculadoras"); return; }
-    const estado = params.get("gmail-crm");
-    if (estado==="autorizado" || estado==="erro" || estado==="continuar") setAba("crm-comercial");
-    else setAba((atual) => atual === "visualizacao-site" || atual === "acessos-calculadoras" || atual === "bulario" ? "dashboard" : atual);
-  }, [location.pathname, location.searchStr]);
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const fecharNoDesktop = () => {
+      if (desktop.matches) setMenuAberto(false);
+    };
+    desktop.addEventListener("change", fecharNoDesktop);
+    return () => desktop.removeEventListener("change", fecharNoDesktop);
+  }, []);
 
   function abrir(item: Item) {
     setMenuAberto(false);
     if (item.aba) {
-      setAba(item.aba === "paginas" ? "site" : item.aba);
-      void navigate(item.aba === "bulario" ? { to: "/admin", search: { bulario: "teste" } } : item.aba === "visualizacao-site" || item.aba === "acessos-calculadoras"
-        ? { to: "/admin", search: { visualizacao: item.aba === "visualizacao-site" ? "site" : "calculadoras" } }
-        : item.aba==="mensagens" || item.aba==="pesquisas"
-          ? { to: "/admin", search: { comunicacao: item.aba } }
-          : { to: "/admin" });
+      setAba(item.aba);
     } else if (item.rota === "/oricstudio") {
       void navigate({ to: "/oricstudio", search: { ambiente: "plataforma" } });
     } else if (item.rota) {
@@ -126,7 +125,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   type="button"
                   onClick={() => abrir(item)}
                   aria-current={selecionado ? "page" : undefined}
-                  className={"flex min-h-9 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-semibold transition " + (
+                  className={"flex min-h-11 lg:min-h-9 w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-xs font-semibold transition " + (
                     selecionado ? "bg-primary text-primary-foreground shadow-sm" : "text-slate-700 hover:bg-slate-100"
                   )}
                 >
@@ -143,33 +142,50 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <AdminNavigationContext.Provider value={{ aba, setAba, adminMenuRecolhido: menuLateralOculto, alternarMenuAdmin: () => setAdminMenuRecolhido((valor) => !valor) }}>
+      <Dialog.Root open={menuAberto} onOpenChange={setMenuAberto}>
       <div className="min-h-[100dvh] bg-[#f6f4ef] text-slate-900">
-        <aside className={`fixed inset-y-0 left-0 z-40 hidden w-[240px] flex-col border-r bg-white px-2 pt-3 shadow-sm ${menuLateralOculto ? "" : "lg:flex"}`}>
+        <aside ref={menuDesktop} className={`fixed inset-y-0 left-0 z-40 hidden w-[240px] flex-col border-r bg-white px-2 pt-3 shadow-sm ${menuLateralOculto ? "" : "lg:flex"}`}>
           {navegacao}
         </aside>
         <div className={menuLateralOculto ? "lg:pl-0" : "lg:pl-[240px]"}>
           <header className="sticky top-0 z-30 flex min-h-14 items-center gap-3 border-b bg-white px-4 lg:hidden">
-            <button type="button" onClick={() => setMenuAberto(true)} aria-label="Abrir menu da administração" aria-expanded={menuAberto} className="flex h-11 w-11 items-center justify-center rounded-xl border">
-              <Menu size={22} />
-            </button>
+            <DialogTrigger asChild>
+              <button type="button" aria-label="Abrir menu da administração" className="flex h-11 w-11 items-center justify-center rounded-xl border">
+                <Menu size={22} />
+              </button>
+            </DialogTrigger>
             <LayoutDashboard size={18} className="text-primary" />
             <span className="font-bold">Administração ORICSE</span>
           </header>
-          <div className="min-w-0">{children}</div>
+          <div ref={conteudoAdmin} tabIndex={-1} className="min-w-0">{children}</div>
         </div>
-        {menuAberto && (
-          <div className="fixed inset-0 z-[80] lg:hidden">
-            <button type="button" aria-label="Fechar menu da administração" onClick={() => setMenuAberto(false)} className="absolute inset-0 bg-black/50" />
-            <aside className="absolute inset-y-0 left-0 flex w-[min(85vw,320px)] flex-col border-r bg-white px-3 pt-4 shadow-2xl" role="dialog" aria-modal="true" aria-label="Menu da administração">
-              <div className="flex items-center justify-between px-2 pb-3">
-                <span className="font-black">Administração ORICSE</span>
-                <button type="button" onClick={() => setMenuAberto(false)} aria-label="Fechar menu" className="flex h-10 w-10 items-center justify-center rounded-lg border"><X size={19} /></button>
-              </div>
-              {navegacao}
-            </aside>
-          </div>
-        )}
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-[80] bg-black/50 lg:hidden" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            onCloseAutoFocus={(event) => {
+              // On resize the mobile trigger is hidden; restore focus to the visible desktop menu.
+              if (!window.matchMedia("(min-width: 1024px)").matches) return;
+              event.preventDefault();
+              const ativo = menuDesktop.current?.querySelector<HTMLElement>('[aria-current="page"]');
+              const alvo = ativo?.getClientRects().length ? ativo : conteudoAdmin.current;
+              alvo?.focus();
+            }}
+            className="fixed inset-y-0 left-0 z-[81] flex w-[min(85vw,320px)] flex-col border-r bg-white px-3 pt-4 shadow-2xl lg:hidden"
+          >
+            <div className="flex items-center justify-between px-2 pb-3">
+              <Dialog.Title className="font-black">Administração ORICSE</Dialog.Title>
+              <DialogClose asChild>
+                <button type="button" onClick={() => setMenuAberto(false)} aria-label="Fechar menu" className="flex h-11 w-11 items-center justify-center rounded-lg border">
+                  <X size={19} />
+                </button>
+              </DialogClose>
+            </div>
+            {navegacao}
+          </Dialog.Content>
+        </Dialog.Portal>
       </div>
+      </Dialog.Root>
     </AdminNavigationContext.Provider>
   );
 }

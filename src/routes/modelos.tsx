@@ -10,7 +10,7 @@ import {
   type ClinicSiteTemplate,
 } from "@/lib/clinic-site";
 
-export const Route = createFileRoute("/modelos")({ component: ModelosDeSite });
+export const Route = createFileRoute("/modelos")({ head:()=>({meta:[{title:"Modelos de site para clínicas | ORICSE"},{name:"description",content:"Explore os modelos de site disponíveis na plataforma ORICSE."}]}), component: ModelosDeSite });
 
 function ModelosDeSite() {
   const [template, setTemplate] = useState<ClinicSiteTemplate>("prestige");
@@ -19,7 +19,7 @@ function ModelosDeSite() {
     ...clinicSitePresets[template],
     name: "Aurora Pet",
     slogan: "Cuidado veterinário que acompanha cada história.",
-    description: "Exemplo fictício para conhecer os seis sites completos disponíveis na ORICSE.",
+    description: `Exemplo fictício para conhecer os ${clinicSiteTemplates.length} modelos de site disponíveis na ORICSE.`,
     phone: "(31) 3333-2222",
     whatsapp: "5531999999999",
     address: "Av. das Palmeiras, 180 · Belo Horizonte",

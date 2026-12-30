@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useLocation } from "@tanstack/react-router";
+import { secaoCrmDaBusca } from "@/lib/admin-navigation";
 import { toast } from "sonner";
 import { BriefcaseBusiness, FileUp, ListFilter, Mail, MessageCircle, RefreshCw, Search, ShieldOff, Trash2, RotateCcw } from "lucide-react";
 import { CrmWhatsAppContato } from "@/components/admin/CrmWhatsAppContato";
@@ -105,7 +107,8 @@ function EditarContato({ contato, aoSalvar }: { contato: Contato; aoSalvar: () =
 }
 
 export function CrmComercialPanel() {
-  const [secao,setSecao]=useState<SecaoCrm>("visao");
+  const searchStr=useLocation({select:location=>location.searchStr});
+  const [secao,setSecao]=useState<SecaoCrm>(()=>secaoCrmDaBusca(searchStr));
   const [canal,setCanal]=useState<"email"|"whatsapp">("email");
   const [campanhaEmail,setCampanhaEmail]=useState<string|null>(null);
   const [funil,setFunil]=useState<Partial<Record<Etapa,number>>|null>(null);
@@ -188,11 +191,8 @@ export function CrmComercialPanel() {
   }, [revisao]);
 
   useEffect(()=>{
-    const p=new URLSearchParams(window.location.search);
-    if(p.get("crm")==="campanhas")setSecao("campanhas");
-    if(p.get("crm")==="consultar-campanha")setSecao("consultar-campanha");
-    else if(p.get("gmail-crm"))setSecao("canais");
-  },[]);
+    setSecao(secaoCrmDaBusca(searchStr));
+  },[searchStr]);
 
   function abrirCampanha(proximo: "email"|"whatsapp", email?:string) {
     setCanal(proximo);setCampanhaEmail(email??null);setSecao("campanhas");
