@@ -16,12 +16,15 @@ function ConfiguracaoSite() {
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Configurações</p>
         <h1 className="mt-1 text-2xl font-bold">Portal do Responsável pelo Animal</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Personalize as informações e os recursos disponíveis para os responsáveis pelos animais da clínica.
+          Personalize as informações e os recursos disponíveis para os responsáveis pelos animais da
+          clínica.
         </p>
       </header>
 
       <section className="rounded-2xl border bg-card p-5 shadow-sm">
-        <h2 className="text-lg font-bold text-foreground">Personalização do Portal do Responsável pelo Animal</h2>
+        <h2 className="text-lg font-bold text-foreground">
+          Personalização do Portal do Responsável pelo Animal
+        </h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Configure a mensagem de boas-vindas, os contatos, as orientações de agendamento e as
           seções exibidas aos responsáveis pelos animais.

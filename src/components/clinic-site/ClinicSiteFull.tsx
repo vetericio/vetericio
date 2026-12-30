@@ -1262,7 +1262,8 @@ export function ClinicSiteFull({
                 (bold ? " bg-[var(--site-secondary)]" : " bg-[var(--site-primary)] text-white")
               }
             >
-              <CalendarDays size={16} /> <span className="hidden sm:inline">Portal do Responsável pelo Animal</span>
+              <CalendarDays size={16} />{" "}
+              <span className="hidden sm:inline">Portal do Responsável pelo Animal</span>
               <span className="sm:hidden">Portal do Responsável pelo Animal</span>
             </a>
           </div>
