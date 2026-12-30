@@ -1,3 +1,4 @@
+import { observarAtividadeAtualizacao } from "@/lib/atualizacao-automatica";
 import { buscarPesquisaObrigatoria, type PesquisaPendente } from "@/lib/oricse-pesquisa-obrigatoria";
 import { contaDemoAlvorada } from "@/lib/demo-alvorada";
 import { DemoAlvoradaContext } from "@/lib/demo-alvorada-context";
@@ -738,8 +739,11 @@ function RootComponent() {
     if (!versaoDestaAba || typeof window === "undefined") return;
     let ativo = true;
     let verificando = false;
+    // Uma atualização automática só pode recarregar após 30 minutos sem
+    // interação. Ao sair da aba, inicia-se uma nova janela de proteção.
+    const atividade = observarAtividadeAtualizacao(document, window, () => { void verificarVersao(); });
     async function verificarVersao() {
-      if (!ativo || verificando || document.visibilityState !== "visible") return;
+      if (!ativo || verificando || !atividade.podeAtualizar()) return;
       verificando = true;
       try {
         const resposta = await fetch("/oricse-build.json", {
@@ -749,7 +753,8 @@ function RootComponent() {
         });
         if (!resposta.ok || !(resposta.headers.get("content-type") || "").includes("json")) return;
         const versaoPublicada = (await resposta.json() as {build?: string}).build;
-        if (!ativo || !versaoPublicada || versaoPublicada === versaoDestaAba) return;
+        // O usuário pode retomar a digitação enquanto a requisição está em curso.
+        if (!ativo || !atividade.podeAtualizar() || !versaoPublicada || versaoPublicada === versaoDestaAba) return;
         // Não interromper digitação, autofill, recuperação ou envio no Portal do Tutor.
         if (document.querySelector('[data-visual-id="portal-tutor-login"]')) return;
         // Use o estado da URL durante a atualização, sem persistir dados
@@ -767,14 +772,11 @@ function RootComponent() {
       }
     }
     const aoFocar = () => { void verificarVersao(); };
-    document.addEventListener("visibilitychange", aoFocar);
-    window.addEventListener("focus", aoFocar);
-    const intervalo = window.setInterval(aoFocar, 120000);
+    const intervalo = window.setInterval(aoFocar, 30000);
     void verificarVersao();
     return () => {
       ativo = false;
-      document.removeEventListener("visibilitychange", aoFocar);
-      window.removeEventListener("focus", aoFocar);
+      atividade.limpar();
       window.clearInterval(intervalo);
     };
   }, []);

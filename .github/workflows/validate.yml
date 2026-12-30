@@ -24,6 +24,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Validate public smoke audit script
         run: node --check scripts/smoke-oricse-live.mjs
+      - name: Automatic refresh protection regression
+        run: node --import tsx --test tests/atualizacao-automatica.test.mjs
       - name: Browser persistence guard
         shell: bash
         run: |

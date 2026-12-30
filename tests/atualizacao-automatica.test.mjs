@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { readFileSync } from "node:fs";
+import { criarJanelaAtualizacao, observarAtividadeAtualizacao, ESPERA_ATUALIZACAO_MS } from "../src/lib/atualizacao-automatica.ts";
+const min = 60_000;
+test("janela de 30 minutos reiniciada por interação", () => {
+  let t = 0;
+  const janela = criarJanelaAtualizacao(() => t);
+  assert.equal(ESPERA_ATUALIZACAO_MS, 30 * min);
+  t = 29 * min + 59_999;
+  assert.equal(janela.podeAtualizar(true), false);
+  t++;
+  assert.equal(janela.podeAtualizar(true), true);
+  janela.marcarAtividade();
+  assert.equal(janela.podeAtualizar(true), false);
+  t += 30 * min;
+  assert.equal(janela.podeAtualizar(false), false);
+  assert.equal(janela.podeAtualizar(true), true);
+});
+test("troca de aba, edição e retorno no celular não recarregam antes de 30 minutos", () => {
+  let t = 0;
+  const documento = new EventTarget();
+  documento.visibilityState = "visible";
+  const janela = new EventTarget();
+  const verificacoes = [];
+  const atividade = observarAtividadeAtualizacao(documento, janela,
+    () => verificacoes.push(atividade.podeAtualizar()), () => t);
+  const evento = (alvo, nome) => alvo.dispatchEvent(new Event(nome));
+  t = 10 * min;
+  evento(documento, "input");
+  t = 15 * min;
+  evento(janela, "blur");
+  documento.visibilityState = "hidden";
+  evento(documento, "visibilitychange");
+  t = 44 * min + 59_999;
+  documento.visibilityState = "visible";
+  evento(documento, "visibilitychange");
+  evento(janela, "focus");
+  assert.deepEqual(verificacoes, [false, false]);
+  t = 45 * min;
+  evento(janela, "focus");
+  assert.equal(verificacoes.at(-1), true);
+  // Digitando enquanto a versão é consultada: o segundo guard precisa negar.
+  evento(documento, "keydown");
+  assert.equal(atividade.podeAtualizar(), false);
+  t += 30 * min;
+  assert.equal(atividade.podeAtualizar(), true);
+  atividade.limpar();
+  evento(documento, "input");
+  evento(janela, "focus");
+  assert.equal(atividade.podeAtualizar(), true);
+  assert.equal(verificacoes.length, 3);
+});
+test("root verifica inatividade antes e depois da consulta, mantendo login e recuperação", () => {
+  const root = readFileSync(new URL("../src/routes/__root.tsx", import.meta.url), "utf8");
+  assert.match(root, /observarAtividadeAtualizacao\(document, window/);
+  assert.match(root, /if \(!ativo \|\| verificando \|\| !atividade\.podeAtualizar\(\)\) return;/);
+  assert.match(root, /if \(!ativo \|\| !atividade\.podeAtualizar\(\) \|\| !versaoPublicada/);
+  assert.match(root, /supabase\.auth\.onAuthStateChange/);
+  assert.match(root, /vite:preloadError/);
+  const hook = readFileSync(new URL("../src/hooks/usePermissoes.ts",import.meta.url),"utf8");
+  assert.match(hook,/evento === "SIGNED_IN" && !!sessao\?\.user\?\.id/);
+  assert.match(hook,/sessao\.user\.id === usuarioConfirmado\.current/);
+  assert.match(hook,/carregar\(true, mesmoUsuario\)/);
+  assert.match(hook,/if \(!mesmoUsuario\) \{[\s\S]*setCarregando\(true\)/);
+  assert.match(hook,/const resultado = await obterPermissoesCompartilhadas\(forcar\)/);
+});
