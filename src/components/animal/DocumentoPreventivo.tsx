@@ -128,7 +128,7 @@ export function DocumentoPreventivo({ clinicaId, animalId, registroId, tipo, onC
         {dados && (
           <form className="mt-3 space-y-4" onSubmit={baixar}>
             <p className="text-sm text-muted-foreground">
-              Confira os dados de emissão e assine o PDF. Na ficha do animal, abra Documentos e anexe o arquivo assinado com o tipo <strong>{titulo}</strong>. Marque Visível no Portal do Responsável pelo Animal para entregar a via ao responsável.
+              Confira os dados de emissão e assine o PDF. Na ficha do animal, abra Documentos e anexe o arquivo assinado com o tipo <strong>{titulo}</strong>. Marque Visível no Portal do Tutor para entregar a via ao responsável.
             </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="text-sm font-bold">

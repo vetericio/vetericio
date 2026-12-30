@@ -296,7 +296,7 @@ export function Crm360Panel({ clinicaId, podeCampanhas, podeOperar, onAbrirFila 
         <div>
           <div className="flex items-center gap-2 text-primary"><Sparkles size={19}/><span className="text-xs font-black uppercase tracking-[0.16em]">CRM 360</span></div>
           <h2 className="mt-1 text-2xl font-black tracking-tight">Campanhas, jornada e retenção em uma só operação</h2>
-          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Transforme agenda, Portal do Responsável pelo Animal, hotelzinho, banho e tosa e financeiro em ações de relacionamento rastreáveis.</p>
+          <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Transforme agenda, Portal do Tutor, hotelzinho, banho e tosa e financeiro em ações de relacionamento rastreáveis.</p>
         </div>
         <button type="button" onClick={() => void carregar()} className="rounded-xl border px-3 py-2 text-sm font-bold">Atualizar dados</button>
       </div>
@@ -304,7 +304,7 @@ export function Crm360Panel({ clinicaId, podeCampanhas, podeOperar, onAbrirFila 
       <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Metric icon={<Users size={18}/>} titulo="Base ativa" valor={base.tutores.length} detalhe="responsáveis pelos animais no relacionamento" />
         <Metric icon={<Megaphone size={18}/>} titulo="Em operação" valor={campanhasEmOperacao.length} detalhe={notificacoesPendentes + " contatos na fila"} />
-        <Metric icon={<BellRing size={18}/>} titulo="Portal do Responsável pelo Animal" valor="Links seguros" detalhe="exames e documentos entram na fila" />
+        <Metric icon={<BellRing size={18}/>} titulo="Portal do Tutor" valor="Links seguros" detalhe="exames e documentos entram na fila" />
         <Metric icon={<BarChart3 size={18}/>} titulo="Em aberto" valor={moeda(receitaEmAberto)} detalhe="sinal para cobrança humanizada" />
       </div>
     </div>

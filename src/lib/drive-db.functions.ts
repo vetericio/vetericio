@@ -211,10 +211,10 @@ export async function executarDriveDbInterno(q: z.infer<typeof querySchema>, coo
     }
   }
 
-  if (q.operation !== "select" && !ctx.admin && !ctx.clinicas.length && ctx.portal.length && !PORTAL_DIRECT_WRITE.has(q.table)) throw new Error("O Portal do Responsável pelo Animal não pode alterar esta tabela diretamente.");
+  if (q.operation !== "select" && !ctx.admin && !ctx.clinicas.length && ctx.portal.length && !PORTAL_DIRECT_WRITE.has(q.table)) throw new Error("O Portal do Tutor não pode alterar esta tabela diretamente.");
   if (q.operation !== "select" && !ctx.admin && !ctx.clinicas.length && ctx.portal.length) {
-    if (q.table === "tutores" && q.operation !== "update") throw new Error("O Portal do Responsável pelo Animal pode apenas atualizar o próprio cadastro.");
-    if (q.table === "oricse_agendamentos_online" && q.operation !== "insert") throw new Error("O Portal do Responsável pelo Animal pode apenas criar agendamentos pelo fluxo autorizado.");
+    if (q.table === "tutores" && q.operation !== "update") throw new Error("O Portal do Tutor pode apenas atualizar o próprio cadastro.");
+    if (q.table === "oricse_agendamentos_online" && q.operation !== "insert") throw new Error("O Portal do Tutor pode apenas criar agendamentos pelo fluxo autorizado.");
     if (q.table === "tutores") {
       const permitidos = new Set(ctx.portal.map((x) => x.tutorId));
       const alvo = q.filters.find((f) => f.kind === "eq" && f.column === "id")?.value;

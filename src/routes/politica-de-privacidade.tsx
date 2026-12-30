@@ -16,7 +16,7 @@ const SECOES = [
   {
     "id": "apresentacao",
     "title": "01. Apresentação e abrangência",
-    "intro": "Esta Política explica como os dados pessoais são tratados no site e na plataforma Oricse, incluindo a contratação de planos, a operação de estabelecimentos veterinários e pet, o Portal do Responsável pelo Animal e os canais de atendimento.",
+    "intro": "Esta Política explica como os dados pessoais são tratados no site e na plataforma Oricse, incluindo a contratação de planos, a operação de estabelecimentos veterinários e pet, o Portal do Tutor e os canais de atendimento.",
     "items": [
       "Aplica-se a visitantes, interessados, contratantes, responsáveis técnicos, funcionários e usuários autorizados dos estabelecimentos, responsáveis pelos animais e outras pessoas cujos dados sejam registrados no sistema.",
       "O tratamento varia conforme os módulos efetivamente utilizados pela empresa contratante. Uma funcionalidade disponível no sistema não significa que todos os estabelecimentos a utilizem.",
@@ -56,7 +56,7 @@ const SECOES = [
     "intro": "O tratamento é limitado às atividades necessárias e compatíveis com as finalidades informadas aos titulares.",
     "items": [
       "Fornecer, administrar e personalizar os módulos contratados e permitir que equipes autorizadas atendam seus clientes e animais.",
-      "Gerenciar contas, autenticação, permissões, agendamentos, Portal do Responsável pelo Animal, documentos, serviços, estoque, caixa e relatórios.",
+      "Gerenciar contas, autenticação, permissões, agendamentos, Portal do Tutor, documentos, serviços, estoque, caixa e relatórios.",
       "Operacionalizar contratação, faturamento, pagamento, confirmação financeira, suporte, cancelamento e prevenção a fraudes.",
       "Manter segurança, prevenir acessos indevidos, diagnosticar falhas, registrar eventos operacionais e assegurar continuidade do serviço.",
       "Permitir comunicações transacionais (por exemplo, informações de agendamento e atendimento) e, quando cabível e legitimamente autorizado, comunicações promocionais de responsabilidade do estabelecimento.",
@@ -80,8 +80,8 @@ const SECOES = [
   },
   {
     "id": "portal",
-    "title": "06. Portal do Responsável pelo Animal e documentos",
-    "intro": "O Portal do Responsável pelo Animal é uma extensão dos serviços disponibilizados pelo estabelecimento que utiliza a plataforma.",
+    "title": "06. Portal do Tutor e documentos",
+    "intro": "O Portal do Tutor é uma extensão dos serviços disponibilizados pelo estabelecimento que utiliza a plataforma.",
     "items": [
       "A clínica define os recursos exibidos aos seus responsáveis pelos animais, como dados dos animais, agendamentos, documentos, comprovantes, resultados, comunicados e informações de serviços.",
       "O estabelecimento deve conferir a identidade de quem recebe acesso e verificar se a divulgação de documentos é adequada ao vínculo com o animal e às regras profissionais aplicáveis.",
@@ -287,7 +287,7 @@ const SECOES = [
 },
   {
   "id": "portal-secao-23",
-  "title": "23. Identidade, acesso multiclínica e Portal do Responsável pelo Animal",
+  "title": "23. Identidade, acesso multiclínica e Portal do Tutor",
   "intro": "O vínculo de uma pessoa a mais de um estabelecimento não autoriza o compartilhamento automático de seus registros entre clínicas.",
   "items": [
     "Identificadores comuns necessários à autenticação e à identificação do responsável pelo animal podem coexistir com acervos específicos de cada estabelecimento, sujeitos a segregação lógica e controles de acesso apropriados.",
@@ -327,7 +327,7 @@ const SECOES = [
     "São observados os direitos de confirmação de tratamento, acesso, correção, anonimização, bloqueio, eliminação quando cabível, portabilidade nos termos regulatórios, informação sobre compartilhamento, oposição e revisão de decisões automatizadas quando aplicável.",
     "Pedidos poderão exigir verificação proporcional de identidade e encaminhamento à clínica controladora, quando esta determinar a finalidade da operação; a ORICSE prestará cooperação compatível com seu papel.",
     "Eventos de segurança serão avaliados conforme gravidade e risco, com medidas de contenção, investigação, registros e comunicações à autoridade e aos titulares nos casos legalmente exigidos.",
-    "Os direitos previstos na LGPD não são renunciados por aceite eletrônico, contratação de módulos ou utilização do Portal do Responsável pelo Animal.",
+    "Os direitos previstos na LGPD não são renunciados por aceite eletrônico, contratação de módulos ou utilização do Portal do Tutor.",
     "Quando um incidente puder ocasionar risco ou dano relevante, comunicações à autoridade e aos titulares observarão responsabilidades do controlador e prazos regulatórios. A avaliação deverá ser documentada e as informações fornecidas de modo claro e acessível."
   ]
 }

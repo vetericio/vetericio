@@ -246,8 +246,8 @@ function AdminPlanos() {
     .filter((item) => item.tipo === "beneficio" || item.codigo === "portal_tutor.acesso")
     .map((item) => item.codigo === "portal_tutor.acesso" ? {
       ...item,
-      grupo: "Portal do Responsável pelo Animal",
-      nome: "Acesso ao Portal do Responsável pelo Animal",
+      grupo: "Portal do Tutor",
+      nome: "Acesso ao Portal do Tutor",
       descricao: "Libera o portal e a gestão de convites nesta clínica. No Solo, a liberação é feita pelo Admin Geral.",
     } : item);
   const beneficiosClinicaVisiveis = todosBeneficiosClinica.filter((item) => {

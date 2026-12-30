@@ -68,7 +68,7 @@ export function ComandasBackgroundSync() {
           .upsert(payload, { onConflict: "id" });
         if (error) throw error;
       } catch (error) {
-        console.error("Falha ao sincronizar comandas com o Portal do Responsável pelo Animal:", error);
+        console.error("Falha ao sincronizar comandas com o Portal do Tutor:", error);
       }
     };
 

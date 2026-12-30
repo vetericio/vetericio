@@ -28,7 +28,7 @@ const canaisCrm: Record<string, string> = {
   whatsapp: "WhatsApp",
   email: "E-mail",
   manual: "Manual",
-  portal: "Portal do Responsável pelo Animal",
+  portal: "Portal do Tutor",
 };
 const statusCampanhas: Record<string, string> = {
   rascunho: "Rascunho",
@@ -49,8 +49,8 @@ const origemTutor: Record<string, string> = {
   "redes sociais": "Redes sociais",
   site: "Site",
   "site da clinica": "Site",
-  "portal do tutor": "Portal do Responsável pelo Animal",
-  portal_tutor: "Portal do Responsável pelo Animal",
+  "portal do tutor": "Portal do Tutor",
+  portal_tutor: "Portal do Tutor",
   "passou em frente": "Presencial",
   presencial: "Presencial",
   convenio: "Convênio",

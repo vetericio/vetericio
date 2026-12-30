@@ -54,7 +54,7 @@ export function modeloFeedbackOricse():Pesquisa {
     descricao:"Conte o que funciona bem e o que podemos melhorar. Não inclua dados pessoais, de responsáveis pelos animais ou de pacientes.",
     perguntas:[
       {...novaPergunta(),titulo:"De 0 a 10, que nota você dá para sua experiência com o ORICSE?",tipo:"escala",min:0,max:10,obrigatoria:true},
-      {...novaPergunta(),titulo:"Quais áreas você mais usa?",tipo:"multipla",opcoes:["Agenda e recepção","Consultório e prontuários","Portal do Responsável pelo Animal","Financeiro e estoque","Banho e tosa ou hotelzinho","Ainda estou conhecendo"]},
+      {...novaPergunta(),titulo:"Quais áreas você mais usa?",tipo:"multipla",opcoes:["Agenda e recepção","Consultório e prontuários","Portal do Tutor","Financeiro e estoque","Banho e tosa ou hotelzinho","Ainda estou conhecendo"]},
       {...novaPergunta(),titulo:"O que mais facilita a rotina da sua equipe?",tipo:"paragrafo"},
       {...novaPergunta(),titulo:"Se pudesse melhorar uma coisa no sistema, qual seria?",tipo:"paragrafo"},
     ],

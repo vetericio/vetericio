@@ -80,7 +80,7 @@ const promoVazia: Promo = {
   ativo: false,
 };
 const inicial: Config = {
-  mensagem_boas_vindas: "Bem-vindo ao Portal do Responsável pelo Animal!",
+  mensagem_boas_vindas: "Bem-vindo ao Portal do Tutor!",
   telefone_publico: "",
   whatsapp_publico: "",
   instrucoes_agendamento: "",
@@ -92,7 +92,7 @@ function ConfigurarPortalTutor() {
   const [canais, setCanais] = useState<CanaisClinica>({});
   const [salvandoCanais, setSalvandoCanais] = useState(false);
   const [salvandoMarca, setSalvandoMarca] = useState(false);
-  const [marca, setMarca] = useState({nome_exibicao:"",logo_clinica_url:"",logo_cabecalho_url:"",titulo_cabecalho:"PORTAL DO RESPONSÁVEL PELO ANIMAL",subtitulo_cabecalho:"Acompanhe seus pets, agende serviços e acesse documentos em um só lugar."});
+  const [marca, setMarca] = useState({nome_exibicao:"",logo_clinica_url:"",logo_cabecalho_url:"",titulo_cabecalho:"PORTAL DO TUTOR",subtitulo_cabecalho:"Acompanhe seus pets, agende serviços e acesse documentos em um só lugar."});
   const [extras, setExtras] = useState<Extra>(extrasIniciais),
     [agendas, setAgendas] = useState<AgendaPortal[]>([]),
     [promos, setPromos] = useState<Promo[]>([]),
@@ -162,7 +162,7 @@ function ConfigurarPortalTutor() {
         p_titulo:marca.titulo_cabecalho,p_subtitulo:marca.subtitulo_cabecalho
       });
       if(error)throw error;
-      setMarca(m=>({...m,...data}));toast.success("Identidade do Portal do Responsável pelo Animal salva.");
+      setMarca(m=>({...m,...data}));toast.success("Identidade do Portal do Tutor salva.");
     }catch(e){toast.error(e instanceof Error?e.message:"Não foi possível salvar a identidade.");}
     finally{setSalvandoMarca(false);}
   }
@@ -179,7 +179,7 @@ function ConfigurarPortalTutor() {
     });
     setSaving(false);
     if (error) toast.error(error.message);
-    else toast.success("Configurações do Portal do Responsável pelo Animal salvas.");
+    else toast.success("Configurações do Portal do Tutor salvas.");
   }
   async function chamarPainel(params: Record<string, unknown>) {
     const { data, error } = await (supabaseBanco as any).rpc("oricse_portal_painel", {
@@ -285,9 +285,9 @@ function ConfigurarPortalTutor() {
       <main className="mx-auto max-w-3xl p-6 sm:p-10 text-foreground">
         <Link to="/perfil-clinica" className="text-sm font-semibold text-primary">← Administração da clínica</Link>
         <section className="mt-5 rounded-3xl border bg-card p-6 shadow-sm sm:p-8">
-          <h1 className="text-2xl font-extrabold">Portal do Responsável pelo Animal protegido</h1>
+          <h1 className="text-2xl font-extrabold">Portal do Tutor protegido</h1>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            A configuração do Portal do Responsável pelo Animal está bloqueada para evitar alterações acidentais.
+            A configuração do Portal do Tutor está bloqueada para evitar alterações acidentais.
             O acesso dos responsáveis pelos animais e os dados já publicados continuam disponíveis.
           </p>
           {slug && <a href={urlPortalDoTutor(slug)} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">Abrir portal oficial ↗</a>}
@@ -301,7 +301,7 @@ function ConfigurarPortalTutor() {
       <header className="space-y-3">
         <Link to="/perfil-clinica" className="text-sm font-semibold text-primary">← Administração da clínica</Link>
         <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Administração / Clínica</p>
-        <h1 className="text-3xl font-extrabold">Portal do Responsável pelo Animal</h1>
+        <h1 className="text-3xl font-extrabold">Portal do Tutor</h1>
         <p className="text-sm text-muted-foreground">Central de configuração do portal oficial de <strong>{nome||"sua clínica"}</strong>. Todas as personalizações ficam vinculadas à clínica selecionada. Apenas administradores alteram nome e logos.</p>
         <div className="flex flex-wrap gap-2">
           {slug&&<a href={urlPortalDoTutor(slug)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground">Abrir portal oficial da clínica ↗</a>}
@@ -326,14 +326,14 @@ function ConfigurarPortalTutor() {
         </div>
       </section>
       {!busy&&!erro&&marcaAdmin&&<section id="identidade-portal" className="space-y-4 rounded-2xl border bg-card p-5">
-        <h2 className="text-lg font-bold">Identidade do Portal do Responsável pelo Animal</h2>
+        <h2 className="text-lg font-bold">Identidade do Portal do Tutor</h2>
         <p className="text-sm text-muted-foreground">Somente administradores podem alterar o nome e a logo da clínica e a identidade visual do cabeçalho.</p>
         {([["nome_exibicao","Nome exibido da clínica"],["logo_clinica_url","URL HTTPS da logo da clínica"],["logo_cabecalho_url","URL HTTPS da logo do topo (deixe vazio para usar ORICSE)"],["titulo_cabecalho","Título do topo"],["subtitulo_cabecalho","Frase abaixo do título"]] as const).map(([key,label])=><label key={key} className="block text-sm font-semibold">{label}<input className="mt-1 w-full rounded-xl border bg-background p-3 font-normal" value={marca[key]||""} onChange={e=>setMarca(m=>({...m,[key]:e.target.value}))} maxLength={key.includes("url")?1000:key==="subtitulo_cabecalho"?300:160}/></label>)}
         <div className="flex items-center gap-3 rounded-xl bg-secondary/30 p-3">{marca.logo_clinica_url&&<img src={marca.logo_clinica_url} alt="Prévia da logo" className="h-14 w-14 rounded-lg object-contain"/>}<strong>{marca.nome_exibicao||nome}</strong></div>
         <button disabled={salvandoMarca} onClick={()=>void salvarMarca()} className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{salvandoMarca?"Salvando…":"Salvar identidade do portal"}</button>
       </section>}
       {!busy&&!erro&&marcaAdmin&&<section id="contatos-portal" className="space-y-4 rounded-2xl border bg-card p-5">
-        <div><h2 className="text-lg font-bold">Fale com a Clínica</h2><p className="text-sm text-muted-foreground">Somente o administrador altera os canais publicados no Portal do Responsável pelo Animal. O WhatsApp fica em destaque; campos vazios ficam ocultos para o responsável pelo animal.</p></div>
+        <div><h2 className="text-lg font-bold">Fale com a Clínica</h2><p className="text-sm text-muted-foreground">Somente o administrador altera os canais publicados no Portal do Tutor. O WhatsApp fica em destaque; campos vazios ficam ocultos para o responsável pelo animal.</p></div>
         <div className="grid gap-3 sm:grid-cols-2">
          {([
           ["whatsapp","WhatsApp (com DDD)"],["instagram","Instagram — URL HTTPS"],["facebook","Facebook — URL HTTPS"],
@@ -381,7 +381,7 @@ function ConfigurarPortalTutor() {
               checked={config.exibir_agendamento}
               onChange={(e) => change("exibir_agendamento", e.target.checked)}
             />{" "}
-            Mostrar acesso à agenda no Portal do Responsável pelo Animal
+            Mostrar acesso à agenda no Portal do Tutor
           </label>
           <label className="flex gap-3 text-sm">
             <input
@@ -389,7 +389,7 @@ function ConfigurarPortalTutor() {
               checked={config.exibir_documentos}
               onChange={(e) => change("exibir_documentos", e.target.checked)}
             />{" "}
-            Mostrar seção de documentos no Portal do Responsável pelo Animal
+            Mostrar seção de documentos no Portal do Tutor
           </label>
           <p className="text-xs text-muted-foreground">
             As agendas e formas de pagamento são configuradas separadamente. Ocultar um acesso não
@@ -400,7 +400,7 @@ function ConfigurarPortalTutor() {
             onClick={() => void salvar()}
             className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50"
           >
-            {saving ? "Salvando…" : "Salvar Portal do Responsável pelo Animal"}
+            {saving ? "Salvando…" : "Salvar Portal do Tutor"}
           </button>
         </section>
       )}
@@ -431,7 +431,7 @@ function ConfigurarPortalTutor() {
         )}
       </section>
       <section id="marketing-portal" className="rounded-2xl border bg-card p-5 space-y-4">
-        <h2 className="text-lg font-bold">Marketing e apresentação do Portal do Responsável pelo Animal</h2>
+        <h2 className="text-lg font-bold">Marketing e apresentação do Portal do Tutor</h2>
         <p className="text-sm text-muted-foreground">
           Textos de destaque, redes sociais, avisos e comunicação da clínica.
         </p>

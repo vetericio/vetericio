@@ -70,7 +70,7 @@ const faqTopics = [
       {
         question: "Como marco a primeira consulta?",
         answer:
-          "Fale com a equipe pelo WhatsApp e diga em que bairro você mora e qual atendimento seu pet precisa. Se já usa o Portal do Responsável pelo Animal, você também pode começar por lá.",
+          "Fale com a equipe pelo WhatsApp e diga em que bairro você mora e qual atendimento seu pet precisa. Se já usa o Portal do Tutor, você também pode começar por lá.",
       },
       {
         question: "Vocês atendem no meu bairro?",

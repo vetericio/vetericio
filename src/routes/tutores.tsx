@@ -183,7 +183,7 @@ export function CadastroTutor({ dentroDaBusca }: {
       supabaseBanco.from("oricse_portal_tutores").select("tutor_id,usuario").eq("clinica_id", id),
     ]);
     if (error) throw error;
-    if (portais.error) toast.error("Não foi possível consultar os usuários do Portal do Responsável pelo Animal.");
+    if (portais.error) toast.error("Não foi possível consultar os usuários do Portal do Tutor.");
     const usuarios = new Map(portais.data?.map(({ tutor_id, usuario }) => [tutor_id, usuario]));
     setTutores((data?.tutores || []).map((tutor: Tutor) => ({ ...tutor, usuarioPortal: usuarios.get(tutor.id) })));
     setAnimais(data?.animais || []);
@@ -435,7 +435,7 @@ export function CadastroTutor({ dentroDaBusca }: {
           </Bloco>
 
           {modo === "editar" && form.usuarioPortal && (
-            <Bloco titulo="Portal do Responsável pelo Animal">
+            <Bloco titulo="Portal do Tutor">
               <label className="min-w-0 text-sm font-semibold">
                 Usuário do portal
                 <input readOnly value={form.usuarioPortal} className={campo} />
@@ -541,7 +541,7 @@ function TutorCard({ tutor, animais, onEdit, clinicaId }: { tutor: Tutor; animai
         {tutor.email && <><span className="text-muted-foreground">·</span><span className="min-w-0 truncate text-muted-foreground">{tutor.email}</span></>}
       </div>
 
-      {tutor.usuarioPortal && <p className="mt-1 break-all text-xs text-muted-foreground">Portal do Responsável pelo Animal · <strong className="text-primary">{tutor.usuarioPortal}</strong></p>}
+      {tutor.usuarioPortal && <p className="mt-1 break-all text-xs text-muted-foreground">Portal do Tutor · <strong className="text-primary">{tutor.usuarioPortal}</strong></p>}
       <div className="mt-2 border-t pt-2">
         {pets.length ? <div className="space-y-1.5">{pets.map((pet) => <div key={pet.id} className="flex min-w-0 items-center gap-1.5">
           <PawPrint size={14} className="shrink-0 text-primary"/>

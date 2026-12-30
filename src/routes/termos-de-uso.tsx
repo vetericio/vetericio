@@ -42,7 +42,7 @@ const SECOES = [
     "intro": "O ORICSE é uma solução de software como serviço (SaaS) para clínicas e hospitais veterinários, atendimento veterinário domiciliar, hotelzinho e operações de pet shop, banho e tosa.",
     "items": [
       "De acordo com o plano e a configuração habilitada, a plataforma pode disponibilizar agendas, recepção, cadastro de animais e responsáveis pelos animais, prontuários, receitas, exames, internação, acompanhamento de medicações, hotelzinho, banho e tosa, estoque, caixa, relatórios e controle de equipe.",
-      "Recursos opcionais podem incluir Portal do Responsável pelo Animal, campanhas, relacionamento com clientes, documentos, notificações, integrações e canais de cobrança.",
+      "Recursos opcionais podem incluir Portal do Tutor, campanhas, relacionamento com clientes, documentos, notificações, integrações e canais de cobrança.",
       "A existência de um módulo no catálogo não implica sua disponibilidade irrestrita em todos os planos. O escopo efetivamente contratado é aquele mostrado na oferta e confirmado pela Oricse.",
       "O contratante é responsável pelos equipamentos, navegadores, conexão e demais recursos necessários ao uso da plataforma.",
       "A descrição geral de funções não substitui a disponibilidade efetiva no plano contratado. Serviços dependentes de integrações, câmera, internet, navegadores ou equipamentos específicos poderão exigir requisitos adicionais, a serem informados quando relevantes, sem autorizar cobrança por recurso não disponibilizado conforme a oferta."
@@ -155,7 +155,7 @@ const SECOES = [
   },
   {
     "id": "tutores",
-    "title": "13. Portal do Responsável pelo Animal, hotelzinho e serviços pet",
+    "title": "13. Portal do Tutor, hotelzinho e serviços pet",
     "intro": "O estabelecimento determina quais conteúdos e serviços serão disponibilizados aos seus responsáveis pelos animais por meio de suas configurações.",
     "items": [
       "É sua responsabilidade confirmar os direitos de acesso, a legitimidade dos representantes e a adequação de documentos e informações compartilhadas.",
@@ -274,7 +274,7 @@ const SECOES = [
   "title": "23. Abrangência dos módulos e configurações",
   "intro": "O ORICSE disponibiliza um catálogo modular, sem garantia de que todos os recursos estejam incluídos em todos os planos ou ativados em todos os estabelecimentos.",
   "items": [
-    "Conforme contratação e configuração, os módulos podem abranger recepção, consultório, internação, exames, vacinas, documentos, prescrições, agenda, Portal do Responsável pelo Animal, hospitalidade pet, banho e tosa, vendas, orçamentos, estoque, caixa, gestão de equipes, ponto, CRM, sites de clínicas, OricStudio, OricsePay e outros recursos divulgados na oferta.",
+    "Conforme contratação e configuração, os módulos podem abranger recepção, consultório, internação, exames, vacinas, documentos, prescrições, agenda, Portal do Tutor, hospitalidade pet, banho e tosa, vendas, orçamentos, estoque, caixa, gestão de equipes, ponto, CRM, sites de clínicas, OricStudio, OricsePay e outros recursos divulgados na oferta.",
     "Os módulos, limites de usuários, cargos, integrações, funcionalidades experimentais e serviços adicionais dependerão do plano, da oferta vinculante, das autorizações e da situação da contratação.",
     "Funcionalidades em demonstração e informações fictícias devem estar segregadas dos ambientes produtivos. A demonstração não representa compromisso de disponibilidade, precisão ou identidade com cada plano comercial.",
     "A contratação de um módulo não dispensa análise de limitações, especialmente em funções beta ou dependentes de dispositivos externos. Modificações substanciais de escopo devem respeitar as condições comerciais aceitas e assegurar comunicação adequada ao contratante."
@@ -334,7 +334,7 @@ const SECOES = [
 },
   {
   "id": "portal",
-  "title": "28. Portal do Responsável pelo Animal, agendamentos e serviços aos animais",
+  "title": "28. Portal do Tutor, agendamentos e serviços aos animais",
   "intro": "O estabelecimento é responsável pelo atendimento e pela legitimidade do vínculo entre responsável pelo animal, animal e documentos acessados.",
   "items": [
     "Os recursos de agendamento, cobrança antecipada e reserva de horários obedecem às condições visíveis no momento da solicitação e às regras do prestador de pagamento; disponibilidade apresentada não garante confirmação definitiva antes dos controles aplicáveis.",

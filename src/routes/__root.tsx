@@ -94,7 +94,7 @@ function SistemaCongelado() {
           para preservar exatamente a versão aprovada.
         </p>
         <p className="mt-3 text-sm leading-6 text-muted-foreground">
-          O uso clínico, os atendimentos e o Portal do Responsável pelo Animal publicado continuam disponíveis.
+          O uso clínico, os atendimentos e o Portal do Tutor publicado continuam disponíveis.
         </p>
         <a
           href="/inicio"
@@ -1021,7 +1021,7 @@ function RootComponent() {
         ) : autenticado === null && !rotaPublica && !rotaAdmin ? (
           <div className="min-h-dvh bg-[#f4f4f5]" />
         ) : mostrarBloqueioAssinatura ? (
-          <main className="flex min-h-[75vh] items-center justify-center bg-background px-4 py-10"><section className="w-full max-w-xl rounded-3xl border bg-card p-7 text-center shadow-lg"><div className="text-4xl">🔒</div><p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-primary">Assinatura ORICSE</p><h1 className="mt-2 text-3xl font-bold">{acessoAssinatura?.titulo || "Acesso administrativo bloqueado"}</h1><p className="mt-3 text-muted-foreground">{acessoAssinatura?.mensagem || "Regularize a assinatura para continuar usando o sistema."}</p><div className="mt-5 rounded-2xl bg-muted/40 p-4 text-sm text-muted-foreground">O Portal do Responsável pelo Animal continua ativo, incluindo documentos, agenda e pagamentos online.</div><Link to="/plano-clinica" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 font-semibold text-primary-foreground">Ver assinatura e regularizar</Link></section></main>
+          <main className="flex min-h-[75vh] items-center justify-center bg-background px-4 py-10"><section className="w-full max-w-xl rounded-3xl border bg-card p-7 text-center shadow-lg"><div className="text-4xl">🔒</div><p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-primary">Assinatura ORICSE</p><h1 className="mt-2 text-3xl font-bold">{acessoAssinatura?.titulo || "Acesso administrativo bloqueado"}</h1><p className="mt-3 text-muted-foreground">{acessoAssinatura?.mensagem || "Regularize a assinatura para continuar usando o sistema."}</p><div className="mt-5 rounded-2xl bg-muted/40 p-4 text-sm text-muted-foreground">O Portal do Tutor continua ativo, incluindo documentos, agenda e pagamentos online.</div><Link to="/plano-clinica" className="mt-6 inline-flex min-h-12 items-center justify-center rounded-xl bg-primary px-6 font-semibold text-primary-foreground">Ver assinatura e regularizar</Link></section></main>
         ) : mostrarBloqueioTeste ? (
           <main className="flex min-h-[75vh] items-center justify-center bg-background px-4 py-10">
             <section className="w-full max-w-xl rounded-3xl border bg-card p-7 text-center shadow-lg">

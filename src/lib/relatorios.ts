@@ -94,7 +94,7 @@ export const RELATORIOS = [
   "Estoque, consumo e reposição",
   "Responsáveis pelos animais e pacientes",
   "CRM, campanhas, site e OricStudio",
-  "Portal do Responsável pelo Animal",
+  "Portal do Tutor",
   "Contratos, planos e assinaturas",
   "Auditoria",
 ] as const;

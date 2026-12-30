@@ -346,7 +346,7 @@ export const alterarPublicacaoDocumentoClinico = createServerFn({method:"POST"})
       .update({visivel_tutor:data.visivel,updated_at:atualizadoEm})
       .eq("id",data.documentoId).eq("clinica_id",data.clinicaId)
       .select("id,visivel_tutor").single();
-    if (erroSalvar || !salvo) throw new Error("Falha ao confirmar a visibilidade no Portal do Responsável pelo Animal.");
+    if (erroSalvar || !salvo) throw new Error("Falha ao confirmar a visibilidade no Portal do Tutor.");
     const eventos = Array.isArray(metadata.eventos) ? metadata.eventos.slice(-29) : [];
     const {error:erroAuditoria} = await admin.from("drive_arquivos").update({
       metadata:{...metadata,eventos:[...eventos,{tipo:data.visivel?"liberacao_portal":"ocultacao_portal",por:userId,em:atualizadoEm}]},

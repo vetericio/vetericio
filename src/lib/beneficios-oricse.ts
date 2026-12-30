@@ -152,7 +152,7 @@ const GRUPOS: ReadonlyArray<readonly [string, NivelPlano, readonly string[]]> = 
     ]
   ],
   [
-    "Portal do Responsável pelo Animal",
+    "Portal do Tutor",
     1,
     [
       "Acesso básico ao portal",
@@ -163,7 +163,7 @@ const GRUPOS: ReadonlyArray<readonly [string, NivelPlano, readonly string[]]> = 
     ]
   ],
   [
-    "Portal do Responsável pelo Animal",
+    "Portal do Tutor",
     2,
     [
       "Agendamento online pelo responsável pelo animal",
@@ -206,7 +206,7 @@ const GRUPOS: ReadonlyArray<readonly [string, NivelPlano, readonly string[]]> = 
       "Identidade visual e logo da clínica",
       "Site da clínica",
       "Gestão de usuários e permissões",
-      "Configuração do Portal do Responsável pelo Animal"
+      "Configuração do Portal do Tutor"
     ]
   ],
   [

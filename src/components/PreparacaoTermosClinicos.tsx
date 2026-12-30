@@ -275,7 +275,7 @@ export function PreparacaoTermosClinicos() {
       </div>
       {demoAlvorada && <p className="mt-2 text-xs text-muted-foreground">{AVISO_DEMO_DOCUMENTOS}</p>}
       {documentoSalvo && <div role="status" className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
-        Prévia demonstrativa salva. O documento é interno, não homologado e não está disponível no Portal do Responsável pelo Animal.
+        Prévia demonstrativa salva. O documento é interno, não homologado e não está disponível no Portal do Tutor.
         <Link to="/animal" search={{ animalId, aba: "Termos" } as never}
           className="ml-2 font-bold underline">Ver nos termos do animal</Link>
       </div>}

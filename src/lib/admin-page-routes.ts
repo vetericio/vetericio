@@ -315,64 +315,64 @@ const ROTAS_CADASTRADAS: readonly PaginaOricse[] = [
   },
   {
     "original": "/portal-tutores?portal_login_preview=1",
-    "nome": "Login padrão do Portal do Responsável pelo Animal",
-    "grupo": "Portal do Responsável pelo Animal e CRM",
+    "nome": "Login padrão do Portal do Tutor",
+    "grupo": "Portal do Tutor e CRM",
     "editavel": true,
     "dinamica": false
   },
   {
     "original": "/portal-tutores",
-    "nome": "Gestão do Portal do Responsável pelo Animal",
-    "grupo": "Portal do Responsável pelo Animal e CRM",
+    "nome": "Gestão do Portal do Tutor",
+    "grupo": "Portal do Tutor e CRM",
     "editavel": true,
     "dinamica": false
   },
   {
     "original": "/configurar-portal-tutor",
-    "nome": "Configurações do Portal do Responsável pelo Animal",
-    "grupo": "Portal do Responsável pelo Animal e CRM",
+    "nome": "Configurações do Portal do Tutor",
+    "grupo": "Portal do Tutor e CRM",
     "editavel": true,
     "dinamica": false
   },
   {
     "original": "/configurar-agenda-online",
     "nome": "Agenda online",
-    "grupo": "Portal do Responsável pelo Animal e CRM",
+    "grupo": "Portal do Tutor e CRM",
     "editavel": true,
     "dinamica": false
   },
   {
     "original": "/precos-portal",
-    "nome": "Preços do Portal do Responsável pelo Animal",
-    "grupo": "Portal do Responsável pelo Animal e CRM",
+    "nome": "Preços do Portal do Tutor",
+    "grupo": "Portal do Tutor e CRM",
     "editavel": true,
     "dinamica": false
   },
   {
     "original": "/configurar-pagamentos",
     "nome": "Configuração de pagamentos",
-    "grupo": "Portal do Responsável pelo Animal e CRM",
+    "grupo": "Portal do Tutor e CRM",
     "editavel": true,
     "dinamica": false
   },
   {
     "original": "/mercado-pago-clinica",
     "nome": "Mercado Pago da clínica",
-    "grupo": "Portal do Responsável pelo Animal e CRM",
+    "grupo": "Portal do Tutor e CRM",
     "editavel": true,
     "dinamica": false
   },
   {
     "original": "/crm",
     "nome": "CRM e campanhas",
-    "grupo": "Portal do Responsável pelo Animal e CRM",
+    "grupo": "Portal do Tutor e CRM",
     "editavel": true,
     "dinamica": false
   },
   {
     "original": "/configuracao-site",
     "nome": "Configuração do site da clínica",
-    "grupo": "Portal do Responsável pelo Animal e CRM",
+    "grupo": "Portal do Tutor e CRM",
     "editavel": true,
     "dinamica": false
   },
@@ -455,7 +455,7 @@ const ROTAS_CADASTRADAS: readonly PaginaOricse[] = [
   },
   {
     "original": "/pet/:slug/portal",
-    "nome": "Portal do Responsável pelo Animal por clínica",
+    "nome": "Portal do Tutor por clínica",
     "grupo": "Links por estabelecimento",
     "editavel": false,
     "dinamica": true

@@ -22,9 +22,9 @@ function PortalTutoresComPrevia() {
   if (new URLSearchParams(location.searchStr).has("portal_login_preview")) {
     return <PortalTutorLoginPreview />;
   }
-  if (carregando) return <main className="mx-auto max-w-6xl px-5 py-10 text-sm text-muted-foreground">Carregando Portal do Responsável pelo Animal…</main>;
+  if (carregando) return <main className="mx-auto max-w-6xl px-5 py-10 text-sm text-muted-foreground">Carregando Portal do Tutor…</main>;
   if (!clinicaId || !pode("portal_tutor.gerenciar")) {
-    return <main className="mx-auto max-w-xl px-5 py-12 text-center"><ShieldCheck className="mx-auto text-muted-foreground" /><h1 className="mt-3 text-2xl font-bold">Portal não disponível</h1><p className="mt-2 text-sm text-muted-foreground">Selecione uma clínica com acesso à gestão do Portal do Responsável pelo Animal.</p><Link to="/inicio" className="mt-5 inline-block font-semibold text-primary">Voltar ao início</Link></main>;
+    return <main className="mx-auto max-w-xl px-5 py-12 text-center"><ShieldCheck className="mx-auto text-muted-foreground" /><h1 className="mt-3 text-2xl font-bold">Portal não disponível</h1><p className="mt-2 text-sm text-muted-foreground">Selecione uma clínica com acesso à gestão do Portal do Tutor.</p><Link to="/inicio" className="mt-5 inline-block font-semibold text-primary">Voltar ao início</Link></main>;
   }
   return <PortalTutores key={clinicaId} clinicaId={clinicaId} tutorIdInicial={new URLSearchParams(location.searchStr).get("tutorId") || ""} />;
 }
@@ -208,11 +208,11 @@ function PortalTutores({ clinicaId, tutorIdInicial }: { clinicaId: string; tutor
     finally{setSincronizando(false);}
   }
 
-  if (carregando && !slug) return <main className="mx-auto max-w-6xl px-5 py-10 text-sm text-muted-foreground">Carregando Portal do Responsável pelo Animal…</main>;
+  if (carregando && !slug) return <main className="mx-auto max-w-6xl px-5 py-10 text-sm text-muted-foreground">Carregando Portal do Tutor…</main>;
 
   const temDadosLocais=locaisValidos.length>0;
   return <main className="mx-auto min-h-screen w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6">
-    <div className="flex flex-wrap items-start justify-between gap-3"><div><Link to="/tutores" className="text-sm font-semibold text-muted-foreground hover:text-primary">← Responsáveis pelos animais</Link><h1 className="mt-3 text-3xl font-black tracking-tight">Acesso ao Portal do Responsável pelo Animal</h1><p className="mt-1 max-w-2xl text-sm text-muted-foreground">Gerencie os acessos e convites dos responsáveis pelos animais desta clínica.</p></div>{slug&&<a href={urlPortalDoTutor(slug)} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-xl border bg-card px-3 text-sm font-bold"><ExternalLink size={16}/> Abrir portal</a>}</div>
+    <div className="flex flex-wrap items-start justify-between gap-3"><div><Link to="/tutores" className="text-sm font-semibold text-muted-foreground hover:text-primary">← Responsáveis pelos animais</Link><h1 className="mt-3 text-3xl font-black tracking-tight">Acesso ao Portal do Tutor</h1><p className="mt-1 max-w-2xl text-sm text-muted-foreground">Gerencie os acessos e convites dos responsáveis pelos animais desta clínica.</p></div>{slug&&<a href={urlPortalDoTutor(slug)} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-xl border bg-card px-3 text-sm font-bold"><ExternalLink size={16}/> Abrir portal</a>}</div>
 
     {modelo && slug && <EditorConvitePortalTutor clinicaId={clinicaId} clinicaNome={clinicaNome} slug={slug} salvo={modelo} aoSalvar={setModelo} />}
     {erroModelo && <div role="alert" className="mt-5 rounded-xl border bg-card p-4 text-sm">
@@ -291,7 +291,7 @@ function PortalTutores({ clinicaId, tutorIdInicial }: { clinicaId: string; tutor
     <section className="mt-6 rounded-2xl border bg-white p-5 shadow-sm sm:p-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-wider text-primary">Conteúdos do Portal do Responsável pelo Animal</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-primary">Conteúdos do Portal do Tutor</p>
           <h2 className="mt-2 text-xl font-black">Documentos e cuidados de cada animal</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">Receitas, exames, laudos, atestados, cartões de vacinação, vermífugos e outros documentos são vinculados ao animal na ficha da clínica. Cada registro possui controle individual de liberação para o responsável pelo animal, e os PDFs ficam disponíveis quando anexados.</p>
         </div>

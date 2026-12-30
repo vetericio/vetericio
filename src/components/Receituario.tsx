@@ -410,7 +410,7 @@ export function Receituario({
     if (!especie) return void informarErroReceita("Selecione a espécie.");
     if (especie === "Outro" && !outraEspecie.trim()) return void informarErroReceita("Informe a outra espécie.");
     if (tipoReceita === "especial" && (!tutor.trim() || !enderecoTutor.trim() || !cpfTutor.trim())) return void informarErroReceita("Receita de controle especial exige responsável pelo animal, CPF/CNPJ e endereço do responsável pelo animal.");
-    if (!enviarPortal && !motivoOcultacao) return void informarErroReceita("Selecione o motivo para não enviar a receita ao Portal do Responsável pelo Animal.");
+    if (!enviarPortal && !motivoOcultacao) return void informarErroReceita("Selecione o motivo para não enviar a receita ao Portal do Tutor.");
     if (!enviarPortal && motivoOcultacao === "outro" && motivoOutro.trim().length < 3) return void informarErroReceita("Explique o motivo em pelo menos 3 caracteres.");
     if (!padraoReceita) return void informarErroReceita("Não foi possível carregar o padrão da clínica. Reabra a receita antes de emitir.");
     const textoPadraoSelecionado = orientacoesPadrao;
@@ -507,7 +507,7 @@ export function Receituario({
           ? edicao.qrNovo ? "Receita atualizada com QR no mesmo registro."
             : edicao.comQr ? "Receita atualizada. O QR já entregue abre o PDF novo." : "Receita atualizada."
           : receita.registro.visivel_tutor
-          ? "Receita salva no prontuário e disponível no Portal do Responsável pelo Animal."
+          ? "Receita salva no prontuário e disponível no Portal do Tutor."
           : "Receita salva no prontuário com acesso interno.");
       }
       if (acao === "salvar") {
@@ -608,14 +608,14 @@ export function Receituario({
         {vinculo ? (
         <section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
           <div className="flex items-center justify-between gap-3">
-            <div><h2 className="font-display font-semibold text-foreground">Portal do Responsável pelo Animal</h2><p className="mt-1 text-sm text-muted-foreground">Toda receita é salva no prontuário. Marque para liberar o PDF ao responsável pelo animal deste animal.</p></div>
-            <input type="checkbox" disabled={Boolean(edicao)} checked={enviarPortal} onChange={(e) => { setEnviarPortal(e.target.checked); if (e.target.checked) { setMotivoOcultacao(""); setMotivoOutro(""); } }} className="h-5 w-5 accent-primary" aria-label="Enviar para o Portal do Responsável pelo Animal" />
+            <div><h2 className="font-display font-semibold text-foreground">Portal do Tutor</h2><p className="mt-1 text-sm text-muted-foreground">Toda receita é salva no prontuário. Marque para liberar o PDF ao responsável pelo animal deste animal.</p></div>
+            <input type="checkbox" disabled={Boolean(edicao)} checked={enviarPortal} onChange={(e) => { setEnviarPortal(e.target.checked); if (e.target.checked) { setMotivoOcultacao(""); setMotivoOutro(""); } }} className="h-5 w-5 accent-primary" aria-label="Enviar para o Portal do Tutor" />
           </div>
           {comQrNaEmissao && <p className="mt-3 rounded-xl border p-3 text-sm">
             <strong>QR automático por 30 dias a partir da emissão original.</strong> Quem tiver o QR pode abrir o PDF inteiro, sem login. Não serve para venda ou dispensação.
           </p>}
           <div className={`mt-3 rounded-xl border p-3 ${enviarPortal ? "border-emerald-200 bg-emerald-50" : "border-amber-200 bg-amber-50"}`}>
-            <strong className="text-sm">Enviar para o Portal do Responsável pelo Animal: {enviarPortal ? "Sim" : "Não"}</strong>
+            <strong className="text-sm">Enviar para o Portal do Tutor: {enviarPortal ? "Sim" : "Não"}</strong>
             {!enviarPortal && <div className="mt-3 space-y-3"><label className="block"><span className={rotulo}>Motivo obrigatório</span><select value={motivoOcultacao} onChange={(e) => { setMotivoOcultacao(e.target.value); if (e.target.value !== "outro") setMotivoOutro(""); }} className={campo}><option value="">Selecione o motivo</option>{MOTIVOS_OCULTACAO.map(([valor,nome]) => <option key={valor} value={valor}>{nome}</option>)}</select></label>{motivoOcultacao === "outro" && <label className="block"><span className={rotulo}>Explique o motivo</span><textarea value={motivoOutro} onChange={(e) => setMotivoOutro(e.target.value)} rows={3} className={campo} placeholder="Descreva por que esta receita não deve aparecer no portal" /></label>}</div>}
           </div>
         </section>

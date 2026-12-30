@@ -64,7 +64,7 @@ export function VisualizacaoSitePanel() {
     <header className={card + " flex flex-wrap items-center justify-between gap-3"}>
       <div><p className="text-xs font-bold uppercase tracking-widest text-violet-700">Site público</p>
         <h2 id="visualizacao-site-titulo" className="mt-1 text-2xl font-black tracking-tight">Visualização do site</h2>
-        <p className="mt-1 text-sm text-slate-600">Páginas públicas de oricse.com.br. Não inclui Admin, clínicas nem Portal do Responsável pelo Animal.</p>
+        <p className="mt-1 text-sm text-slate-600">Páginas públicas de oricse.com.br. Não inclui Admin, clínicas nem Portal do Tutor.</p>
       </div>
       <button type="button" className={botao} onClick={() => void q.refetch()} disabled={q.isFetching}><RefreshCw size={16} aria-hidden /> Atualizar</button>
     </header>

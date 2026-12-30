@@ -1695,7 +1695,7 @@ function Admin() {
       return;
     }
     if (dominio.tipo === "oricse" && !confirmarInterrupcao) {
-      toast.error("Confirme que o site e o Portal do Responsável pelo Animal poderão ficar indisponíveis.");
+      toast.error("Confirme que o site e o Portal do Tutor poderão ficar indisponíveis.");
       return;
     }
     setExcluindoDominio(dominio.id);
@@ -1850,7 +1850,7 @@ function Admin() {
             <DialogTitle>Excluir endereço {exclusaoDominio?.hostname}?</DialogTitle>
             <DialogDescription>O endereço será desvinculado desta clínica. Outros endereços permanecem cadastrados.</DialogDescription>
           </DialogHeader>
-          {exclusaoDominio?.tipo === "oricse" && <label className="flex items-start gap-2 text-sm text-red-700"><input type="checkbox" checked={confirmarInterrupcao} onChange={(e) => setConfirmarInterrupcao(e.target.checked)}/> Entendo que o site e o Portal do Responsável pelo Animal deste endereço podem ficar indisponíveis.</label>}
+          {exclusaoDominio?.tipo === "oricse" && <label className="flex items-start gap-2 text-sm text-red-700"><input type="checkbox" checked={confirmarInterrupcao} onChange={(e) => setConfirmarInterrupcao(e.target.checked)}/> Entendo que o site e o Portal do Tutor deste endereço podem ficar indisponíveis.</label>}
           <label className="text-sm font-semibold">Digite o endereço completo para confirmar
             <input type="text" value={confirmarHostname} onChange={(e) => setConfirmarHostname(e.target.value)} className="mt-2 min-h-11 w-full rounded-xl border px-3" autoComplete="off"/>
           </label>
@@ -2690,7 +2690,7 @@ type TaxaComissao = {
   oricse_percentual: number; ativo: boolean; updated_at?: string;
 };
 const SEGMENTOS_TAXAS: Record<TaxaSegmento["segmento"], string> = {
-  clinica: "Clínica veterinária", banho_tosa: "Banho e tosa", hotelzinho: "Hotelzinho", pet_shop: "Pet shop", portal_tutor: "Portal do Responsável pelo Animal",
+  clinica: "Clínica veterinária", banho_tosa: "Banho e tosa", hotelzinho: "Hotelzinho", pet_shop: "Pet shop", portal_tutor: "Portal do Tutor",
 };
 const PRAZOS_TAXAS: Record<number, string> = { 0: "Na hora", 3: "Até 3 dias", 7: "Em 7 dias", 14: "Em 14 dias", 30: "Em 30 dias" };
 const SEGMENTOS_DISPONIVEIS = Object.keys(SEGMENTOS_TAXAS) as TaxaSegmento["segmento"][];

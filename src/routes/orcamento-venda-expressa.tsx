@@ -99,7 +99,7 @@ function OrcamentoVendaExpressa() {
         })),
       });
       setCompartilhadoPortal(chavePortal);
-      toast.success("Orçamento disponível no Portal do Responsável pelo Animal. Nenhuma mensagem foi enviada.");
+      toast.success("Orçamento disponível no Portal do Tutor. Nenhuma mensagem foi enviada.");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível compartilhar o orçamento.");
     } finally { emCursoPortal.current = false; setCompartilhandoPortal(false); }
@@ -410,7 +410,7 @@ function OrcamentoVendaExpressa() {
         {registrando ? "Registrando…" : codigoRegistrado ? "Orçamento registrado" : "Registrar para acompanhamento"}
       </button>}
       {podeCompartilharPortal && !demoAlvorada && <button type="button" disabled={compartilhandoPortal || !tutorId || !animalId || !orcamentoCompleto || compartilhadoPortal===chavePortal} onClick={() => void compartilharNoPortal()} className="rounded-xl border px-4 py-3 font-semibold disabled:opacity-50">
-        {compartilhandoPortal ? "Compartilhando…" : compartilhadoPortal===chavePortal ? "Compartilhado no Portal" : "Compartilhar no Portal do Responsável pelo Animal"}
+        {compartilhandoPortal ? "Compartilhando…" : compartilhadoPortal===chavePortal ? "Compartilhado no Portal" : "Compartilhar no Portal do Tutor"}
       </button>}
       <button type="button" onClick={()=>exportar("pdf")} className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-3 font-semibold text-primary-foreground"><FileDown size={18}/> PDF</button>
       <button type="button" onClick={()=>exportar("jpeg")} className="inline-flex items-center gap-2 rounded-xl border px-4 py-3 font-semibold"><ImageDown size={18}/> JPEG</button>

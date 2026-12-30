@@ -128,7 +128,7 @@ const modulos = [
   { icon: Sparkles, titulo: "Meu OricStúdio", descricao: "Crie e organize a presença digital do seu negócio, planeje conteúdos e fortaleça sua marca." },
   { icon: Users, titulo: "Central de Relacionamento", descricao: "Histórico completo de responsáveis pelos animais e pets, relacionamento, lembretes e campanhas segmentadas." },
   { icon: CreditCard, titulo: "Financeiro", descricao: "Caixa, comandas, cobranças, repasses e uma visão clara da saúde financeira da operação." },
-  { icon: CalendarCheck, titulo: "OricsePay", descricao: "Disponibilize a agenda no Portal do Responsável pelo Animal e confirme o agendamento somente após o pagamento." },
+  { icon: CalendarCheck, titulo: "OricsePay", descricao: "Disponibilize a agenda no Portal do Tutor e confirme o agendamento somente após o pagamento." },
   { icon: Package, titulo: "Estoque e produtos", descricao: "Catálogo, movimentações, vendas, alertas e produtos conectados à rotina da clínica e do pet shop." },
   { icon: ClipboardList, titulo: "Relatórios", descricao: "Acompanhe atendimentos, vendas, desempenho, caixa e os dados que ajudam sua empresa a crescer." },
   { icon: UserRound, titulo: "RH e atividade", descricao: "Equipe, acessos, ponto, jornadas e permissões definidos de acordo com cada função." },
@@ -136,7 +136,7 @@ const modulos = [
 ] as const;
 
 const joias = [
-  ["Portal do Responsável pelo Animal", "Documentos, vacinas e pagamentos em um só lugar.", UserRound],
+  ["Portal do Tutor", "Documentos, vacinas e pagamentos em um só lugar.", UserRound],
   ["Fluxo integrado", "Agenda, atendimento e caixa sem retrabalho.", CalendarCheck],
   ["Agendamento mediante pagamento", "O responsável pelo animal confirma o horário após pagar online.", CalendarDays],
 ] as const;
@@ -475,9 +475,9 @@ function PaginaInicialPlataforma({ natalAtivo }: { natalAtivo: boolean }) {
           <img src="/oricse-logo-oryx.svg?v=15" alt="Logo ORICSE" width={64} height={64} className="h-16 w-16 shrink-0 object-contain" loading="eager" />
           <span className="hidden font-display text-[23px] font-semibold tracking-[-.045em] text-[#4A1826] md:inline">ORICSE</span>
         </Link>
-        <nav data-visual-id="home-menu-superior" data-visual-label="Menu superior" className="hidden items-center gap-4 text-sm font-semibold text-[#6b4050] md:flex lg:gap-6"><a href="#oricstudio">OricStúdio</a><a href="#diferenciais">Portal do Responsável pelo Animal</a><Link to="/planos">Planos</Link><a href="/calculadora">Calculadoras</a><Link to="/demonstracao" className="font-bold text-[#4A1826]">Quero uma demonstração</Link><Link data-visual-id="home-botao-login" data-visual-label="Botão Login" to="/login" className="rounded-full bg-[#4A1826] px-5 py-2.5 font-bold text-white">Login</Link></nav>
+        <nav data-visual-id="home-menu-superior" data-visual-label="Menu superior" className="hidden items-center gap-4 text-sm font-semibold text-[#6b4050] md:flex lg:gap-6"><a href="#oricstudio">OricStúdio</a><a href="#diferenciais">Portal do Tutor</a><Link to="/planos">Planos</Link><a href="/calculadora">Calculadoras</a><Link to="/demonstracao" className="font-bold text-[#4A1826]">Quero uma demonstração</Link><Link data-visual-id="home-botao-login" data-visual-label="Botão Login" to="/login" className="rounded-full bg-[#4A1826] px-5 py-2.5 font-bold text-white">Login</Link></nav>
         <button onClick={() => setMenu(!menu)} aria-label={menu ? "Fechar menu principal" : "Abrir menu principal"} aria-expanded={menu} className="inline-flex items-center justify-center rounded-full bg-[#4A1826] p-2.5 text-white lg:hidden">{menu ? <X size={17}/> : <Menu size={17}/>}</button>
-        {menu && <nav className="absolute right-5 top-20 z-30 grid w-56 gap-3 rounded-2xl border border-[#eadbd4] bg-[#fffdfa] p-4 text-sm font-semibold text-[#5a2b3a] shadow-xl lg:hidden"><a href="#oricstudio" onClick={()=>setMenu(false)}>OricStúdio</a><a href="#diferenciais" onClick={()=>setMenu(false)}>Portal do Responsável pelo Animal</a><Link to="/planos">Planos</Link><a href="/calculadora">Calculadoras</a><Link to="/demonstracao" onClick={()=>setMenu(false)} className="rounded-full border border-[#4A1826] px-4 py-2 text-center font-bold text-[#4A1826]">Quero uma demonstração</Link><Link to="/login" className="rounded-full bg-[#4A1826] px-4 py-2 text-center font-bold text-white">Login</Link></nav>}
+        {menu && <nav className="absolute right-5 top-20 z-30 grid w-56 gap-3 rounded-2xl border border-[#eadbd4] bg-[#fffdfa] p-4 text-sm font-semibold text-[#5a2b3a] shadow-xl lg:hidden"><a href="#oricstudio" onClick={()=>setMenu(false)}>OricStúdio</a><a href="#diferenciais" onClick={()=>setMenu(false)}>Portal do Tutor</a><Link to="/planos">Planos</Link><a href="/calculadora">Calculadoras</a><Link to="/demonstracao" onClick={()=>setMenu(false)} className="rounded-full border border-[#4A1826] px-4 py-2 text-center font-bold text-[#4A1826]">Quero uma demonstração</Link><Link to="/login" className="rounded-full bg-[#4A1826] px-4 py-2 text-center font-bold text-white">Login</Link></nav>}
       </header>
 
       <section data-visual-id="home-banner" data-visual-label="Área do banner" className="relative isolate border-t border-[#f0e3de] bg-transparent">
@@ -733,7 +733,7 @@ function PaginaInicialPlataforma({ natalAtivo }: { natalAtivo: boolean }) {
         <div className="relative mx-auto max-w-7xl">
           <div className="grid items-center gap-12 lg:grid-cols-[.9fr_1.1fr] xl:gap-20">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#9c6574]">Portal do Responsável pelo Animal ORICSE</p>
+              <p className="text-[10px] font-bold uppercase tracking-[.22em] text-[#9c6574]">Portal do Tutor ORICSE</p>
               <h2 id="portal-tutor-titulo" className="mt-4 max-w-[12ch] font-display text-5xl font-semibold leading-[.94] tracking-[-.06em] text-[#4A1826] sm:text-7xl">Sua clínica na palma da mão do responsável pelo animal.</h2>
               <p className="mt-6 max-w-xl text-[17px] leading-7 text-[#765c66]">Um espaço exclusivo, com a identidade da sua clínica, para o responsável pelo animal acompanhar o pet, encontrar documentos e resolver o que precisa sem depender da recepção.</p>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -752,7 +752,7 @@ function PaginaInicialPlataforma({ natalAtivo }: { natalAtivo: boolean }) {
               <div className="relative overflow-hidden rounded-[32px] border border-[#ead8d5] bg-white p-5 shadow-[0_25px_70px_rgba(74,24,38,.12)] sm:p-7">
                 <div className="flex items-center justify-between gap-4 border-b border-[#f0e4e1] pb-5">
                   <div className="flex min-w-0 items-center gap-3">
-                    <img src="/portal-do-tutor.svg?v=2" alt="Portal do Responsável pelo Animal — Tudo do seu pet em um só lugar, e bem organizado." className="h-16 w-auto max-w-[220px] object-contain object-left sm:h-20"/>
+                    <img src="/portal-tutor-cuidado-pet.png?v=1" alt="Portal do Tutor — Tudo do seu pet em um só lugar, e bem organizado." className="h-16 w-auto max-w-[220px] object-contain object-left sm:h-20"/>
                     <div className="hidden min-w-0 sm:block"><p className="text-[10px] font-bold uppercase tracking-[.16em] text-[#a15a43]">Experiência exclusiva</p><p className="mt-1 text-xs text-[#856b72]">Com a identidade da sua clínica</p></div>
                   </div>
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f6e8e2] text-[#98485e]"><PawPrint size={19}/></span>

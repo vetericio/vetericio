@@ -50,7 +50,7 @@ export function VetericioPortalLogin({
         <section className="vetericio-portal-welcome" aria-labelledby="vetericio-portal-heading">
           <img src={vetericioBrand.photo} alt="" width={1200} height={900} />
           <div className="vetericio-portal-welcome-copy">
-            <h1 id="vetericio-portal-heading">Portal do Responsável pelo Animal</h1>
+            <h1 id="vetericio-portal-heading">Portal do Tutor</h1>
             <p className="vetericio-portal-slogan">{vetericioBrand.slogan}</p>
             <p>Agende uma visita, acompanhe os cuidados e consulte os documentos do seu pet.</p>
           </div>

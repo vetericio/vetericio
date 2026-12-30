@@ -60,7 +60,7 @@ export function NicoAssistentePesquisas({tela,pesquisa,alteracoes,fechar,abrir,n
         <div><h4 className="font-semibold">Montar um rascunho</h4>
           <p className="text-sm text-muted-foreground">Modo guiado: usa modelos do ORICSE, sem enviar dados a uma IA.</p></div>
         <label className="block space-y-1 text-sm font-medium">Assunto
-          <input className={campo} value={assunto} onChange={e=>{setAssunto(e.target.value);setSugestao(null);setConfirmar(false);}} minLength={3} maxLength={90} required placeholder="Ex.: Portal do Responsável pelo Animal"/>
+          <input className={campo} value={assunto} onChange={e=>{setAssunto(e.target.value);setSugestao(null);setConfirmar(false);}} minLength={3} maxLength={90} required placeholder="Ex.: Portal do Tutor"/>
         </label>
         <label className="block space-y-1 text-sm font-medium">O que você quer descobrir?
           <select className={campo} value={objetivo} onChange={e=>{setObjetivo(e.target.value as ObjetivoNico);setSugestao(null);setConfirmar(false);}}>

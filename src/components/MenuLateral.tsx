@@ -313,12 +313,12 @@ const areas: AreaMenu[] = [
       },
       {
         to: "/portal-tutores",
-        rotulo: "Acesso ao Portal do Responsável pelo Animal",
+        rotulo: "Acesso ao Portal do Tutor",
         permissao: "portal_tutor.gerenciar",
       },
       {
         portalOficial: true,
-        rotulo: "Portal do Responsável pelo Animal",
+        rotulo: "Portal do Tutor",
         permissao: "administracao.site",
       },
       { to: "/temas", rotulo: "Temas", permissao: "administracao.temas" },
@@ -615,7 +615,7 @@ export function MenuLateral({
                       if (carregandoPermissoes || !slug) {
                         return <button key={chave} type="button" disabled={carregandoPermissoes}
                           className={`${classe} w-full text-left text-muted-foreground`}
-                          onClick={() => toast.info("Selecione uma clínica com Portal do Responsável pelo Animal.")}>
+                          onClick={() => toast.info("Selecione uma clínica com Portal do Tutor.")}>
                           {item.rotulo}
                         </button>;
                       }

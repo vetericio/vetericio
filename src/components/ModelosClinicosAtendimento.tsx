@@ -351,7 +351,7 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
     const proximo = !registro.visivel;
     if (!window.confirm(proximo
       ? "Liberar este documento ao responsável pelo animal? Confirme que ele é destinado ao responsável deste animal."
-      : "Ocultar este documento do Portal do Responsável pelo Animal?")) return;
+      : "Ocultar este documento do Portal do Tutor?")) return;
     setPublicando(true);
     try {
       const {data:sessao}=await supabase.auth.getSession();
@@ -438,9 +438,9 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
       </label>}
       {pendencias.length > 0 && <p className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Campos a preencher: {[...new Set(pendencias)].join(", ")}</p>}
       {!demoAlvorada && <>
-      {identificacaoAvulsa ? <p className="text-xs text-muted-foreground">Os dados preenchidos são usados só neste PDF. Baixe para conferir e assinar; sem cadastro, o documento não é anexado a prontuário nem enviado ao Portal do Responsável pelo Animal.</p> : <p className="text-xs text-muted-foreground">O rascunho permanece privado. Para registrar uma emissão, assine o PDF pelo procedimento adequado, importe o arquivo assinado e confirme. Assinatura gráfica não equivale à certificação digital.</p>}
+      {identificacaoAvulsa ? <p className="text-xs text-muted-foreground">Os dados preenchidos são usados só neste PDF. Baixe para conferir e assinar; sem cadastro, o documento não é anexado a prontuário nem enviado ao Portal do Tutor.</p> : <p className="text-xs text-muted-foreground">O rascunho permanece privado. Para registrar uma emissão, assine o PDF pelo procedimento adequado, importe o arquivo assinado e confirme. Assinatura gráfica não equivale à certificação digital.</p>}
       {!identificacaoAvulsa && modelo.vacinacao === "vacina" && <p className="text-sm text-muted-foreground">
-        Após assinar, registre uma cópia no prontuário e entregue outra ao responsável, em papel ou em formato digital. Se usar o Portal do Responsável pelo Animal, libere o arquivo assinado depois de registrar.
+        Após assinar, registre uma cópia no prontuário e entregue outra ao responsável, em papel ou em formato digital. Se usar o Portal do Tutor, libere o arquivo assinado depois de registrar.
       </p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={emitindo || !perfilCompleto || Boolean(pendencias.length)} onClick={()=>void exportar(false,"imagem")} className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-semibold disabled:opacity-50"><FileCheck2 size={17}/> Assinar com imagem</button>
@@ -477,11 +477,11 @@ export function ModelosClinicosAtendimento({ animalId: animalEscolhido, clinicaI
         </>}
         {registro && <div className="space-y-3 rounded-lg border p-3">
           <div className="flex items-center gap-2 text-sm font-semibold"><FileCheck2 size={17} className="text-primary"/> Documento registrado</div>
-          <p className="text-xs text-muted-foreground">Registro: {registro.id} · {registro.visivel?"Disponível no Portal do Responsável pelo Animal":"Privado — não aparece ao responsável pelo animal"}.</p>
+          <p className="text-xs text-muted-foreground">Registro: {registro.id} · {registro.visivel?"Disponível no Portal do Tutor":"Privado — não aparece ao responsável pelo animal"}.</p>
           <button type="button" disabled={publicando} onClick={()=>void alterarVisibilidade()}
             className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-semibold disabled:opacity-50">
             {registro.visivel?<EyeOff size={16}/>:<Eye size={16}/>}
-            {publicando?"Atualizando...":registro.visivel?"Ocultar do Portal do Responsável pelo Animal":"Liberar no Portal do Responsável pelo Animal"}
+            {publicando?"Atualizando...":registro.visivel?"Ocultar do Portal do Tutor":"Liberar no Portal do Tutor"}
           </button>
         </div>}
       </div>}

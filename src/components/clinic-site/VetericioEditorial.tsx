@@ -99,7 +99,7 @@ export function VetericioHeader({
                 (compact ? "ml-auto min-h-9 lg:ml-0 lg:min-h-7" : "min-h-11")
               }
             >
-              <CalendarDays size={16} aria-hidden="true" /> Portal do Responsável pelo Animal
+              <CalendarDays size={16} aria-hidden="true" /> Portal do Tutor
             </a>
             {compact && (
               <details

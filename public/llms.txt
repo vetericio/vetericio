@@ -1,6 +1,6 @@
 # ORICSE
 
-> O ORICSE é um sistema de gestão em nuvem (SaaS) para clínicas veterinárias, hospitais veterinários, pet shops, casas de ração e outros negócios do mercado pet no Brasil. Integra agenda, prontuário, internação, financeiro, estoque, banho e tosa, hotelzinho, relacionamento com responsáveis pelos animais e Portal do Responsável pelo Animal personalizado.
+> O ORICSE é um sistema de gestão em nuvem (SaaS) para clínicas veterinárias, hospitais veterinários, pet shops, casas de ração e outros negócios do mercado pet no Brasil. Integra agenda, prontuário, internação, financeiro, estoque, banho e tosa, hotelzinho, relacionamento com responsáveis pelos animais e Portal do Tutor personalizado.
 
 O ORICSE é desenvolvido por Veterício Serviços Veterinários LTDA (CNPJ 67.099.538/0001-76). O site e o sistema estão em português do Brasil (pt-BR). Atende veterinários autônomos, profissionais que atendem em domicílio, consultórios, clínicas e hospitais de diferentes portes, pet shops, casas de ração, hotelzinhos, creches, banho e tosa, ONGs, protetores, laboratórios e serviços de diagnóstico. Permite cadastrar animais de diferentes espécies.
 
@@ -29,7 +29,7 @@ Os módulos e limites disponíveis dependem do plano contratado, das configuraç
 - [Relatórios](https://oricse.com.br/solucoes#relatorios): atendimentos, ocupação, vendas, indicadores e financeiro.
 - [RH e atividade](https://oricse.com.br/solucoes#rh-e-atividade): equipe, perfis, permissões, ponto, jornada e tarefas, conforme o plano.
 - [Configurações](https://oricse.com.br/solucoes#configuracoes): personalização da clínica, temas, usuários, integrações, domínio, site e portal.
-- [Portal do Responsável pelo Animal](https://oricse.com.br/solucoes#portal-do-tutor): ambiente personalizado de cada clínica para acesso a receitas, exames, laudos, documentos, carteira de vacinas e vermífugos, agendamento online, comandas, pagamentos e comunicação.
+- [Portal do Tutor](https://oricse.com.br/solucoes#portal-do-tutor): ambiente personalizado de cada clínica para acesso a receitas, exames, laudos, documentos, carteira de vacinas e vermífugos, agendamento online, comandas, pagamentos e comunicação.
 
 ## Acesso e atendimento
 

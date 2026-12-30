@@ -93,7 +93,7 @@ export function montarRelatorioReceitas({
       perfil?.nome || nomeSalvo || "Não identificado",
       perfil?.crmv || crmvSalvo || "—",
       clinica,
-      r.visivel_tutor ? "Prontuário e Portal do Responsável pelo Animal" : "Prontuário interno",
+      r.visivel_tutor ? "Prontuário e Portal do Tutor" : "Prontuário interno",
       temPdf ? "PDF vinculado" : "Sem PDF vinculado",
       dataBR(ultima),
       guarda ? dataBR(guarda) : "Sem data de emissão",

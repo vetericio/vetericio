@@ -282,7 +282,7 @@ export function relatorioPortal(
       { rotulo: "Contas ativas com último acesso no período", valor: contas.ultimoAcessoNoPeriodo },
     ],
     notas: [
-      "Agendamentos consideram a data marcada, a origem Portal do Responsável pelo Animal e o estado atual. Não representam necessariamente comparecimento.",
+      "Agendamentos consideram a data marcada, a origem Portal do Tutor e o estado atual. Não representam necessariamente comparecimento.",
       "A cobertura compara contas habilitadas (com usuário de autenticação vinculado) ao total de responsáveis pelos animais atuais; reservas de nome de usuário sem ativação não contam.",
       "Só o acesso mais recente é armazenado. A métrica não mede sessões, visitas anteriores sobrescritas ou novos acessos ao longo do tempo. Não há avaliações registradas no Portal para este relatório.",
     ],

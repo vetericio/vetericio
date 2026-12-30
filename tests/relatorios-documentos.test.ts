@@ -71,7 +71,7 @@ test("receitas exibem quem, qual e onde; ação usa ID da receita somente com v�
     "14/11/2031",
   ]);
   assert.equal(tabela.linhas[1][7], "Não identificado");
-  assert.equal(tabela.linhas[1][10], "Prontuário e Portal do Responsável pelo Animal");
+  assert.equal(tabela.linhas[1][10], "Prontuário e Portal do Tutor");
   assert.equal(tabela.linhas[1][11], "Sem PDF vinculado");
   assert.equal(saida.indicadores[0].valor, 2);
   assert.equal(saida.indicadores[1].valor, 1);

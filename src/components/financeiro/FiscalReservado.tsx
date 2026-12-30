@@ -270,7 +270,7 @@ export function FiscalReservado({
           <h2 className="font-bold">Homologação reservada · sem valor fiscal</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Somente documentos fictícios registrados nesta bancada. Não alteram caixa, estoque ou
-            Portal do Responsável pelo Animal. Emissão real indisponível.
+            Portal do Tutor. Emissão real indisponível.
           </p>
         </div>
       </div>

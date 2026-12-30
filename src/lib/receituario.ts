@@ -585,7 +585,7 @@ export async function baixarReceituario(dados: DadosReceituario) {
   const motivoOcultacao = motivoFinalReceitaPortal(preferencia);
 
   if (animalId && !preferencia.enviar && !motivoOcultacao) {
-    throw new Error("Selecione o motivo para não disponibilizar a receita no Portal do Responsável pelo Animal.");
+    throw new Error("Selecione o motivo para não disponibilizar a receita no Portal do Tutor.");
   }
 
   doc.save(nomeArquivo);
@@ -593,7 +593,7 @@ export async function baixarReceituario(dados: DadosReceituario) {
 
   const { data: sessao } = await supabase.auth.getSession();
   const accessToken = sessao.session?.access_token;
-  if (!accessToken) throw new Error("Receita baixada, mas a sessão expirou antes do envio ao Portal do Responsável pelo Animal.");
+  if (!accessToken) throw new Error("Receita baixada, mas a sessão expirou antes do envio ao Portal do Tutor.");
 
   const { data: contexto, error: contextoError } = await (supabase as any).rpc("oricse_contexto_clinica_atual");
   if (contextoError) throw contextoError;
@@ -607,7 +607,7 @@ export async function baixarReceituario(dados: DadosReceituario) {
     .eq("clinica_id", clinicaId)
     .maybeSingle();
   if (animalError || !animalDb?.id || !animalDb?.tutor_id) {
-    throw new Error("Receita baixada, mas o animal ainda não está sincronizado com o banco do Portal do Responsável pelo Animal.");
+    throw new Error("Receita baixada, mas o animal ainda não está sincronizado com o banco do Portal do Tutor.");
   }
 
   const receitaId = crypto.randomUUID();
@@ -624,7 +624,7 @@ export async function baixarReceituario(dados: DadosReceituario) {
     entidadeId: receitaId,
     metadata: { animalId, tutorId: animalDb.tutor_id, tipo: dados.tipo || "normal" },
   }});
-  if (!upload?.registroId) throw new Error("Receita baixada, mas o PDF não pôde ser vinculado ao Portal do Responsável pelo Animal.");
+  if (!upload?.registroId) throw new Error("Receita baixada, mas o PDF não pôde ser vinculado ao Portal do Tutor.");
 
   const resumo = dados.itens.filter((item) => item.medicamento.trim()).map((item) => item.medicamento.trim()).join(", ");
   const { error: receitaError } = await (supabase as any).from("oricse_portal_receitas").insert({
@@ -642,5 +642,5 @@ export async function baixarReceituario(dados: DadosReceituario) {
     motivo_ocultacao: preferencia.enviar ? null : motivoOcultacao,
     motivo_outro: preferencia.motivo === "Outro" ? preferencia.outro.trim() || null : null,
   });
-  if (receitaError) throw new Error("Receita baixada, mas falhou o registro no Portal do Responsável pelo Animal: " + receitaError.message);
+  if (receitaError) throw new Error("Receita baixada, mas falhou o registro no Portal do Tutor: " + receitaError.message);
 }

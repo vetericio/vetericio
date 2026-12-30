@@ -252,7 +252,7 @@ export function ComandaAtendimento({
                 <li key={pagamento.id} className="flex flex-wrap items-center gap-3 py-2">
                   <span>
                     {pagamento.formaPagamento} · {dinheiro(pagamento.valor)}
-                    {pagamento.registradoPor === "Portal do Tutor" && " · Já recebido pelo Portal do Responsável pelo Animal"}
+                    {pagamento.registradoPor === "Portal do Tutor" && " · Já recebido pelo Portal do Tutor"}
                   </span>
                   {!!pagamento.estornado && (
                     <span>Estorno confirmado de {dinheiro(pagamento.estornado)}</span>

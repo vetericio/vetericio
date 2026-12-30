@@ -5,11 +5,11 @@ import {modeloFeedbackOricse,validarPerguntas} from "../src/lib/oricse-pesquisas
 
 test("cada objetivo e quantidade cria somente um rascunho válido e editável",()=>{
  for(const {id} of OBJETIVOS_NICO)for(const n of [3,5]){
-   const p=montarPesquisaGuiada(" Portal   do Responsável pelo Animal ",id,n);
+   const p=montarPesquisaGuiada(" Portal   do Tutor ",id,n);
    assert.equal(p.id,"");
    assert.equal(p.estado,"rascunho");
    assert.equal(p.perguntas.length,n);
-   assert.match(p.titulo,/Portal do Responsável pelo Animal/);
+   assert.match(p.titulo,/Portal do Tutor/);
    assert.equal(validarPerguntas(p.perguntas),null);
    assert.equal(new Set(p.perguntas.map(q=>q.id)).size,n);
    assert(!("total_destinatarios" in p));

@@ -1864,7 +1864,7 @@ export function AgendaDayBoard({
               <CalendarDays className="mx-auto text-muted-foreground" />
               <h3 className="mt-3 text-lg font-bold">Nenhuma agenda criada</h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                Crie a primeira agenda. Ela poderá ser publicada no Portal do Responsável pelo Animal no mesmo
+                Crie a primeira agenda. Ela poderá ser publicada no Portal do Tutor no mesmo
                 cadastro.
               </p>
               <button
@@ -2045,7 +2045,7 @@ export function AgendaDayBoard({
                   {agendaModal.id ? "Editar agenda" : "Criar agenda"}
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  A mesma definição é usada na Recepção e no Portal do Responsável pelo Animal.
+                  A mesma definição é usada na Recepção e no Portal do Tutor.
                 </p>
               </div>
               <button onClick={() => setAgendaModal(null)}>
@@ -2194,7 +2194,7 @@ export function AgendaDayBoard({
                     })
                   }
                 />
-                Publicar no Portal do Responsável pelo Animal
+                Publicar no Portal do Tutor
               </label>
               {agendaModal.form.portalAtivo && (
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
