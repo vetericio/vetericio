@@ -40,7 +40,7 @@ export function RodapeInstitucional({
 
   return (
     <footer
-      aria-label="Informações institucionais do ORICSE"
+      aria-label="Informações institucionais do Oricse"
       data-clinic-section={marcaDaClinica ? "rodape" : undefined}
       className={
         "relative z-10 w-full border-t px-4 text-center " +

@@ -10,7 +10,18 @@ import {
   type ClinicSiteTemplate,
 } from "@/lib/clinic-site";
 
-export const Route = createFileRoute("/modelos")({ head:()=>({meta:[{title:"Modelos de site para clínicas | ORICSE"},{name:"description",content:"Explore os modelos de site disponíveis na plataforma ORICSE."}]}), component: ModelosDeSite });
+export const Route = createFileRoute("/modelos")({
+  head: () => ({
+    meta: [
+      { title: "Modelos de site para clínicas | ORICSE" },
+      {
+        name: "description",
+        content: "Explore os modelos de site disponíveis na plataforma ORICSE.",
+      },
+    ],
+  }),
+  component: ModelosDeSite,
+});
 
 function ModelosDeSite() {
   const [template, setTemplate] = useState<ClinicSiteTemplate>("prestige");
