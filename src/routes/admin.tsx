@@ -1,3 +1,4 @@
+import { validarBuscaAdmin } from "@/lib/admin-navigation";
 import { oricseStorage, oricseSession } from "@/lib/oricse-storage";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -78,10 +79,9 @@ const ClinicRegistrationData = lazy(async () => ({
 
 export const Route = createFileRoute("/admin")({
   component: Admin,
-  validateSearch: (search: Record<string, unknown>): { visualizacao?: "site" | "calculadoras"; comunicacao?: "mensagens" | "pesquisas"; bulario?: "teste" } => ({
+  validateSearch: (search: Record<string, unknown>) => validarBuscaAdmin({
+    ...search,
     bulario: search.bulario === "teste" ? "teste" : undefined,
-    visualizacao: search.visualizacao === "site" || search.visualizacao === "calculadoras" ? search.visualizacao : undefined,
-    comunicacao: search.comunicacao==="mensagens" || search.comunicacao==="pesquisas" ? search.comunicacao : undefined,
   }),
 });
 

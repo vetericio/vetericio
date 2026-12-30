@@ -26,6 +26,8 @@ jobs:
         run: node --check scripts/smoke-oricse-live.mjs
       - name: Automatic refresh protection regression
         run: node --import tsx --test tests/atualizacao-automatica.test.mjs
+      - name: Administrative and public navigation regression
+        run: node --experimental-strip-types --test tests/admin-navigation.test.mjs tests/navegacao-publica.test.mjs
       - name: Browser persistence guard
         shell: bash
         run: |

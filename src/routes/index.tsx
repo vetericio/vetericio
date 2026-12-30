@@ -1,5 +1,5 @@
 import { RodapeInstitucional } from "@/components/RodapeInstitucional";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ORICSTUDIO_LOGO } from "@/lib/oricstudio-logo";
 import { CalendarCheck, CalendarClock, CheckCircle2, ChevronDown, Heart, Bookmark, Images, Instagram, Megaphone, MessageCircle, Package, Settings, Sparkles } from "lucide-react";
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
@@ -121,18 +121,18 @@ function PaginaInicial() {
 
 
 const modulos = [
-  { icon: CalendarDays, titulo: "Recepção", descricao: "Organize a agenda, confirme atendimentos, acompanhe a fila de espera e tenha o cadastro do responsável pelo animal e do pet sempre à mão." },
-  { icon: Stethoscope, titulo: "Clínica veterinária", descricao: "Prontuário, receitas, vacinas, exames, documentos e acompanhamento clínico completo em um só fluxo." },
-  { icon: Scissors, titulo: "Banho e tosa", descricao: "Controle serviços, pacotes, profissionais, horários e observações importantes para cada pet." },
-  { icon: Hotel, titulo: "Hotelzinho", descricao: "Cuide de reservas, hospedagens, check-in, estadias, diárias e rotinas de cuidado com clareza." },
-  { icon: Sparkles, titulo: "Meu OricStúdio", descricao: "Crie e organize a presença digital do seu negócio, planeje conteúdos e fortaleça sua marca." },
-  { icon: Users, titulo: "Central de Relacionamento", descricao: "Histórico completo de responsáveis pelos animais e pets, relacionamento, lembretes e campanhas segmentadas." },
-  { icon: CreditCard, titulo: "Financeiro", descricao: "Caixa, comandas, cobranças, repasses e uma visão clara da saúde financeira da operação." },
-  { icon: CalendarCheck, titulo: "OricsePay", descricao: "Disponibilize a agenda no Portal do Tutor e confirme o agendamento somente após o pagamento." },
-  { icon: Package, titulo: "Estoque e produtos", descricao: "Catálogo, movimentações, vendas, alertas e produtos conectados à rotina da clínica e do pet shop." },
-  { icon: ClipboardList, titulo: "Relatórios", descricao: "Acompanhe atendimentos, vendas, desempenho, caixa e os dados que ajudam sua empresa a crescer." },
-  { icon: UserRound, titulo: "RH e atividade", descricao: "Equipe, acessos, ponto, jornadas e permissões definidos de acordo com cada função." },
-  { icon: Settings, titulo: "Configurações", descricao: "Personalize sua clínica, usuários, preferências, integrações, portal e presença digital." },
+  { icon: CalendarDays, titulo: "Recepção", ancora: "recepcao", descricao: "Organize a agenda, confirme atendimentos, acompanhe a fila de espera e tenha o cadastro do responsável pelo animal e do pet sempre à mão." },
+  { icon: Stethoscope, titulo: "Clínica veterinária", ancora: "clinica-veterinaria", descricao: "Prontuário, receitas, vacinas, exames, documentos e acompanhamento clínico completo em um só fluxo." },
+  { icon: Scissors, titulo: "Banho e tosa", ancora: "banho-e-tosa", descricao: "Controle serviços, pacotes, profissionais, horários e observações importantes para cada pet." },
+  { icon: Hotel, titulo: "Hotelzinho", ancora: "hotelzinho", descricao: "Cuide de reservas, hospedagens, check-in, estadias, diárias e rotinas de cuidado com clareza." },
+  { icon: Sparkles, titulo: "Meu OricStúdio", ancora: "meu-oricstudio", descricao: "Crie e organize a presença digital do seu negócio, planeje conteúdos e fortaleça sua marca." },
+  { icon: Users, titulo: "Central de Relacionamento", ancora: "gestao-de-clientes", descricao: "Histórico completo de responsáveis pelos animais e pets, relacionamento, lembretes e campanhas segmentadas." },
+  { icon: CreditCard, titulo: "Financeiro", ancora: "financeiro-e-oricsepay", descricao: "Caixa, comandas, cobranças, repasses e uma visão clara da saúde financeira da operação." },
+  { icon: CalendarCheck, titulo: "OricsePay", ancora: "financeiro-e-oricsepay", descricao: "Disponibilize a agenda no Portal do Tutor e confirme o agendamento somente após o pagamento." },
+  { icon: Package, titulo: "Estoque e produtos", ancora: "estoque-e-produtos", descricao: "Catálogo, movimentações, vendas, alertas e produtos conectados à rotina da clínica e do pet shop." },
+  { icon: ClipboardList, titulo: "Relatórios", ancora: "relatorios", descricao: "Acompanhe atendimentos, vendas, desempenho, caixa e os dados que ajudam sua empresa a crescer." },
+  { icon: UserRound, titulo: "RH e atividade", ancora: "rh-e-atividade", descricao: "Equipe, acessos, ponto, jornadas e permissões definidos de acordo com cada função." },
+  { icon: Settings, titulo: "Configurações", ancora: "configuracoes", descricao: "Personalize sua clínica, usuários, preferências, integrações, portal e presença digital." },
 ] as const;
 
 const joias = [
@@ -171,6 +171,27 @@ function OrixHero() {
 }
 function PaginaInicialPlataforma({ natalAtivo }: { natalAtivo: boolean }) {
   const [menu, setMenu] = useState(false);
+  const menuBotao = useRef<HTMLButtonElement>(null);
+  const menuDesktop = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const fecharDesktop = () => {
+      if (!desktop.matches || !menu) return;
+      setMenu(false);
+      const link = menuDesktop.current?.querySelector<HTMLAnchorElement>("a");
+      if (link?.getClientRects().length) link.focus();
+    };
+    desktop.addEventListener("change", fecharDesktop);
+    return () => desktop.removeEventListener("change", fecharDesktop);
+  }, [menu]);
+  useEffect(() => {
+    if (!menu) return;
+    const aoTeclar = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.preventDefault(); setMenu(false); menuBotao.current?.focus(); }
+    };
+    document.addEventListener("keydown", aoTeclar);
+    return () => document.removeEventListener("keydown", aoTeclar);
+  }, [menu]);
   // A capa não pode controlar a árvore do banner. Se uma imagem atrasar ou
   // falhar, o conteúdo continua na mesma estrutura e posição desde o primeiro
   // frame, evitando a troca tardia de logo, textos e botões.
@@ -471,13 +492,13 @@ function PaginaInicialPlataforma({ natalAtivo }: { natalAtivo: boolean }) {
       `}</style>
     <main data-visual-id="home-fundo-bege" data-visual-label="Fundo bege da página" className="overflow-x-hidden bg-[#fffdfa] text-[#512b38]">
       <header data-visual-id="home-cabecalho" data-visual-label="Cabeçalho" className="relative z-40 mx-auto flex min-h-[52px] max-w-7xl items-center justify-between px-5 py-0 sm:px-8 lg:justify-end lg:px-10">
-        <Link to="/" aria-label="ORICSE — Página inicial" className="inline-flex shrink-0 items-center gap-1 lg:hidden">
+        <Link to="/" aria-label="ORICSE: Página inicial" className="inline-flex shrink-0 items-center gap-1 lg:hidden">
           <img src="/oricse-logo-oryx.svg?v=15" alt="Logo ORICSE" width={64} height={64} className="h-16 w-16 shrink-0 object-contain" loading="eager" />
           <span className="hidden font-display text-[23px] font-semibold tracking-[-.045em] text-[#4A1826] md:inline">ORICSE</span>
         </Link>
-        <nav data-visual-id="home-menu-superior" data-visual-label="Menu superior" className="hidden items-center gap-4 text-sm font-semibold text-[#6b4050] md:flex lg:gap-6"><a href="#oricstudio">OricStúdio</a><a href="#diferenciais">Portal do Tutor</a><Link to="/planos">Planos</Link><a href="/calculadora">Calculadoras</a><Link to="/demonstracao" className="font-bold text-[#4A1826]">Quero uma demonstração</Link><Link data-visual-id="home-botao-login" data-visual-label="Botão Login" to="/login" className="rounded-full bg-[#4A1826] px-5 py-2.5 font-bold text-white">Login</Link></nav>
-        <button onClick={() => setMenu(!menu)} aria-label={menu ? "Fechar menu principal" : "Abrir menu principal"} aria-expanded={menu} className="inline-flex items-center justify-center rounded-full bg-[#4A1826] p-2.5 text-white lg:hidden">{menu ? <X size={17}/> : <Menu size={17}/>}</button>
-        {menu && <nav className="absolute right-5 top-20 z-30 grid w-56 gap-3 rounded-2xl border border-[#eadbd4] bg-[#fffdfa] p-4 text-sm font-semibold text-[#5a2b3a] shadow-xl lg:hidden"><a href="#oricstudio" onClick={()=>setMenu(false)}>OricStúdio</a><a href="#diferenciais" onClick={()=>setMenu(false)}>Portal do Tutor</a><Link to="/planos">Planos</Link><a href="/calculadora">Calculadoras</a><Link to="/demonstracao" onClick={()=>setMenu(false)} className="rounded-full border border-[#4A1826] px-4 py-2 text-center font-bold text-[#4A1826]">Quero uma demonstração</Link><Link to="/login" className="rounded-full bg-[#4A1826] px-4 py-2 text-center font-bold text-white">Login</Link></nav>}
+        <nav ref={menuDesktop} data-visual-id="home-menu-superior" data-visual-label="Menu superior" className="hidden items-center gap-4 text-sm font-semibold text-[#6b4050] lg:flex lg:gap-6"><a href="#oricstudio">OricStúdio</a><a href="#diferenciais">Portal do Tutor</a><Link to="/planos">Planos</Link><a href="/calculadora">Calculadoras</a><Link to="/demonstracao" className="font-bold text-[#4A1826]">Quero uma demonstração</Link><Link data-visual-id="home-botao-login" data-visual-label="Botão Login" to="/login" className="rounded-full bg-[#4A1826] px-5 py-2.5 font-bold text-white">Login</Link></nav>
+        <button ref={menuBotao} type="button" onClick={() => setMenu(v=>!v)} aria-label={menu ? "Fechar menu principal" : "Abrir menu principal"} aria-expanded={menu} aria-controls="home-menu-mobile" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-[#4A1826] p-2.5 text-white lg:hidden">{menu ? <X size={17}/> : <Menu size={17}/>}</button>
+        <nav id="home-menu-mobile" aria-label="Menu principal" hidden={!menu} className={`absolute right-5 top-20 z-30 grid w-56 gap-3 rounded-2xl border border-[#eadbd4] bg-[#fffdfa] p-4 text-sm font-semibold text-[#5a2b3a] shadow-xl lg:hidden ${menu?"":"!hidden"}`}><a href="#oricstudio" onClick={()=>setMenu(false)}>OricStúdio</a><a href="#diferenciais" onClick={()=>setMenu(false)}>Portal do Tutor</a><Link to="/planos" onClick={()=>setMenu(false)}>Planos</Link><a href="/calculadora" onClick={()=>setMenu(false)}>Calculadoras</a><Link to="/demonstracao" onClick={()=>setMenu(false)} className="rounded-full border border-[#4A1826] px-4 py-2 text-center font-bold text-[#4A1826]">Quero uma demonstração</Link><Link to="/login" onClick={()=>setMenu(false)} className="rounded-full bg-[#4A1826] px-4 py-2 text-center font-bold text-white">Login</Link></nav>
       </header>
 
       <section data-visual-id="home-banner" data-visual-label="Área do banner" className="relative isolate border-t border-[#f0e3de] bg-transparent">
@@ -503,7 +524,7 @@ function PaginaInicialPlataforma({ natalAtivo }: { natalAtivo: boolean }) {
             <div data-home-hero-logo-wrap className="mb-6 flex w-full justify-center sm:mb-8 lg:absolute lg:-top-[15%] lg:left-[14%] lg:z-10 lg:mb-0 lg:w-auto">
               <img
                 src="/oricse-logo-oryx.svg?v=15"
-                data-visual-id="home-logo-oricse" data-visual-label="Logo ORICSE" alt="ORICSE — Soluções para o mercado pet"
+                data-visual-id="home-logo-oricse" data-visual-label="Logo ORICSE" alt="ORICSE: Soluções para o mercado pet"
                 width={250}
                 height={250}
                 className="h-[150px] w-[150px] object-contain sm:h-[180px] sm:w-[180px] lg:h-[clamp(190px,17vw,250px)] lg:w-[clamp(190px,17vw,250px)]"
@@ -528,7 +549,7 @@ function PaginaInicialPlataforma({ natalAtivo }: { natalAtivo: boolean }) {
             <div className="mb-6 flex w-full justify-center sm:mb-8">
               <img
                 src="/oricse-logo-oryx.svg?v=15"
-                alt="ORICSE — Soluções para o mercado pet"
+                alt="ORICSE: Soluções para o mercado pet"
                 width={300}
                 height={300}
                 className="h-[150px] w-[150px] object-contain sm:h-[180px] sm:w-[180px] lg:h-[200px] lg:w-[200px]"
@@ -599,7 +620,7 @@ function PaginaInicialPlataforma({ natalAtivo }: { natalAtivo: boolean }) {
         <div className="mx-auto max-w-7xl">
           <div className="max-w-2xl"><p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#9c6574]">Soluções para a rotina de verdade</p><Titulo>Cada parte do seu negócio, no mesmo sistema.</Titulo><p className="mt-5 text-[17px] leading-7 text-[#765c66]">Da chegada do responsável pelo animal ao pagamento, a Oricse organiza a operação e deixa sua equipe livre para cuidar melhor.</p></div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {modulos.map(({icon:Icon,titulo,descricao})=><article key={titulo} className="group flex min-h-[230px] flex-col rounded-2xl border border-[#eaded8] bg-white p-5 text-[#4A1826] transition duration-300 hover:-translate-y-1 hover:border-[#c79ca6] hover:shadow-[0_16px_32px_rgba(74,24,38,.10)]"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7ebea] text-[#7a344c] transition group-hover:bg-[#4A1826] group-hover:text-[#fff9f4]"><Icon size={19}/></div><h3 className="mt-4 text-base font-bold">{titulo}</h3><p className="mt-2 text-sm leading-6 text-[#765c66]">{descricao}</p><a href="/solucoes" className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-full border border-[#e5cfd2] bg-[#fffaf9] px-3 py-1.5 text-xs font-bold text-[#7a344c] transition hover:border-[#7a344c] hover:bg-[#4A1826] hover:text-white">Saiba mais <ArrowRight size={14}/></a></article>)}
+            {modulos.map(({icon:Icon,titulo,descricao,ancora})=><article key={titulo} className="group flex min-h-[230px] flex-col rounded-2xl border border-[#eaded8] bg-white p-5 text-[#4A1826] transition duration-300 hover:-translate-y-1 hover:border-[#c79ca6] hover:shadow-[0_16px_32px_rgba(74,24,38,.10)]"><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#f7ebea] text-[#7a344c] transition group-hover:bg-[#4A1826] group-hover:text-[#fff9f4]"><Icon size={19}/></div><h3 className="mt-4 text-base font-bold">{titulo}</h3><p className="mt-2 text-sm leading-6 text-[#765c66]">{descricao}</p><a href={`/solucoes#${ancora}`} className="mt-auto inline-flex w-fit items-center gap-1.5 rounded-full border border-[#e5cfd2] bg-[#fffaf9] px-3 py-1.5 text-xs font-bold text-[#7a344c] transition hover:border-[#7a344c] hover:bg-[#4A1826] hover:text-white">Saiba mais <ArrowRight size={14}/></a></article>)}
           </div>
         </div>
       </section>

@@ -26,6 +26,12 @@ export function RodapeInstitucional({
       {!linkMarca && !marcaDaClinica && (
         <ContatosAtendimentoOricse className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 font-medium not-italic text-[#5e4753]" />
       )}
+      {!linkMarca && !marcaDaClinica && (
+        <nav aria-label="Documentos e informações institucionais" className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-2">
+          <a href="/termos-de-uso" className="font-semibold text-[#5e4753] underline underline-offset-2">Termos de uso</a>
+          <a href="/politica-de-privacidade" className="font-semibold text-[#5e4753] underline underline-offset-2">Política de privacidade</a>
+        </nav>
+      )}
       <p className={marcaDaClinica ? "mt-1" : "mt-2"}>
         © {new Date().getFullYear()} · Versão {VERSAO}
       </p>
